@@ -74,7 +74,7 @@ internal class TerminalFetchView(context: Context, private val apps: () -> Int, 
         details.addView(line("─".repeat((user.length + device.length + 1).coerceIn(8, 28)), dim(value)))
         val font = if (AppearanceSettings.useSystemFont()) "system" else AppearanceSettings.fontFile()?.substringAfterLast('/')?.substringBeforeLast('.').orEmpty().ifBlank { "system" }
         listOf(
-            R.string.term_fetch_launcher to "Re:TUI ${BuildConfig.VERSION_NAME} · ${BuildConfig.VERSION_CODE}",
+            R.string.term_fetch_launcher to "v${BuildConfig.VERSION_NAME} · ${BuildConfig.VERSION_CODE}",
             R.string.term_fetch_android to Build.VERSION.RELEASE,
             R.string.term_fetch_device to "${Build.MANUFACTURER} ${Build.MODEL}".trim(),
             R.string.term_fetch_uptime to uptime(),
@@ -128,7 +128,9 @@ internal class TerminalFetchView(context: Context, private val apps: () -> Int, 
         orientation = HORIZONTAL
         gravity = Gravity.TOP
         addView(line(label, key).apply { minEms = width / 2 + 2 }, LayoutParams(-2, -2).apply { marginEnd = dp(10) })
-        addView(line(text, value), LayoutParams(0, -2, 1f))
+        // One line, cut short: a long value wrapped or ran into the next column ("Re:TUI 7 · 900Android").
+        addView(line(text, value).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END },
+            LayoutParams(0, -2, 1f).apply { marginEnd = dp(8) })
     }
 
     private fun line(text: String, color: Int) = TextView(context).apply {

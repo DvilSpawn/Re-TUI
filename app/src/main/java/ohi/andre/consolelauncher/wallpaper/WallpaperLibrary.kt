@@ -1,5 +1,6 @@
 package ohi.andre.consolelauncher.wallpaper
 
+import ohi.andre.consolelauncher.wallpaper.pixel.BlossomsView
 import android.content.Context
 import android.content.Intent
 import okhttp3.OkHttpClient
@@ -30,7 +31,7 @@ object WallpaperLibrary {
     fun store(context: Context) = WallpaperPackStore(File(context.filesDir, "wallpaper-packs"))
     fun available(context: Context, scene: String): Boolean =
         WallpaperPackStore.SCENES.entries.firstOrNull { it.value == scene }?.let { store(context).installed(it.key) } ?: true
-    fun effectiveScene(context: Context, saved: String) = saved.takeIf { available(context, it) } ?: "csakura"
+    fun effectiveScene(context: Context, saved: String) = saved.takeIf { available(context, it) } ?: BlossomsView.SCENE
 
     internal fun parse(text: String, build: Int = BuildConfig.VERSION_CODE): List<Entry> {
         val root = JSONObject(text)

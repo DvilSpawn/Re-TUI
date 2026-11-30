@@ -113,7 +113,16 @@ object ThemeColorResolver {
 
         return when (role) {
             Theme.accent_color -> c(Theme.terminal_border_color)
-            Theme.terminal_overlay_color -> c(Theme.wallpaper_overlay_color)
+            // Follows the home overlay, with a light black veil on top so the terminal reads over the wallpaper.
+            Theme.terminal_overlay_color -> c(Theme.wallpaper_overlay_color).let {
+                val a = alpha(it) / 255f
+                val out = a + TERMINAL_VEIL * (1 - a)
+                val k = a / out
+                argb((out * 255).roundToInt(),
+                    (red(it) * k).roundToInt(),
+                    (green(it) * k).roundToInt(),
+                    (blue(it) * k).roundToInt())
+            }
             Theme.terminal_pill_color -> c(Theme.input_text_color)
             Theme.terminal_pill2_color -> c(Theme.device_text_color)
             Theme.dot_ink_color -> ohi.andre.consolelauncher.wallpaper.pixel.PixelLook.themeInk()
@@ -304,6 +313,8 @@ object ThemeColorResolver {
             blue.coerceIn(0, 255)
 
     private const val TRANSPARENT = 0x00000000
+    /** Black added over the home overlay for Terminal mode when it has no overlay of its own. */
+    private const val TERMINAL_VEIL = 0.3f
     private const val BLACK = -0x1000000
     private const val WHITE = -0x1
 }

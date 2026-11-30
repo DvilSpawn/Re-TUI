@@ -62,6 +62,18 @@ text is in `LICENSES/VT323-OFL.txt`, also packaged in the app.
 
 Source: https://github.com/google/fonts/tree/main/ofl/vt323
 
+## d3-celestial star data
+
+The Night Sky wallpaper's star positions and constellation figures
+(`assets/night-sky/sky.json`) are reduced from the data files of d3-celestial,
+which derive from the Yale Bright Star Catalogue. Used under the BSD 3-Clause
+license.
+
+Copyright (c) 2015, Olaf Frohn. All rights reserved. The license text is in
+`LICENSES/d3-celestial-BSD-3-Clause.txt`, also packaged in the app.
+
+Source: https://github.com/ofrohn/d3-celestial
+
 ## JetBrains Mono Nerd Font Regular
 
 The default bundled typeface is JetBrains Mono Nerd Font Regular: JetBrains
@@ -201,36 +213,6 @@ The maintainer closed the clouds follow-up on 2026-10-12 and directed that these
 assets remain bundled, with creator coordination maintainer-owned. The evidence
 and closure record are in `docs/clouds-licensing.md`; this does not relicense the
 artwork under GPL or establish rights from the separate four-background listing.
-
-## csakura
-
-The Re:T-UI wallpaper renderer is an Android Canvas port of csakura by
-realstrawhat, based on upstream revision
-`9664fcbffac096acdb44cbc8c81527fb57d13639`.
-
-Source: https://github.com/realstrawhat/csakura
-
-MIT License
-
-Copyright (c) 2026 realstrawhat
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
 
 ## topowall
 

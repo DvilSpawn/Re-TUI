@@ -261,8 +261,8 @@ internal class SuggestionChipStyler(private val context: Context, private val ap
         }
 
         internal fun textColor(type: Int,appearance: ohi.andre.consolelauncher.presentation.HomeAppearance): Int {
-            val chosen=appearance.rawColor(colorKey(type,true))
-            return if(chosen==Int.MAX_VALUE) appearance.rawColor(Suggestions.default_text_color) else chosen
+            // An empty text colour is white (rawColor's fallback); default_text_color is the other types' own colour.
+            return appearance.rawColor(colorKey(type,true))
         }
 
         private fun colorKey(type: Int,text: Boolean): Suggestions = when(type) {

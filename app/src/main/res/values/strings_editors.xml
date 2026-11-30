@@ -163,7 +163,7 @@
     <!-- ProfilePaneController.kt: addQr -->
     <string name="editor_profilepanecontroller_url_or_text_9d2bd" formatted="false">"URL or text"</string>
     <!-- RetuiTaskerPlugin.kt: buildContent -->
-    <string name="editor_retuitaskerplugin_choose_what_tasker_should_change_in_retui_58b55" formatted="false">"Choose what Tasker should change in RETUI."</string>
+    <string name="editor_retuitaskerplugin_choose_what_tasker_should_change_in_retui_58b55" formatted="false">"Choose what Tasker should change in Re:TUI."</string>
     <!-- RetuiTaskerPlugin.kt: buildContent -->
     <string name="editor_retuitaskerplugin_color_value_e_g_ff00ff_or_color_c5b03" formatted="false">"Color value, e.g. #FF00FF or %color"</string>
     <!-- RetuiTaskerPlugin.kt: buildContent -->
@@ -175,7 +175,7 @@
     <!-- RetuiTaskerPlugin.kt: buildContent -->
     <string name="editor_retuitaskerplugin_preset_name_eb39e" formatted="false">"Preset name"</string>
     <!-- RetuiTaskerPlugin.kt: onCreate -->
-    <string name="editor_retuitaskerplugin_retui_action_746d5" formatted="false">"RETUI Action"</string>
+    <string name="editor_retuitaskerplugin_retui_action_746d5" formatted="false">"Re:TUI Action"</string>
     <!-- RetuiTaskerPlugin.kt: buildContent -->
     <string name="editor_retuitaskerplugin_save_to_tasker_e0dd4" formatted="false">"Save to Tasker"</string>
     <!-- RetuiTaskerPlugin.kt: buildContent -->
@@ -432,19 +432,13 @@
     <string name="tasker_update_module">Update module text</string>
     <string name="tasker_terminal_output">Terminal output</string>
     <string name="tasker_switch_space">Switch Space</string>
-    <string name="tasker_generic_action">RETUI action</string>
-    <string name="tasker_choose_action">Choose a RETUI action.</string>
+    <string name="tasker_generic_action">Re:TUI action</string>
+    <string name="tasker_choose_action">Choose a Re:TUI action.</string>
     <string name="tasker_choose_space">Choose a Space.</string>
     <string name="tasker_custom_variable">Custom / Tasker variable</string>
     <string name="wallpaper_pick_color">Pick color…</string>
-    <string name="wallpaper_sakura">Sakura</string>
     <string name="wallpaper_black_hole">Black hole</string>
     <string name="wallpaper_topo_noise">Topo noise</string>
-    <string name="wallpaper_topo_colors">COLORS</string>
-    <string name="wallpaper_topo_pick_color">Pick Topo Color</string>
-    <string name="wallpaper_topo_relief">RELIEF</string>
-    <string name="wallpaper_topo_contours">CONTOURS</string>
-    <string name="wallpaper_topo_detail">DETAIL</string>
     <string name="wallpaper_pixel_dream">Pixel Dream</string>
     <string name="wallpaper_clouds">Clouds</string>
     <string name="wallpaper_clouds_scene">Clouds %1$d</string>
@@ -458,6 +452,17 @@
     <string name="wallpaper_touch_grass_credit">Touch grass · inspired by Dylearn\'s 3D Pixel Art Grass demo (github.com/DylearnDev)</string>
     <string name="wallpaper_doom_fire">doom fire</string>
     <string name="wallpaper_shoreline">shoreline</string>
+    <string name="wallpaper_numeral">numeral</string>
+    <string name="wallpaper_ink_color_label">Colour</string>
+    <string name="wallpaper_ink_pick_color">Pick colour</string>
+    <string name="wallpaper_iron_filings">iron filings</string>
+    <string name="wallpaper_night_sky">night sky</string>
+    <string name="wallpaper_circuit">circuit</string>
+    <string name="wallpaper_fluid">fluid</string>
+    <string name="wallpaper_circuit_new_board">New board</string>
+    <string name="wallpaper_blossoms">blossoms</string>
+    <string name="wallpaper_blossoms_new_branch">New branch</string>
+    <string name="wallpaper_topo_new_map">New map</string>
     <string name="wallpaper_shore_text_label">Text</string>
     <string name="wallpaper_shore_edit_text">EDIT TEXT</string>
     <string name="wallpaper_shore_text_title">Write on the sand</string>

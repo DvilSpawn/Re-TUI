@@ -37,7 +37,7 @@ enum class Suggestions : XMLPrefsSave {
     },
     default_text_color {
         override fun defaultValue(): String? {
-            return "#000000"
+            return "#FF000000"
         }
 
         override fun infoRes(): Int {
@@ -46,7 +46,7 @@ enum class Suggestions : XMLPrefsSave {
     },
     default_background_color {
         override fun defaultValue(): String? {
-            return "#ffffff"
+            return "#FF5CE1E6"
         }
 
         override fun infoRes(): Int {
@@ -55,7 +55,7 @@ enum class Suggestions : XMLPrefsSave {
     },
     apps_text_color {
         override fun defaultValue(): String? {
-            return ""
+            return "#FF000000"
         }
 
         override fun infoRes(): Int {
@@ -64,7 +64,7 @@ enum class Suggestions : XMLPrefsSave {
     },
     apps_background_color {
         override fun defaultValue(): String? {
-            return "#00897B"
+            return "#FF5CE1E6"
         }
 
         override fun infoRes(): Int {
@@ -73,7 +73,7 @@ enum class Suggestions : XMLPrefsSave {
     },
     alias_text_color {
         override fun defaultValue(): String? {
-            return ""
+            return "#FF000000"
         }
 
         override fun infoRes(): Int {
@@ -82,7 +82,7 @@ enum class Suggestions : XMLPrefsSave {
     },
     alias_background_color {
         override fun defaultValue(): String? {
-            return "#FF5722"
+            return "#FF5CE1E6"
         }
 
         override fun infoRes(): Int {
@@ -91,7 +91,7 @@ enum class Suggestions : XMLPrefsSave {
     },
     cmd_text_color {
         override fun defaultValue(): String? {
-            return ""
+            return "#FF000000"
         }
 
         override fun infoRes(): Int {
@@ -100,7 +100,7 @@ enum class Suggestions : XMLPrefsSave {
     },
     cmd_background_color {
         override fun defaultValue(): String? {
-            return "#76FF03"
+            return "#FF5CE1E6"
         }
 
         override fun infoRes(): Int {
@@ -109,7 +109,7 @@ enum class Suggestions : XMLPrefsSave {
     },
     song_text_color {
         override fun defaultValue(): String? {
-            return ""
+            return "#FF000000"
         }
 
         override fun infoRes(): Int {
@@ -118,7 +118,7 @@ enum class Suggestions : XMLPrefsSave {
     },
     song_background_color {
         override fun defaultValue(): String? {
-            return "#EEFF41"
+            return "#FF5CE1E6"
         }
 
         override fun infoRes(): Int {
@@ -127,7 +127,7 @@ enum class Suggestions : XMLPrefsSave {
     },
     contact_text_color {
         override fun defaultValue(): String? {
-            return ""
+            return "#FF000000"
         }
 
         override fun infoRes(): Int {
@@ -136,7 +136,7 @@ enum class Suggestions : XMLPrefsSave {
     },
     contact_background_color {
         override fun defaultValue(): String? {
-            return "#64FFDA"
+            return "#FF5CE1E6"
         }
 
         override fun infoRes(): Int {
@@ -145,7 +145,7 @@ enum class Suggestions : XMLPrefsSave {
     },
     file_text_color {
         override fun defaultValue(): String? {
-            return ""
+            return "#FF000000"
         }
 
         override fun infoRes(): Int {
@@ -154,7 +154,7 @@ enum class Suggestions : XMLPrefsSave {
     },
     file_background_color {
         override fun defaultValue(): String? {
-            return "#03A9F4"
+            return "#FF5CE1E6"
         }
 
         override fun infoRes(): Int {

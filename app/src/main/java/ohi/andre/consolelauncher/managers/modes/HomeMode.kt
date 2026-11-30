@@ -87,6 +87,7 @@ internal interface HomeModeHost {
     fun applyDisplayMargins()
     fun launchSettings()
     fun appDrawer()
+    fun notificationShade()
     fun widgetDrawer()
     fun configureSearchLayout(closeDrawers: Boolean)
     fun activateInput()

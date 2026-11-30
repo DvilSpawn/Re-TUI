@@ -158,7 +158,7 @@ object StartupMenuManager {
     private fun validStroke(value: Float): Float = if (value.isFinite()) value.coerceIn(0.5f, 8f) else 1.5f
     fun cyberdeck(context: Context): Boolean = prefs(context).getBoolean(KEY_CYBERDECK, false)
     fun crt(context: Context): Boolean = prefs(context).getBoolean(KEY_CRT, false)
-    fun defaultLauncher(context: Context): Boolean = prefs(context).getBoolean(KEY_DEFAULT_LAUNCHER, false)
+    fun defaultLauncher(context: Context): Boolean = prefs(context).getBoolean(KEY_DEFAULT_LAUNCHER, true) // on unless unticked: without it, Home asks every time
     fun setDefaultLauncher(context: Context, selected: Boolean) {
         prefs(context).edit().putBoolean(KEY_DEFAULT_LAUNCHER, selected).apply()
     }
@@ -821,8 +821,11 @@ class StartupMenuActivity : ohi.andre.consolelauncher.localization.LocalizedComp
             StartupBuildView.Stage(getString(label).uppercase(java.util.Locale.getDefault()), detail)
         view.stages = listOf(
             stage(R.string.startup_build_stage_choices, StartupBuildView.Detail.Text("setup = $level")),
-            stage(R.string.startup_build_stage_wallpaper, StartupBuildView.Detail.Swatches(swatches,
-                if (StartupMenuManager.autoTheme(this) && !StartupMenuManager.isDryRun(this)) "palette = wallpaper" else "palette = keep current")),
+            // Say where the colours really came from: Android may not let the launcher read the wallpaper itself.
+            stage(if (palette?.source == AutoColorManager.Source.SYSTEM) R.string.startup_build_stage_system_palette else R.string.startup_build_stage_wallpaper,
+                StartupBuildView.Detail.Swatches(swatches,
+                if (!StartupMenuManager.autoTheme(this) || StartupMenuManager.isDryRun(this)) "palette = keep current"
+                else if (palette?.source == AutoColorManager.Source.SYSTEM) "palette = system (wallpaper unreadable)" else "palette = wallpaper")),
             stage(R.string.startup_build_stage_borders, StartupBuildView.Detail.Border(border, stroke, gap, borderLabel)),
             stage(R.string.startup_build_stage_features, StartupBuildView.Detail.Text(
                 features.joinToString(", ") { it.label.lowercase(java.util.Locale.getDefault()) }.ifEmpty { getString(R.string.startup_none) })),

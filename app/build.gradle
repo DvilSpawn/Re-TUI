@@ -53,8 +53,8 @@ android {
         applicationId = "com.dvil.tui_renewed"
         minSdk = 23
         targetSdk = 36
-        versionCode = 808
-        versionName = "6"
+        versionCode = 900
+        versionName = "7"
 
         testInstrumentationRunner = providers.gradleProperty('ircReleaseSmokeRunner').map { it.toBoolean() }
                 .getOrElse(false) ? "ohi.andre.consolelauncher.irc.IrcReleaseSmokeInstrumentation"
@@ -321,6 +321,7 @@ def isAllowedAsset = { File assetsDir, File sourceFile ->
     return relativeAssetPath in ["termux-ssh/setup.sh", "termux-ssh/daemon.sh", "termux-ssh/dispatch.sh", "calculator-runtime/index.html", "calculator-runtime/bootstrap.js", "calculator-runtime/worker.js"]
             || relativeAssetPath == "JetBrainsMonoNerdFont-Regular.ttf"
             || relativeAssetPath == "VT323-Regular.ttf"
+            || relativeAssetPath == "night-sky/sky.json"
             || relativeAssetPath in ["reader/Literata-Regular.ttf", "reader/Literata-SemiBold.ttf", "reader/Literata-Italic.ttf"]
             || relativeAssetPath == "terminal-widgets/dashboard.sh"
             || relativeAssetPath in ["figlet/small.flf", "figlet/standard.flf", "figlet/slant.flf", "figlet/mini.flf", "figlet/shadow.flf"]
@@ -328,9 +329,6 @@ def isAllowedAsset = { File assetsDir, File sourceFile ->
             || relativeAssetPath in ["module-library/index.json", "module-library/todo.lua",
                 "module-library/habits.lua", "module-library/focus.lua",
                 "module-library/bookmarks.lua", "module-library/year_progress.lua"]
-            || (relativeAssetPath.startsWith("first_run_terminal_green/")
-            && !relativeAssetPath.substring("first_run_terminal_green/".length()).contains("/")
-            && relativeAssetPath.endsWith(".xml"))
             || (relativeAssetPath.startsWith("frame_packs/sprout_lands/")
             && !relativeAssetPath.substring("frame_packs/sprout_lands/".length()).contains("/")
             && (relativeAssetPath.endsWith(".png") || relativeAssetPath.endsWith(".xml")))

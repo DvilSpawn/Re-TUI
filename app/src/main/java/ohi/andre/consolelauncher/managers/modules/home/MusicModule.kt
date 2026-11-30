@@ -37,7 +37,10 @@ internal class MusicModule(
     private var lastMusicSinger: String? = null
     private var lastMusicPlaying = false
     private var lastMusicAppPackage: String? = null
-    private var activeMusicSource: String? = "internal"
+    /** Which player the music line shows; shared so every play button (Dot, Mono, chips, `music`) drives the same one. */
+    private var activeMusicSource: String?
+        get() = activeSource
+        set(value) { activeSource = value }
     private var lastDuration = 0
     private var lastPosition = 0
     private var lastPositionAt = 0L
@@ -445,5 +448,9 @@ internal class MusicModule(
         if (musicTickerScheduled) return
         musicTickerScheduled = true
         host.handler!!.post(musicTimeRunnable)
+    }
+
+    companion object {
+        @Volatile @JvmStatic var activeSource: String? = MusicService.SOURCE_INTERNAL
     }
 }

@@ -40,7 +40,8 @@ class music : ParamCommand() {
         },
         next {
             override fun exec(pack: ExecutePack): String? {
-                if ((pack as MainPack).player == null) {
+                if (followActive(pack as MainPack, ExternalMusicControl.Action.NEXT)) return null
+                if (pack.player == null) {
                     execute(pack, ExternalMusicControl.Action.NEXT)
                     return null
                 }
@@ -55,7 +56,8 @@ class music : ParamCommand() {
         },
         previous {
             override fun exec(pack: ExecutePack): String? {
-                if ((pack as MainPack).player == null) {
+                if (followActive(pack as MainPack, ExternalMusicControl.Action.PREVIOUS)) return null
+                if (pack.player == null) {
                     execute(pack, ExternalMusicControl.Action.PREVIOUS)
                     return null
                 }
@@ -77,7 +79,8 @@ class music : ParamCommand() {
         },
         play {
             override fun exec(pack: ExecutePack): String? {
-                if ((pack as MainPack).player == null) {
+                if (followActive(pack as MainPack, ExternalMusicControl.Action.PLAY_PAUSE)) return null
+                if (pack.player == null) {
                     execute(pack, ExternalMusicControl.Action.PLAY_PAUSE)
                     return null
                 }
@@ -220,6 +223,23 @@ class music : ParamCommand() {
     }
 
     companion object {
+        /**
+         * The same rule as the music widget's buttons: a podcast or another app that is playing gets the key, not the
+         * built-in library. True when it was handled that way.
+         */
+        private fun followActive(pack: MainPack, action: ExternalMusicControl.Action): Boolean {
+            when (ohi.andre.consolelauncher.managers.modules.home.MusicModule.activeSource) {
+                ohi.andre.consolelauncher.managers.music.MusicService.SOURCE_PODCAST -> when (action) {
+                    ExternalMusicControl.Action.NEXT -> pack.podcastManager.next()
+                    ExternalMusicControl.Action.PREVIOUS -> pack.podcastManager.previous()
+                    else -> pack.podcastManager.toggle()
+                }
+                ohi.andre.consolelauncher.managers.music.MusicService.SOURCE_EXTERNAL -> if (pack.player != null) ExternalMusicControl.send(pack.context, action) else return false
+                else -> return false
+            }
+            return true
+        }
+
         private fun execute(pack: ExecutePack, action: ExternalMusicControl.Action) {
             ExternalMusicControl.send(pack.context, action)
         }

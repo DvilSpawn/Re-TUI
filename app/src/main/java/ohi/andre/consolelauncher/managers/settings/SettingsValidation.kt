@@ -7,6 +7,7 @@ import ohi.andre.consolelauncher.managers.xml.classes.XMLPrefsSave
 import ohi.andre.consolelauncher.managers.xml.options.Theme
 import ohi.andre.consolelauncher.managers.xml.options.Behavior
 import ohi.andre.consolelauncher.managers.xml.options.Ui
+import ohi.andre.consolelauncher.managers.xml.options.Suggestions
 import ohi.andre.consolelauncher.tuils.LauncherFontScale
 
 object SettingsValidation {
@@ -20,6 +21,8 @@ object SettingsValidation {
         val raw = value.orEmpty()
         // A setting's own default is always valid, e.g. song_text_color's "" (follow the theme).
         if (raw == item.defaultValue().orEmpty()) return null
+        // A suggestion type's text colour may be left empty (white), as presets made before Build 900 do.
+        if (raw.isEmpty() && item is Suggestions && item.name.endsWith("_text_color") && item !== Suggestions.default_text_color) return null
         if (item === Behavior.unlock_counter_cycle_start) {
             val time = Regex("^(\\d{1,2})\\.(\\d{1,2})$").matchEntire(raw)
             return if (time == null || time.groupValues[1].toInt() !in 0..23 ||

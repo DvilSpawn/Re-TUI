@@ -66,10 +66,19 @@ object TerminalTrayToggleView {
         LauncherFontScale.setBaseSize(toggle,textSize,appearance?.number(Ui.font_size_offset)?.toInt()?:0)
         toggle.gravity=Gravity.CENTER
         toggle.minWidth=Tuils.dpToPx(context,if(arrows) 48 else 130)
+        toggle.minimumWidth=toggle.minWidth
         val horizontal=Tuils.dpToPx(context,if(arrows) 9 else 12)
         val vertical=Tuils.dpToPx(context,2)
         toggle.setPadding(horizontal,vertical,horizontal,vertical)
-        toggle.background=TerminalBorderRuntime.tabDrawable(context,background,border,target=FrameTarget.OUTPUT,
+        // In the unified pane OUTPUT is a label sitting in the frame's line, not a box of its own.
+        val unified=(appearance?:HomeAppearance.saved()).bool(ohi.andre.consolelauncher.managers.xml.options.SurfaceBorderOption.unified_status_border)
+        if(unified) { toggle.minWidth=0;toggle.minimumWidth=0;toggle.setPadding(Tuils.dpToPx(context,4),vertical,Tuils.dpToPx(context,4),vertical) }
+        // Lined up with the Status label below it in the unified pane; the classic tab keeps its own inset.
+        (toggle.layoutParams as? android.view.ViewGroup.MarginLayoutParams)?.let {
+            val start=Tuils.dpToPx(context,if(unified) 10 else 24)
+            if(it.marginStart!=start) { it.marginStart=start;toggle.layoutParams=it }
+        }
+        toggle.background=if(unified) null else TerminalBorderRuntime.tabDrawable(context,background,border,target=FrameTarget.OUTPUT,
             style=appearance?.borderStyle(),draftDashed=appearance?.bool(Ui.enable_dashed_border)?:false)
     }
 

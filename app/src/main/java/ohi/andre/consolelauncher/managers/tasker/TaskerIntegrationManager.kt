@@ -211,9 +211,12 @@ object TaskerIntegrationManager {
 
     private fun applyPreset(context: Context, preset: String?): Result {
         val name = required(preset, context.getString(R.string.manager_taskerintegrationmanager_preset_name_is_required_4417a))
-        PresetManager.apply(name)
-        runCatching { PresetManager.applyWallpaper(context, name) }
-        return Result(true, context.getString(R.string.manager_taskerintegrationmanager_preset_applied_71a47, name))
+        // No checklist in the background: every part the preset holds, as -apply with all of them ticked.
+        val result = PresetManager.apply(name)
+        val wallpaper = if (PresetManager.Part.WALLPAPER in result.parts)
+            runCatching { PresetManager.applyWallpaper(context, name) }.exceptionOrNull()?.message else null
+        return Result(true, listOfNotNull(context.getString(R.string.manager_taskerintegrationmanager_preset_applied_71a47, name),
+            ohi.andre.consolelauncher.commands.tuixt.PresetPartsSheet.summary(context, result), wallpaper).joinToString("\n"))
     }
 
     private fun setTheme(context: Context, elementName: String?, value: String?): Result {

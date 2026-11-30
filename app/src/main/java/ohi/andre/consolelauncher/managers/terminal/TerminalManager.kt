@@ -424,8 +424,13 @@ class TerminalManager(
         writeToView(text)
     }
 
+    /** Output posted but not yet on screen, so a rebuild taken in between still carries it. */
+    private val unwritten = ArrayList<CharSequence>()
+
     private fun writeToView(text: CharSequence?) {
+        if (text != null) synchronized(unwritten) { unwritten.add(text) }
         mTerminalView!!.post(Runnable {
+            synchronized(unwritten) { unwritten.remove(text) }
             val view = mTerminalView ?: return@Runnable
             view.append(text)
             // Unlimited output (max_lines -1) let notifications pile up spans until drawing caused ANRs.
@@ -591,7 +596,8 @@ class TerminalManager(
 
     fun snapshotState(): State = State(
         input,
-        SpannableString(mTerminalView?.text ?: Tuils.EMPTYSTRING),
+        SpannableString(TextUtils.concat(mTerminalView?.text ?: Tuils.EMPTYSTRING,
+            *synchronized(unwritten) { unwritten.toTypedArray() })),
         cmdList.toList(),
         howBack,
         suMode,

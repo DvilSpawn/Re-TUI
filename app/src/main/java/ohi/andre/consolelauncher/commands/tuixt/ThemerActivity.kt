@@ -142,6 +142,9 @@ class ThemerActivity : ohi.andre.consolelauncher.localization.LocalizedAppCompat
     private var pendingRestoreUri: Uri? = null
     private var pendingShareablePresetName: String? = null
     private var pendingShareableBehaviorLabels: Set<String>? = null
+    private var pendingShareableLayout = true
+    private var pendingShareableAscii = false
+    private var pendingShareableWallpaper = false
     private var pendingFontSizeOffset: Int? = null
     private var pendingUseSystemFont: Boolean? = null
     private var pendingFontFileName: String? = null
@@ -364,8 +367,8 @@ class ThemerActivity : ohi.andre.consolelauncher.localization.LocalizedAppCompat
         freezeWallpaperInteraction()
         applyFullscreen(this)
         screenRoot?.let { stylePaneScreen(this, it) }
-        panelRoot?.let { stylePanel(this, it) }
-        header?.let { TuixtTheme.stylePaneHeader(this, it) }
+        panelRoot?.let { stylePanel(this, it); it.visibility = View.VISIBLE }
+        header?.let { TuixtTheme.stylePaneHeader(this, it); it.visibility = View.VISIBLE }
         sectionsAdapter?.notifyDataSetChanged()
         supportFooter?.let { footer ->
             for (index in 0 until footer.childCount) {
@@ -459,8 +462,12 @@ class ThemerActivity : ohi.andre.consolelauncher.localization.LocalizedAppCompat
     }
 
     private fun savePreset(name: String?) {
+        PresetPartsSheet.askSave(this, name ?: return) { parts -> savePreset(name, parts) }
+    }
+
+    private fun savePreset(name: String, parts: Set<PresetManager.Part>) {
         try {
-            val saved = PresetManager.save(this, name ?: return)
+            val saved = PresetManager.save(this, name, parts)
             Toast.makeText(this@ThemerActivity, getString(R.string.themer_preset_saved_bb391), Toast.LENGTH_SHORT)
                 .show()
             if (saved == ohi.andre.consolelauncher.managers.preset.PresetWallpaper.Saved.UNKNOWN)
@@ -471,15 +478,12 @@ class ThemerActivity : ohi.andre.consolelauncher.localization.LocalizedAppCompat
     }
 
     private fun applyPreset(name: String?) {
-        try {
-            PresetManager.apply(name ?: return)
-            runCatching { PresetManager.applyWallpaper(this@ThemerActivity, name) }
-
-            Toast.makeText(this@ThemerActivity, getString(R.string.themer_preset_applied_reloading_5539d), Toast.LENGTH_SHORT)
-                .show()
-
-        } catch (e: Exception) {
-            Toast.makeText(this@ThemerActivity, e.displayMessage(this@ThemerActivity), Toast.LENGTH_SHORT).show()
+        // The same parts checklist as preset -apply, and the same summary afterwards.
+        PresetPartsSheet.askApply(this, name ?: return) { parts ->
+            val message = ohi.andre.consolelauncher.commands.main.raw.preset.Apply.applyParts(this, name, parts)
+            Toast.makeText(this@ThemerActivity, message, Toast.LENGTH_LONG).show()
+            // Also in the launcher's output, where `preset -apply` puts it, so it is still there after the toast.
+            Tuils.sendOutput(this, message)
         }
     }
 
@@ -507,6 +511,8 @@ class ThemerActivity : ohi.andre.consolelauncher.localization.LocalizedAppCompat
         SAVE_CURRENT_AS_PRESET(R.string.hub_save_current_as_preset),
         APPLY_PRESET(R.string.hub_apply_preset),
         REMOVE_PRESET(R.string.hub_remove_preset),
+        UNDO_PRESET(R.string.hub_undo_preset),
+        RESET_PRESET(R.string.hub_reset_preset),
         IMPORT_FONT(R.string.hub_import_font),
         TOOLBAR_BUTTONS(R.string.hub_toolbar_buttons),
         VIEW_CRASH_LOG(R.string.hub_view_crash_log),
@@ -698,6 +704,16 @@ class ThemerActivity : ohi.andre.consolelauncher.localization.LocalizedAppCompat
             openSection(SECTION_PRESET_APPLY)
         } else if (section == SECTION_PRESETS && fileName == HubAction.REMOVE_PRESET.name) {
             openSection(SECTION_PRESET_REMOVE)
+        } else if (section == SECTION_PRESETS && fileName == HubAction.UNDO_PRESET.name) {
+            val message = try { PresetManager.undo(); getString(R.string.command_preset_undone) }
+                catch (e: Exception) { e.message ?: getString(R.string.output_error) }
+            Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+        } else if (section == SECTION_PRESETS && fileName == HubAction.RESET_PRESET.name) {
+            PresetPartsSheet.askReset(this) { parts ->
+                val message = try { PresetPartsSheet.summary(this, PresetManager.reset(parts)) }
+                    catch (e: Exception) { e.message ?: getString(R.string.output_error) }
+                Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+            }
         } else if (section == SECTION_PRESET_APPLY) {
             applyPreset(fileName)
         } else if (section == SECTION_PRESET_REMOVE) {
@@ -853,7 +869,7 @@ class ThemerActivity : ohi.andre.consolelauncher.localization.LocalizedAppCompat
             ensurePendingFontChanges()
             return mutableListOf(FONT_SCALE_PANEL)
         } else if (SECTION_PRESETS == section) {
-            return mutableListOf(HubAction.SAVE_CURRENT_AS_PRESET.name, HubAction.PRESET_MARKETPLACE.name, HubAction.APPLY_PRESET.name, HubAction.REMOVE_PRESET.name)
+            return mutableListOf(HubAction.SAVE_CURRENT_AS_PRESET.name, HubAction.PRESET_MARKETPLACE.name, HubAction.APPLY_PRESET.name, HubAction.UNDO_PRESET.name, HubAction.RESET_PRESET.name, HubAction.REMOVE_PRESET.name)
         } else if (SECTION_FRAMES == section) {
             return mutableListOf(FRAME_PANEL)
         } else if (SECTION_PRESET_APPLY == section) {
@@ -957,6 +973,11 @@ class ThemerActivity : ohi.andre.consolelauncher.localization.LocalizedAppCompat
 
     private fun openSection(targetSection: String?, addToHistory: Boolean = true) {
         if (targetSection == null) return
+        // Leaving the search box for a section: put the keyboard away so it does not cover the section.
+        currentFocus?.let { focused ->
+            (getSystemService(INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager)?.hideSoftInputFromWindow(focused.windowToken, 0)
+            focused.clearFocus()
+        }
         if (addToHistory && section != null && section != targetSection) {
             sectionBackStack.addLast(section!!)
         }
@@ -1552,15 +1573,16 @@ class ThemerActivity : ohi.andre.consolelauncher.localization.LocalizedAppCompat
         preview(pending)
     }
 
+    // The user's own font settings, not Mono's stand-ins, so saving here in Mono keeps them.
     private fun savedFontSizeOffset(): Int =
-        LauncherSettings.getInt(Ui.font_size_offset).coerceIn(
+        (LauncherSettings.own(Ui.font_size_offset).toIntOrNull() ?: 0).coerceIn(
             LauncherFontScale.MIN_OFFSET,
             LauncherFontScale.MAX_OFFSET
         )
 
-    private fun savedUseSystemFont(): Boolean = LauncherSettings.getBoolean(Ui.system_font)
+    private fun savedUseSystemFont(): Boolean = LauncherSettings.own(Ui.system_font).toBoolean()
 
-    private fun savedFontFileName(): String = get(Ui.font_file)?.trim().orEmpty()
+    private fun savedFontFileName(): String = LauncherSettings.own(Ui.font_file).trim()
 
     private fun ensurePendingFontChanges() {
         if (pendingFontSizeOffset == null) pendingFontSizeOffset = savedFontSizeOffset()
@@ -1902,6 +1924,9 @@ class ThemerActivity : ohi.andre.consolelauncher.localization.LocalizedAppCompat
     }
 
     private fun openSettingsChild(intent: Intent) {
+        // Child pages are see-through windows: hide this panel under them so its titles and rows don't show through.
+        panelRoot?.visibility = View.INVISIBLE
+        header?.visibility = View.INVISIBLE
         startActivityForResult(intent, LauncherActivity.TUIXT_REQUEST)
         overridePendingTransition(0, 0)
     }
@@ -2601,62 +2626,18 @@ class ThemerActivity : ohi.andre.consolelauncher.localization.LocalizedAppCompat
     }
 
     private fun showShareableBehaviorPicker() {
+        // The same parts checklist as the marketplace's Share mine, so both make the same package.
         pendingShareableBehaviorLabels = null
-        val behaviorValues = try {
-            PresetManager.shareableBehaviorValues(pendingShareablePresetName)
-        } catch (error: Exception) {
-            pendingShareablePresetName = null
-            Toast.makeText(this, error.displayMessage(this@ThemerActivity) ?: getString(R.string.themer_unable_to_read_preset_behavior_e8a41), Toast.LENGTH_LONG).show()
-            return
-        }
-        val defaults = PresetManager.defaultShareableBehaviorLabels()
-        val selected = LinkedHashSet<String>()
-        val content = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            addView(TextView(this@ThemerActivity).apply {
-                text = getString(R.string.themer_choose_which_behavior_values_to_include_the_existing_safe_56372)
-                setTextColor(textColor())
-                setTypeface(Tuils.getTypeface(this@ThemerActivity))
-                textSize = 12f
-                setPadding(dp(this@ThemerActivity, 8f), dp(this@ThemerActivity, 4f), dp(this@ThemerActivity, 8f), dp(this@ThemerActivity, 10f))
-            })
-            behaviorValues.forEach { (setting, value) ->
-                val label = setting.label().orEmpty()
-                val checked = label in defaults
-                if (checked) selected.add(label)
-                addView(CheckBox(this@ThemerActivity).apply {
-                    text = buildString {
-                        append(label.replace('_', ' ').uppercase(Locale.getDefault()))
-                        append("\n")
-                        append(getString(R.string.themer_value_a89f9))
-                        append(value)
-                    }
-                    isChecked = checked
-                    setTextColor(textColor())
-                    setTypeface(Tuils.getTypeface(this@ThemerActivity))
-                    textSize = 12f
-                    setPadding(dp(this@ThemerActivity, 10f), dp(this@ThemerActivity, 8f), dp(this@ThemerActivity, 10f), dp(this@ThemerActivity, 8f))
-                    background = rect(this@ThemerActivity, surfaceColor(), borderColor(), 1.25f)
-                    buttonTintList = ColorStateList.valueOf(accentColor())
-                    setOnCheckedChangeListener { _, enabled ->
-                        if (enabled) selected.add(label) else selected.remove(label)
-                    }
-                }, inputParams())
-            }
-        }
-        TuixtDialog.showContent(
-            this,
-            getString(R.string.themer_behavior_sharing_441b1),
-            content,
-            getString(R.string.themer_continue_2e026),
-            getString(R.string.themer_cancel_77dfd),
+        val share = PresetPartsSheet.share(this, pendingShareablePresetName, getString(R.string.command_preset_parts_note), extras = true)
+        TuixtDialog.showContent(this, getString(R.string.share_what), share.sheet.view,
+            getString(R.string.themer_continue_2e026), getString(R.string.themer_cancel_77dfd),
             ConfirmAction {
-                pendingShareableBehaviorLabels = selected.toSet()
+                pendingShareableBehaviorLabels = share.labels ?: emptySet()
+                pendingShareableLayout = share.layout
+                pendingShareableAscii = share.ascii
+                pendingShareableWallpaper = share.wallpaper
                 launchShareableConfigurationPicker()
-            },
-            fillHeight = true,
-            heightFraction = 0.88f
-        )
+            })
     }
 
     private fun launchShareableConfigurationPicker() {
@@ -3340,11 +3321,14 @@ class ThemerActivity : ohi.andre.consolelauncher.localization.LocalizedAppCompat
 
         val uri = data.data ?: return
         val preset = pendingShareablePresetName
-        val labels = pendingShareableBehaviorLabels ?: PresetManager.defaultShareableBehaviorLabels()
+        val labels = pendingShareableBehaviorLabels?.takeIf { it.isNotEmpty() }
+        val layout = pendingShareableLayout
+        val ascii = pendingShareableAscii
+        val wallpaper = pendingShareableWallpaper
         pendingShareablePresetName = null
         pendingShareableBehaviorLabels = null
         runFileOperation({
-            try { BackupManager.exportShareableConfiguration(this, uri, preset, labels) }
+            try { BackupManager.exportShareableConfiguration(this, uri, preset, labels, layout, ascii, wallpaper) }
             catch (error: Exception) { deleteCreatedDocument(uri); throw error }
         }) { result ->
             result.fold(onSuccess = { cachedUri ->
@@ -3362,7 +3346,7 @@ class ThemerActivity : ohi.andre.consolelauncher.localization.LocalizedAppCompat
         val send = Intent(Intent.ACTION_SEND).apply {
             type = BackupManager.PRESET_MIME
             putExtra(Intent.EXTRA_STREAM, uri)
-            clipData = android.content.ClipData.newRawUri("RetUI preset", uri)
+            clipData = android.content.ClipData.newRawUri("Re:TUI preset", uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         try { startActivity(Intent.createChooser(send, getString(R.string.portable_preset_share))) }
@@ -3513,7 +3497,8 @@ class ThemerActivity : ohi.andre.consolelauncher.localization.LocalizedAppCompat
         fun launchIntent(context: Context, section: String?): Intent =
             Intent(context, ThemerActivity::class.java).apply {
                 putExtra(EXTRA_SECTION, if (section.isNullOrEmpty()) SECTION_HOME else section)
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                // Open what was asked for: without CLEAR_TASK, `settings` brought back whatever screen was left open.
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
             }
 
         const val EXTRA_SECTION: String = "section"

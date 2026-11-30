@@ -985,7 +985,7 @@ private class TasksPanel(kit: MonoKit, host: MonoPanelHost) : MonoPanel(kit, hos
                 addView(View(kit.context).apply {
                     background = GradientDrawable().apply { setColor(if (note.done) kit.dim else kit.paper); setStroke(kit.line, color) }
                 }, LinearLayout.LayoutParams(dp(12), dp(12)).apply { marginEnd = dp(8) })
-                addView(kit.text(if (note.hidden) "▓▓▓▓▓▓" else note.text, color = color).apply {
+                addView(kit.text(if (note.hidden) "▓▓▓▓▓▓" else ohi.andre.consolelauncher.notes.RedactionFormat.hide(note.text), color = color).apply {
                     if (note.done) paintFlags = paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
                     maxLines = 1
                     ellipsize = TextUtils.TruncateAt.END

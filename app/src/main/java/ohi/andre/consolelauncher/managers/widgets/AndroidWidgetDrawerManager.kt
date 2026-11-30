@@ -741,12 +741,8 @@ class AndroidWidgetDrawerManager(
     }
 
     private fun appSuggestionTextColor(): Int {
-        val appTextColor = XMLPrefsManager.getColor(Suggestions.apps_text_color)
-        return if (appTextColor == Int.MAX_VALUE) {
-            XMLPrefsManager.getColor(Suggestions.default_text_color)
-        } else {
-            appTextColor
-        }
+        // Empty is white, as on the suggestion chips.
+        return XMLPrefsManager.getColor(Suggestions.apps_text_color)
     }
 
     private fun appSuggestionBackground(): Drawable {

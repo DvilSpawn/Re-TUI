@@ -157,6 +157,7 @@
     <string name="ui_profile_surface_x" formatted="false" translatable="false">"X"</string>
     <!-- layout/terminal_page.xml: android:text -->
     <string name="ui_terminal_page_output" formatted="false">"OUTPUT ^"</string>
+    <string name="unified_status_title">STATUS</string>
     <!-- layout/termux_console.xml: android:text -->
     <string name="ui_termux_console_output" formatted="false">"OUTPUT"</string>
     <!-- layout/termux_console.xml: android:text -->
@@ -304,7 +305,7 @@
     <!-- First launch setup. Keep command examples unchanged. -->
     <string name="startup_tasker" formatted="false">"Tasker"</string>
     <!-- First launch setup. Keep command examples unchanged. -->
-    <string name="startup_tasker_detected_allow_re_t_ui_actions_and_tasks" formatted="false">"Tasker detected; allow Re:T-UI actions and tasks."</string>
+    <string name="startup_tasker_detected_allow_re_t_ui_actions_and_tasks" formatted="false">"Tasker detected; allow Re:TUI actions and tasks."</string>
     <!-- First launch setup. Keep command examples unchanged. -->
     <string name="startup_tasker_not_detected_enable_the_integration_for_later" formatted="false">"Tasker not detected; enable the integration for later."</string>
     <!-- First launch setup. Keep command examples unchanged. -->

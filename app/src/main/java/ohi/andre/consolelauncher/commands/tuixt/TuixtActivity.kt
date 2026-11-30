@@ -544,7 +544,7 @@ class TuixtActivity : ohi.andre.consolelauncher.localization.LocalizedActivity()
             R.string.mono_settings_mode to listOf<XMLPrefsSave>(Behavior.launcher_mode),
             R.string.dot_settings_apps to listOf(Behavior.dot_apps),
             R.string.dot_settings_dot to listOf(Theme.dot_ink_color, Behavior.dot_blink, Behavior.dot_ripples),
-            R.string.dot_settings_rings to listOf(Behavior.dot_rings, Behavior.dot_notifications, Behavior.dot_hint),
+            R.string.dot_settings_rings to listOf(Behavior.dot_dial, Behavior.dot_rings, Behavior.dot_notifications, Behavior.dot_hint),
             R.string.mono_settings_weather to listOf(Ui.show_weather, Behavior.weather_location,
                 Behavior.weather_temperature_measure, Behavior.weather_update_time),
         )) {

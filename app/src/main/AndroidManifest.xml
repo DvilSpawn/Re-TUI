@@ -206,7 +206,7 @@
             android:exported="false"
             android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_TYPE"
-                android:value="Maintains the launcher console state and provides persistent access to Re:T-UI commands via notification."/>
+                android:value="Maintains the launcher console state and provides persistent access to Re:TUI commands via notification."/>
         </service>
         <service
             android:name=".sidebar.EdgeSidebarService"
@@ -277,6 +277,11 @@
             android:windowSoftInputMode="stateHidden|adjustResize" />
         <activity
             android:name=".managers.preset.PresetWallpaperPickerActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <activity
+            android:name=".managers.preset.PresetLiveWallpaperActivity"
             android:exported="false"
             android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />

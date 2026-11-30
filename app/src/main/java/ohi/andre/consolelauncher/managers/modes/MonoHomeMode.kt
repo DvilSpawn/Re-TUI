@@ -76,7 +76,7 @@ internal class MonoHomeMode(private val host: HomeModeHost) : HomeMode {
         val apps = host.pack.appsManager
         val launch = { app: AppsManager.LaunchInfo ->
             MonoHomeView.Action(app.publicLabel.orEmpty()) {
-                apps.launch(host.context, app)
+                apps.open(host.context, app)
             }
         }
         return MonoHomeView.Source(
@@ -94,12 +94,14 @@ internal class MonoHomeMode(private val host: HomeModeHost) : HomeMode {
             music = { host.music?.let { MonoHomeView.Music(it.title, it.artist, it.playing) } },
             notifications = {
                 host.notifications.filter { !it.groupSummary }.sortedByDescending { it.time }.map { n ->
-                    val time = java.text.SimpleDateFormat("HH:mm", java.util.Locale.US).format(java.util.Date(n.time))
+                    // The phone's own 12- or 24-hour clock, as everywhere else.
+                    val time = android.text.format.DateFormat.getTimeFormat(host.context).format(java.util.Date(n.time))
                     val what = listOfNotNull(n.title?.takeIf { it.isNotBlank() }, n.body?.takeIf { it.isNotBlank() } ?: n.text)
                         .joinToString(": ").replace('\n', ' ')
                     MonoHomeView.Action(
                         "$time  ${(n.appName ?: n.pkg).orEmpty().lowercase(java.util.Locale.getDefault())}  $what") {
-                        runCatching { n.pendingIntent?.send() }
+                        // The shared sender sets what Android 14+ needs to open the app from the home screen.
+                        runCatching { ohi.andre.consolelauncher.tuils.Tuils.sendPendingIntent(host.context, n.pendingIntent) }
                     }
                 }
             },
@@ -136,8 +138,8 @@ internal class MonoHomeMode(private val host: HomeModeHost) : HomeMode {
                         .distinctBy { it.write() }.take(TOP_APPS)
                 }.getOrDefault(emptyList())
                 tabs += MonoHomeView.Tab(host.context.getString(R.string.mono_apps_top), top.map(launch))
-                runCatching { apps.groups.toList() }.getOrDefault(emptyList()).filter { it.apps.isNotEmpty() }.forEach { group ->
-                    tabs += MonoHomeView.Tab(group.name, group.apps.map(launch))
+                runCatching { apps.groups.toList() }.getOrDefault(emptyList()).map { it.name to it.shown() }.filter { it.second.isNotEmpty() }.forEach { (name, members) ->
+                    tabs += MonoHomeView.Tab(name, members.map(launch))
                 }
                 tabs
             },

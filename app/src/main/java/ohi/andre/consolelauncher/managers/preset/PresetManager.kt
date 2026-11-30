@@ -84,6 +84,8 @@ object PresetManager {
         Behavior.mono_preset,
         Behavior.mono_ink_color,
         Behavior.mono_paper_color,
+        Behavior.mono_layout,
+        Behavior.mono_layout_style,
         Behavior.search_only_mode,
         Behavior.auto_scroll,
         Behavior.show_alias_content,
@@ -96,6 +98,9 @@ object PresetManager {
         Behavior.ascii_animation,
         Behavior.ascii_animation_frame_delay_ms,
         Behavior.ascii_animation_max_file_kb,
+        Behavior.ascii_effect,
+        Behavior.ascii_effect_speed,
+        Behavior.ascii_effect_loop_seconds,
         Behavior.clear_after_cmds,
         Behavior.clear_input_after_command,
         Behavior.clear_after_seconds,
@@ -154,6 +159,8 @@ object PresetManager {
     private val THREE_NUMBERS = Regex("^-?[0-9]{1,5}(\\.[0-9]{1,3})?(,-?[0-9]{1,5}(\\.[0-9]{1,3})?){2}$")
     private val SUGGESTION_ORDER = Regex("^([0-9]{1,2}\\([0-9]{1,3}\\)){1,16}$")
     private val SAFE_PUNCTUATION = Regex("^[!#$%&()*+,./:;<=>?@\\[\\]^_{|}~-]{0,8}$")
+    private val SAFE_WORD = Regex("^[a-z_]{1,24}$")
+    private val SAFE_MONO_LAYOUT = Regex("^[A-Za-z0-9_,|:x@.\\-]{0,1024}$")
     private val SAFE_PROMPT_PREFIX = Regex("^[A-Za-z0-9 !#$%&()*+,./:;<=>?@\\[\\]^_{|}~-]{0,24}$")
 
     val presetsDir: File
@@ -219,8 +226,14 @@ object PresetManager {
         return containsIgnoreCase(listBuiltInPresets(), name)
     }
 
+    /** Whether the current setup (null) or saved preset [name] has ASCII art a shared copy could carry. */
+    fun shareableAscii(name: kotlin.String?): Boolean {
+        val root = if (name.isNullOrBlank()) Tuils.getFolder() else getSavedPresetFolder(name)
+        return File(root, ASCII_FILE).let { it.isFile && it.length() in 1..MAX_ASCII_BYTES.toLong() }
+    }
+
     fun getSavedPresetFolder(name: kotlin.String): File {
-        return File(presetsDir, cleanName(name))
+        return File(presetsDir, cleanPresetPackageName(name))
     }
 
     fun remove(name: kotlin.String) {
@@ -245,7 +258,7 @@ object PresetManager {
         }
         require(source.isDirectory) { "Saved preset not found" }
 
-        val targetName = cleanName(newName)
+        val targetName = cleanPresetPackageName(newName)
         require(!containsIgnoreCase(listAllPresetNames(), targetName)) { "Preset already exists" }
         val target = File(presetsDir, targetName)
         copyPresetFolder(source, target)
@@ -288,9 +301,13 @@ object PresetManager {
         try {
             copySanitizedXmlFiles(source, presetFolder, behaviorLabels)
             FrameManager.copyPortableState(source, presetFolder)
+            // A shared preset may carry its ASCII art and an image wallpaper; both were checked when it was unpacked.
+            copyAscii(File(source, ASCII_FILE), File(presetFolder, ASCII_FILE))
+            File(source, SHARED_WALLPAPER_ENTRY).takeIf { it.isFile }?.let { saveWallpaper(cleanName, it.readBytes()) }
             return cleanName
         } catch (error: Exception) {
             presetFolder.deleteRecursively()
+            PresetWallpaper.remove(cleanName)
             throw error
         }
     }
@@ -320,19 +337,26 @@ object PresetManager {
     /** Saves the current setup as preset [name], with only the [parts] chosen; the rest is left out of it. */
     @Throws(Exception::class)
     fun save(context: Context, name: kotlin.String, parts: Set<Part> = Part.entries.toSet()): PresetWallpaper.Saved {
-        val cleanName = cleanName(name)
+        val cleanName = cleanPresetPackageName(name)
+        require(!isBuiltInPreset(cleanName)) { "\"$cleanName\" is a built-in preset; pick another name" }
         val presetFolder: File = File(presetsDir, cleanName)
         check(!(!presetFolder.exists() && !presetFolder.mkdirs())) { context.getString(R.string.manager_presetmanager_unable_to_create_preset_folder_4e6c1) }
 
         // Theme and suggestions files are what make a folder a preset, so they stay, empty when colours are left out.
         val colours = Part.COLOURS in parts
-        writeXml(File(presetFolder, XMLPrefsRoot.THEME.path), XMLPrefsRoot.THEME, if (colours) SHAREABLE_THEME else emptyArray())
-        writeXml(File(presetFolder, XMLPrefsRoot.SUGGESTIONS.path), XMLPrefsRoot.SUGGESTIONS, if (colours) SHAREABLE_SUGGESTIONS else emptyArray())
+        // A local preset keeps every value this build accepts, notes headers included; sharing sanitises separately.
+        val local: (XMLPrefsSave, String) -> Boolean = ::validSetting
+        writeXml(File(presetFolder, XMLPrefsRoot.THEME.path), XMLPrefsRoot.THEME, if (colours) SHAREABLE_THEME else emptyArray(), local)
+        writeXml(File(presetFolder, XMLPrefsRoot.SUGGESTIONS.path), XMLPrefsRoot.SUGGESTIONS, if (colours) SHAREABLE_SUGGESTIONS else emptyArray(), local)
         val ui = File(presetFolder, XMLPrefsRoot.UI.path)
-        if (Part.LOOK in parts) writeXml(ui, XMLPrefsRoot.UI, SHAREABLE_UI) else ui.delete()
+        if (Part.LOOK in parts) writeXml(ui, XMLPrefsRoot.UI, SHAREABLE_UI, local) else ui.delete()
         saveBehavior(File(Tuils.getFolder(), XMLPrefsRoot.BEHAVIOR.path), File(presetFolder, XMLPrefsRoot.BEHAVIOR.path), parts)
         val frames = File(presetFolder, "frames")
         if (Part.LOOK in parts) FrameManager.copyCurrentTo(context, presetFolder) else if (frames.exists()) Tuils.delete(frames)
+        writeText(File(presetFolder, PARTS_FILE), parts.joinToString(",") { it.name })
+        // The ASCII art travels with the look.
+        val art = File(presetFolder, ASCII_FILE)
+        if (Part.LOOK in parts) copyAscii(File(Tuils.getFolder(), ASCII_FILE), art) else art.delete()
         if (Part.WALLPAPER !in parts) {
             PresetWallpaper.remove(cleanName)
             return PresetWallpaper.Saved.NONE
@@ -365,16 +389,114 @@ object PresetManager {
         File(File(Tuils.getFolder(), "preset-wallpapers"), cleanPresetPackageName(name))
 
     internal fun saveWallpaper(name: kotlin.String, bytes: ByteArray) {
+        // Same as every other way a preset gets an image: scaled down if huge, and no stale live wallpaper left
+        // beside it to win over the new image.
+        val fitted = PresetWallpaper.fit(bytes) ?: throw IllegalArgumentException("The preset's wallpaper is not an image")
+        PresetWallpaper.remove(name)
         val file = wallpaperFile(name)
         check(file.parentFile!!.isDirectory || file.parentFile!!.mkdirs()) { "Unable to store the preset wallpaper" }
-        file.writeBytes(bytes)
+        file.writeBytes(fitted)
     }
 
     /** Sets the preset's own wallpaper, if it has one. */
     fun applyWallpaper(context: Context, name: kotlin.String) = PresetWallpaper.apply(context, name)
 
+    /** What applying a preset did: the parts it replaced and the settings it had to leave out. */
+    data class ApplyResult(val parts: Set<Part>, val skipped: List<String>)
+
+    /** Parts whose every setting is replaced: what the preset leaves out goes back to its default. */
+    private val REPLACED_PARTS = setOf(Part.COLOURS, Part.LOOK, Part.MODE, Part.MONO)
+    private const val PARTS_FILE = "parts.txt"
+    private val NEVER_SAVED_BEFORE_900: Set<XMLPrefsSave> = setOf(Ui.notes_header, Ui.notes_footer, Ui.notes_divider,
+        Ui.font_file, Ui.username, Ui.deviceName)
+    private const val UNDO_FOLDER = ".preset-undo"
+    internal const val ASCII_FILE = "ascii.txt"
+    /** A shared preset's image wallpaper inside the package. */
+    internal const val SHARED_WALLPAPER_ENTRY = "wallpaper"
+    internal const val MAX_ASCII_BYTES = 256 * 1024
+
+    /** Copies ASCII art [from] to [to], or removes [to] when there is none. */
+    private fun copyAscii(from: File, to: File) {
+        if (!from.isFile || from.length() > MAX_ASCII_BYTES) { to.delete(); return }
+        from.copyTo(to, overwrite = true)
+    }
+
+    /** The settings a part covers. [own] is the user's own snapshot (undo), which also holds the font and names. */
+    private fun settingsOf(part: Part, own: Boolean = false): List<XMLPrefsSave> = when (part) {
+        Part.COLOURS -> Theme.entries + Suggestions.entries
+        Part.LOOK -> (if (own) XMLPrefsRoot.UI.enums.filter { it != Ui.auto_color_pick } else SHAREABLE_UI.toList()) + LOOK_BEHAVIOR
+        Part.MODE -> MODE_SETTINGS.toList()
+        Part.MONO -> MONO_SETTINGS.toList()
+        Part.BEHAVIOUR -> Behavior.entries.filter { it !in MODE_SETTINGS && it !in MONO_SETTINGS && it !in LOOK_BEHAVIOR }
+        Part.WALLPAPER -> emptyList()
+    }
+
+    /**
+     * The parts a saved preset holds: written beside it since Build 900; for older and downloaded presets, worked
+     * out from its files. Explicit parts also clear what the preset left empty (frames); inferred ones do not.
+     */
+    internal fun partsOf(folder: File): Pair<Set<Part>, Boolean> {
+        val listed = File(folder, PARTS_FILE)
+        if (listed.isFile) {
+            val parts = listed.readText().split(',').mapNotNull { name -> Part.entries.firstOrNull { it.name == name.trim() } }.toSet()
+            return parts to true
+        }
+        val parts = LinkedHashSet<Part>()
+        val theme = File(folder, XMLPrefsRoot.THEME.path)
+        if (theme.isFile && runCatching { parseXml(theme).documentElement.getElementsByTagName("*").length > 0 }.getOrDefault(false)) parts += Part.COLOURS
+        if (File(folder, XMLPrefsRoot.UI.path).isFile || File(folder, "frames").isDirectory) parts += Part.LOOK
+        val behavior = File(folder, XMLPrefsRoot.BEHAVIOR.path)
+        if (behavior.isFile) {
+            val labels = runCatching { readAllowed(behavior, XMLPrefsRoot.BEHAVIOR, Behavior.entries.toTypedArray()) { _, _ -> true }.keys }.getOrDefault(emptySet())
+            if (labels.any { it in MODE_SETTINGS }) parts += Part.MODE
+            if (labels.any { it in MONO_SETTINGS }) parts += Part.MONO
+            if (labels.any { it !in MODE_SETTINGS && it !in MONO_SETTINGS && it !in LOOK_BEHAVIOR }) parts += Part.BEHAVIOUR
+        }
+        if (runCatching { PresetWallpaper.has(folder.name) }.getOrDefault(false)) parts += Part.WALLPAPER
+        return parts to false
+    }
+
+    private fun validSetting(setting: XMLPrefsSave, value: String): Boolean =
+        ohi.andre.consolelauncher.managers.settings.SettingsValidation.error(setting, value) == null
+
+    /**
+     * Applies preset [name]. Each part it holds replaces that part of the current setup whole, so nothing from the
+     * last preset is left mixed in; parts it does not hold are left as they are. The setup before is kept for
+     * [undo]. Values this build does not accept are left out and listed in the result, never half-applied.
+     */
+    /** The parts preset [name] can apply: what it holds, or colours alone for a built-in one. */
+    fun partsFor(name: kotlin.String): Set<Part> {
+        val cleanName = cleanPresetPackageName(name)
+        val folder = File(presetsDir, cleanName)
+        if (!folder.isDirectory && packageFile(cleanName).isFile) importPackage(cleanName)
+        if (folder.isDirectory) return partsOf(folder).first
+        if (isBuiltInPreset(cleanName)) return setOf(Part.COLOURS)
+        throw IllegalArgumentException("Preset not found")
+    }
+
+    /** Things to know before applying preset [name]. */
+    fun warningsFor(context: Context, name: kotlin.String): List<kotlin.String> {
+        val warnings = ArrayList<kotlin.String>()
+        if (isBuiltInPreset(cleanPresetPackageName(name))) warnings += context.getString(R.string.preset_warning_colours_only)
+        // Mono draws in its own ink and paper: the colours are saved, but only show outside Mono.
+        if (ohi.andre.consolelauncher.managers.settings.MonoMode.active()) warnings += context.getString(R.string.preset_warning_mono)
+        if (runCatching { PresetWallpaper.isLive(cleanPresetPackageName(name)) }.getOrDefault(false))
+            warnings += context.getString(R.string.preset_warning_live_wallpaper)
+        return warnings
+    }
+
+    /** Behaviour settings a shared preset carries for [parts]: the user's [picked] ones plus whole Mode and Mono. */
+    fun shareLabels(parts: Set<Part>, picked: Set<kotlin.String>?): Set<kotlin.String>? {
+        val labels = LinkedHashSet<kotlin.String>()
+        if (Part.BEHAVIOUR in parts) picked?.let { labels.addAll(it) }
+        if (Part.LOOK in parts) LOOK_BEHAVIOR.mapNotNullTo(labels) { it.label() }
+        if (Part.MODE in parts) MODE_SETTINGS.mapNotNullTo(labels) { it.label() }
+        if (Part.MONO in parts) MONO_SETTINGS.mapNotNullTo(labels) { it.label() }
+        return labels.takeIf { it.isNotEmpty() }
+    }
+
     @Throws(Exception::class)
-    fun apply(name: kotlin.String) = synchronized(ohi.andre.consolelauncher.managers.settings.SettingsFiles.lock) {
+    fun apply(name: kotlin.String, only: Set<Part>? = null): ApplyResult = synchronized(ohi.andre.consolelauncher.managers.settings.SettingsFiles.lock) {
         val cleanName = cleanPresetPackageName(name)
         var presetFolder: File = File(presetsDir, cleanName)
         if (!presetFolder.isDirectory()) {
@@ -386,8 +508,11 @@ object PresetManager {
         }
 
         if (!presetFolder.isDirectory()) {
-            if (applyBuiltIn(cleanName)) {
-                return@synchronized
+            if (isBuiltInPreset(cleanName)) {
+                if (only != null && Part.COLOURS !in only) return@synchronized ApplyResult(emptySet(), emptyList())
+                snapshotForUndo()
+                applyBuiltIn(cleanName)
+                return@synchronized ApplyResult(setOf(Part.COLOURS), emptyList())
             }
             throw IllegalArgumentException("Preset not found")
         }
@@ -395,28 +520,111 @@ object PresetManager {
         val presetTheme = File(presetFolder, XMLPrefsManager.XMLPrefsRoot.THEME.path)
         val presetSuggestions = File(presetFolder, XMLPrefsManager.XMLPrefsRoot.SUGGESTIONS.path)
         require(!(!presetTheme.isFile() || !presetSuggestions.isFile())) { "Preset is incomplete" }
+        val (held, explicit) = partsOf(presetFolder)
+        val parts = if (only == null) held else held intersect only
+        snapshotForUndo()
+        applyFolder(presetFolder, parts, explicit, own = false)
+    }
 
-        // Parse all files before touching active settings: a late conflict must not partially apply a preset.
-        val presetUi = File(presetFolder, XMLPrefsRoot.UI.path)
-        val uiValues = if (presetUi.isFile) readAllowed(presetUi, XMLPrefsRoot.UI, SHAREABLE_UI) else emptyMap()
-        val presetBehavior = File(presetFolder, XMLPrefsRoot.BEHAVIOR.path)
-        val behaviorValues = if (presetBehavior.isFile) readAllowed(presetBehavior, XMLPrefsRoot.BEHAVIOR,
-            Behavior.entries.toTypedArray(), ::isSelectedBehaviorValue) else emptyMap()
+    /** Puts back the setup from before the last preset apply or reset. Running it again swaps back. */
+    @Throws(Exception::class)
+    fun undo(): ApplyResult = synchronized(ohi.andre.consolelauncher.managers.settings.SettingsFiles.lock) {
+        val undo = File(Tuils.getFolder(), UNDO_FOLDER)
+        require(File(undo, PARTS_FILE).isFile) { "Nothing to undo" }
+        val swap = File(Tuils.getFolder(), "$UNDO_FOLDER-next")
+        swap.deleteRecursively()
+        snapshotTo(swap)
+        try {
+            val result = applyFolder(undo, partsOf(undo).first, explicit = true, own = true)
+            undo.deleteRecursively()
+            check(swap.renameTo(undo)) { "Unable to keep the undo copy" }
+            return@synchronized result
+        } finally { swap.deleteRecursively() }
+    }
+
+    /** Sets [parts] back to Re:TUI's defaults. The setup before is kept for [undo]. */
+    @Throws(Exception::class)
+    fun reset(parts: Set<Part>): ApplyResult = synchronized(ohi.andre.consolelauncher.managers.settings.SettingsFiles.lock) {
+        snapshotForUndo()
+        val empty = File.createTempFile(".preset-reset-", ".tmp", Tuils.getFolder())
+        check(empty.delete() && empty.mkdir())
+        try { applyFolder(empty, parts, explicit = true, own = false) } finally { empty.deleteRecursively() }
+    }
+
+    private fun snapshotForUndo() {
+        val undo = File(Tuils.getFolder(), UNDO_FOLDER)
+        undo.deleteRecursively()
+        snapshotTo(undo)
+    }
+
+    /** The current setup, every part but the wallpaper, as a preset folder. */
+    private fun snapshotTo(folder: File) {
+        check(folder.mkdirs()) { "Unable to keep the undo copy" }
+        for (root in arrayOf(XMLPrefsRoot.THEME, XMLPrefsRoot.SUGGESTIONS, XMLPrefsRoot.UI, XMLPrefsRoot.BEHAVIOR)) {
+            val live = File(Tuils.getFolder(), root.path)
+            val target = File(folder, root.path)
+            if (live.isFile) live.copyTo(target, overwrite = true) else writeText(target, "<${root.name}/>")
+        }
+        XMLPrefsManager.settingsContext?.let { runCatching { FrameManager.copyCurrentTo(it, folder) } }
+        copyAscii(File(Tuils.getFolder(), ASCII_FILE), File(folder, ASCII_FILE))
+        writeText(File(folder, PARTS_FILE), listOf(Part.COLOURS, Part.LOOK, Part.MODE, Part.MONO, Part.BEHAVIOUR).joinToString(",") { it.name })
+    }
+
+    /**
+     * Writes the [parts] of the preset in [folder]: every setting of a replaced part takes the preset's value or its
+     * default, behaviour settings are added on top. [own] reads the user's own snapshot, which may hold any setting.
+     */
+    private fun applyFolder(folder: File, parts: Set<Part>, explicit: Boolean, own: Boolean): ApplyResult {
+        val accept: (XMLPrefsSave, String) -> Boolean = { setting, value -> validSetting(setting, value) }
+        fun read(root: XMLPrefsRoot, settings: Array<out XMLPrefsSave>): Map<XMLPrefsSave, String> {
+            val file = File(folder, root.path)
+            return if (file.isFile) readAllowed(file, root, settings) { _, _ -> true } else emptyMap()
+        }
+        val uiSettings = if (own) XMLPrefsRoot.UI.enums.toTypedArray() else SHAREABLE_UI
+        val values = HashMap<XMLPrefsSave, String>()
+        values.putAll(read(XMLPrefsRoot.THEME, Theme.entries.toTypedArray()))
+        values.putAll(read(XMLPrefsRoot.SUGGESTIONS, Suggestions.entries.toTypedArray()))
+        values.putAll(read(XMLPrefsRoot.UI, uiSettings))
+        values.putAll(read(XMLPrefsRoot.BEHAVIOR, Behavior.entries.toTypedArray()))
+
+        val skipped = ArrayList<String>()
         val changes = linkedMapOf<XMLPrefsSave, String?>()
-        changes.putAll(readAllowed(presetTheme, XMLPrefsRoot.THEME, Theme.entries.toTypedArray()))
-        changes.putAll(readAllowed(presetSuggestions, XMLPrefsRoot.SUGGESTIONS, Suggestions.entries.toTypedArray()))
-        changes.putAll(uiValues)
-        changes.putAll(behaviorValues)
-        changes[Ui.auto_color_pick] = "false"
+        for (part in parts) {
+            val replaced = part in REPLACED_PARTS
+            for (setting in settingsOf(part, own)) {
+                val value = values[setting]
+                when {
+                    value != null && accept(setting, value) -> changes[setting] = value
+                    value != null -> { skipped += setting.label().orEmpty(); if (replaced) changes[setting] = setting.defaultValue().orEmpty() }
+                    // A preset saved before Build 900 never held these (they were filtered out), so its silence
+                    // does not mean "default": keep the user's own.
+                    replaced && !explicit && setting in NEVER_SAVED_BEFORE_900 -> Unit
+                    replaced -> changes[setting] = setting.defaultValue().orEmpty()
+                }
+            }
+        }
+        if (Part.COLOURS in parts) changes[Ui.auto_color_pick] = "false"
+        // Defaults are always accepted; anything else that slipped through is dropped rather than failing the lot.
+        changes.entries.removeAll { (setting, value) -> !validSetting(setting, value.orEmpty()) && skipped.add(setting.label().orEmpty()) }
+
         val staging = File.createTempFile(".settings-preset-", ".tmp", Tuils.getFolder())
         check(staging.delete() && staging.mkdir())
         try {
-            val frames = FrameManager.stagePortableState(presetFolder, staging)
+            val frames = if (Part.LOOK !in parts) null
+                else FrameManager.stagePortableState(folder, staging) ?: if (explicit) FrameManager.stageDefaultState(staging) else null
             LauncherSettings.applyChangesWithFiles(null, changes,
                 if (frames == null) emptyMap() else mapOf(File(Tuils.getFolder(), "frames") to frames))
             if (frames != null) FrameManager.settingsCommitted()
         } finally { staging.deleteRecursively() }
-
+        // A look with its own ASCII art brings it; the old art is kept beside it as ascii.txt.bak, as an import does.
+        val art = File(folder, ASCII_FILE)
+        if (Part.LOOK in parts && art.isFile && art.length() <= MAX_ASCII_BYTES) {
+            val live = File(Tuils.getFolder(), ASCII_FILE)
+            if (live.isFile && live.readBytes().contentEquals(art.readBytes()).not()) live.copyTo(File(Tuils.getFolder(), "$ASCII_FILE.bak"), overwrite = true)
+            art.copyTo(live, overwrite = true)
+            ohi.andre.consolelauncher.LauncherActivity.previewIfRunning()
+        }
+        return ApplyResult(parts, skipped.distinct())
     }
 
     @Throws(Exception::class)
@@ -458,50 +666,6 @@ object PresetManager {
     }
 
     @Throws(Exception::class)
-    fun importPackage(context: Context, uri: Uri): kotlin.String {
-        val displayName = displayName(context, uri)
-        val cleanName = cleanPresetPackageName(displayName)
-        val packageFile = packageFile(cleanName)
-        copyUriToFile(context, uri, packageFile)
-        importPackageFile(cleanName, packageFile)
-        return cleanName
-    }
-
-    @Throws(Exception::class)
-    fun importFolder(context: Context, treeUri: Uri): kotlin.String {
-        val cleanName = cleanName(treeName(treeUri))
-        val tempFolder: File = File(presetsDir, "." + cleanName + ".importing")
-        if (tempFolder.exists()) {
-            Tuils.delete(tempFolder)
-        }
-        check(tempFolder.mkdirs()) { context.getString(R.string.manager_presetmanager_unable_to_create_import_folder_c88fe) }
-
-        try {
-            val children = folderChildren(context, treeUri)
-            for (fileName in REQUIRED_PRESET_XML_FILES) {
-                val child = children.get(fileName.lowercase(Locale.getDefault()))
-                requireNotNull(child) { context.getString(R.string.manager_presetmanager_preset_folder_is_incomplete_f679b) }
-                copyUriToFile(context, child, File(tempFolder, fileName))
-            }
-            children[XMLPrefsManager.XMLPrefsRoot.UI.path.lowercase(Locale.getDefault())]?.let {
-                copyUriToFile(context, it, File(tempFolder, XMLPrefsManager.XMLPrefsRoot.UI.path))
-            }
-            children[XMLPrefsManager.XMLPrefsRoot.BEHAVIOR.path.lowercase(Locale.getDefault())]?.let {
-                copyUriToFile(context, it, File(tempFolder, XMLPrefsManager.XMLPrefsRoot.BEHAVIOR.path))
-            }
-            validatePresetFolder(tempFolder)
-
-            val presetFolder: File = File(presetsDir, cleanName)
-            check(!(!presetFolder.exists() && !presetFolder.mkdirs())) { context.getString(R.string.manager_presetmanager_unable_to_create_preset_folder_4e6c1) }
-
-            copySanitizedXmlFiles(tempFolder, presetFolder, null)
-            return cleanName
-        } finally {
-            Tuils.delete(tempFolder)
-        }
-    }
-
-    @Throws(Exception::class)
     fun exportPackage(context: Context, packageFile: File, uri: Uri) {
         require(packageFile.isFile()) { context.getString(R.string.manager_presetmanager_preset_package_not_found_7f90e) }
 
@@ -532,8 +696,10 @@ object PresetManager {
             extractPackage(packageFile, tempFolder)
             validatePresetFolder(tempFolder)
 
+            // A legacy package only fills a preset that does not exist yet; it never merges into a saved one.
             val presetFolder: File = File(presetsDir, cleanName)
-            check(!(!presetFolder.exists() && !presetFolder.mkdirs())) { "Unable to create preset folder" }
+            check(!presetFolder.exists()) { "Preset already exists" }
+            check(presetFolder.mkdirs()) { "Unable to create preset folder" }
 
             copySanitizedXmlFiles(tempFolder, presetFolder, null)
             FrameManager.copyPortableState(tempFolder, presetFolder)
@@ -542,93 +708,6 @@ object PresetManager {
             }
         } finally {
             Tuils.delete(tempFolder)
-        }
-    }
-
-    private fun displayName(context: Context, uri: Uri): kotlin.String {
-        var name: kotlin.String? = null
-        var cursor: Cursor? = null
-        try {
-            cursor = context.getContentResolver().query(uri, null, null, null, null)
-            if (cursor != null && cursor.moveToFirst()) {
-                val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-                if (index >= 0) {
-                    name = cursor.getString(index)
-                }
-            }
-        } catch (ignored: Exception) {
-        } finally {
-            if (cursor != null) cursor.close()
-        }
-
-        if (name == null || name.trim { it <= ' ' }.length == 0) {
-            val path = uri.getLastPathSegment()
-            name = if (path == null) "imported-preset" else File(path).getName()
-        }
-        return name
-    }
-
-    private fun treeName(treeUri: Uri?): kotlin.String {
-        val id: kotlin.String? = DocumentsContract.getTreeDocumentId(treeUri)
-        if (id == null || id.trim { it <= ' ' }.length == 0) {
-            return "imported-preset"
-        }
-        val slash = id.lastIndexOf('/')
-        val colon = id.lastIndexOf(':')
-        val cut = max(slash, colon)
-        return if (cut >= 0 && cut < id.length - 1) id.substring(cut + 1) else id
-    }
-
-    @Throws(Exception::class)
-    private fun folderChildren(context: Context, treeUri: Uri?): MutableMap<kotlin.String?, Uri?> {
-        val children: MutableMap<kotlin.String?, Uri?> = HashMap<kotlin.String?, Uri?>()
-        val childrenUri: Uri = DocumentsContract.buildChildDocumentsUriUsingTree(
-            treeUri,
-            DocumentsContract.getTreeDocumentId(treeUri)
-        )
-        var cursor: Cursor? = null
-        try {
-            cursor = context.getContentResolver().query(
-                childrenUri,
-                arrayOf<kotlin.String>(
-                    DocumentsContract.Document.COLUMN_DOCUMENT_ID,
-                    DocumentsContract.Document.COLUMN_DISPLAY_NAME
-                ),
-                null,
-                null,
-                null
-            )
-            requireNotNull(cursor) { context.getString(R.string.manager_presetmanager_unable_to_read_preset_folder_a015f) }
-            while (cursor.moveToNext()) {
-                val documentId = cursor.getString(0)
-                val name = cursor.getString(1)
-                if (documentId != null && name != null) {
-                    children.put(
-                        name.lowercase(Locale.getDefault()),
-                        DocumentsContract.buildDocumentUriUsingTree(treeUri, documentId)
-                    )
-                }
-            }
-        } finally {
-            if (cursor != null) cursor.close()
-        }
-        return children
-    }
-
-    @Throws(Exception::class)
-    private fun copyUriToFile(context: Context, uri: Uri, file: File) {
-        val parent = file.getParentFile()
-        check(!(parent != null && !parent.exists() && !parent.mkdirs())) { context.getString(R.string.manager_presetmanager_unable_to_create_preset_folder_4e6c1) }
-
-        val `in`: InputStream =
-            BufferedInputStream(context.getContentResolver().openInputStream(uri))
-        requireNotNull(`in`) { context.getString(R.string.manager_presetmanager_unable_to_open_preset_package_e2e64) }
-        val out: OutputStream = BufferedOutputStream(FileOutputStream(file, false))
-        try {
-            copyStream(`in`, out)
-        } finally {
-            `in`.close()
-            out.close()
         }
     }
 
@@ -747,7 +826,7 @@ object PresetManager {
     }
 
     private fun isShareableValue(setting: XMLPrefsSave, value: String): Boolean {
-        if (value.length > 128) return false
+        if (value.length > 128 && setting != Behavior.mono_layout) return false
         return when (setting.type()) {
             XMLPrefsSave.BOOLEAN -> value == "true" || value == "false"
             XMLPrefsSave.INTEGER -> if (StatusRowResolver.isStatusIndex(setting)) {
@@ -780,6 +859,9 @@ object PresetManager {
 
                 Suggestions.hide_suggestions_when_empty -> value in setOf("always", "true", "false")
                 Behavior.launcher_mode -> value in LauncherMode.values
+                Behavior.mono_preset -> value in ohi.andre.consolelauncher.managers.settings.MonoMode.PRESETS
+                Behavior.mono_layout -> SAFE_MONO_LAYOUT.matches(value)
+                Behavior.mono_layout_style, Behavior.ascii_effect, Behavior.ascii_effect_speed -> SAFE_WORD.matches(value)
                 Behavior.output_tray_mode -> value in setOf("native", "auto", "toggled")
                 Behavior.output_header_mode -> value in setOf("normal", "arrows", "none")
                 Behavior.weather_temperature_measure -> value in setOf("metric", "imperial", "standard")
@@ -821,13 +903,25 @@ object PresetManager {
         val colors: MutableMap<Theme, kotlin.String> = HashMap()
         val suggestionColors: MutableMap<Suggestions, kotlin.String> = HashMap()
 
-        val isTransparent: Boolean = LauncherSettings.getBoolean(Ui.system_wallpaper)
+        val isTransparent: Boolean = LauncherSettings.own(Ui.system_wallpaper).toBoolean()
         val backgroundTarget = if (isTransparent) Theme.wallpaper_overlay_color else Theme.background_color
-        val transPrefix = if (isTransparent) "#00" else "#FF"
+        // Over a wallpaper the background is a dark veil, not fully see-through: bright preset text on a bright
+        // wallpaper was hard to read.
+        val transPrefix = if (isTransparent) "#B3" else "#FF"
+        // The settings screens work their colours out from background_color, so it is always set, solid; over a
+        // wallpaper the home also gets the same colour as a veil.
+        fun background(hex: kotlin.String) {
+            colors[Theme.background_color] = "#FF$hex"
+            if (isTransparent) colors[Theme.wallpaper_overlay_color] = "#B3$hex"
+            // Settings panels and dialogs take their background from the terminal header; set the window and
+            // header too, or they are see-through. A preset that sets its own (cyberpunk) overrides these below.
+            colors[Theme.terminal_window_background_color] = "#CC$hex"
+            colors[Theme.terminal_header_background_color] = "#E6$hex"
+        }
 
         when (cleanName) {
             "blue" -> {
-                colors.put(backgroundTarget, transPrefix + "001221")
+                background("001221")
                 colors.put(Theme.input_text_color, "#00BFFF")
                 colors.put(Theme.output_text_color, "#E0FFFF")
                 colors.put(Theme.device_text_color, "#1E90FF")
@@ -843,7 +937,7 @@ object PresetManager {
             }
 
             "red" -> {
-                colors.put(backgroundTarget, transPrefix + "210000")
+                background("210000")
                 colors.put(Theme.input_text_color, "#FF4500")
                 colors.put(Theme.output_text_color, "#FFEBEE")
                 colors.put(Theme.device_text_color, "#B71C1C")
@@ -859,7 +953,7 @@ object PresetManager {
             }
 
             "green" -> {
-                colors.put(backgroundTarget, transPrefix + "001B00")
+                background("001B00")
                 colors.put(Theme.input_text_color, "#00FF41")
                 colors.put(Theme.output_text_color, "#D5F5E3")
                 colors.put(Theme.device_text_color, "#2ECC71")
@@ -875,7 +969,7 @@ object PresetManager {
             }
 
             "pink" -> {
-                colors.put(backgroundTarget, transPrefix + "1A0010")
+                background("1A0010")
                 colors.put(Theme.input_text_color, "#FF69B4")
                 colors.put(Theme.output_text_color, "#FCE4EC")
                 colors.put(Theme.device_text_color, "#AD1457")
@@ -891,7 +985,7 @@ object PresetManager {
             }
 
             "bw" -> {
-                colors.put(backgroundTarget, transPrefix + "000000")
+                background("000000")
                 colors.put(Theme.input_text_color, "#FFFFFF")
                 colors.put(Theme.output_text_color, "#CCCCCC")
                 colors.put(Theme.device_text_color, "#AAAAAA")
@@ -913,7 +1007,7 @@ object PresetManager {
             }
 
             "cyberpunk" -> {
-                colors.put(backgroundTarget, transPrefix + "0D0615")
+                background("0D0615")
                 colors.put(Theme.input_text_color, "#FCEE09")
                 colors.put(Theme.output_text_color, "#00F0FF")
                 colors.put(Theme.device_text_color, "#FF003C")
@@ -940,7 +1034,10 @@ object PresetManager {
         }
 
         colors.put(Theme.toolbar_background_color, "#00000000")
+        // A built-in preset is a whole colour scheme: every colour it does not set goes back to the default, so no
+        // colour from an earlier preset is left behind.
         LauncherSettings.applyChanges(null, buildMap<XMLPrefsSave, String?> {
+            (Theme.entries + Suggestions.entries.filter { it.type() == XMLPrefsSave.COLOR }).forEach { put(it, it.defaultValue().orEmpty()) }
             putAll(colors); putAll(suggestionColors); put(Ui.auto_color_pick, "false")
         })
         return true

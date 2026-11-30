@@ -225,9 +225,9 @@
     <!-- PresetManager.kt: folderChildren -->
     <string name="manager_presetmanager_unable_to_read_preset_folder_a015f" formatted="false">"Unable to read preset folder"</string>
     <!-- RetuiCreditManager.kt: status -->
-    <string name="manager_retuicreditmanager_retui_credits_are_disabled_enable_sign_up_23767" formatted="false">"Retui Credits are disabled. Enable \'Sign up for Retui Credits\' under Personalization."</string>
+    <string name="manager_retuicreditmanager_retui_credits_are_disabled_enable_sign_up_23767" formatted="false">"Re:TUI Credits are disabled. Enable \'Sign up for Re:TUI Credits\' under Personalization."</string>
     <!-- RetuiCreditManager.kt: status -->
-    <string name="manager_retuicreditmanager_retui_credits_breach_keys_de4a8">"Retui Credits: %1$d\nBreach Keys: %2$d"</string>
+    <string name="manager_retuicreditmanager_retui_credits_breach_keys_de4a8">"Re:TUI Credits: %1$d\nBreach Keys: %2$d"</string>
     <!-- RssManager.kt: latestModuleItems -->
     <string name="manager_rssmanager_cached_feed_could_not_be_read_run_rss_frc_74d34">"  cached feed could not be read; run rss -frc %1$d"</string>
     <!-- RssManager.kt: buildModuleText -->
@@ -273,7 +273,7 @@
     <!-- TaskerIntegrationManager.kt: updateModuleText -->
     <string name="manager_taskerintegrationmanager_invalid_module_name_a370a" formatted="false">"Invalid module name."</string>
     <!-- TaskerIntegrationManager.kt: execute -->
-    <string name="manager_taskerintegrationmanager_invalid_retui_action_input_ea9f8" formatted="false">"Invalid RETUI action input."</string>
+    <string name="manager_taskerintegrationmanager_invalid_retui_action_input_ea9f8" formatted="false">"Invalid Re:TUI action input."</string>
     <!-- TaskerIntegrationManager.kt: refreshModule -->
     <string name="manager_taskerintegrationmanager_module_has_no_source_6c6aa">"Module has no source: %1$s"</string>
     <!-- TaskerIntegrationManager.kt: updateModuleText -->
@@ -291,7 +291,7 @@
     <!-- TaskerIntegrationManager.kt: applyPreset -->
     <string name="manager_taskerintegrationmanager_preset_name_is_required_4417a" formatted="false">"Preset name is required."</string>
     <!-- TaskerIntegrationManager.kt: execute -->
-    <string name="manager_taskerintegrationmanager_retui_action_failed_aa579" formatted="false">"RETUI action failed."</string>
+    <string name="manager_taskerintegrationmanager_retui_action_failed_aa579" formatted="false">"Re:TUI action failed."</string>
     <!-- TaskerIntegrationManager.kt: runTaskerTask -->
     <string name="manager_taskerintegrationmanager_security_error_78f9d" formatted="false">"security error"</string>
     <!-- TaskerIntegrationManager.kt: switchSpace -->
@@ -307,7 +307,7 @@
     <!-- TaskerIntegrationManager.kt: runTaskerTask -->
     <string name="manager_taskerintegrationmanager_tasker_blocked_the_request_3121f">"Tasker blocked the request: %1$s"</string>
     <!-- TaskerIntegrationManager.kt: execute -->
-    <string name="manager_taskerintegrationmanager_tasker_integration_is_disabled_in_retui_9165f" formatted="false">"Tasker integration is disabled in RETUI."</string>
+    <string name="manager_taskerintegrationmanager_tasker_integration_is_disabled_in_retui_9165f" formatted="false">"Tasker integration is disabled in Re:TUI."</string>
     <!-- TaskerIntegrationManager.kt: runTaskerTask -->
     <string name="manager_taskerintegrationmanager_tasker_is_disabled_enable_tasker_before_ru_f106b" formatted="false">"Tasker is disabled. Enable Tasker before running a task."</string>
     <!-- TaskerIntegrationManager.kt: runTaskerTask -->
@@ -315,7 +315,7 @@
     <!-- TaskerIntegrationManager.kt: runTaskerTask -->
     <string name="manager_taskerintegrationmanager_tasker_is_not_installed_b71d9" formatted="false">"Tasker is not installed."</string>
     <!-- TaskerIntegrationManager.kt: runTaskerTask -->
-    <string name="manager_taskerintegrationmanager_tasker_run_task_permission_is_not_granted_8de4a" formatted="false">"Tasker run-task permission is not granted. Enable Tasker Integration in RETUI settings."</string>
+    <string name="manager_taskerintegrationmanager_tasker_run_task_permission_is_not_granted_8de4a" formatted="false">"Tasker run-task permission is not granted. Enable Tasker Integration in Re:TUI settings."</string>
     <!-- TaskerIntegrationManager.kt: onReceive -->
     <string name="manager_taskerintegrationmanager_tasker_task_completed_75698">"Tasker task completed: %1$s"</string>
     <!-- TaskerIntegrationManager.kt: onReceive -->
@@ -343,7 +343,7 @@
     <!-- TaskerIntegrationManager.kt: setTheme -->
     <string name="manager_taskerintegrationmanager_unknown_theme_element_cdc2e">"Unknown theme element: %1$s"</string>
     <!-- TaskerIntegrationManager.kt: execute -->
-    <string name="manager_taskerintegrationmanager_unsupported_retui_action_0dc00" formatted="false">"Unsupported RETUI action."</string>
+    <string name="manager_taskerintegrationmanager_unsupported_retui_action_0dc00" formatted="false">"Unsupported Re:TUI action."</string>
     <!-- TimeManager.kt: createList -->
     <string name="manager_timemanager_invalid_time_format_c3076">"Invalid time format: %1$s"</string>
     <!-- UpcomingEventsManager.kt: formatUpcoming -->

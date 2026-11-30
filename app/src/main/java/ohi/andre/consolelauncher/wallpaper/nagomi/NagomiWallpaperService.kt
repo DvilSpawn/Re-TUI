@@ -22,6 +22,29 @@ import ohi.andre.consolelauncher.wallpaper.shouldRenderWallpaper
 class NagomiWallpaperService : WallpaperService() {
     override fun onCreateEngine(): Engine = PondEngine()
 
+    // As in RetuiWallpaperService: some systems go straight home after applying, so the picker never hears the
+    // result. If the pond became the wallpaper while a choice was staged, the user applied it.
+    private val wallpaperChanged = object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: android.content.Context, intent: android.content.Intent?) {
+            val ours = runCatching { android.app.WallpaperManager.getInstance(context).wallpaperInfo?.component?.className }.getOrNull() ==
+                NagomiWallpaperService::class.java.name
+            if (ours && ohi.andre.consolelauncher.wallpaper.RetuiWallpaperSettings.applyInProgress(context))
+                ohi.andre.consolelauncher.wallpaper.RetuiWallpaperService.applyStaged(context)
+        }
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        @Suppress("DEPRECATION")
+        androidx.core.content.ContextCompat.registerReceiver(this, wallpaperChanged,
+            android.content.IntentFilter(android.content.Intent.ACTION_WALLPAPER_CHANGED), androidx.core.content.ContextCompat.RECEIVER_EXPORTED)
+    }
+
+    override fun onDestroy() {
+        runCatching { unregisterReceiver(wallpaperChanged) }
+        super.onDestroy()
+    }
+
     private inner class PondEngine : Engine(), ohi.andre.consolelauncher.wallpaper.WallpaperPreviewSource.Source {
         override fun capturePreview(result: (android.graphics.Bitmap?)->Unit) {
             val rect=surfaceHolder.surfaceFrame

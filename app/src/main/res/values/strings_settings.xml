@@ -17,40 +17,40 @@
     <!-- Apps.kt: app_groups_sorting -->
     <string name="setting_apps_app_groups_sorting_description" formatted="false">"0 = time up-&gt;down; 1 = time down-&gt;up; 2 = alphabetical up-&gt;down; 3 = alphabetical down-&gt;up; 4 = most used up-&gt;down; 5 = most used down-&gt;up"</string>
     <!-- Behavior.kt: double_tap_lock -->
-    <string name="setting_behavior_double_tap_lock_description" formatted="false">"If true, Re:T-UI will lock the screen on double tap"</string>
+    <string name="setting_behavior_double_tap_lock_description" formatted="false">"If true, Re:TUI will lock the screen on double tap"</string>
     <!-- Behavior.kt: double_tap_cmd -->
     <string name="setting_behavior_double_tap_cmd_description" formatted="false">"The command that will run when you touch two times the screen quickly"</string>
     <!-- Behavior.kt: random_play -->
     <string name="setting_behavior_random_play_description" formatted="false">"If true, music player will play your tracks in random order"</string>
     <!-- Behavior.kt: launcher_sounds -->
-    <string name="setting_behavior_launcher_sounds_description" formatted="false">"If true, Re:T-UI will play its bundled launcher sound pack"</string>
+    <string name="setting_behavior_launcher_sounds_description" formatted="false">"If true, Re:TUI will play its bundled launcher sound pack"</string>
     <!-- Behavior.kt: songs_folder -->
     <string name="setting_behavior_songs_folder_description" formatted="false">"The folder that contains your music files"</string>
     <!-- Behavior.kt: songs_from_mediastore -->
-    <string name="setting_behavior_songs_from_mediastore_description" formatted="false">"If true, Re:T-UI will get tracks from the system mediastore"</string>
+    <string name="setting_behavior_songs_from_mediastore_description" formatted="false">"If true, Re:TUI will get tracks from the system mediastore"</string>
     <!-- Behavior.kt: tui_notification -->
-    <string name="setting_behavior_tui_notification_description" formatted="false">"If true, there will always be a notification in your status bar, telling you that Re:T-UI is running"</string>
+    <string name="setting_behavior_tui_notification_description" formatted="false">"If true, there will always be a notification in your status bar, telling you that Re:TUI is running"</string>
     <!-- Behavior.kt: auto_show_keyboard -->
-    <string name="setting_behavior_auto_show_keyboard_description" formatted="false">"If true, your keyboard will be shown everytime you go back to Re:T-UI"</string>
+    <string name="setting_behavior_auto_show_keyboard_description" formatted="false">"If true, your keyboard will be shown everytime you go back to Re:TUI"</string>
     <!-- Behavior.kt: auto_scroll -->
     <string name="setting_behavior_auto_scroll_description" formatted="false">"If true, the terminal will be automatically scrolled down when the keyboard is open"</string>
     <!-- Behavior.kt: show_alias_content -->
     <string name="setting_behavior_show_alias_content_description" formatted="false">"If true, when you use an alias you\'ll also be able to know what command has been executed"</string>
     <!-- Behavior.kt: show_launch_history -->
-    <string name="setting_behavior_show_launch_history_description" formatted="false">"If false, Re:T-UI won\'t show the apps that you launch"</string>
+    <string name="setting_behavior_show_launch_history_description" formatted="false">"If false, Re:TUI won\'t show the apps that you launch"</string>
     <!-- Behavior.kt: show_module_dock -->
     <string name="setting_behavior_home_default_module_description" formatted="false">"A module that opens by itself on the home, such as notifications: when the launcher starts and when you press Home with no module open. Empty opens none"</string>
-    <string name="setting_behavior_show_module_dock_description" formatted="false">"If false, Re:T-UI will hide the module dock row while keeping modules available through commands"</string>
+    <string name="setting_behavior_show_module_dock_description" formatted="false">"If false, Re:TUI will hide the module dock row while keeping modules available through commands"</string>
     <!-- Behavior.kt: show_tmux_workspace_button -->
-    <string name="setting_behavior_show_tmux_workspace_button_description" formatted="false">"If true, Re:T-UI will show the tmux workspace button in the launcher toolbar"</string>
+    <string name="setting_behavior_show_tmux_workspace_button_description" formatted="false">"If true, Re:TUI will show the tmux workspace button in the launcher toolbar"</string>
     <!-- Behavior.kt: show_android_widget_drawer_button -->
-    <string name="setting_behavior_show_android_widget_drawer_button_description" formatted="false">"If true, Re:T-UI will show the Android widgets button in the launcher toolbar"</string>
+    <string name="setting_behavior_show_android_widget_drawer_button_description" formatted="false">"If true, Re:TUI will show the Android widgets button in the launcher toolbar"</string>
     <!-- Behavior.kt: enable_cyberdeck_mode -->
-    <string name="setting_behavior_enable_cyberdeck_mode_description" formatted="false">"If true, Re:T-UI uses angular cyberdeck drawables while keeping the active theme colors"</string>
+    <string name="setting_behavior_enable_cyberdeck_mode_description" formatted="false">"If true, Re:TUI uses angular cyberdeck drawables while keeping the active theme colors"</string>
     <!-- Behavior.kt: enable_crt_filter -->
-    <string name="setting_behavior_enable_crt_filter_description" formatted="false">"If true, Re:T-UI draws a CRT scanline overlay over the launcher"</string>
+    <string name="setting_behavior_enable_crt_filter_description" formatted="false">"If true, Re:TUI draws a CRT scanline overlay over the launcher"</string>
     <!-- Behavior.kt: ascii_animation -->
-    <string name="setting_behavior_ascii_animation_description" formatted="false">"If true, Re:T-UI will animate framed content pasted into ascii.txt"</string>
+    <string name="setting_behavior_ascii_animation_description" formatted="false">"If true, Re:TUI will animate framed content pasted into ascii.txt"</string>
     <!-- Behavior.kt: ascii_animation_frame_delay_ms -->
     <string name="setting_behavior_ascii_animation_frame_delay_ms_description" formatted="false">"Default delay between animated ASCII frames in milliseconds"</string>
     <!-- Behavior.kt: ascii_animation_max_file_kb -->
@@ -106,7 +106,7 @@
     <!-- Behavior.kt: alias_param_separator -->
     <string name="setting_behavior_alias_param_separator_description" formatted="false">"Define the separator between a group of params"</string>
     <!-- Behavior.kt: alias_replace_all_markers -->
-    <string name="setting_behavior_alias_replace_all_markers_description" formatted="false">"If true, if you pass a lower number of parameters to an alias, Re:T-UI will use the first one to replace the others"</string>
+    <string name="setting_behavior_alias_replace_all_markers_description" formatted="false">"If true, if you pass a lower number of parameters to an alias, Re:TUI will use the first one to replace the others"</string>
     <!-- Behavior.kt: multiple_cmd_separator -->
     <string name="setting_behavior_multiple_cmd_separator_description" formatted="false">"The separator between two or more commands in a single input"</string>
     <!-- Behavior.kt: toggle_output_state -->
@@ -130,23 +130,23 @@
     <!-- Behavior.kt: app_uninstalled_format -->
     <string name="setting_behavior_app_uninstalled_format_description" formatted="false">"The format of the \"app uninstalled\" message (%l = label, %p = package)"</string>
     <!-- Behavior.kt: enable_music -->
-    <string name="setting_behavior_enable_music_description" formatted="false">"If true, you will be able to use Re:T-UI as a music player. Otherwise, the music command will try to communicate with the music player that your using"</string>
+    <string name="setting_behavior_enable_music_description" formatted="false">"If true, you will be able to use Re:TUI as a music player. Otherwise, the music command will try to communicate with the music player that your using"</string>
     <!-- Behavior.kt: max_optional_depth -->
-    <string name="setting_behavior_max_optional_depth_description" formatted="false">"A value which is used to tell how deep Re:T-UI can go in a nested optional value"</string>
+    <string name="setting_behavior_max_optional_depth_description" formatted="false">"A value which is used to tell how deep Re:TUI can go in a nested optional value"</string>
     <!-- Behavior.kt: tui_notification_title -->
-    <string name="setting_behavior_tui_notification_title_description" formatted="false">"The title of the Re:T-UI notification"</string>
+    <string name="setting_behavior_tui_notification_title_description" formatted="false">"The title of the Re:TUI notification"</string>
     <!-- Behavior.kt: tui_notification_subtitle -->
-    <string name="setting_behavior_tui_notification_subtitle_description" formatted="false">"The subtitle of the Re:T-UI notification"</string>
+    <string name="setting_behavior_tui_notification_subtitle_description" formatted="false">"The subtitle of the Re:TUI notification"</string>
     <!-- Behavior.kt: tui_notification_click_cmd -->
-    <string name="setting_behavior_tui_notification_click_cmd_description" formatted="false">"The command ran when the Re:T-UI notification is clicked"</string>
+    <string name="setting_behavior_tui_notification_click_cmd_description" formatted="false">"The command ran when the Re:TUI notification is clicked"</string>
     <!-- Behavior.kt: tui_notification_click_showhome -->
-    <string name="setting_behavior_tui_notification_click_showhome_description" formatted="false">"If false, the click on the Re:T-UI notification won\'t bring you to your phone home"</string>
+    <string name="setting_behavior_tui_notification_click_showhome_description" formatted="false">"If false, the click on the Re:TUI notification won\'t bring you to your phone home"</string>
     <!-- Behavior.kt: tui_notification_lastcmds_size -->
-    <string name="setting_behavior_tui_notification_lastcmds_size_description" formatted="false">"The number of used commands that will appear inside the Re:T-UI notification (&lt;0 will disable the feature)"</string>
+    <string name="setting_behavior_tui_notification_lastcmds_size_description" formatted="false">"The number of used commands that will appear inside the Re:TUI notification (&lt;0 will disable the feature)"</string>
     <!-- Behavior.kt: tui_notification_lastcmds_updown -->
     <string name="setting_behavior_tui_notification_lastcmds_updown_description" formatted="false">"If true, the last used command will appear on top"</string>
     <!-- Behavior.kt: tui_notification_priority -->
-    <string name="setting_behavior_tui_notification_priority_description" formatted="false">"The priority of the Re:T-UI notification (min: -2, max: 2)"</string>
+    <string name="setting_behavior_tui_notification_priority_description" formatted="false">"The priority of the Re:TUI notification (min: -2, max: 2)"</string>
     <!-- Behavior.kt: long_click_vibration_duration -->
     <string name="setting_behavior_long_click_vibration_duration_description" formatted="false">"The duration (in milliseconds) of the vibration when you long click a notification or an RSS item (&lt;0 will disable the feature)"</string>
     <!-- Behavior.kt: long_click_duration -->
@@ -156,7 +156,7 @@
     <!-- Behavior.kt: long_click_commands -->
     <string name="setting_behavior_long_click_commands_description" formatted="false">"If true, you will be able to put a used command in the input field long-clicking it"</string>
     <!-- Behavior.kt: append_quote_before_file -->
-    <string name="setting_behavior_append_quote_before_file_description" formatted="false">"If true, Re:T-UI will automatically append a quote before a file inserted clicking on a suggestion"</string>
+    <string name="setting_behavior_append_quote_before_file_description" formatted="false">"If true, Re:TUI will automatically append a quote before a file inserted clicking on a suggestion"</string>
     <!-- Behavior.kt: optional_values_separator -->
     <string name="setting_behavior_optional_values_separator_description" formatted="false">"The separator between two optional values (doesn\'t affect notification optional values)"</string>
     <!-- Behavior.kt: notes_sorting -->
@@ -171,9 +171,9 @@
     <!-- Behavior.kt: htmlextractor_default_format -->
     <string name="setting_behavior_htmlextractor_default_format_description" formatted="false">"The default format used by htmlextract -use"</string>
     <!-- Behavior.kt: tui_notification_time_text_color -->
-    <string name="setting_behavior_tui_notification_time_text_color_description" formatted="false">"The time color inside the Re:T-UI notification"</string>
+    <string name="setting_behavior_tui_notification_time_text_color_description" formatted="false">"The time color inside the Re:TUI notification"</string>
     <!-- Behavior.kt: tui_notification_input_text_color -->
-    <string name="setting_behavior_tui_notification_input_text_color_description" formatted="false">"The input color inside the Re:T-UI notification"</string>
+    <string name="setting_behavior_tui_notification_input_text_color_description" formatted="false">"The input color inside the Re:TUI notification"</string>
     <!-- Behavior.kt: weather_temperature_measure -->
     <string name="setting_behavior_weather_temperature_measure_description" formatted="false">"metric = Celsius; imperial = Fahrenheit; standard = Kelvin"</string>
     <!-- Behavior.kt: weather_location -->
@@ -181,7 +181,7 @@
     <!-- Behavior.kt: weather_format -->
     <string name="setting_behavior_weather_format_description" formatted="false">"The format used to show the weather. Placeholders: %name (place), %main or %description (conditions), %temp, %temp_min and %temp_max (next 24 hours), %rain (next hour), %humidity, %speed (wind), %deg (wind direction), %pressure, %clouds"</string>
     <!-- Behavior.kt: clear_on_lock -->
-    <string name="setting_behavior_clear_on_lock_description" formatted="false">"If true, Re:T-UI will clear the screen when you lock the phone"</string>
+    <string name="setting_behavior_clear_on_lock_description" formatted="false">"If true, Re:TUI will clear the screen when you lock the phone"</string>
     <!-- Behavior.kt: unlock_counter_format -->
     <string name="setting_behavior_unlock_counter_format_description" formatted="false">"The format used to show the unlock counter"</string>
     <!-- Behavior.kt: unlock_time_divider -->
@@ -203,13 +203,13 @@
     <!-- Behavior.kt: location_update_mindistance -->
     <string name="setting_behavior_location_update_mindistance_description" formatted="false">"The minimum distance (in meters) to get a location update"</string>
     <!-- Behavior.kt: show_weather_updates -->
-    <string name="setting_behavior_show_weather_updates_description" formatted="false">"If false, Re:T-UI won\'t show information about the weather in the output field"</string>
+    <string name="setting_behavior_show_weather_updates_description" formatted="false">"If false, Re:TUI won\'t show information about the weather in the output field"</string>
     <!-- Behavior.kt: swipe_up_apps_drawer -->
     <string name="setting_behavior_swipe_up_apps_drawer_description" formatted="false">"Allow swipe-up on non-scrolling launcher surfaces to open the apps drawer. Terminal output remains scrollable"</string>
     <!-- Behavior.kt: show_music_widget -->
     <string name="setting_behavior_show_music_widget_description" formatted="false">"If true, the music module will be shown in the context container"</string>
     <!-- Behavior.kt: auto_show_music_widget -->
-    <string name="setting_behavior_auto_show_music_widget_description" formatted="false">"If true, Re:T-UI will automatically show the music module when music starts playing"</string>
+    <string name="setting_behavior_auto_show_music_widget_description" formatted="false">"If true, Re:TUI will automatically show the music module when music starts playing"</string>
     <!-- Behavior.kt: preferred_music_app -->
     <string name="setting_behavior_preferred_music_app_description" formatted="false">"Package name of the preferred external music app. Leave empty for automatic detection."</string>
     <!-- Behavior.kt: pomodoro_focus_minutes -->
@@ -268,17 +268,17 @@
     <!-- Cmd.kt: default_search -->
     <string name="setting_cmd_default_search_description" formatted="false">"The param that will be used if you type \"search apples\" instead of \"search -param apples\""</string>
     <!-- Notifications.kt: show_notifications -->
-    <string name="setting_notifications_show_notifications_description" formatted="false">"If true, Re:T-UI will show every incoming notification"</string>
+    <string name="setting_notifications_show_notifications_description" formatted="false">"If true, Re:TUI will show every incoming notification"</string>
     <!-- Notifications.kt: terminal_notifications -->
     <string name="setting_notifications_terminal_notifications_description" formatted="false">"If true, notifications will be printed in the terminal"</string>
     <!-- Notifications.kt: app_notification_enabled_default -->
-    <string name="setting_notifications_app_notification_enabled_default_description" formatted="false">"If true, Re:T-UI will show notifications from all apps, unless they are explicitly excluded. If false, Re:T-UI won\'t show a notification from a specific app unless it was \texplicitly included"</string>
+    <string name="setting_notifications_app_notification_enabled_default_description" formatted="false">"If true, Re:TUI will show notifications from all apps, unless they are explicitly excluded. If false, Re:TUI won\'t show a notification from a specific app unless it was \texplicitly included"</string>
     <!-- Notifications.kt: notification_text_color -->
     <string name="setting_notifications_notification_text_color_description" formatted="false">"Notification text color"</string>
     <!-- Notifications.kt: notification_format -->
     <string name="setting_notifications_notification_format_description" formatted="false">"The default format"</string>
     <!-- Notifications.kt: click_notification -->
-    <string name="setting_notifications_click_notification_description" formatted="false">"If true, Re:T-UI will perform the operation associated with the original notification when you click it"</string>
+    <string name="setting_notifications_click_notification_description" formatted="false">"If true, Re:TUI will perform the operation associated with the original notification when you click it"</string>
     <!-- Notifications.kt: long_click_notification -->
     <string name="setting_notifications_long_click_notification_description" formatted="false">"If true, you will be able to perform some quick operations long-clicking a notification"</string>
     <!-- Notifications.kt: notification_popup_exclude_app -->
@@ -300,7 +300,7 @@
     <!-- Rss.kt: rss_time_format -->
     <string name="setting_rss_rss_time_format_description" formatted="false">"The time format used by RSS items"</string>
     <!-- Rss.kt: show_rss_download -->
-    <string name="setting_rss_show_rss_download_description" formatted="false">"If true, you will see a message when Re:T-UI downloads a feed"</string>
+    <string name="setting_rss_show_rss_download_description" formatted="false">"If true, you will see a message when Re:TUI downloads a feed"</string>
     <!-- Rss.kt: rss_download_format -->
     <string name="setting_rss_rss_download_format_description" formatted="false">"The message shown when an RSS feed is downloaded"</string>
     <!-- Rss.kt: rss_download_message_text_color -->
@@ -316,27 +316,27 @@
     <!-- Suggestions.kt: default_background_color -->
     <string name="setting_suggestions_default_background_color_description" formatted="false">"The default background color"</string>
     <!-- Suggestions.kt: apps_text_color -->
-    <string name="setting_suggestions_apps_text_color_description" formatted="false">"Apps suggestions text color"</string>
+    <string name="setting_suggestions_apps_text_color_description" formatted="false">"Apps suggestions text color. Empty: white."</string>
     <!-- Suggestions.kt: apps_background_color -->
     <string name="setting_suggestions_apps_background_color_description" formatted="false">"Apps suggestions background color"</string>
     <!-- Suggestions.kt: alias_text_color -->
-    <string name="setting_suggestions_alias_text_color_description" formatted="false">"Aliases suggestions text color"</string>
+    <string name="setting_suggestions_alias_text_color_description" formatted="false">"Aliases suggestions text color. Empty: white."</string>
     <!-- Suggestions.kt: alias_background_color -->
     <string name="setting_suggestions_alias_background_color_description" formatted="false">"Aliases suggestions background color"</string>
     <!-- Suggestions.kt: cmd_text_color -->
-    <string name="setting_suggestions_cmd_text_color_description" formatted="false">"Commands suggestions text color"</string>
+    <string name="setting_suggestions_cmd_text_color_description" formatted="false">"Commands suggestions text color. Empty: white."</string>
     <!-- Suggestions.kt: cmd_background_color -->
     <string name="setting_suggestions_cmd_background_color_description" formatted="false">"Commands suggestions background color"</string>
     <!-- Suggestions.kt: song_text_color -->
-    <string name="setting_suggestions_song_text_color_description" formatted="false">"Songs suggestions text color"</string>
+    <string name="setting_suggestions_song_text_color_description" formatted="false">"Songs suggestions text color. Empty: white."</string>
     <!-- Suggestions.kt: song_background_color -->
     <string name="setting_suggestions_song_background_color_description" formatted="false">"Songs suggestions background color"</string>
     <!-- Suggestions.kt: contact_text_color -->
-    <string name="setting_suggestions_contact_text_color_description" formatted="false">"Contacts suggestions text color"</string>
+    <string name="setting_suggestions_contact_text_color_description" formatted="false">"Contacts suggestions text color. Empty: white."</string>
     <!-- Suggestions.kt: contact_background_color -->
     <string name="setting_suggestions_contact_background_color_description" formatted="false">"Contacts suggestions background color"</string>
     <!-- Suggestions.kt: file_text_color -->
-    <string name="setting_suggestions_file_text_color_description" formatted="false">"Files suggestions text color"</string>
+    <string name="setting_suggestions_file_text_color_description" formatted="false">"Files suggestions text color. Empty: white."</string>
     <!-- Suggestions.kt: file_background_color -->
     <string name="setting_suggestions_file_background_color_description" formatted="false">"Files suggestions background color"</string>
     <!-- Suggestions.kt: suggest_alias_default -->
@@ -348,7 +348,7 @@
     <!-- Suggestions.kt: suggestions_size -->
     <string name="setting_suggestions_suggestions_size_description" formatted="false">"The text size of the suggestions"</string>
     <!-- Suggestions.kt: double_space_click_first_suggestion -->
-    <string name="setting_suggestions_double_space_click_first_suggestion_description" formatted="false">"If true, Re:T-UI will simulate a click on the current first suggestion if you double-click the space bar"</string>
+    <string name="setting_suggestions_double_space_click_first_suggestion_description" formatted="false">"If true, Re:TUI will simulate a click on the current first suggestion if you double-click the space bar"</string>
     <!-- Suggestions.kt: noinput_suggestions_order -->
     <string name="setting_suggestions_noinput_suggestions_order_description" formatted="false">"The order and the number of suggestions that appears on-screen when the input field is empty. 0=apps, 1=alias, 2=cmds, 3=app groups. Put between round brackets the maximum number of suggestions of the leading type"</string>
     <!-- Suggestions.kt: suggestions_order -->
@@ -362,7 +362,7 @@
     <!-- Suggestions.kt: suggestions_algorithm -->
     <string name="setting_suggestions_suggestions_algorithm_description" formatted="false">"The algorithm used to compare strings"</string>
     <!-- Suggestions.kt: suggestions_quickcompare_n -->
-    <string name="setting_suggestions_suggestions_quickcompare_n_description" formatted="false">"If the input is shorter than n characters, Re:T-UI will try to show you the entries which start with those characters"</string>
+    <string name="setting_suggestions_suggestions_quickcompare_n_description" formatted="false">"If the input is shorter than n characters, Re:TUI will try to show you the entries which start with those characters"</string>
     <!-- Suggestions.kt: hide_suggestions_when_empty -->
     <string name="setting_suggestions_hide_suggestions_when_empty_description" formatted="false">"If \"always\" the suggestion area will be hidden when there are no suggestions. If \"true\" it will be hidden only if also the input area is empty. \"false\" disables the feature"</string>
     <!-- Suggestions.kt: suggestions_spaces -->
@@ -436,6 +436,7 @@
     <string name="setting_theme_dot_ink_color_description" formatted="false">"Dot mode: the color the dot, its rings and its words are drawn in. auto uses accent_color, or output_text_color when the accent is too dark."</string>
     <string name="setting_behavior_dot_blink_description" formatted="false">"Dot mode: how the dot sits at rest. blink, steady or breathe."</string>
     <string name="setting_behavior_dot_ripples_description" formatted="false">"Dot mode: while music plays, ripples pulse out from the dot."</string>
+    <string name="setting_behavior_dot_dial_description" formatted="false">"Dot mode: a tap shows a clock face, with red hands for the time and rings for the day gone and the battery. Off shows the dotted rings instead."</string>
     <string name="setting_behavior_dot_rings_description" formatted="false">"Dot mode: what a tap on the dot shows, comma separated: clock, battery, temperature, date, alarm."</string>
     <string name="setting_behavior_dot_notifications_description" formatted="false">"Dot mode: a pip orbits the dot for each app with notifications."</string>
     <string name="setting_behavior_dot_hint_description" formatted="false">"Dot mode: the hint under the dot. auto hides it after a few searches; on or off."</string>
@@ -788,7 +789,7 @@
     <!-- Ui.kt: font_size_offset -->
     <string name="setting_ui_font_size_offset_description" formatted="false">"Adds this many points to Launcher text sizes without changing their individual size settings"</string>
     <!-- Ui.kt: fullscreen -->
-    <string name="setting_ui_fullscreen_description" formatted="false">"If true, Re:T-UI will run in fullscreen mode"</string>
+    <string name="setting_ui_fullscreen_description" formatted="false">"If true, Re:TUI will run in fullscreen mode"</string>
     <!-- Ui.kt: device_index -->
     <string name="setting_ui_device_index_description" formatted="false">"Changing to a whole-number position inserts a row and shifts that row and later rows down when saved. Decimal positions join a row in left-to-right order: 4.1 and 4.2 share row 4. Existing decimal groups stay together when shifted. ASCII always uses its own row."</string>
     <!-- Ui.kt: ram_index -->

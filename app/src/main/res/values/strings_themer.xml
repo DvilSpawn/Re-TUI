@@ -157,7 +157,7 @@
     <!-- showToolbarButtonSlotDialog -->
     <string name="themer_enable_slot_0673c" formatted="false">"Enable slot"</string>
     <!-- showDystopiaConsentDialog -->
-    <string name="themer_enables_local_retui_credits_breach_keys_breach_puzzles_pai_408b6" formatted="false">"Enables local Retui Credits, breach keys, breach puzzles, paid Pomodoro exits, and Lockdown. Retui Credits are fictional app points only: no cash value, no purchase value, and nothing leaves this device."</string>
+    <string name="themer_enables_local_retui_credits_breach_keys_breach_puzzles_pai_408b6" formatted="false">"Enables local Re:TUI Credits, breach keys, breach puzzles, paid Pomodoro exits, and Lockdown. Re:TUI Credits are fictional app points only: no cash value, no purchase value, and nothing leaves this device."</string>
     <!-- showBackupProtectionDialog -->
     <string name="themer_encrypt_with_password_1b2c0" formatted="false">"Encrypt with Password"</string>
     <!-- showToolbarButtonCommandDialog -->
@@ -213,7 +213,7 @@
     <!-- bindKeyboardShortcutPanel -->
     <string name="themer_hold_to_configure_289b4" formatted="false">"HOLD TO CONFIGURE"</string>
     <!-- showDystopiaConsentDialog -->
-    <string name="themer_hold_to_sign_up_for_retui_credits_cc650" formatted="false">"Hold to sign up for Retui Credits"</string>
+    <string name="themer_hold_to_sign_up_for_retui_credits_cc650" formatted="false">"Hold to sign up for Re:TUI Credits"</string>
     <!-- showFrameEditor -->
     <string name="themer_image_slices_px_ff2d9" formatted="false">"IMAGE SLICES (PX)"</string>
     <!-- bindFramePanel -->
@@ -283,7 +283,7 @@
     <!-- buildSupportFooter -->
     <string name="themer_open_github_0b4cb" formatted="false">"Open GitHub"</string>
     <!-- buildSupportFooter -->
-    <string name="themer_open_re_t_ui_website_3a242" formatted="false">"Open Re:T-UI website"</string>
+    <string name="themer_open_re_t_ui_website_3a242" formatted="false">"Open Re:TUI website"</string>
     <!-- buildSupportFooter -->
     <string name="themer_open_reddit_f3fd5" formatted="false">"Open Reddit"</string>
     <!-- frameAssignmentRow -->
@@ -325,25 +325,25 @@
     <!-- getHeaderText -->
     <string name="themer_re_keyboard_shortcuts_310c5" formatted="false">RE:TUI Keys Shortcuts</string>
     <!-- getHeaderText -->
-    <string name="themer_re_t_ui_appearance_settings_f0df9" formatted="false">"Re:T-UI Appearance Settings"</string>
+    <string name="themer_re_t_ui_appearance_settings_f0df9" formatted="false">"Re:TUI Appearance Settings"</string>
     <!-- getHeaderText -->
-    <string name="themer_re_t_ui_behavior_settings_01843" formatted="false">"Re:T-UI Behavior Settings"</string>
+    <string name="themer_re_t_ui_behavior_settings_01843" formatted="false">"Re:TUI Behavior Settings"</string>
     <!-- getHeaderText -->
-    <string name="themer_re_t_ui_fonts_45a98" formatted="false">"Re:T-UI Fonts"</string>
+    <string name="themer_re_t_ui_fonts_45a98" formatted="false">"Re:TUI Fonts"</string>
     <!-- getHeaderText -->
-    <string name="themer_re_t_ui_frames_b462d" formatted="false">"Re:T-UI Frames"</string>
+    <string name="themer_re_t_ui_frames_b462d" formatted="false">"Re:TUI Frames"</string>
     <!-- getHeaderText -->
-    <string name="themer_re_t_ui_integrations_5c80d" formatted="false">"Re:T-UI Integrations"</string>
+    <string name="themer_re_t_ui_integrations_5c80d" formatted="false">"Re:TUI Integrations"</string>
     <!-- getHeaderText -->
-    <string name="themer_re_t_ui_personalization_settings_5032f" formatted="false">"Re:T-UI Personalization Settings"</string>
+    <string name="themer_re_t_ui_personalization_settings_5032f" formatted="false">"Re:TUI Personalization Settings"</string>
     <!-- getHeaderText -->
-    <string name="themer_re_t_ui_presets_b7e7f" formatted="false">"Re:T-UI Presets"</string>
+    <string name="themer_re_t_ui_presets_b7e7f" formatted="false">"Re:TUI Presets"</string>
     <!-- getHeaderText -->
-    <string name="themer_re_t_ui_settings_hub_ed322" formatted="false">"Re:T-UI Settings Hub"</string>
+    <string name="themer_re_t_ui_settings_hub_ed322" formatted="false">"Re:TUI Settings Hub"</string>
     <!-- getHeaderText -->
-    <string name="themer_re_t_ui_system_support_84def" formatted="false">"Re:T-UI System &amp; Support"</string>
+    <string name="themer_re_t_ui_system_support_84def" formatted="false">"Re:TUI System &amp; Support"</string>
     <!-- getHeaderText -->
-    <string name="themer_re_t_ui_typography_3e40f" formatted="false">"Re:T-UI Typography"</string>
+    <string name="themer_re_t_ui_typography_3e40f" formatted="false">"Re:TUI Typography"</string>
     <!-- confirmRemovePreset -->
     <string name="themer_remove_436e1">"Remove %1$s?"</string>
     <!-- confirmRemovePreset -->
@@ -381,9 +381,9 @@
     <!-- launchRestorePicker -->
     <string name="themer_restore_picker_is_unavailable_on_this_device_95294" formatted="false">"Restore picker is unavailable on this device."</string>
     <!-- handleDystopiaOptIn -->
-    <string name="themer_retui_credits_disabled_e91ca" formatted="false">"Retui Credits disabled."</string>
+    <string name="themer_retui_credits_disabled_e91ca" formatted="false">"Re:TUI Credits disabled."</string>
     <!-- showDystopiaConsentDialog -->
-    <string name="themer_retui_credits_enabled_1000_fake_credits_granted_51fe4" formatted="false">"Retui Credits enabled. 1000 fake credits granted."</string>
+    <string name="themer_retui_credits_enabled_1000_fake_credits_granted_51fe4" formatted="false">"Re:TUI Credits enabled. 1000 fake credits granted."</string>
     <!-- saveFrameChanges -->
     <string name="themer_save_current_pack_72386" formatted="false">"Save current pack"</string>
     <!-- showToolbarButtonCommandDialog -->
@@ -409,7 +409,7 @@
     <!-- showToolbarButtonSlotDialog -->
     <string name="themer_set_icon_96d11">"Set icon: %1$s"</string>
     <!-- showTaskerSetupDialog -->
-    <string name="themer_setup_1_enable_tasker_integration_in_retui_2_grant_the_tas_0fc35" formatted="false">"SETUP\n1. Enable Tasker integration in RETUI.\n2. Grant the Tasker run-task permission.\n3. In Tasker, enable Allow External Access.\n4. Add an action: Plugin → RETUI Action.\n\nTASKER → RETUI\n• Apply a night preset at sunset\n• Change a theme color from a profile\n• Show or refresh a module\n• Switch Spaces; RETUI saves the current Space automatically\n• Send text to the RETUI terminal\n\nRETUI → TASKER\ntasker Work\ntasker -run \"Evening Setup\""</string>
+    <string name="themer_setup_1_enable_tasker_integration_in_retui_2_grant_the_tas_0fc35" formatted="false">"SETUP\n1. Enable Tasker integration in Re:TUI.\n2. Grant the Tasker run-task permission.\n3. In Tasker, enable Allow External Access.\n4. Add an action: Plugin → Re:TUI Action.\n\nTASKER → Re:TUI\n• Apply a night preset at sunset\n• Change a theme color from a profile\n• Show or refresh a module\n• Switch Spaces; Re:TUI saves the current Space automatically\n• Send text to the Re:TUI terminal\n\nRETUI → TASKER\ntasker Work\ntasker -run \"Evening Setup\""</string>
     <!-- showTaskerIntegrationDialog -->
     <string name="themer_setup_examples_7ef67" formatted="false">"SETUP &amp; EXAMPLES"</string>
     <!-- handleShareableConfigurationResult -->
@@ -421,9 +421,9 @@
     <!-- updateStatus -->
     <string name="themer_shown_830ab" formatted="false">"SHOWN"</string>
     <!-- dystopiaRowLabel -->
-    <string name="themer_sign_up_for_retui_credits_852b5">"Sign up for Retui Credits: %1$s"</string>
+    <string name="themer_sign_up_for_retui_credits_852b5">"Sign up for Re:TUI Credits: %1$s"</string>
     <!-- showDystopiaConsentDialog -->
-    <string name="themer_sign_up_for_retui_credits_99c9d" formatted="false">"Sign up for Retui Credits"</string>
+    <string name="themer_sign_up_for_retui_credits_99c9d" formatted="false">"Sign up for Re:TUI Credits"</string>
     <!-- intValue -->
     <string name="themer_slice_values_must_be_positive_whole_pixels_bcdc1" formatted="false">"Slice values must be positive whole pixels."</string>
     <!-- bindKeyboardShortcutPanel -->
@@ -520,7 +520,7 @@
     <string name="hub_system_support">System &amp; Support</string>
     <string name="hub_open_wallpaper_picker">Open Wallpaper Picker</string>
     <string name="hub_open_live_wallpaper_picker">Open Live Wallpaper Picker</string>
-    <string name="hub_retui_wallpaper">RETUI WALLPAPER</string>
+    <string name="hub_retui_wallpaper">Re:TUI Wallpaper</string>
     <string name="hub_preferred_music_app">Preferred Music App</string>
     <string name="hub_tasker_integration">Tasker Integration</string>
     <string name="hub_re_keyboard_shortcuts">RE:TUI Keys Shortcuts</string>
@@ -532,6 +532,8 @@
     <string name="hub_save_current_as_preset">Save Current as Preset</string>
     <string name="hub_apply_preset">Apply Preset</string>
     <string name="hub_remove_preset">Remove Preset</string>
+    <string name="hub_undo_preset">Undo Last Preset</string>
+    <string name="hub_reset_preset">Reset to Defaults</string>
     <string name="hub_import_font">Import Font...</string>
     <string name="hub_toolbar_buttons">Toolbar Buttons</string>
     <string name="hub_view_crash_log">View Crash Log</string>
@@ -544,10 +546,10 @@
     <string name="hub_reddit">Reddit</string>
     <string name="hub_send_feedback">Send Feedback</string>
     <string name="hub_learn_more">Learn More</string>
-    <string name="hub_sign_up_for_retui_credits">Sign up for Retui Credits</string>
+    <string name="hub_sign_up_for_retui_credits">Sign up for Re:TUI Credits</string>
     <string name="hub_music_summary">Preferred Music App: %1$s</string>
     <string name="hub_tasker_summary">Tasker Integration: %1$s</string>
-    <string name="hub_credits_summary">Sign up for Retui Credits: %1$s</string>
+    <string name="hub_credits_summary">Sign up for Re:TUI Credits: %1$s</string>
     <string name="typography_4e59487d0e" formatted="false">"┌─ RE:TUI ─┐"</string>
     <string name="typography_1e7f242177" formatted="false">"ASCII legacy size"</string>
     <string name="typography_8cff46ef5b" formatted="false">"UNLOCKS 4"</string>

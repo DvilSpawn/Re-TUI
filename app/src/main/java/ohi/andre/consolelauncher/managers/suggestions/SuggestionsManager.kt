@@ -780,7 +780,7 @@ class SuggestionsManager(
                 results.add(
                     SearchResult(
                         group.name(),
-                        pack.context.resources.getQuantityString(R.plurals.search_group_apps, group.apps.size, group.apps.size),
+                        pack.context.resources.getQuantityString(R.plurals.search_group_apps, group.shown().size, group.shown().size),
                         SearchResult.TYPE_GROUP,
                         group,
                         group.name() + " " + group.apps.joinToString(" ") { it.publicLabel.orEmpty() }
@@ -890,7 +890,7 @@ class SuggestionsManager(
             candidates.add(
                 SearchResult(
                     group.name(),
-                    pack.context.resources.getQuantityString(R.plurals.search_group_apps, group.apps.size, group.apps.size),
+                    pack.context.resources.getQuantityString(R.plurals.search_group_apps, group.shown().size, group.shown().size),
                     SearchResult.TYPE_GROUP,
                     group,
                     group.name() + " " + group.apps.joinToString(" ") { it.publicLabel.orEmpty() }
@@ -967,7 +967,7 @@ class SuggestionsManager(
     private fun openSearchResult(result: SearchResult) {
         when (result.type) {
             SearchResult.TYPE_APP -> {
-                pack.appsManager.launch(pack.context, result.payload as? LaunchInfo)
+                pack.appsManager.open(pack.context, result.payload as? LaunchInfo)
                 mTerminalAdapter.input = Tuils.EMPTYSTRING
             }
             SearchResult.TYPE_CONTACT -> renderContactActions(result.payload as? Contact)
@@ -1011,7 +1011,7 @@ class SuggestionsManager(
 
     private fun renderGroup(group: AppsManager.Group?) {
         if (group == null) return
-        searchRenderer?.render(group.apps.map { app ->
+        searchRenderer?.render(group.shown().map { app ->
             SearchResult(
                 app.publicLabel.orEmpty(),
                 pack.context.getString(R.string.search_app , app.componentName?.packageName.orEmpty()),

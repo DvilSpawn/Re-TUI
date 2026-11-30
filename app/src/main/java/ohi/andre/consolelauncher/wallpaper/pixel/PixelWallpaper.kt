@@ -129,11 +129,40 @@ abstract class PixelWallpaperView(context: Context, private val gridShortSide: F
     protected fun screenX(x: Float) = (width - gw * cell) / 2f + x * cell
     protected fun screenY(y: Float) = (height - gh * cell) / 2f + y * cell
 
+    /**
+     * The paper colour to draw the grid as round LED dots on, one dot per lit cell; null (the default) draws square
+     * pixels. Cells left at the paper colour stay unlit.
+     */
+    protected open fun dotPaper(): Int? = null
+    private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    /** Draws the next frame now rather than after a long idle wait, as after a touch on a still scene. */
+    protected fun wake() {
+        if (!running) return
+        removeCallbacks(frameLoop)
+        post(frameLoop)
+    }
+
     override fun onDraw(canvas: Canvas) {
         canvas.drawColor(Color.BLACK)
         if (!ensureGrid()) return
         val b = bitmap ?: return
         render()
+        val paper = dotPaper()
+        if (paper != null) {
+            canvas.drawColor(paper)
+            val left = (width - gw * cell) / 2f; val top = (height - gh * cell) / 2f
+            val r = max(0.8f, cell * 0.42f)
+            var i = 0
+            for (y in 0 until gh) for (x in 0 until gw) {
+                val c = px[i++]
+                if (c == paper) continue
+                dotPaint.color = c
+                canvas.drawCircle(left + (x + 0.5f) * cell, top + (y + 0.5f) * cell, r, dotPaint)
+            }
+            drawOverlay(canvas)
+            return
+        }
         b.setPixels(px, 0, gw, 0, 0, gw, gh)
         val w = gw * cell; val h = gh * cell
         val left = (width - w) / 2; val top = (height - h) / 2

@@ -302,7 +302,7 @@ object SearchProviderManager {
         try {
             val file = file()
             val writer = BufferedWriter(FileWriter(file, false))
-            writer.write("# Re:T-UI search providers")
+            writer.write("# Re:TUI search providers")
             writer.newLine()
             writer.write("# Format: name=url_template")
             writer.newLine()

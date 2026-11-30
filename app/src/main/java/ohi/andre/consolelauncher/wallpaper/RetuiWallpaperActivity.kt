@@ -49,6 +49,15 @@ import ohi.andre.consolelauncher.wallpaper.pixel.PhotoDitherView
 import ohi.andre.consolelauncher.wallpaper.pixel.PixelLook
 import ohi.andre.consolelauncher.wallpaper.pixel.RipplesView
 import ohi.andre.consolelauncher.wallpaper.pixel.TouchGrassView
+import ohi.andre.consolelauncher.wallpaper.pixel.NumeralView
+import ohi.andre.consolelauncher.wallpaper.pixel.NightSkyView
+import ohi.andre.consolelauncher.wallpaper.pixel.BlossomsView
+import ohi.andre.consolelauncher.wallpaper.pixel.TopoView
+import ohi.andre.consolelauncher.wallpaper.pixel.CircuitView
+import ohi.andre.consolelauncher.wallpaper.pixel.FluidView
+import ohi.andre.consolelauncher.wallpaper.pixel.IronFilingsView
+import ohi.andre.consolelauncher.wallpaper.pixel.InkChoice
+import ohi.andre.consolelauncher.wallpaper.pixel.PixelInks
 import ohi.andre.consolelauncher.wallpaper.pixel.ShorelineView
 import ohi.andre.consolelauncher.wallpaper.astro.AstroWorld
 
@@ -72,17 +81,15 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
     private lateinit var zoomPlus: Button
     private val positionControls = mutableListOf<View>()
     private val tuningControls = mutableListOf<View>()
-    private val topoColorControls = mutableListOf<Button>()
     private val pixelColorControls = mutableListOf<Button>()
     private val fireColorControls = mutableListOf<Button>()
     private lateinit var fireColorRow: View
-    private lateinit var topoColorRow: View
     private lateinit var pixelColorRow: View
     private lateinit var settingsPanel: View
     private lateinit var regrowRow: View
     private lateinit var regrowButton: Button
     private lateinit var panelParams: FrameLayout.LayoutParams
-    private var scene = "csakura"
+    private var scene = BlossomsView.SCENE
     private lateinit var nagomiControls: LinearLayout
     private lateinit var grassCredit: TextView
     private var nagomiBackground: File? = null
@@ -91,6 +98,7 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
     private lateinit var photoControls: View
     private lateinit var ripplesButton: TextView
     private lateinit var shoreControls: LinearLayout
+    private lateinit var inkControls: LinearLayout
     private var resumed = false
     private var imageRevision = 0
     private var imageLoading = false
@@ -130,15 +138,6 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
         selectors.addView(colorSpinner)
         panel.addView(selectors)
 
-        topoColorRow = row().apply {
-            addView(label(getString(R.string.wallpaper_topo_colors)))
-            listOf("BG", "LINES", "INDEX").forEachIndexed { index, name ->
-                topoColorControls += compactControl(name) { showTopoColorPicker(index) }
-                addView(topoColorControls.last())
-            }
-        }
-        panel.addView(topoColorRow)
-
         pixelColorRow = row().apply {
             addView(label(getString(R.string.wallpaper_pixel_colors)))
             listOf("BG", "DIM", "MID", "LIT", "HOVER", "CREST").forEachIndexed { index, name ->
@@ -160,7 +159,6 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
         val tuning = row()
         heightLabel = label(when (scene) {
             "black hole" -> getString(R.string.editor_retuiwallpaperactivity_tilt_aceae)
-            TopoNoiseView.SCENE -> getString(R.string.wallpaper_topo_relief)
             else -> getString(R.string.editor_retuiwallpaperactivity_height_6ea6c)
         })
         tuning.addView(heightLabel)
@@ -178,7 +176,6 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
         val shape = row()
         boundsLabel = label(when (scene) {
             "black hole" -> getString(R.string.editor_retuiwallpaperactivity_radius_69ea4)
-            TopoNoiseView.SCENE -> getString(R.string.wallpaper_topo_contours)
             else -> getString(R.string.editor_retuiwallpaperactivity_bounds_d399f)
         })
         shape.addView(boundsLabel)
@@ -186,7 +183,6 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
         shape.addView(compactControl("+") { adjustWidth(0.1f) })
         densityLabel = label(when (scene) {
             "black hole" -> getString(R.string.editor_retuiwallpaperactivity_dust_1717e)
-            TopoNoiseView.SCENE -> getString(R.string.wallpaper_topo_detail)
             else -> getString(R.string.editor_retuiwallpaperactivity_petals_5dc16)
         })
         shape.addView(densityLabel)
@@ -198,12 +194,13 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
         val regrow = row()
         regrowButton = compactControl(getString(R.string.editor_retuiwallpaperactivity_regenerate_e63ad)) {
             when (val current = preview) {
-                is CsakuraView -> current.regrow()
                 is BlackHoleView -> current.regenerate()
-                is TopoNoiseView -> current.regenerate()
+                is TopoView -> current.regenerate()
                 is PixelDreamView -> current.regenerate()
                 is AstroChartView -> { current.reseed(); replacePaletteSpinner() }
                 is MatrixRainView -> { current.nextCharSet(); updateSceneControls() }
+                is CircuitView -> current.regenerate()
+                is BlossomsView -> current.regenerate()
             }
         }
         regrow.addView(regrowButton)
@@ -275,6 +272,8 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
 
         shoreControls = row()
         panel.addView(shoreControls)
+        inkControls = row()
+        panel.addView(inkControls)
 
         val apply = row()
         applyButton = compactControl(getString(R.string.editor_retuiwallpaperactivity_use_on_phone_d908b)) { useOnPhone() }
@@ -316,7 +315,7 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
         (preview as? NagomiView)?.setResumed(true)
     }
 
-    private fun availableScenes(): List<String> = (listOf("solid", "csakura", "black hole", PhotoDitherView.SCENE, RipplesView.SCENE, DoomFireView.SCENE, ShorelineView.SCENE) +
+    private fun availableScenes(): List<String> = (listOf("solid", BlossomsView.SCENE, "black hole", PhotoDitherView.SCENE, RipplesView.SCENE, DoomFireView.SCENE, ShorelineView.SCENE) +
         WallpaperPackStore.SCENES.values.filter { WallpaperLibrary.available(this, it) } + scene).distinct()
 
     private fun openWallpaperDownloads() {
@@ -339,7 +338,7 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == APPLY_REQUEST) { finishApply(resultCode); return }
-        if (requestCode == NAGOMI_APPLY_REQUEST) return
+        if (requestCode == NAGOMI_APPLY_REQUEST) { finishApply(resultCode, NagomiWallpaperService::class.java.name); return }
         if (requestCode == PHOTO_REQUEST && resultCode == RESULT_OK) { importPhoto(data?.data ?: return); return }
         if (requestCode != 3077 || resultCode != RESULT_OK) return
         val uri = data?.data ?: return
@@ -415,9 +414,7 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
         when (val current = preview) {
             is PhotoDitherView -> current.offset += dy / 16f * PhotoDitherView.OFFSET_STEP
             is ShorelineView -> { current.offsetX += dx / 16f * ShorelineView.OFFSET_STEP; current.offsetY += dy / 16f * ShorelineView.OFFSET_STEP }
-            is CsakuraView -> { current.offsetX += dx; current.offsetY += dy }
             is BlackHoleView -> { current.offsetX += dx; current.offsetY += dy }
-            is TopoNoiseView -> { current.offsetX += dx; current.offsetY += dy }
         }
     }
 
@@ -425,8 +422,9 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
         check(WallpaperLibrary.available(this, scene)) { "Download the selected wallpaper before applying it" }
         if (scene == NagomiView.SCENE) NagomiBackground.apply(this, nagomiBackground)
         // Staged, not applied: Android's apply page previews these, and they only replace the running wallpaper's
-        // settings once the user applies there (see onActivityResult). Nagomi has its own service and applies now.
-        val target: Context = if (scene == NagomiView.SCENE) this else RetuiWallpaperSettings.beginPending(this)
+        // settings once the user applies there (see onActivityResult). Nagomi too: committing its scene early turned
+        // a running Re:TUI wallpaper into the fallback scene, even when the apply page was cancelled.
+        val target: Context = RetuiWallpaperSettings.beginPending(this)
         PhotoDitherView.pending(this).delete()
         if (scene == PhotoDitherView.SCENE) pickedPhoto?.let { picked ->
             val staged = AtomicFile(PhotoDitherView.pending(this))
@@ -435,21 +433,19 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
         }
         RetuiWallpaperSettings.saveScene(target, scene)
         when (val current = preview) {
-            is CsakuraView -> RetuiWallpaperSettings.save(target, current.offsetX, current.offsetY, current.treeScale,
-                current.treeHeight, current.treeWidth, current.petalDensity, current.treeSeed,
-                current.paletteName
-            )
             is BlackHoleView -> {
                 RetuiWallpaperSettings.save(target, current.offsetX, current.offsetY, current.sceneScale,
                     current.diskTilt, current.diskWidth,
-                    current.particleDensity, RetuiWallpaperSettings.treeSeed(this), RetuiWallpaperSettings.palette(this)
+                    current.particleDensity
                 )
                 RetuiWallpaperSettings.saveBlackHolePalette(target, current.paletteName)
+                RetuiWallpaperSettings.saveBlackHoleSeed(target, current.seed)
             }
-            is TopoNoiseView -> RetuiWallpaperSettings.saveTopo(target, current.offsetX, current.offsetY, current.noiseScale, current.relief,
-                current.contourDensity, current.seed, current.paletteName,
-                current.color(0), current.color(1), current.color(2)
-            )
+            is TopoView -> {
+                RetuiWallpaperSettings.savePixelWallpaper(target, scene, current.look)
+                RetuiWallpaperSettings.saveInkColor(target, scene, current.color)
+                RetuiWallpaperSettings.saveTopoSeed(target, current.seed)
+            }
             is PixelDreamView -> RetuiWallpaperSettings.savePixelDream(target, current.paletteName, current.currentSeed(),
                 current.color(0), current.color(1), current.color(2), current.color(3),
                 current.color(4), current.color(5)
@@ -461,18 +457,43 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
             is PhotoDitherView -> RetuiWallpaperSettings.savePixelWallpaper(target, scene, current.look.id, current.ripples, current.offset)
             is RipplesView -> RetuiWallpaperSettings.savePixelWallpaper(target, scene, current.style)
             is TouchGrassView -> RetuiWallpaperSettings.savePixelWallpaper(target, scene, current.look)
+            is NumeralView -> {
+                RetuiWallpaperSettings.savePixelWallpaper(target, scene, current.look)
+                RetuiWallpaperSettings.saveInkColor(target, scene, current.color)
+            }
+            is IronFilingsView -> {
+                RetuiWallpaperSettings.savePixelWallpaper(target, scene, current.look)
+                RetuiWallpaperSettings.saveInkColor(target, scene, current.color)
+            }
+            is NightSkyView -> {
+                RetuiWallpaperSettings.savePixelWallpaper(target, scene, current.look)
+                RetuiWallpaperSettings.saveInkColor(target, scene, current.color)
+            }
+            is FluidView -> {
+                RetuiWallpaperSettings.savePixelWallpaper(target, scene, current.look)
+                RetuiWallpaperSettings.saveInkColor(target, scene, current.color)
+            }
+            is CircuitView -> {
+                RetuiWallpaperSettings.savePixelWallpaper(target, scene, current.look)
+                RetuiWallpaperSettings.saveInkColor(target, scene, current.color)
+                RetuiWallpaperSettings.saveCircuitSeed(target, current.seed)
+            }
+            is BlossomsView -> {
+                RetuiWallpaperSettings.savePixelWallpaper(target, scene, current.look)
+                RetuiWallpaperSettings.saveInkColor(target, scene, current.color)
+                RetuiWallpaperSettings.saveBlossomsSeed(target, current.seed)
+            }
             is DoomFireView -> {
                 RetuiWallpaperSettings.savePixelWallpaper(target, scene, current.styleName)
                 RetuiWallpaperSettings.saveDoomFireColors(target, current.customColors())
             }
             is ShorelineView -> RetuiWallpaperSettings.saveShoreline(target, current.look.id, current.offsetX, current.offsetY, current.mode, current.customText)
         }
-        if (scene == NagomiView.SCENE) sendBroadcast(Intent(RetuiWallpaperService.ACTION_REFRESH).setPackage(packageName))
     }
 
     /** Android reported back from its apply page: keep the staged choices only if the wallpaper was applied. */
-    private fun finishApply(resultCode: Int) {
-        val ours = (WallpaperManager.getInstance(this).wallpaperInfo?.component?.className == RetuiWallpaperService::class.java.name)
+    private fun finishApply(resultCode: Int, service: String = RetuiWallpaperService::class.java.name) {
+        val ours = (WallpaperManager.getInstance(this).wallpaperInfo?.component?.className == service)
         // Some systems return no result when applying, so becoming the live wallpaper also counts as applied.
         val applied = resultCode == RESULT_OK || (ours && !wasOursBeforeApply)
         android.util.Log.i("TUI-Wallpaper", "apply page result=$resultCode applied=$applied")
@@ -502,23 +523,28 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
         }
         return when (name) {
             "black hole" -> BlackHoleView(this).apply { loadPosition() }
-            TopoNoiseView.SCENE -> TopoNoiseView(this).apply { loadPosition() }
-            PixelDreamView.SCENE -> PixelDreamView(this).apply { loadPosition() }
+            TopoView.SCENE -> TopoView(this).apply { setOnTouchListener { _, event -> handleTouch(event); true } }
+            PixelDreamView.SCENE -> PixelDreamView(this).apply { loadPosition(); setOnTouchListener { _, event -> acceptTouch(event) } }
             "solid" -> SolidColorView(this)
             CloudsView.SCENE -> CloudsView(this)
             AstroChartView.SCENE -> AstroChartView(this)
             MatrixRainView.SCENE -> MatrixRainView(this)
             PhotoDitherView.SCENE -> PhotoDitherView(this).apply { pickedPhoto?.let { photo = it } }
-            RipplesView.SCENE -> RipplesView(this)
+            RipplesView.SCENE -> RipplesView(this).apply { setOnTouchListener { _, event -> handleTouch(event); true } }
             // The preview takes touches too, so the grass can be tried before applying it.
             TouchGrassView.SCENE -> TouchGrassView(this).apply { setOnTouchListener { _, event -> handleTouch(event); true } }
+            NumeralView.SCENE -> NumeralView(this).apply { setOnTouchListener { _, event -> handleTouch(event); true } }
+            IronFilingsView.SCENE -> IronFilingsView(this).apply { setOnTouchListener { _, event -> handleTouch(event); true } }
+            NightSkyView.SCENE -> NightSkyView(this).apply { setOnTouchListener { _, event -> handleTouch(event); true } }
+            CircuitView.SCENE -> CircuitView(this).apply { setOnTouchListener { _, event -> handleTouch(event); true } }
+            FluidView.SCENE -> FluidView(this).apply { setOnTouchListener { _, event -> handleTouch(event); true } }
             DoomFireView.SCENE -> DoomFireView(this)
             ShorelineView.SCENE -> ShorelineView(this)
             NagomiView.SCENE -> NagomiView(this).apply {
                 pondBackground = nagomiBackground
                 setResumed(resumed)
             }
-            else -> CsakuraView(this).apply { loadPosition() }
+            else -> BlossomsView(this).apply { setOnTouchListener { _, event -> handleTouch(event); true } }
         }.also { view ->
             if (AppearanceSettings.crtFilter() && view !is NagomiView) {
                 view.foreground = CrtOverlayDrawable(this).apply {
@@ -540,17 +566,14 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
         replacePreview()
         densityLabel.text = when (scene) {
             "black hole" -> getString(R.string.editor_retuiwallpaperactivity_dust_1717e)
-            TopoNoiseView.SCENE -> getString(R.string.wallpaper_topo_detail)
             else -> getString(R.string.editor_retuiwallpaperactivity_petals_5dc16)
         }
         heightLabel.text = when (scene) {
             "black hole" -> getString(R.string.editor_retuiwallpaperactivity_tilt_aceae)
-            TopoNoiseView.SCENE -> getString(R.string.wallpaper_topo_relief)
             else -> getString(R.string.editor_retuiwallpaperactivity_height_6ea6c)
         }
         boundsLabel.text = when (scene) {
             "black hole" -> getString(R.string.editor_retuiwallpaperactivity_radius_69ea4)
-            TopoNoiseView.SCENE -> getString(R.string.wallpaper_topo_contours)
             else -> getString(R.string.editor_retuiwallpaperactivity_bounds_d399f)
         }
         val replacement = paletteSpinner()
@@ -582,14 +605,18 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
         is ShorelineView -> PixelLook.entries.map { it.id }.let { names -> spinner(names, names.indexOf(current.look.id)) { current.look = PixelLook.of(it) } }
         is RipplesView -> spinner(RipplesView.STYLES, RipplesView.STYLES.indexOf(current.style).coerceAtLeast(0)) { current.style = it }
         is TouchGrassView -> spinner(TouchGrassView.LOOKS, TouchGrassView.LOOKS.indexOf(current.look).coerceAtLeast(0)) { current.look = it }
+        is NumeralView -> spinner(NumeralView.LOOKS, NumeralView.LOOKS.indexOf(current.look).coerceAtLeast(0)) { current.look = it }
+        is IronFilingsView -> spinner(IronFilingsView.LOOKS, IronFilingsView.LOOKS.indexOf(current.look).coerceAtLeast(0)) { current.look = it }
+        is NightSkyView -> spinner(NightSkyView.LOOKS, NightSkyView.LOOKS.indexOf(current.look).coerceAtLeast(0)) { current.look = it }
+        is CircuitView -> spinner(CircuitView.LOOKS, CircuitView.LOOKS.indexOf(current.look).coerceAtLeast(0)) { current.look = it }
+        is BlossomsView -> spinner(BlossomsView.LOOKS, BlossomsView.LOOKS.indexOf(current.look).coerceAtLeast(0)) { current.look = it }
+        is FluidView -> spinner(FluidView.LOOKS, FluidView.LOOKS.indexOf(current.look).coerceAtLeast(0)) { current.look = it }
         is MatrixRainView -> spinner(MatrixRainView.STYLE_NAMES, MatrixRainView.STYLE_NAMES.indexOf(current.styleName).coerceAtLeast(0), current::setStyle)
         is CloudsView -> CloudsView.sceneNames(this).let { names ->
             spinner(names, current.sceneNumber - 1) { current.setScene(names.indexOf(it) + 1) }
         }
         is BlackHoleView -> spinner(BlackHoleView.PALETTE_NAMES, BlackHoleView.PALETTE_NAMES.indexOf(current.paletteName).coerceAtLeast(0), current::setPalette)
-        is TopoNoiseView -> spinner(TopoNoiseView.PALETTE_NAMES, TopoNoiseView.PALETTE_NAMES.indexOf(current.paletteName).coerceAtLeast(0)) {
-            if (it != TopoNoiseView.CUSTOM) current.setPalette(it)
-        }
+        is TopoView -> spinner(TopoView.LOOKS, TopoView.LOOKS.indexOf(current.look).coerceAtLeast(0)) { current.look = it }
         is PixelDreamView -> spinner(PixelDreamThemes.names, PixelDreamThemes.indexOf(current.paletteName)) {
             val id = PixelDreamThemes.idAt(PixelDreamThemes.names.indexOf(it))
             if (id != PixelDreamView.CUSTOM) {
@@ -607,7 +634,6 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
                 if (value == "PICK…") showSolidColorPicker(current) else current.color = Color.parseColor(value) or Color.BLACK
             }
         }
-        is CsakuraView -> spinner(CsakuraView.PALETTE_NAMES, CsakuraView.PALETTE_NAMES.indexOf(current.paletteName).coerceAtLeast(0), current::setPalette)
         else -> spinner(listOf(scene), 0) { }
     }
 
@@ -618,9 +644,11 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
         val nagomi = scene == NagomiView.SCENE
         val astro = scene == AstroChartView.SCENE
         val matrix = scene == MatrixRainView.SCENE
-        val pixelScene = scene == PhotoDitherView.SCENE || scene == RipplesView.SCENE || scene == TouchGrassView.SCENE || scene == DoomFireView.SCENE || scene == ShorelineView.SCENE
+        val pixelScene = scene == PhotoDitherView.SCENE || scene == RipplesView.SCENE || scene == TouchGrassView.SCENE || scene == DoomFireView.SCENE || scene == ShorelineView.SCENE ||
+            scene == NumeralView.SCENE || scene == IronFilingsView.SCENE || scene == NightSkyView.SCENE || scene == CircuitView.SCENE || scene == FluidView.SCENE || scene == BlossomsView.SCENE || scene == TopoView.SCENE
         photoControls.visibility = if (scene == PhotoDitherView.SCENE) View.VISIBLE else View.GONE
         bindShoreControls(available)
+        bindInkControls(available)
         (preview as? PhotoDitherView)?.let {
             ripplesButton.text = getString(if (it.ripples) R.string.wallpaper_photo_ripples_on else R.string.wallpaper_photo_ripples_off)
         }
@@ -636,28 +664,25 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
         // The shoreline moves the time (and its waves) every way.
         if (scene == ShorelineView.SCENE && available) positionControls.forEach { it.visibility = View.VISIBLE }
         tuningControls.forEach { it.visibility = visibility }
-        if ((astro || matrix) && available) regrowRow.visibility = View.VISIBLE  // Astro: a new world; Matrix: the next glyph set
+        if ((astro || matrix || scene == CircuitView.SCENE || scene == BlossomsView.SCENE || scene == TopoView.SCENE || scene == PixelDreamView.SCENE) && available) regrowRow.visibility = View.VISIBLE  // Astro: a new world; Matrix: the next glyph set
         regrowButton.text = when {
             astro -> getString(R.string.wallpaper_astro_reseed)
+            scene == CircuitView.SCENE -> getString(R.string.wallpaper_circuit_new_board)
+            scene == BlossomsView.SCENE -> getString(R.string.wallpaper_blossoms_new_branch)
+            scene == TopoView.SCENE -> getString(R.string.wallpaper_topo_new_map)
             matrix -> getString(R.string.wallpaper_matrix_glyphs, (preview as? MatrixRainView)?.charSet?.name ?: "")
             else -> getString(R.string.editor_retuiwallpaperactivity_regenerate_e63ad)
         }
-        topoColorRow.visibility = if (scene == TopoNoiseView.SCENE && available) View.VISIBLE else View.GONE
         pixelColorRow.visibility = if (scene == PixelDreamView.SCENE && available) View.VISIBLE else View.GONE
         fireColorRow.visibility = if (scene == DoomFireView.SCENE && available) View.VISIBLE else View.GONE
-        val zoomVisibility = if (scene == TopoNoiseView.SCENE) View.GONE else View.VISIBLE
+        val zoomVisibility = View.VISIBLE
         zoomLabel.visibility = zoomVisibility
         zoomMinus.visibility = zoomVisibility
         zoomPlus.visibility = zoomVisibility
         // Nagomi and touch grass carry a credit line, so their panel grows to fit it.
         panelParams.height = if (!available) dp(116) else if (nagomi || scene == TouchGrassView.SCENE) ViewGroup.LayoutParams.WRAP_CONTENT
-            else if (scene == PhotoDitherView.SCENE || scene == ShorelineView.SCENE || scene == DoomFireView.SCENE) dp(166) else dp(if (clouds || pixelScene) 116 else if (astro || matrix) 166 else if (scene == TopoNoiseView.SCENE) 318 else 268)
+            else if (scene == PhotoDitherView.SCENE || scene == ShorelineView.SCENE || scene == DoomFireView.SCENE || scene == NumeralView.SCENE || scene == IronFilingsView.SCENE || scene == NightSkyView.SCENE || scene == FluidView.SCENE) dp(166) else if (scene == CircuitView.SCENE || scene == BlossomsView.SCENE || scene == TopoView.SCENE) dp(216) else dp(if (clouds || pixelScene) 116 else if (astro || matrix) 166 else 268)
         settingsPanel.layoutParams = panelParams
-        topoColorControls.forEachIndexed { index, button ->
-            val topo = preview as? TopoNoiseView ?: return@forEachIndexed
-            button.setBackgroundColor(topo.color(index))
-            button.setTextColor(if (ColorUtils.calculateLuminance(topo.color(index)) > 0.5) Color.BLACK else Color.WHITE)
-        }
         pixelColorControls.forEachIndexed { index, button ->
             val pixel = preview as? PixelDreamView ?: return@forEachIndexed
             button.setBackgroundColor(pixel.color(index))
@@ -667,6 +692,30 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
             val fire = preview as? DoomFireView ?: return@forEachIndexed
             button.setBackgroundColor(fire.color(index))
             button.setTextColor(if (ColorUtils.calculateLuminance(fire.color(index)) > 0.5) Color.BLACK else Color.WHITE)
+        }
+    }
+
+    /** Numeral and iron filings: the ink, the launcher's theme by default, a preset, or a colour picked by hand. */
+    private fun bindInkControls(available: Boolean) {
+        inkControls.removeAllViews()
+        val target = preview as? InkChoice
+        inkControls.visibility = if (target != null && available) View.VISIBLE else View.GONE
+        if (target == null) return
+        val choice = if (target.color.startsWith("#")) PixelInks.CUSTOM else target.color
+        inkControls.addView(label(getString(R.string.wallpaper_ink_color_label)))
+        val choices = target.extraChoices + PixelInks.CHOICES
+        inkControls.addView(spinner(choices, choices.indexOf(choice).coerceAtLeast(0)) { picked ->
+            if (picked == choice) return@spinner
+            if (picked == PixelInks.CUSTOM) pickInk(target)
+            else { target.color = picked; bindInkControls(true) }
+        })
+        inkControls.addView(compactControl(getString(R.string.wallpaper_ink_pick_color)) { pickInk(target) })
+    }
+
+    private fun pickInk(target: InkChoice) {
+        showColorPicker(target.inkColor, getString(R.string.wallpaper_ink_pick_color)) { color ->
+            target.color = "#%08X".format(color)
+            bindInkControls(true)
         }
     }
 
@@ -710,15 +759,6 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
     ) { color ->
         solid.color = color
         replacePaletteSpinner()
-    }
-
-    private fun showTopoColorPicker(index: Int) {
-        val topo = preview as? TopoNoiseView ?: return
-        showColorPicker(topo.color(index), getString(R.string.wallpaper_topo_pick_color)) { color ->
-            topo.setCustomColor(index, color)
-            replacePaletteSpinner()
-            updateSceneControls()
-        }
     }
 
     private fun showPixelColorPicker(index: Int) {
@@ -851,27 +891,19 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
         }
 
     private fun adjustHeight(delta: Float) = when (val current = preview) {
-        is CsakuraView -> current.treeHeight += delta
         is BlackHoleView -> current.diskTilt += delta
-        is TopoNoiseView -> current.relief += delta
         else -> Unit
     }
     private fun adjustWidth(delta: Float) = when (val current = preview) {
-        is CsakuraView -> current.treeWidth += delta
         is BlackHoleView -> current.diskWidth += delta
-        is TopoNoiseView -> current.contourDensity += if (delta < 0f) -1 else 1
         else -> Unit
     }
     private fun adjustScale(delta: Float) = when (val current = preview) {
-        is CsakuraView -> current.treeScale += delta
         is BlackHoleView -> current.sceneScale += delta
-        is TopoNoiseView -> current.noiseScale += delta
         else -> Unit
     }
     private fun adjustDensity(delta: Int) = when (val current = preview) {
-        is CsakuraView -> current.petalDensity += delta
         is BlackHoleView -> current.particleDensity += delta
-        is TopoNoiseView -> current.noiseScale += delta * 0.1f
         else -> Unit
     }
 
@@ -886,7 +918,7 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
             return
         }
         val component = ComponentName(this, if (scene == NagomiView.SCENE) NagomiWallpaperService::class.java else RetuiWallpaperService::class.java)
-        wasOursBeforeApply = WallpaperManager.getInstance(this).wallpaperInfo?.component?.className == RetuiWallpaperService::class.java.name
+        wasOursBeforeApply = WallpaperManager.getInstance(this).wallpaperInfo?.component?.className == component.className
         val request = if (scene == NagomiView.SCENE) NAGOMI_APPLY_REQUEST else APPLY_REQUEST
         RetuiWallpaperSettings.markApplyStarted(this)
         // A selected component can have a stopped engine after an update or test run.
@@ -934,15 +966,20 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
     private fun spinner(items: List<String>, selected: Int, onSelected: (String) -> Unit) = Spinner(this).apply {
         adapter = ArrayAdapter(this@RetuiWallpaperActivity, android.R.layout.simple_spinner_dropdown_item, items.map {
             when (it) {
-                "csakura" -> getString(R.string.wallpaper_sakura)
                 "black hole" -> getString(R.string.wallpaper_black_hole)
-                TopoNoiseView.SCENE -> getString(R.string.wallpaper_topo_noise)
+                TopoView.SCENE -> getString(R.string.wallpaper_topo_noise)
                 PixelDreamView.SCENE -> getString(R.string.wallpaper_pixel_dream)
                 CloudsView.SCENE -> getString(R.string.wallpaper_clouds)
                 MatrixRainView.SCENE -> getString(R.string.wallpaper_matrix_rain)
                 PhotoDitherView.SCENE -> getString(R.string.wallpaper_dither_photo)
                 RipplesView.SCENE -> getString(R.string.wallpaper_ripples)
                 TouchGrassView.SCENE -> getString(R.string.wallpaper_touch_grass)
+                NumeralView.SCENE -> getString(R.string.wallpaper_numeral)
+                IronFilingsView.SCENE -> getString(R.string.wallpaper_iron_filings)
+                NightSkyView.SCENE -> getString(R.string.wallpaper_night_sky)
+                CircuitView.SCENE -> getString(R.string.wallpaper_circuit)
+                FluidView.SCENE -> getString(R.string.wallpaper_fluid)
+                BlossomsView.SCENE -> getString(R.string.wallpaper_blossoms)
                 DoomFireView.SCENE -> getString(R.string.wallpaper_doom_fire)
                 ShorelineView.SCENE -> getString(R.string.wallpaper_shoreline)
                 NagomiView.SCENE -> getString(R.string.nagomi_title)

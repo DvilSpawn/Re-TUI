@@ -178,15 +178,9 @@ class AppDrawerPaneManager(
                 AdapterView.OnItemClickListener { _: AdapterView<*>?, _: View?, position: Int, _: Long ->
                     val entry = entries[position]
                     if (entry is AppEntry) {
-                        if (appsManager.launch(context, entry.app)) {
+                        if (appsManager.open(context, entry.app)) {
                             hide()
                         } else {
-                            val message = if (entry.app.isPrivateProfile && appsManager.isPrivateSpaceLocked()) {
-                                R.string.output_private_space_not_ready
-                            } else {
-                                R.string.output_app_launch_failed
-                            }
-                            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
                             showDrawer()
                         }
                     } else if (entry is PrivateActionEntry) {
@@ -263,7 +257,7 @@ class AppDrawerPaneManager(
             if (actionId != EditorInfo.IME_ACTION_GO && actionId != EditorInfo.IME_ACTION_DONE) return@setOnEditorActionListener false
             val first = entries.firstOrNull { it is AppEntry } as? AppEntry ?: return@setOnEditorActionListener true
             val appsManager = mainPackProvider()?.appsManager ?: return@setOnEditorActionListener true
-            if (appsManager.launch(context, first.app)) hide()
+            if (appsManager.open(context, first.app)) hide()
             true
         }
     }

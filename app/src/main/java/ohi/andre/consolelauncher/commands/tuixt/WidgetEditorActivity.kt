@@ -458,10 +458,21 @@ class WidgetEditorActivity : ohi.andre.consolelauncher.localization.LocalizedAct
             val code = codeEditor!!.getText().toString()
 
             if (!widgetMode) {
-                Tuils.write(documentFile, "", code)
-                XMLPrefsManager.dispose()
-                XMLPrefsManager.loadCommons(this)
-                refreshFromLoadedPrefs()
+                val target = checkNotNull(documentFile)
+                if (target.canonicalFile.parentFile == Tuils.getFolder().canonicalFile &&
+                    XMLPrefsManager.XMLPrefsRoot.entries.any { it.path == target.name }) {
+                    // A settings file saves the same way as in the settings screen's text editor: checked, written
+                    // whole or not at all, and refreshed in place.
+                    XMLPrefsManager.saveRawSettings(this, target, code)
+                } else {
+                    val atomic = android.util.AtomicFile(target)
+                    val output = atomic.startWrite()
+                    try { output.write(code.toByteArray(Charsets.UTF_8)); atomic.finishWrite(output) }
+                    catch (error: Exception) { atomic.failWrite(output); throw error }
+                    XMLPrefsManager.dispose()
+                    XMLPrefsManager.loadCommons(this)
+                    refreshFromLoadedPrefs()
+                }
                 originalCode = code
                 originalDocumentName = documentFile!!.name
                 Toast.makeText(this, getString(R.string.editor_widgeteditoractivity_document_saved_d73e0, documentFile!!.name), Toast.LENGTH_SHORT)

@@ -540,6 +540,7 @@ class UIManager(
     private var weatherDelay = 0
 
     private var lastLatitude = 0.0
+    private var lastWeatherAnnounced: String? = null
     private var lastLongitude = 0.0
     private var location: String? = null
 
@@ -593,6 +594,7 @@ class UIManager(
             setOnClickListener { setUnifiedModulesVisible(!unifiedModulesVisible, true) }
             container.post { ohi.andre.consolelauncher.presentation.UnifiedStatusPresentation.positionModulesToggle(root) }
         }
+        bindUnifiedGraph(root)
         renderUnifiedStatus()
         root.post {
             attachUnifiedBottomConsoleIfReady()
@@ -600,53 +602,104 @@ class UIManager(
         }
     }
 
+    /** The live strip reports its rate each second; the title line above it shows it, download in the accent. */
+    private fun bindUnifiedGraph(root: View) {
+        val title=root.findViewById<TextView>(R.id.unified_status_title) ?: return
+        val graph=root.findViewById<ohi.andre.consolelauncher.tuils.NetGraphView>(R.id.unified_status_graph) ?: return
+        fun show(down: Long, up: Long) {
+            val appearance=statusAppearance ?: ohi.andre.consolelauncher.presentation.HomeAppearance.saved()
+            val ink=appearance.color(ohi.andre.consolelauncher.presentation.UnifiedStatusPresentation.INK)
+            val label=mContext.getString(R.string.unified_status_title)
+            val text=android.text.SpannableStringBuilder(label)
+            if (graph.visibility==View.VISIBLE) {
+                val net=" ─ net "
+                text.append(net).append("↑${ohi.andre.consolelauncher.tuils.NetGraphView.shortRate(up)} ")
+                val downAt=text.length
+                text.append("↓${ohi.andre.consolelauncher.tuils.NetGraphView.shortRate(down)}")
+                text.setSpan(android.text.style.ForegroundColorSpan(ohi.andre.consolelauncher.presentation.UnifiedStatusPresentation.dim(ink)),
+                    label.length,label.length+net.length,android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                text.setSpan(android.text.style.ForegroundColorSpan(appearance.color(Theme.accent_color)),downAt,text.length,android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+            title.text=text
+        }
+        unifiedTitleRefresh={ show(lastUnifiedDown,lastUnifiedUp) }
+        show(lastUnifiedDown,lastUnifiedUp)
+        graph.onRate={ down,up -> lastUnifiedDown=down;lastUnifiedUp=up;show(down,up) }
+    }
+
+    private var unifiedTitleRefresh: (() -> Unit)? = null
+    private var lastUnifiedDown = 0L
+    private var lastUnifiedUp = 0L
+
     private fun captureUnifiedContent(): ohi.andre.consolelauncher.presentation.UnifiedStatusPresentation.Content {
         val appearance=statusAppearance ?: ohi.andre.consolelauncher.presentation.HomeAppearance.saved()
         val show=ohi.andre.consolelauncher.presentation.StatusPresentation.descriptors.map { appearance.bool(it.visible) }
+        val ink=appearance.color(ohi.andre.consolelauncher.presentation.UnifiedStatusPresentation.INK)
+        val dim=ohi.andre.consolelauncher.presentation.UnifiedStatusPresentation.dim(ink)
+        fun tagged(tag:String,value:String):CharSequence=if(value.isEmpty()) "" else android.text.SpannableString("$tag $value").apply {
+            setSpan(android.text.style.ForegroundColorSpan(dim),0,tag.length,android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
         val now=java.util.Date()
-        val battery=if (XMLPrefsManager.getBoolean(Behavior.battery_progress_bar)) labelTexts[Label.battery.ordinal] ?: "" else compactUnifiedBattery(labelTexts[Label.battery.ordinal])
-        val condition=lastWeatherCondition ?: compactUnifiedWeatherCondition(labelTexts[Label.weather.ordinal])
+        val batteryLevel=BATTERY_PERCENT.find(labelTexts[Label.battery.ordinal]?.toString().orEmpty())?.value?.filter(Char::isDigit)?.toIntOrNull()
+        val lowAt=XMLPrefsManager.get(Behavior.battery_low)?.trim()?.toIntOrNull() ?: 15
+        val batteryColor=if(batteryLevel!=null && batteryLevel<=lowAt) appearance.color(Theme.battery_text_low) else ink
+        val ram=unifiedUsedFraction(ramManager?.compactValue())
+        val internal=unifiedUsedFraction(storageManager?.compactInternal())
+        // "—" is the classic row's no-card placeholder; the pane leaves the card out instead.
+        val external=storageManager?.compactExternal().orEmpty().takeUnless { it=="—" }.orEmpty()
         val location=XMLPrefsManager.get(Behavior.weather_location)?.trim()?.takeUnless { it.isEmpty() || it=="null" }.orEmpty()
-        val details=lastWeatherDetails ?: compactUnifiedWeatherDetails(labelTexts[Label.weather.ordinal])
-        val internal=storageManager?.compactInternal().orEmpty()
-        val external=storageManager?.compactExternal().orEmpty()
+        // No location means no weather, not an error message squeezed into the pane.
+        val condition=if(location.isEmpty()) "" else (lastWeatherCondition ?: compactUnifiedWeatherCondition(labelTexts[Label.weather.ordinal]))
         val connection=networkManager?.compactConnection().orEmpty()
-        val ram=ramManager?.compactValue().orEmpty()
+        val network=android.text.SpannableString(if(connection.isEmpty()) "○ offline" else "● $connection").apply {
+            setSpan(android.text.style.ForegroundColorSpan(if(connection.isEmpty()) dim else ink),0,1,android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            setSpan(android.text.style.ForegroundColorSpan(dim),1,length,android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
         // A customised status_time_format replaces the system date/time pair (issue #27); the default keeps the compact look.
         val customTime=XMLPrefsManager.get(Behavior.status_time_format)!=Behavior.status_time_format.defaultValue()
+        fun percent(fraction:Float?)=fraction?.let { "${(it*100).roundToInt()}%" }.orEmpty()
         val texts=linkedMapOf<Int,CharSequence>(
-            R.id.unified_status_date to if(customTime) "" else android.text.format.DateFormat.getMediumDateFormat(mContext).format(now),
+            R.id.unified_status_date to if(customTime) "" else java.text.SimpleDateFormat("EEE d MMM",java.util.Locale.getDefault()).format(now).lowercase(java.util.Locale.getDefault()),
             R.id.unified_status_time to if(customTime) labelTexts[Label.time.ordinal] ?: "" else android.text.format.DateFormat.getTimeFormat(mContext).format(now),
-            R.id.unified_status_battery to battery,
-            R.id.unified_status_weather to if(condition.isEmpty()) "" else ": $condition",
-            R.id.unified_status_weather_location to location,
-            R.id.unified_status_weather_details to details,
-            R.id.unified_status_storage_internal to internal,
-            R.id.unified_status_storage_external to external,
-            R.id.unified_status_network to connection,
-            R.id.unified_status_ram to ram,
-            R.id.unified_status_unlock to unlockManager?.count()?.let { java.text.NumberFormat.getIntegerInstance().format(it) }.orEmpty()
+            R.id.unified_status_battery to tagged("BAT",batteryLevel?.let { "$it%" } ?: compactUnifiedLine(labelTexts[Label.battery.ordinal])),
+            R.id.unified_status_weather to tagged("wx",condition),
+            R.id.unified_status_weather_location to "",
+            R.id.unified_status_weather_details to "",
+            R.id.unified_status_storage_internal to tagged("DSK",percent(internal)),
+            R.id.unified_status_storage_external to tagged("sd",external),
+            R.id.unified_status_network to network,
+            R.id.unified_status_ram to tagged("MEM",percent(ram)),
+            R.id.unified_status_unlock to tagged("lck",unlockManager?.count()?.let { java.text.NumberFormat.getIntegerInstance().format(it) }.orEmpty())
         )
         fun visible(ordinal:Int,id:Int)=if(show[ordinal] && !texts[id].isNullOrEmpty()) View.VISIBLE else View.GONE
+        val graphShown=show[Label.network.ordinal] && mRootView?.findViewById<ohi.andre.consolelauncher.tuils.NetGraphView>(R.id.unified_status_graph)?.supported!=false
         val visibility=linkedMapOf(
             R.id.unified_status_date to if(show[Label.time.ordinal] && !customTime) View.VISIBLE else View.GONE,
             R.id.unified_status_time to if(show[Label.time.ordinal]) View.VISIBLE else View.GONE,
+            R.id.unified_status_graph to if(graphShown) View.VISIBLE else View.GONE,
+            R.id.unified_status_title to View.VISIBLE,
             R.id.unified_status_battery to visible(Label.battery.ordinal,R.id.unified_status_battery),
+            R.id.unified_status_battery_meter to if(batteryLevel!=null) visible(Label.battery.ordinal,R.id.unified_status_battery) else View.INVISIBLE,
             R.id.unified_status_weather to visible(Label.weather.ordinal,R.id.unified_status_weather),
-            R.id.unified_status_weather_icon to visible(Label.weather.ordinal,R.id.unified_status_weather),
-            R.id.unified_status_weather_location to if(show[Label.weather.ordinal] && condition.isNotEmpty() && location.isNotEmpty()) View.VISIBLE else View.GONE,
-            R.id.unified_status_weather_details to if(show[Label.weather.ordinal] && condition.isNotEmpty() && details.isNotEmpty()) View.VISIBLE else View.GONE,
+            R.id.unified_status_weather_icon to View.GONE,
+            R.id.unified_status_weather_location to View.GONE,
+            R.id.unified_status_weather_details to View.GONE,
             R.id.unified_status_storage_internal to visible(Label.storage.ordinal,R.id.unified_status_storage_internal),
-            R.id.unified_status_storage_internal_icon to visible(Label.storage.ordinal,R.id.unified_status_storage_internal),
+            R.id.unified_status_storage_meter to visible(Label.storage.ordinal,R.id.unified_status_storage_internal),
+            R.id.unified_status_storage_internal_icon to View.GONE,
             R.id.unified_status_storage_external to visible(Label.storage.ordinal,R.id.unified_status_storage_external),
-            R.id.unified_status_storage_external_icon to visible(Label.storage.ordinal,R.id.unified_status_storage_external),
+            R.id.unified_status_storage_external_icon to View.GONE,
             R.id.unified_status_network to visible(Label.network.ordinal,R.id.unified_status_network),
             R.id.unified_status_ram to visible(Label.ram.ordinal,R.id.unified_status_ram),
-            R.id.unified_status_ram_icon to visible(Label.ram.ordinal,R.id.unified_status_ram),
+            R.id.unified_status_ram_meter to visible(Label.ram.ordinal,R.id.unified_status_ram),
+            R.id.unified_status_ram_icon to View.GONE,
             R.id.unified_status_unlock to if(show[Label.unlock.ordinal] && unlockManager!=null) View.VISIBLE else View.GONE
         )
-        return ohi.andre.consolelauncher.presentation.UnifiedStatusPresentation.Content(texts,visibility,
-            appearance.color(Theme.battery_text_high),if(networkManager?.compactConnectionUsesWifi()==true) R.drawable.ic_status_wifi_40 else R.drawable.ic_material_signal_cellular_alt_24)
+        val meters=linkedMapOf<Int,Float>()
+        batteryLevel?.let { meters[R.id.unified_status_battery_meter]=it/100f }
+        ram?.let { meters[R.id.unified_status_ram_meter]=it }
+        internal?.let { meters[R.id.unified_status_storage_meter]=it }
+        return ohi.andre.consolelauncher.presentation.UnifiedStatusPresentation.Content(texts,visibility,batteryColor,null,meters)
     }
 
     private fun renderUnifiedStatus() {
@@ -654,6 +707,8 @@ class UIManager(
         val root=mRootView ?: return
         ohi.andre.consolelauncher.presentation.UnifiedStatusPresentation.bindContent(root,captureUnifiedContent(),
             statusAppearance ?: ohi.andre.consolelauncher.presentation.HomeAppearance.saved())
+        // The title names the network only while the strip is shown, which can change with the status settings.
+        unifiedTitleRefresh?.invoke()
     }
 
     private fun ensureAsciiViewportView(parent: LinearLayout, index: Int): TextView {
@@ -782,6 +837,7 @@ class UIManager(
         override fun applyDisplayMargins() = applyDisplayMarginsForConfigurationOnMainThread()
         override fun launchSettings() = openSettingsSurface(null)
         override fun appDrawer() = showAppsDrawer()
+        override fun notificationShade() { openNotificationShade() }
         override fun widgetDrawer() = showAndroidWidgetDrawer()
         override fun configureSearchLayout(closeDrawers: Boolean) = configureSearchOnlyLayout(closeDrawers)
         override fun activateInput() = activateTerminalInput(true)
@@ -1347,6 +1403,18 @@ class UIManager(
         }
     }
 
+    /** Landscape: the status block and modules go back to the top section and the console part of the pane closes. */
+    private fun detachUnifiedBottomConsole() {
+        val root=mRootView as? ViewGroup ?:return
+        if (unifiedBottomConsole?.visibility!=View.VISIBLE) return
+        restoreSplitDuoStatusHeader()
+        ohi.andre.consolelauncher.presentation.HomeLayoutPresentation.restoreClassicModules(root)
+        unifiedBottomConsole?.visibility=View.GONE
+        mainContainer?.visibility=View.VISIBLE
+        landscapeLayoutActive=false
+        duoLayoutActive=false
+    }
+
     private fun attachUnifiedBottomConsoleIfReady() {
         if (searchOnlyMode || !unifiedStatusActive) return
         val root=mRootView as? ViewGroup ?:return
@@ -1429,7 +1497,9 @@ class UIManager(
             return
         }
 
-        if (unifiedStatusActive) {
+        // The unified pane's status is the top section moved into the bottom console. In landscape it goes back to
+        // wherever the top section goes, so the split and Duo layouts work as they do in classic.
+        if (unifiedStatusActive && !shouldUseResponsiveLandscape(configuration)) {
             val root = mRootView as ViewGroup
             if (landscapeLayoutActive
                 || mainContainer!!.parent !== root
@@ -1442,6 +1512,7 @@ class UIManager(
             applyTerminalTrayState(false)
             return
         }
+        if (unifiedStatusActive) detachUnifiedBottomConsole()
 
         val shouldUseLandscape = shouldUseResponsiveLandscape(configuration)
         val shouldUseDuoLayout = shouldUseLandscape && shouldUseDuoLayout()
@@ -3834,11 +3905,14 @@ class UIManager(
 
                     updateText(Label.weather, s)
 
-                    if (showWeatherUpdate) {
-                        val message =
-                            context.getString(R.string.weather_updated) + Tuils.SPACE + c.get(
-                                Calendar.HOUR_OF_DAY
-                            ) + "." + c.get(Calendar.MINUTE) + Tuils.SPACE + "(" + lastLatitude + ", " + lastLongitude + ")"
+                    // Only a real update is announced: not the "location is not configured" line (no place yet,
+                    // so 0.0, 0.0), and not the same minute twice.
+                    val stamp = String.format(java.util.Locale.US, "%02d.%02d", c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE))
+                    val located = lastLatitude != 0.0 || lastLongitude != 0.0
+                    if (showWeatherUpdate && located && stamp != lastWeatherAnnounced) {
+                        lastWeatherAnnounced = stamp
+                        val message = context.getString(R.string.weather_updated) + Tuils.SPACE + stamp + Tuils.SPACE +
+                            "(" + lastLatitude + ", " + lastLongitude + ")"
                         Tuils.sendOutput(context, message, TerminalManager.CATEGORY_OUTPUT)
                     }
                     redrawActiveModuleFor(HomeModuleEvent.WEATHER)
@@ -7290,11 +7364,29 @@ class UIManager(
             if (view is ViewGroup) for (index in 0 until view.childCount) style(view.getChildAt(index))
         }
         style(root)
+        // Notes and weather keep their text and colour between updates; move both to the new theme too, or the
+        // next update (and the Settings preview, which copies these texts) brings the old colours back.
+        weatherColor = next.color(Theme.weather_text_color)
+        notesManager?.recolor(next.color(Theme.notes_text_color), next.color(Theme.locked_notes_text_color), next.color(Theme.link_text_color))
+        for ((label, roles) in arrayOf(Label.weather to arrayOf(Theme.weather_text_color),
+                Label.notes to arrayOf(Theme.notes_text_color, Theme.locked_notes_text_color, Theme.link_text_color))) {
+            val text = labelTexts[label.ordinal] as? android.text.Spanned ?: continue
+            val recoloured = android.text.SpannableString(text)
+            for (span in recoloured.getSpans(0, recoloured.length, android.text.style.ForegroundColorSpan::class.java)) {
+                val role = roles.firstOrNull { span.foregroundColor == old.color(it) } ?: continue
+                val start = recoloured.getSpanStart(span); val end = recoloured.getSpanEnd(span); val flags = recoloured.getSpanFlags(span)
+                recoloured.removeSpan(span)
+                recoloured.setSpan(android.text.style.ForegroundColorSpan(next.color(role)), start, end, flags)
+            }
+            labelTexts[label.ordinal] = recoloured
+        }
         ohi.andre.consolelauncher.presentation.StatusPresentation.rows(next).forEachIndexed { index, members ->
             labelViews?.getOrNull(index)?.let { view ->
                 ohi.andre.consolelauncher.presentation.StatusPresentation.bindStyle(view, members.first(), next, unifiedStatusActive)
                 ohi.andre.consolelauncher.presentation.StatusPresentation.bindContent(view, members,
                     ohi.andre.consolelauncher.presentation.StatusPresentation.capture(labelTexts), next, old)
+                // The unified pane stands in for these rows; a restyle must not bring them back underneath it.
+                if (unifiedStatusActive) view.visibility = View.GONE
             }
         }
         ohi.andre.consolelauncher.presentation.UnifiedStatusPresentation.style(root, next)
@@ -7648,6 +7740,9 @@ class UIManager(
             focusOverlayController?.updateLockdownOverlay(intent)
         }
     }
+
+    /** The terminal's command line, when this mode shows one. */
+    val commandInput: View? get() = mTerminalAdapter?.inputView
 
     fun onLauncherWindowFocusChanged(hasFocus: Boolean) {
         launcherWindowFocused = hasFocus
@@ -8053,6 +8148,14 @@ class UIManager(
             val text = value?.toString().orEmpty()
             return BATTERY_PERCENT.find(text)?.value?.let { "BAT: $it" }
                 ?: text.lineSequence().firstOrNull().orEmpty().trim()
+        }
+
+        /** How full a compact "available/total" value is, 0 to 1; null when it does not read as two numbers. */
+        internal fun unifiedUsedFraction(value: String?): Float? {
+            val numbers = Regex("[0-9]+(?:[.,][0-9]+)?").findAll(value.orEmpty()).map { it.value.replace(',', '.').toFloatOrNull() }.toList()
+            val available = numbers.getOrNull(0) ?: return null
+            val total = numbers.getOrNull(1)?.takeIf { it > 0f } ?: return null
+            return (1f - available / total).coerceIn(0f, 1f)
         }
 
         internal fun compactUnifiedLine(value: CharSequence?): String =

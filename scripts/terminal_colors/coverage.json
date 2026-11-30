@@ -8444,7 +8444,8 @@
     ".managers.media.MediaFolderPickerActivity": "Invisible host for the system folder picker; draws no launcher surface.",
     ".managers.reader.ReaderLibraryActivity": "Book library; draws with the same workspace panel, frame and control colors as the media player.",
     ".managers.reader.ReaderActivity": "eReader pages; e-ink paper and ink are fixed reading colors, and the THEME look uses the workspace panel colors.",
-    ".managers.preset.PresetWallpaperPickerActivity": "Invisible host for the system photo picker; draws no launcher surface."
+    ".managers.preset.PresetWallpaperPickerActivity": "Invisible host for the system photo picker; draws no launcher surface.",
+    ".managers.preset.PresetLiveWallpaperActivity": "Invisible host for Android's live wallpaper page; draws no launcher surface."
   },
   "limits": [
     "External Android widgets and OS-owned pickers/authentication are not launcher-controlled.",

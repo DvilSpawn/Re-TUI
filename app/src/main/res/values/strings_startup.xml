@@ -36,6 +36,7 @@
     <string name="startup_build_title" formatted="false">"Building your launcher"</string>
     <string name="startup_build_stage_choices">Reading your choices</string>
     <string name="startup_build_stage_wallpaper">Sampling wallpaper</string>
+    <string name="startup_build_stage_system_palette">Using system colours</string>
     <string name="startup_build_stage_borders">Drawing borders</string>
     <string name="startup_build_stage_features">Enabling features</string>
     <string name="startup_build_stage_effects">Tuning effects</string>

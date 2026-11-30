@@ -722,6 +722,16 @@ object FrameManager {
 
     internal fun settingsCommitted() = clearCache()
 
+    /** The current frame assets with the default frame state, for a preset whose look has no frames of its own. */
+    internal fun stageDefaultState(stagingRoot: File): File {
+        val merged = File(stagingRoot, FRAME_FOLDER)
+        copyFrameFolder(frameDir(), merged)
+        normalizeFrameFolder(merged)
+        writeStateFile(merged, FrameState(true, HashMap()))
+        validateFrameFolder(merged)
+        return merged
+    }
+
     fun applyPortableState(sourceRoot: File) = synchronized(ohi.andre.consolelauncher.managers.settings.SettingsFiles.lock) {
         val staging = File.createTempFile(".settings-frames-", ".tmp", Tuils.getFolder())
         check(staging.delete() && staging.mkdir())

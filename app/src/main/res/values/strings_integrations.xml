@@ -11,25 +11,25 @@
     <!-- LuaWidgetReminderReceiver.kt: onReceive -->
     <string name="integration_luawidgetreminderreceiver_habit_reminder_5378e" formatted="false">"Habit reminder"</string>
     <!-- LuaWidgetReminderReceiver.kt: createChannel -->
-    <string name="integration_luawidgetreminderreceiver_notifications_scheduled_by_re_t_ui_lua_mod_55ae4" formatted="false">"Notifications scheduled by Re:T-UI Lua modules."</string>
+    <string name="integration_luawidgetreminderreceiver_notifications_scheduled_by_re_t_ui_lua_mod_55ae4" formatted="false">"Notifications scheduled by Re:TUI Lua modules."</string>
     <!-- LuaWidgetReminderReceiver.kt: onReceive -->
-    <string name="integration_luawidgetreminderreceiver_re_t_ui_module_52869" formatted="false">"Re:T-UI module"</string>
+    <string name="integration_luawidgetreminderreceiver_re_t_ui_module_52869" formatted="false">"Re:TUI module"</string>
     <!-- LuaWidgetReminderReceiver.kt: createChannel -->
-    <string name="integration_luawidgetreminderreceiver_re_t_ui_module_notifications_424d3" formatted="false">"Re:T-UI Module Notifications"</string>
+    <string name="integration_luawidgetreminderreceiver_re_t_ui_module_notifications_424d3" formatted="false">"Re:TUI Module Notifications"</string>
     <!-- MusicManager2.kt: playPodcast -->
     <string name="integration_musicmanager2_no_playable_episodes_de295" formatted="false">"No playable episodes."</string>
     <!-- ReminderReceiver.kt: onReceive -->
-    <string name="integration_reminderreceiver_re_t_ui_reminder_825dc" formatted="false">"Re:T-UI reminder"</string>
+    <string name="integration_reminderreceiver_re_t_ui_reminder_825dc" formatted="false">"Re:TUI reminder"</string>
     <!-- ReminderReceiver.kt: createChannel -->
-    <string name="integration_reminderreceiver_re_t_ui_reminders_091c3" formatted="false">"Re:T-UI Reminders"</string>
+    <string name="integration_reminderreceiver_re_t_ui_reminders_091c3" formatted="false">"Re:TUI Reminders"</string>
     <!-- ReminderReceiver.kt: onReceive -->
     <string name="integration_reminderreceiver_reminder_b87a1" formatted="false">"Reminder"</string>
     <!-- ReminderReceiver.kt: createChannel -->
-    <string name="integration_reminderreceiver_reminder_notifications_created_by_re_t_ui_f0999" formatted="false">"Reminder notifications created by Re:T-UI modules."</string>
+    <string name="integration_reminderreceiver_reminder_notifications_created_by_re_t_ui_f0999" formatted="false">"Reminder notifications created by Re:TUI modules."</string>
     <!-- RetuiFilesContract.kt: launch -->
-    <string name="integration_retuifilescontract_re_t_ui_files_could_not_be_opened_6c7b3" formatted="false">"Re:T-UI Files could not be opened."</string>
+    <string name="integration_retuifilescontract_re_t_ui_files_could_not_be_opened_6c7b3" formatted="false">"Re:TUI Files could not be opened."</string>
     <!-- RetuiFilesContract.kt: launch -->
-    <string name="integration_retuifilescontract_re_t_ui_files_is_not_installed_fb10e" formatted="false">"Re:T-UI Files is not installed."</string>
+    <string name="integration_retuifilescontract_re_t_ui_files_is_not_installed_fb10e" formatted="false">"Re:TUI Files is not installed."</string>
     <!-- RetuiThemeBridge.kt: frameBundle -->
     <string name="integration_retuithemebridge_unable_to_create_frame_share_folder_ea7a1" formatted="false">"Unable to create frame share folder."</string>
     <!-- RetuiThemeBridge.kt: frameBundle -->

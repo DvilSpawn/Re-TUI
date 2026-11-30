@@ -37,7 +37,9 @@ class BlackHoleView @JvmOverloads constructor(
     private val particles = mutableListOf<Particle>()
     private var staticLayer: Bitmap? = null
     private val animationBounds = Rect()
-    private var random = Random(404)
+    /** The particle layout; saved so the wallpaper keeps the one picked in the editor. */
+    var seed = 404
+        private set
     private var running = false
     private var colors = PALETTES.getValue("amber").map(Color::parseColor)
     var paletteName = "amber"
@@ -89,6 +91,7 @@ class BlackHoleView @JvmOverloads constructor(
         diskWidth = RetuiWallpaperSettings.treeWidth(context)
         particleDensity = RetuiWallpaperSettings.petalDensity(context)
         setPalette(RetuiWallpaperSettings.blackHolePalette(context))
+        RetuiWallpaperSettings.blackHoleSeed(context).takeIf { it != seed }?.let { seed = it; rebuild() }
     }
 
     fun setPalette(name: String) {
@@ -105,7 +108,7 @@ class BlackHoleView @JvmOverloads constructor(
     )
 
     fun regenerate() {
-        random = Random(Random.nextInt())
+        seed = Random.nextInt()
         rebuild()
     }
 
@@ -273,6 +276,8 @@ class BlackHoleView @JvmOverloads constructor(
 
     private fun rebuild() {
         particles.clear()
+        // Every rebuild starts from the seed, so a saved seed always draws the same layout at any density.
+        val random = Random(seed)
         repeat(120 + particleDensity * 42) { index ->
             val innerBias = random.nextFloat()
             particles += Particle(

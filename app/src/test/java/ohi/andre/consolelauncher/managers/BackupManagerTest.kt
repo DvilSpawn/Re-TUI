@@ -280,6 +280,24 @@ class BackupManagerTest {
     }
 
     @Test
+    fun acceptsShareableConfigurationWithAsciiArtAndWallpaper() {
+        assertFalse(
+            BackupManager.validatePackage(
+                "type=retui-shareable-config\nschema=2\nprofile=shareable\nprivacy=pi-safe\nsections=theme,ui,suggestions\n",
+                setOf("manifest.txt", "theme.xml", "ui.xml", "suggestions.xml", "ascii.txt", "wallpaper")
+            )
+        )
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun rejectsOtherExtraFilesInShareableConfiguration() {
+        BackupManager.validatePackage(
+            "type=retui-shareable-config\nschema=2\nprofile=shareable\nprivacy=pi-safe\nsections=theme,ui,suggestions\n",
+            setOf("manifest.txt", "theme.xml", "ui.xml", "suggestions.xml", "notes.txt")
+        )
+    }
+
+    @Test
     fun userSelectedBehaviorManifestRecordsExactConsent() {
         val manifest = BackupManager.shareableManifest(
             "current",

@@ -118,6 +118,28 @@ class PresetManagerTest {
         assertFalse(destination.exists())
     }
 
+    @Test fun savedPartsListDecidesWhatAPresetReplaces() {
+        val folder = Files.createTempDirectory("preset-parts").toFile()
+        File(folder, "parts.txt").writeText("COLOURS,LOOK")
+        assertEquals(setOf(PresetManager.Part.COLOURS, PresetManager.Part.LOOK) to true, PresetManager.partsOf(folder))
+    }
+
+    @Test fun olderPresetsHaveTheirPartsWorkedOutFromTheirFiles() {
+        val folder = Files.createTempDirectory("preset-parts-old").toFile()
+        File(folder, "theme.xml").writeText("<THEME><input_text_color value=\"#112233\" /></THEME>")
+        File(folder, "suggestions.xml").writeText("<SUGGESTIONS />")
+        File(folder, "ui.xml").writeText("<UI />")
+        File(folder, "behavior.xml").writeText("<BEHAVIOR><mono_ink_color value=\"#FF112233\" /><enable_cyberdeck_mode value=\"true\" /></BEHAVIOR>")
+        val (parts, explicit) = PresetManager.partsOf(folder)
+        assertFalse(explicit)
+        assertEquals(setOf(PresetManager.Part.COLOURS, PresetManager.Part.LOOK, PresetManager.Part.MONO), parts)
+
+        File(folder, "theme.xml").writeText("<THEME />")
+        File(folder, "ui.xml").delete()
+        File(folder, "behavior.xml").writeText("<BEHAVIOR><launcher_mode value=\"mono\" /><auto_scroll value=\"false\" /></BEHAVIOR>")
+        assertEquals(setOf(PresetManager.Part.MODE, PresetManager.Part.BEHAVIOUR), PresetManager.partsOf(folder).first)
+    }
+
     @Test fun sanitizerRemovesPersonalTextUnknownFieldsAndInvalidValues() {
         val behavior = Files.createTempFile("preset-behavior", ".xml").toFile()
         behavior.writeText(
@@ -279,8 +301,8 @@ class PresetManagerTest {
         assertEquals("false", ohi.andre.consolelauncher.managers.xml.options.SurfaceBorderOption.unified_status_border.defaultValue())
     }
 
-    @Test fun unifiedStatusPaneHasItsOwnTransparentThemeColor() {
-        assertEquals("#00000000", Theme.unified_status_background_color.defaultValue())
+    @Test fun unifiedStatusPaneHasItsOwnSolidThemeColor() {
+        assertEquals("#FF000000", Theme.unified_status_background_color.defaultValue())
         assertEquals("Status Lines", XMLPrefsManager.sectionFor(Theme.unified_status_background_color))
     }
 

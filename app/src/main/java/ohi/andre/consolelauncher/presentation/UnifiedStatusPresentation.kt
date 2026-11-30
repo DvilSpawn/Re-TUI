@@ -19,47 +19,50 @@ import ohi.andre.consolelauncher.tuils.Tuils
 
 /** Styles the actual compact status XML; data and controller actions stay outside presentation. */
 internal object UnifiedStatusPresentation {
+    /** The pane reads as one block: every value in the output colour, tags dimmed, colour only for states. */
+    internal val INK=Theme.output_text_color
     private val textRoles=linkedMapOf(
-        R.id.unified_status_date to Theme.time_text_color,
-        R.id.unified_status_time to Theme.time_text_color,
-        R.id.unified_status_battery to Theme.battery_text_high,
-        R.id.unified_status_weather to Theme.weather_text_color,
-        R.id.unified_status_weather_location to Theme.weather_text_color,
-        R.id.unified_status_weather_details to Theme.weather_text_color,
-        R.id.unified_status_storage_internal to Theme.storage_text_color,
-        R.id.unified_status_storage_external to Theme.storage_text_color,
-        R.id.unified_status_network to Theme.network_info_text_color,
-        R.id.unified_status_ram to Theme.ram_text_color,
-        R.id.unified_status_unlock to Theme.unlock_counter_text_color
+        R.id.unified_status_date to INK,
+        R.id.unified_status_time to INK,
+        R.id.unified_status_battery to INK,
+        R.id.unified_status_weather to INK,
+        R.id.unified_status_weather_location to INK,
+        R.id.unified_status_weather_details to INK,
+        R.id.unified_status_storage_internal to INK,
+        R.id.unified_status_storage_external to INK,
+        R.id.unified_status_network to INK,
+        R.id.unified_status_ram to INK,
+        R.id.unified_status_unlock to INK
     )
+    private val meterIds=listOf(R.id.unified_status_battery_meter,R.id.unified_status_ram_meter,R.id.unified_status_storage_meter)
     private val imageRoles=mapOf(
         R.id.unified_status_weather_icon to Theme.weather_text_color,
         R.id.unified_status_storage_internal_icon to Theme.storage_text_color,
         R.id.unified_status_storage_external_icon to Theme.storage_text_color,
         R.id.unified_status_ram_icon to Theme.ram_text_color
     )
-    data class Content(val texts:Map<Int,CharSequence>,val visibility:Map<Int,Int>,val batteryColor:Int?,val networkIcon:Int?)
+    data class Content(val texts:Map<Int,CharSequence>,val visibility:Map<Int,Int>,val batteryColor:Int?,val networkIcon:Int?,
+                       val meters:Map<Int,Float> = emptyMap())
 
     fun capture(root:View):Content {
         val texts=textRoles.keys.mapNotNull { id -> root.findViewById<TextView>(id)?.let {
             id to ReadOnlyStyledText.freeze(it.text,it.paint)
         } }.toMap()
         val visibility=(textRoles.keys+imageRoles.keys).mapNotNull { id -> root.findViewById<View>(id)?.let { id to it.visibility } }.toMap()
-        return Content(texts,visibility,root.findViewById<TextView>(R.id.unified_status_battery)?.currentTextColor,
-            root.findViewById<View>(R.id.unified_status_network)?.tag as? Int)
+        val meters=meterIds.mapNotNull { id -> root.findViewById<ohi.andre.consolelauncher.tuils.MeterView>(id)?.let { id to it.fraction } }.toMap()
+        return Content(texts,visibility,root.findViewById<TextView>(R.id.unified_status_battery)?.currentTextColor,null,meters)
     }
 
     fun bindContent(root:View,content:Content,appearance:HomeAppearance,saved:HomeAppearance?=null) {
         content.texts.forEach { (id,text)->root.findViewById<TextView>(id)?.text=text }
         content.visibility.forEach { (id,visible)->root.findViewById<View>(id)?.visibility=visible }
+        content.meters.forEach { (id,fraction)->root.findViewById<ohi.andre.consolelauncher.tuils.MeterView>(id)?.fraction=fraction }
         content.batteryColor?.let { source ->
-            val role=if(saved==null) null else listOf(Theme.battery_text_high,Theme.battery_text_medium,Theme.battery_text_low)
-                .firstOrNull { saved.color(it)==source }
-            root.findViewById<TextView>(R.id.unified_status_battery)?.setTextColor(if(role==null) source else appearance.color(role))
+            val role=if(saved==null) null else listOf(INK,Theme.battery_text_low).firstOrNull { saved.color(it)==source }
+            val color=if(role==null) source else appearance.color(role)
+            root.findViewById<TextView>(R.id.unified_status_battery)?.setTextColor(color)
+            root.findViewById<ohi.andre.consolelauncher.tuils.MeterView>(R.id.unified_status_battery_meter)?.setColors(color)
         }
-        content.networkIcon?.let { icon ->root.findViewById<TextView>(R.id.unified_status_network)?.let {
-            setMetricIcon(it,icon,appearance.color(Theme.network_info_text_color))
-        } }
         if(saved!=null) {
             StatusPresentation.draftBattery(root.context,appearance,saved)?.let { root.findViewById<TextView>(R.id.unified_status_battery)?.text=it }
             if(appearance.changed(Behavior.status_time_format,saved) || appearance.changed(Behavior.time_format_separator,saved)) {
@@ -78,18 +81,17 @@ internal object UnifiedStatusPresentation {
             val visibilityKeys=mapOf(
                 Ui.show_time to listOf(R.id.unified_status_date,R.id.unified_status_time),
                 Ui.show_battery to listOf(R.id.unified_status_battery),
-                Ui.show_weather to listOf(R.id.unified_status_weather,R.id.unified_status_weather_icon,R.id.unified_status_weather_location,R.id.unified_status_weather_details),
-                Ui.show_storage_info to listOf(R.id.unified_status_storage_internal,R.id.unified_status_storage_internal_icon,R.id.unified_status_storage_external,R.id.unified_status_storage_external_icon),
-                Ui.show_network_info to listOf(R.id.unified_status_network),
-                Ui.show_ram to listOf(R.id.unified_status_ram,R.id.unified_status_ram_icon),
+                Ui.show_weather to listOf(R.id.unified_status_weather),
+                Ui.show_storage_info to listOf(R.id.unified_status_storage_internal,R.id.unified_status_storage_meter,R.id.unified_status_storage_external),
+                Ui.show_network_info to listOf(R.id.unified_status_network,R.id.unified_status_graph,R.id.unified_status_title),
+                Ui.show_ram to listOf(R.id.unified_status_ram,R.id.unified_status_ram_meter),
                 Ui.show_unlock_counter to listOf(R.id.unified_status_unlock)
             )
             visibilityKeys.forEach { (key,ids)->if(appearance.changed(key,saved)) ids.forEach { id ->
                 val textId=when(id) {
-                    R.id.unified_status_weather_icon -> R.id.unified_status_weather
-                    R.id.unified_status_storage_internal_icon -> R.id.unified_status_storage_internal
-                    R.id.unified_status_storage_external_icon -> R.id.unified_status_storage_external
-                    R.id.unified_status_ram_icon -> R.id.unified_status_ram
+                    R.id.unified_status_storage_meter -> R.id.unified_status_storage_internal
+                    R.id.unified_status_ram_meter -> R.id.unified_status_ram
+                    R.id.unified_status_graph,R.id.unified_status_title -> R.id.unified_status_network
                     else -> id
                 }
                 root.findViewById<View>(id)?.visibility=if(appearance.bool(key) && content.texts[textId]?.isNotEmpty()==true) View.VISIBLE else View.GONE
@@ -109,24 +111,22 @@ internal object UnifiedStatusPresentation {
         val vertical=(padding.getOrElse(1){0}).coerceAtLeast(Tuils.dpToPx(root.context,4))
         container.setPadding(horizontal,vertical,(padding.getOrElse(2){0}).coerceAtLeast(Tuils.dpToPx(root.context,8)),(padding.getOrElse(3){0}).coerceAtLeast(vertical))
         val font=appearance.font(root.context)
-        textRoles.forEach { (id,role)->root.findViewById<TextView>(id)?.let { it.typeface=font;it.setTextColor(appearance.color(role)) } }
+        val ink=appearance.color(INK)
+        textRoles.forEach { (id,role)->root.findViewById<TextView>(id)?.let { it.typeface=font;it.setTextColor(appearance.color(role));it.setCompoundDrawables(null,null,null,null) } }
         val time=appearance.number(Ui.time_size,12f).coerceIn(18f,28f)
-        val compact=(time*.65f).coerceAtLeast(11f)
-        root.findViewById<TextView>(R.id.unified_status_date)?.let { size(it,compact,appearance) }
-        root.findViewById<TextView>(R.id.unified_status_time)?.let { size(it,time,appearance) }
-        root.findViewById<TextView>(R.id.unified_status_battery)?.let { size(it,appearance.number(Ui.battery_size,12f).coerceIn(11f,16f),appearance) }
-        imageRoles.forEach { (id,role)->root.findViewById<ImageView>(id)?.imageTintList=ColorStateList.valueOf(appearance.color(role)) }
-        textRoles.filterKeys { it !in setOf(R.id.unified_status_date,R.id.unified_status_time,R.id.unified_status_battery) }.forEach { (id,role)->
-            root.findViewById<TextView>(id)?.let { view ->
-                size(view,compact,appearance)
-                view.compoundDrawablePadding=Tuils.dpToPx(root.context,3)
-                view.includeFontPadding=false
-                view.height=Tuils.dpToPx(root.context,16)
-                view.gravity=view.gravity or Gravity.CENTER_VERTICAL
-                val icon=when(id) { R.id.unified_status_network -> R.drawable.ic_status_wifi_40;R.id.unified_status_unlock -> R.drawable.ic_status_lock_open_40;else -> 0 }
-                if(icon!=0) setMetricIcon(view,icon,appearance.color(role))
-            }
+        val compact=(time*.5f).coerceIn(11f,14f)
+        root.findViewById<TextView>(R.id.unified_status_time)?.let {
+            size(it,time,appearance);it.setTypeface(font,android.graphics.Typeface.BOLD);it.includeFontPadding=false
+            // A long custom time format wraps instead of pushing the traffic strip out of the row.
+            it.isSingleLine=false;it.maxLines=2;it.maxWidth=(root.resources.displayMetrics.widthPixels*0.6f).toInt()
         }
+        root.findViewById<TextView>(R.id.unified_status_date)?.let { size(it,(compact-1f).coerceAtLeast(10f),appearance);it.setTextColor(dim(ink)) }
+        root.findViewById<TextView>(R.id.unified_status_title)?.let { size(it,compact,appearance);it.setTypeface(font,android.graphics.Typeface.BOLD);it.setTextColor(ink) }
+        textRoles.keys.filter { it !in setOf(R.id.unified_status_date,R.id.unified_status_time) }.forEach { id ->
+            root.findViewById<TextView>(id)?.let { size(it,compact,appearance) }
+        }
+        root.findViewById<ohi.andre.consolelauncher.tuils.NetGraphView>(R.id.unified_status_graph)?.setColors(ink,appearance.color(Theme.accent_color))
+        meterIds.forEach { id -> root.findViewById<ohi.andre.consolelauncher.tuils.MeterView>(id)?.setColors(ink) }
         root.findViewById<ImageView>(R.id.unified_modules_toggle)?.let { toggle ->
             toggle.imageTintList=ColorStateList.valueOf(appearance.color(Theme.icon_button_color))
             toggle.background=TerminalBorderRuntime.panelDrawablePx(root.context,
@@ -136,6 +136,9 @@ internal object UnifiedStatusPresentation {
             toggle.visibility=if(appearance.bool(Behavior.show_module_dock)) View.VISIBLE else View.GONE
         }
     }
+
+    /** A tag's colour: the value colour at 60%. */
+    fun dim(color:Int)=(color and 0x00FFFFFF) or (0x99 shl 24)
 
     private fun size(view:TextView,base:Float,appearance:HomeAppearance) {
         val scaled=LauncherFontScale.scaledSp(base,appearance.number(Ui.font_size_offset).toInt())

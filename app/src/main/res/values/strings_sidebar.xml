@@ -4,7 +4,7 @@
     <string name="edge_sidebar_notification">Edge sidebar is on</string>
     <string name="edge_pills_notification">Showing your timer on the screen edge</string>
     <string name="edge_sidebar_turn_off">Turn off</string>
-    <string name="edge_sidebar_handle">Re:T-UI sidebar. Tap to search, hold for more</string>
+    <string name="edge_sidebar_handle">Re:TUI sidebar. Tap to search, hold for more</string>
     <string name="edge_sidebar_search">search</string>
     <string name="edge_sidebar_terminal">terminal</string>
     <string name="edge_sidebar_quick_app">quick app</string>

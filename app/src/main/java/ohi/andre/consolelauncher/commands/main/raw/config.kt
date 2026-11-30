@@ -118,9 +118,10 @@ class config : ParamCommand() {
 
             override fun exec(pack: ExecutePack): String? {
                 val save = pack.getPrefsSave()
-                val value = XMLPrefsManager.get(save) + pack.getString()
+                // Append to the user's own value, not Mono's stand-in, and refuse values the setting does not take.
+                val value = ohi.andre.consolelauncher.managers.settings.LauncherSettings.raw(save).orEmpty() + pack.getString()
 
-                set(pack.context, save, value)
+                rejectedValue { set(pack.context, save, value) }?.let { return it }
 
                 (pack.context as Reloadable).addMessage(
                     save.parent()!!.path(),

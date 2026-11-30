@@ -57,9 +57,13 @@ internal class HomeAppearance(private val values: Map<XMLPrefsSave, String?>) {
         fun surface(context: Context, view: View, fill: Int, border: Int, radiusPx: Float,
                     dashed: Boolean, notch: Boolean, surface: SurfaceBorder,
                     allowBorder: Boolean, allowFrame: Boolean, appearance: HomeAppearance? = null) {
-            view.background = TerminalBorderRuntime.panelDrawablePx(context, fill, border, 1.5f, radiusPx,
+            val previous = view.background as? ohi.andre.consolelauncher.tuils.frame.TerminalBorderDrawable
+            val next = TerminalBorderRuntime.panelDrawablePx(context, fill, border, 1.5f, radiusPx,
                 dashed, notch, allowBorder && (appearance?.let { (dashed || it.bool(Behavior.enable_cyberdeck_mode)) && it.bool(surface.enabled) } ?: AppearanceSettings.surfaceBorderEnabled(surface)), allowFrame,
                 FrameTarget.fromSurface(surface), appearance?.borderStyle())
+            // A restyle in place keeps the gaps under labels such as OUTPUT; they were only set when the labels were laid out.
+            if (previous != null) (next as? ohi.andre.consolelauncher.tuils.frame.TerminalBorderDrawable)?.copyCutouts(previous)
+            view.background = next
         }
     }
 

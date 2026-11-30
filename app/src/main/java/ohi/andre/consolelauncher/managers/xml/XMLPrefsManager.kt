@@ -5,7 +5,6 @@ import android.graphics.Color
 import android.util.AtomicFile
 import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.managers.apps.AppsManager
-import ohi.andre.consolelauncher.managers.preset.FirstRunPresetManager
 import ohi.andre.consolelauncher.managers.onboarding.StartupMenuManager
 import ohi.andre.consolelauncher.managers.xml.AutoColorManager.init
 import ohi.andre.consolelauncher.managers.xml.classes.XMLPrefsElement
@@ -82,12 +81,28 @@ object XMLPrefsManager {
         require(file.canonicalFile == File(Tuils.getFolder(), root.path).canonicalFile) { "Invalid settings path" }
         val document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(text.byteInputStream())
         require(document.documentElement.tagName == root.name) { "Unexpected root in ${file.name}" }
+        if (root == XMLPrefsRoot.APPS) {
+            // Groups and hidden apps, not settings: the settings loader skips this file, so write it whole and reload
+            // the app lists from it.
+            val atomic = android.util.AtomicFile(file)
+            val output = atomic.startWrite()
+            try { output.write(text.toByteArray(Charsets.UTF_8)); atomic.finishWrite(output) }
+            catch (error: Exception) { atomic.failWrite(output); throw error }
+            (ohi.andre.consolelauncher.managers.apps.AppsManager.instance as? ohi.andre.consolelauncher.managers.apps.AppsManager)?.let { apps ->
+                Thread {
+                    apps.fill()
+                    androidx.localbroadcastmanager.content.LocalBroadcastManager.getInstance(context.applicationContext)
+                        .sendBroadcast(android.content.Intent(ohi.andre.consolelauncher.UIManager.ACTION_UPDATE_APPS))
+                }.start()
+            }
+            return@synchronized
+        }
         val nodes = document.documentElement.childNodes
         for (i in 0 until nodes.length) {
             val node = nodes.item(i) as? Element ?: continue
             val setting = root.enums.firstOrNull { it.label() == node.tagName } ?: continue
             val value = node.getAttribute(VALUE_ATTRIBUTE)
-            if (value != ohi.andre.consolelauncher.managers.settings.LauncherSettings.get(setting))
+            if (value != ohi.andre.consolelauncher.managers.settings.LauncherSettings.raw(setting))
                 require(ohi.andre.consolelauncher.managers.settings.SettingsValidation.error(setting, value) == null) {
                     "Invalid setting: ${setting.label()}"
                 }
@@ -121,7 +136,6 @@ object XMLPrefsManager {
             val folder = Tuils.getFolder()
             val existing = XMLPrefsRoot.entries.any { File(folder, it.path).isFile }
             StartupMenuManager.initialize(context, existing)
-            FirstRunPresetManager.seedIfNeeded(context, folder)
             val candidates = linkedMapOf<XMLPrefsRoot, ohi.andre.consolelauncher.managers.xml.classes.XMLPrefsList>()
             val replacements = linkedMapOf<File, File?>()
             val migrationSources = arrayListOf<File>()
@@ -162,6 +176,10 @@ object XMLPrefsManager {
                             warnings.add("${element.path}:${setting.label()}")
                     } else if (node.tagName in deleted) {
                         root.removeChild(node); changed = true
+                    } else if (element === XMLPrefsRoot.CMD &&
+                        node.tagName.endsWith(ohi.andre.consolelauncher.commands.CommandsPreferences.PRIORITY_SUFFIX)) {
+                        // `tui -priority` keeps one node per command; they are not settings, but they are read back.
+                        values.add(node.tagName, node.getAttribute(VALUE_ATTRIBUTE))
                     }
                 }
                 // Before Build 800 the toolbar apps button followed swipe_up_apps_drawer; carry that choice over once.

@@ -70,6 +70,7 @@ import android.graphics.PorterDuff
 import android.os.Handler
 import android.os.Looper
 import android.widget.EditText
+import android.view.KeyEvent
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.annotation.NonNull
@@ -458,7 +459,7 @@ class LauncherActivity : ohi.andre.consolelauncher.localization.LocalizedAppComp
             request.getStringExtra(KeyboardShortcutManager.EXTRA_ID)
         ) ?: return true
         val appsManager = main?.mainPack?.appsManager ?: return true
-        appsManager.findLaunchInfo(mapping.appIdentity)?.let { appsManager.launch(this, it) }
+        appsManager.findLaunchInfo(mapping.appIdentity)?.let { appsManager.open(this, it) }
         return true
     }
 
@@ -569,6 +570,8 @@ class LauncherActivity : ohi.andre.consolelauncher.localization.LocalizedAppComp
             LongClickableSpan.longPressVibrateDuration = LauncherSettings.getInt(Behavior.long_click_vibration_duration)
             applyFullscreen(this)
             attachLauncherUi(terminalState, openStartupMenu = false, playBootSound = false)
+            // The rebuilt home has no focus yet; without this it lands on a status row and the keyboard types nowhere.
+            uiManager?.commandInput?.requestFocus()
         }
     }
 
@@ -761,6 +764,16 @@ class LauncherActivity : ohi.andre.consolelauncher.localization.LocalizedAppComp
             instance = null
         }
         super.onDestroy()
+    }
+
+    // Typing belongs to the command line: after Back or a hardware key, focus can sit on a status row or the home
+    // pager, where letters and Enter would go nowhere.
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_DOWN && currentFocus !is EditText
+            && (event.keyCode == KeyEvent.KEYCODE_ENTER || event.isPrintingKey)) {
+            uiManager?.commandInput?.takeIf { it.isShown }?.requestFocus()
+        }
+        return super.dispatchKeyEvent(event)
     }
 
     private fun registerLauncherBackCallback() {

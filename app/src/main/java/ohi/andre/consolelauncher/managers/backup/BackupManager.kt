@@ -2,6 +2,7 @@ package ohi.andre.consolelauncher.managers.backup
 
 import ohi.andre.consolelauncher.managers.file.FileOperationCancellation
 import ohi.andre.consolelauncher.managers.preset.PresetManager
+import ohi.andre.consolelauncher.managers.preset.PresetWallpaper
 import ohi.andre.consolelauncher.managers.RetuiCreditManager
 import ohi.andre.consolelauncher.managers.preset.SpaceManager
 import ohi.andre.consolelauncher.managers.apps.PinnedShortcutManager
@@ -67,6 +68,7 @@ object BackupManager {
     /** The personal backup's schema: 3 added the private files after [schemaTwoPrivateFileNames]. */
     private const val PERSONAL_SCHEMA = "3"
     private val MAX_BACKUP_BYTES = 32L * 1024L * 1024L
+    private const val MAX_BACKUP_ENTRIES = 20_000
     private val ENCRYPTED_MAGIC = kotlin.byteArrayOf(
         'R'.code.toByte(),
         'E'.code.toByte(),
@@ -90,6 +92,9 @@ object BackupManager {
         XMLPrefsManager.XMLPrefsRoot.UI.path,
         XMLPrefsManager.XMLPrefsRoot.SUGGESTIONS.path
     )
+    /** Entries a shared preset may add when the user ticks them: its ASCII art and an image wallpaper. */
+    private val OPTIONAL_SHAREABLE_ENTRIES = setOf(PresetManager.ASCII_FILE, PresetManager.SHARED_WALLPAPER_ENTRY)
+    private const val MAX_SHARED_WALLPAPER_BYTES = 15L * 1024 * 1024
     private val REQUIRED_PERSONAL_ENTRIES = setOf(
         MANIFEST_FILE,
         XMLPrefsManager.XMLPrefsRoot.THEME.path,
@@ -199,9 +204,13 @@ object BackupManager {
         context: android.content.Context,
         uri: android.net.Uri,
         presetName: kotlin.String? = null,
-        behaviorLabels: Set<String> = PresetManager.defaultShareableBehaviorLabels()
+        behaviorLabels: Set<String>? = PresetManager.defaultShareableBehaviorLabels(),
+        layout: Boolean = true,
+        ascii: Boolean = false,
+        wallpaper: Boolean = false
     ): Uri {
-        val payload = shareablePackage(presetName, behaviorLabels)
+        val image = if (wallpaper) PresetWallpaper.shareableImage(context, presetName?.trim()?.takeIf { it.isNotEmpty() }) else null
+        val payload = shareablePackage(presetName, behaviorLabels, layout, ascii, image)
         FileOperationCancellation.check()
         writeVerified(context, uri, payload)
         val shares = File(context.cacheDir, "preset-share")
@@ -226,7 +235,8 @@ object BackupManager {
      * The shareable package for the current setup or a saved preset. Without [behaviorLabels] no behaviour settings
      * are included; [layout] false leaves out ui.xml.
      */
-    internal fun shareablePackage(presetName: kotlin.String?, behaviorLabels: Set<String>?, layout: Boolean = true): ByteArray {
+    internal fun shareablePackage(presetName: kotlin.String?, behaviorLabels: Set<String>?, layout: Boolean = true,
+                                  ascii: Boolean = false, wallpaper: File? = null): ByteArray {
         val preset = if (presetName == null) null else presetName.trim { it <= ' ' }
         var sourceRoot: java.io.File = Tuils.getFolder()
         var sourceType = "current"
@@ -273,6 +283,13 @@ object BackupManager {
                     } else if (presetSource) PresetManager.sanitizeShareableXml(file, root)
                     else PresetManager.shareableXml(root)
                 )
+            }
+            // Only when ticked: the art can hold private text and the image can be a personal photo.
+            if (ascii) File(sourceRoot, PresetManager.ASCII_FILE).takeIf { it.isFile && it.length() <= PresetManager.MAX_ASCII_BYTES }?.let {
+                addTextEntry(zip, PresetManager.ASCII_FILE, it.readText(Charsets.UTF_8))
+            }
+            wallpaper?.takeIf { it.isFile }?.let { PresetWallpaper.fit(it.readBytes()) }?.let { bytes ->
+                zip.putNextEntry(java.util.zip.ZipEntry(PresetManager.SHARED_WALLPAPER_ENTRY)); zip.write(bytes); zip.closeEntry()
             }
         } finally {
             zip.close()
@@ -342,7 +359,9 @@ object BackupManager {
     ): kotlin.String? {
         FileOperationCancellation.check()
         recoverInterruptedRestore(context)
-        val tempDir: java.io.File = java.io.File(Tuils.getFolder(), ".restore-importing")
+        // Unpacked in app-private storage: a backup holds private files and app settings that shared storage would expose.
+        File(Tuils.getFolder(), ".restore-importing").takeIf { it.exists() }?.deleteRecursively()
+        val tempDir: java.io.File = restoreStagingFolder(context)
         if (tempDir.exists()) {
             Tuils.delete(tempDir)
         }
@@ -366,7 +385,10 @@ object BackupManager {
                     FileOperationCancellation.check()
                     val name = entry!!.getName()
                     if (entry.isDirectory()) continue
-                    kotlin.require(ohi.andre.consolelauncher.managers.backup.BackupManager.isSafeEntry(name)) { throw LocalizedArgumentException(R.string.validation_backup_backupmanager_unsafe_backup_package_a3cb1) }
+                    // The same entry rules as a preset import: a bounded count, sane names, no null bytes.
+                    kotlin.require(ohi.andre.consolelauncher.managers.backup.BackupManager.isSafeEntry(name) &&
+                        !name.contains('\u0000') && name.length <= 240) { throw LocalizedArgumentException(R.string.validation_backup_backupmanager_unsafe_backup_package_a3cb1) }
+                    kotlin.require(entries.size < MAX_BACKUP_ENTRIES) { throw LocalizedArgumentException(R.string.validation_backup_backupmanager_backup_package_is_too_large_df84c) }
                     kotlin.require(entries.add(name)) { throw LocalizedArgumentException(R.string.validation_backup_backupmanager_backup_package_contains_duplicate_entries_aec49) }
 
                     if (ohi.andre.consolelauncher.managers.backup.BackupManager.MANIFEST_FILE == name) {
@@ -416,13 +438,12 @@ object BackupManager {
                 SpaceManager.ensureInitialized(context)
                 return null
             }
-            FileOperationCancellation.beginCommit()
-            val importedName = PresetManager.importExtractedFolder(
-                manifestValue(manifest, "presetName")?.takeIf { it.isNotBlank() } ?: "Imported preset",
-                tempDir,
-                if (manifestValue(manifest, "schema") == "3") behaviorFields(manifest) else null
-            )
-            return importedName
+            // A preset picked in Restore goes through the same checks as any .retui-preset import.
+            tempDir.deleteRecursively()
+            return inspectPreset(backupInputStream(context, uri, password), File(context.cacheDir, "preset-import")).use { staged ->
+                FileOperationCancellation.beginCommit()
+                PresetManager.importExtractedFolder(staged.name, staged.folder, staged.behaviorLabels)
+            }
         } finally {
             tempDir.deleteRecursively()
         }
@@ -479,7 +500,7 @@ object BackupManager {
                     require(isSafeEntry(name) && !name.contains('\u0000') && name.length <= 240) { "Unsafe preset path" }
                     require(entries.add(name)) { "Preset contains duplicate archive entries" }
                     require(!entry.isDirectory) { "Unexpected preset directory entry" }
-                    require(name == MANIFEST_FILE || name in SHAREABLE_FILES ||
+                    require(name == MANIFEST_FILE || name in SHAREABLE_FILES || name in OPTIONAL_SHAREABLE_ENTRIES ||
                         name == XMLPrefsManager.XMLPrefsRoot.BEHAVIOR.path || FrameManager.isPortableEntry(name)) {
                         "Unexpected preset file: $name"
                     }
@@ -488,6 +509,8 @@ object BackupManager {
                     val limit = when {
                         name == MANIFEST_FILE -> 16L * 1024
                         name.endsWith(".xml") -> 256L * 1024
+                        name == PresetManager.ASCII_FILE -> PresetManager.MAX_ASCII_BYTES.toLong()
+                        name == PresetManager.SHARED_WALLPAPER_ENTRY -> MAX_SHARED_WALLPAPER_BYTES
                         else -> MAX_BACKUP_BYTES
                     }
                     zip.getInputStream(entry).use { source ->
@@ -508,6 +531,9 @@ object BackupManager {
             require(manifestValue(manifest, "type") == TYPE_SHAREABLE) { "Personal backups cannot be imported as presets. Use Restore Backup instead." }
             require(!validatePackage(manifest, entries)) { "Only shareable presets are supported" }
             PresetManager.validatePresetFolder(folder)
+            File(folder, PresetManager.SHARED_WALLPAPER_ENTRY).takeIf { it.isFile }?.let { image ->
+                require(PresetWallpaper.fit(image.readBytes()) != null) { "The preset's wallpaper is not an image" }
+            }
             for (root in arrayOf(XMLPrefsManager.XMLPrefsRoot.THEME, XMLPrefsManager.XMLPrefsRoot.UI,
                 XMLPrefsManager.XMLPrefsRoot.SUGGESTIONS, XMLPrefsManager.XMLPrefsRoot.BEHAVIOR)) {
                 val file = File(folder, root.path)
@@ -576,7 +602,7 @@ object BackupManager {
                         XMLPrefsManager.XMLPrefsRoot.SUGGESTIONS.path) +
                         (if (sections.contains(",ui,")) setOf(XMLPrefsManager.XMLPrefsRoot.UI.path) else emptySet()) +
                         (if (sections.endsWith(",behavior")) setOf(XMLPrefsManager.XMLPrefsRoot.BEHAVIOR.path) else emptySet())
-                    kotlin.require(entries == expected) { throw LocalizedArgumentException(R.string.validation_backup_backupmanager_shareable_configuration_contains_unsupport_2455b) }
+                    kotlin.require(entries - OPTIONAL_SHAREABLE_ENTRIES == expected) { throw LocalizedArgumentException(R.string.validation_backup_backupmanager_shareable_configuration_contains_unsupport_2455b) }
                     return false
                 }
                 kotlin.require(
@@ -863,9 +889,9 @@ object BackupManager {
                 it.name != PRIVATE_FILES_DIR.trimEnd('/')
         }
         incoming.forEach { require(!it.name.startsWith(".restore-") && !it.name.endsWith(BACKUP_SUFFIX)) }
-        requireNotNull(root.listFiles()).filter {
-            !it.name.startsWith(".restore-") && !it.name.endsWith(BACKUP_SUFFIX)
-        }.forEach { replacements[it] = null }
+        // Only what a backup would have held is replaced or removed: folders a backup leaves out on purpose
+        // (downloaded calculator engines and wallpaper archives, crash logs, settings journals) stay as they are.
+        requireNotNull(root.listFiles()).filter { isBackupCandidate(it, it.name) }.forEach { replacements[it] = null }
         incoming.forEach { replacements[File(root, it.name)] = it }
         run {
             privateFiles.forEach { name ->
@@ -896,6 +922,8 @@ object BackupManager {
                 }
             })
     }
+
+    internal fun restoreStagingFolder(context: Context) = File(context.noBackupFilesDir, "restore-importing")
 
     internal fun restoreJournalFile(context: Context) = File(context.noBackupFilesDir, "restore-transaction/journal")
 

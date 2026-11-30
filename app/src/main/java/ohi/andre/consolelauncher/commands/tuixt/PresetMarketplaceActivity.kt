@@ -67,7 +67,6 @@ class PresetMarketplaceActivity : LocalizedActivity() {
         var screenshot: ByteArray? = null
         var wallpaper: ByteArray? = null
         var ascii: ByteArray? = null
-        var behaviour: Set<String>? = null
         lateinit var preview: ImageView
         lateinit var captureButton: Button
         lateinit var wallpaperBox: CheckBox
@@ -167,9 +166,15 @@ class PresetMarketplaceActivity : LocalizedActivity() {
                 result.onSuccess { saved ->
                     status.text = getString(R.string.preset_market_saved, saved)
                     card.findViewWithTag<View>("copy-apply")?.let { card.removeView(it) }
-                    card.addView(button(getString(R.string.preset_market_copy)) {
-                        (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Re:TUI", "preset -apply $saved"))
-                    }.apply { tag = "copy-apply" })
+                    // Apply it here, with the same parts checklist as everywhere else, instead of sending people
+                    // off to type a command.
+                    card.addView(button(getString(R.string.preset_market_apply_now)) {
+                        PresetPartsSheet.askApply(this, saved) { parts ->
+                            val message = ohi.andre.consolelauncher.commands.main.raw.preset.Apply.applyParts(this, saved, parts)
+                            status.text = message
+                            ohi.andre.consolelauncher.tuils.Tuils.sendOutput(this, message)
+                        }
+                    }.apply { tag = "copy-apply"; TuixtTheme.styleButton(this@PresetMarketplaceActivity, this, true) })
                 }.onFailure { status.text = getString(if (it is CancellationException) R.string.preset_market_cancelled else R.string.preset_market_error, it.message.orEmpty()) }
             }
         }
@@ -318,16 +323,9 @@ class PresetMarketplaceActivity : LocalizedActivity() {
         val submitter = field(getString(R.string.share_your_name), getString(R.string.share_optional))
 
         list.addView(section(getString(R.string.share_what)))
-        list.addView(checkBox(getString(R.string.share_colours), true).apply { isEnabled = false })
-        val layout = checkBox(getString(R.string.share_layout), true)
-        list.addView(layout)
-        val behaviour = checkBox(getString(R.string.share_behaviour), false)
-        behaviour.setOnClickListener {
-            if (!behaviour.isChecked) { state.behaviour = null; return@setOnClickListener }
-            behaviour.isChecked = false
-            pickBehaviour { labels -> state.behaviour = labels; behaviour.isChecked = labels.isNotEmpty() }
-        }
-        list.addView(behaviour)
+        // The same parts checklist as saving, applying and Themer's export.
+        val parts = PresetPartsSheet.share(this, null, null)
+        list.addView(parts.sheet.view)
         state.wallpaperBox = checkBox(getString(R.string.share_wallpaper), false).apply { isEnabled = false }
         list.addView(state.wallpaperBox)
         state.wallpaperNote = small(getString(R.string.share_wallpaper_unreadable)).apply { visibility = View.GONE }
@@ -363,8 +361,8 @@ class PresetMarketplaceActivity : LocalizedActivity() {
             if (name.text.isBlank() || description.text.isBlank() || shot == null || !consent.isChecked) {
                 status.setText(R.string.share_missing); return@button
             }
-            val labels = if (behaviour.isChecked) state.behaviour else null
-            val withLayout = layout.isChecked
+            val labels = parts.labels
+            val withLayout = parts.layout
             val wallpaper = if (state.wallpaperBox.isChecked) state.wallpaper else null
             val ascii = if (state.asciiBox.isChecked) state.ascii else null
             val title = name.text.toString().trim()
@@ -420,30 +418,6 @@ class PresetMarketplaceActivity : LocalizedActivity() {
         list.addView(log, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
         list.addView(label(getString(R.string.share_sent, name)).apply { setTextColor(TuixtTheme.accentColor()) })
         list.addView(button(getString(R.string.share_back_to_community)) { loadCommunity() })
-    }
-
-    private fun pickBehaviour(onDone: (Set<String>) -> Unit) {
-        val values = runCatching { PresetManager.shareableBehaviorValues(null) }.getOrNull() ?: return
-        val defaults = PresetManager.defaultShareableBehaviorLabels()
-        val selected = LinkedHashSet<String>()
-        val content = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            addView(small(getString(R.string.themer_choose_which_behavior_values_to_include_the_existing_safe_56372)))
-            values.forEach { (setting, value) ->
-                val label = setting.label().orEmpty()
-                if (label in defaults) selected.add(label)
-                addView(CheckBox(this@PresetMarketplaceActivity).apply {
-                    text = label.replace('_', ' ').uppercase(Locale.getDefault()) + "\n" + getString(R.string.themer_value_a89f9) + value
-                    isChecked = label in defaults
-                    setTextColor(TuixtTheme.textColor()); typeface = Tuils.getTypeface(this@PresetMarketplaceActivity); textSize = 12f
-                    buttonTintList = ColorStateList.valueOf(TuixtTheme.accentColor())
-                    setOnCheckedChangeListener { _, on -> if (on) selected.add(label) else selected.remove(label) }
-                })
-            }
-        }
-        TuixtDialog.showContent(this, getString(R.string.themer_behavior_sharing_441b1), content,
-            getString(R.string.themer_continue_2e026), getString(R.string.themer_cancel_77dfd),
-            TuixtDialog.ConfirmAction { onDone(selected.toSet()) }, fillHeight = true, heightFraction = 0.88f)
     }
 
     // ---- Images ----

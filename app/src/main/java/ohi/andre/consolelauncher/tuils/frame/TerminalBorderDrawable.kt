@@ -46,10 +46,6 @@ class TerminalBorderDrawable(
         strokeWidth = max(1f, strokeWidthPx / 2f)
         color = ThemeColorResolver.withMaxAlpha(borderColor, 95)
     }
-    private val cutoutPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.FILL
-        color = fillColor
-    }
     private val topCutouts = ArrayList<RectF>()
     private val bottomCutouts = ArrayList<RectF>()
 
@@ -60,6 +56,9 @@ class TerminalBorderDrawable(
         bottomCutouts.addAll(bottom)
         invalidateSelf()
     }
+
+    /** Keeps the label gaps of the border this one replaces, until the labels are measured again. */
+    fun copyCutouts(from: TerminalBorderDrawable) = setCutouts(from.topCutouts.map(::RectF), from.bottomCutouts.map(::RectF))
 
     override fun getConstantState(): ConstantState {
         val top = topCutouts.map(::RectF)
@@ -100,31 +99,10 @@ class TerminalBorderDrawable(
             b.right - inset,
             b.bottom - inset
         )
+        val saved = canvas.save()
+        clipCutouts(canvas)
         canvas.drawRoundRect(strokeRect, radiusPx, radiusPx, strokePaint)
-
-        if (topCutouts.isEmpty() && bottomCutouts.isEmpty()) {
-            return
-        }
-
-        val cutoutHeight = max(strokeWidthPx * 3f, 6f)
-        for (cutout in topCutouts) {
-            canvas.drawRect(
-                b.left + cutout.left,
-                b.top.toFloat(),
-                b.left + cutout.right,
-                b.top + cutoutHeight,
-                cutoutPaint
-            )
-        }
-        for (cutout in bottomCutouts) {
-            canvas.drawRect(
-                b.left + cutout.left,
-                b.bottom - cutoutHeight,
-                b.left + cutout.right,
-                b.bottom.toFloat(),
-                cutoutPaint
-            )
-        }
+        canvas.restoreToCount(saved)
     }
 
     private fun drawCyberpunk(canvas: Canvas) {
@@ -171,11 +149,12 @@ class TerminalBorderDrawable(
             canvas.drawPath(path, fillPaint)
         }
         if (strokeWidthPx > 0) {
+            val saved = canvas.save()
+            clipCutouts(canvas)
             canvas.drawPath(path, strokePaint)
             drawCyberpunkDetails(canvas, left, top, right, bottom, width, height, cornerCut, if (cyberdeckNotch) notchDepth else 0f)
+            canvas.restoreToCount(saved)
         }
-
-        drawCutouts(canvas)
     }
 
     private fun drawCyberpunkDetails(
@@ -215,38 +194,25 @@ class TerminalBorderDrawable(
         }
     }
 
-    private fun drawCutouts(canvas: Canvas) {
+    /**
+     * Leaves the line out where a label sits, as a terminal does. Painting over it with the fill colour showed the line
+     * through labels whenever the fill was transparent.
+     */
+    private fun clipCutouts(canvas: Canvas) {
         val b = bounds
-        if (topCutouts.isEmpty() && bottomCutouts.isEmpty()) {
-            return
-        }
-
         val cutoutHeight = max(strokeWidthPx * 4f, 10f)
-        for (cutout in topCutouts) {
-            canvas.drawRect(
-                b.left + cutout.left,
-                b.top.toFloat(),
-                b.left + cutout.right,
-                b.top + cutoutHeight,
-                cutoutPaint
-            )
+        fun out(left: Float, top: Float, right: Float, bottom: Float) {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) canvas.clipOutRect(left, top, right, bottom)
+            else @Suppress("DEPRECATION") canvas.clipRect(left, top, right, bottom, android.graphics.Region.Op.DIFFERENCE)
         }
-        for (cutout in bottomCutouts) {
-            canvas.drawRect(
-                b.left + cutout.left,
-                b.bottom - cutoutHeight,
-                b.left + cutout.right,
-                b.bottom.toFloat(),
-                cutoutPaint
-            )
-        }
+        for (cutout in topCutouts) out(b.left + cutout.left, b.top.toFloat(), b.left + cutout.right, b.top + cutoutHeight)
+        for (cutout in bottomCutouts) out(b.left + cutout.left, b.bottom - cutoutHeight, b.left + cutout.right, b.bottom.toFloat())
     }
 
     override fun setAlpha(alpha: Int) {
         fillPaint.alpha = alpha
         strokePaint.alpha = alpha
         detailPaint.alpha = alpha
-        cutoutPaint.alpha = alpha
         invalidateSelf()
     }
 
@@ -254,7 +220,6 @@ class TerminalBorderDrawable(
         fillPaint.colorFilter = colorFilter
         strokePaint.colorFilter = colorFilter
         detailPaint.colorFilter = colorFilter
-        cutoutPaint.colorFilter = colorFilter
         invalidateSelf()
     }
 

@@ -186,9 +186,9 @@ internal object HomeLayoutPresentation {
         root.findViewById<View>(R.id.module_dock_scroll)?.visibility=dockVisible
         root.findViewById<View>(R.id.tools_view)?.visibility=if(appearance.bool(Toolbar.show_toolbar)) View.VISIBLE else View.GONE
         suggestionsVisibility(root,appearance)
+        if(unified && !search) for(id in intArrayOf(R.id.tv0,R.id.tv1,R.id.tv2,R.id.tv3,R.id.tv4,R.id.tv5,R.id.tv6,R.id.tv7,R.id.tv8,R.id.tv9)) root.findViewById<View>(id)?.visibility=View.GONE
         if(search) configureSearch(root,appearance)
-        else if(unified) {
-            for(id in intArrayOf(R.id.tv0,R.id.tv1,R.id.tv2,R.id.tv3,R.id.tv4,R.id.tv5,R.id.tv6,R.id.tv7,R.id.tv8,R.id.tv9)) root.findViewById<View>(id)?.visibility=View.GONE
+        else if(unified && !landscape) {
             attachUnified(root)
             root.findViewById<View>(R.id.unified_dock_host)?.visibility=dockVisible
             root.findViewById<View>(R.id.unified_modules_toggle)?.visibility=dockVisible
@@ -223,10 +223,9 @@ internal object HomeLayoutPresentation {
         val inset=if(unified) ohi.andre.consolelauncher.tuils.Tuils.dpToPx(root.context,4) else 0
         parent.setPadding(0,inset,0,inset)
         (parent.layoutParams as? ViewGroup.MarginLayoutParams)?.let { it.setMargins(0,0,0,0);parent.layoutParams=it }
-        parent.background=if(!unified) null else TerminalBorderRuntime.panelDrawablePx(root.context,
-            appearance.color(Theme.unified_status_background_color),appearance.color(Theme.terminal_border_color),1.5f,
-            ohi.andre.consolelauncher.tuils.Tuils.dpToPx(root.context,appearance.radius(Ui.module_corner_radius)).toFloat(),
-            appearance.bool(Ui.enable_dashed_border),false,true,true,FrameTarget.STATUS_GROUP,appearance.borderStyle())
+        // The unified pane's frame and fill are drawn once round the whole console.
+        parent.background=null
+        UnifiedFramePresentation.apply(root,appearance)
     }
 
     private fun detach(view:View) { (view.parent as? ViewGroup)?.removeView(view) }

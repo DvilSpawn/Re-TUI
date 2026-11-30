@@ -55,6 +55,10 @@ object LauncherSettings {
         return XMLPrefsManager.get(value)
     }
 
+    /** The user's own value, or the default when they have none; never Mono's stand-in. */
+    @JvmStatic
+    fun own(value: XMLPrefsSave): String = raw(value)?.takeIf { it.isNotEmpty() } ?: value.defaultValue().orEmpty()
+
     @JvmStatic
     fun getBoolean(value: XMLPrefsSave?): Boolean = java.lang.Boolean.parseBoolean(getOrDefault(value))
 
@@ -172,7 +176,9 @@ object LauncherSettings {
         val owner = context?.applicationContext ?: XMLPrefsManager.settingsContext
         SettingsFiles.recover(owner)
         val previous = currentSnapshot()
-        val edits = changes.filter { (setting, raw) -> (raw ?: "") != get(setting) }
+        // Compare with the user's own value: in Mono, get() is Mono's stand-in, and a value that happened to match it
+        // would be skipped and the user's old value would come back on leaving Mono.
+        val edits = changes.filter { (setting, raw) -> (raw ?: "") != (raw(setting) ?: "") }
         for ((setting, raw) in edits) {
             val error = if (setting in clear && raw.isNullOrEmpty()) null else SettingsValidation.error(setting, raw)
             require(error == null) { "${setting.label()}: ${owner?.getString(error!!) ?: "Invalid setting value"}" }

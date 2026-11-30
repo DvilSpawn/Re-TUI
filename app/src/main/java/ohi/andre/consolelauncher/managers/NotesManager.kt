@@ -206,6 +206,14 @@ class NotesManager(var mContext: Context, noteView: TextView?,
             .registerReceiver(receiver, filter)
     }
 
+    /** A new theme: notes are rebuilt in its colours (they bake their colour in when built). */
+    fun recolor(color: Int, lockedColor: Int, linkColor: Int) {
+        this.color = color
+        this.lockedColor = lockedColor
+        if (allowLink) this.linkColor = linkColor
+        invalidateNotes()
+    }
+
     private fun invalidateNotes() {
         var header = this.header
         val mh = optionalPattern.matcher(header)

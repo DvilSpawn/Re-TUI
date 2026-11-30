@@ -106,7 +106,7 @@ function on_resume() ui:show_text("$id") end
                 BackupManager.importBackup(context, Uri.fromFile(broken))
             }.isFailure)
             assertFixture(fixture)
-            assertFalse("Failed extraction must be cleaned", File(Tuils.getFolder(), ".restore-importing").exists())
+            assertFalse("Failed extraction must be cleaned", BackupManager.restoreStagingFolder(context).exists())
         }
     }
 }

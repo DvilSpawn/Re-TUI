@@ -2,70 +2,70 @@
   "activity_label_211d66f964": {
     "formatted": true,
     "forms": {
-      "other": "Re:T-UI Live Scenes"
+      "other": "Re:TUI Live Scenes"
     },
     "type": "string"
   },
   "activity_label_2480708afc": {
     "formatted": true,
     "forms": {
-      "other": "RETUI Reminders"
+      "other": "Re:TUI Reminders"
     },
     "type": "string"
   },
   "activity_label_2496773d94": {
     "formatted": true,
     "forms": {
-      "other": "Re:T-UI Editor"
+      "other": "Re:TUI Editor"
     },
     "type": "string"
   },
   "activity_label_2b3c932bd8": {
     "formatted": true,
     "forms": {
-      "other": "Re:T-UI Settings"
+      "other": "Re:TUI Settings"
     },
     "type": "string"
   },
   "activity_label_746d5da73b": {
     "formatted": true,
     "forms": {
-      "other": "RETUI Action"
+      "other": "Re:TUI Action"
     },
     "type": "string"
   },
   "activity_label_7aa338ae1a": {
     "formatted": true,
     "forms": {
-      "other": "RETUI WALLPAPER"
+      "other": "Re:TUI Wallpaper"
     },
     "type": "string"
   },
   "activity_label_82aae8bbc5": {
     "formatted": true,
     "forms": {
-      "other": "Re:T-UI Shortcut"
+      "other": "Re:TUI Shortcut"
     },
     "type": "string"
   },
   "activity_label_846ff3e2eb": {
     "formatted": true,
     "forms": {
-      "other": "Re:T-UI Widget Config"
+      "other": "Re:TUI Widget Config"
     },
     "type": "string"
   },
   "activity_label_afc97f0f35": {
     "formatted": true,
     "forms": {
-      "other": "Re:T-UI Notes"
+      "other": "Re:TUI Notes"
     },
     "type": "string"
   },
   "activity_label_ce041b1ca7": {
     "formatted": true,
     "forms": {
-      "other": "Re:T-UI Startup"
+      "other": "Re:TUI Startup"
     },
     "type": "string"
   },
@@ -1305,7 +1305,7 @@
   "changelog_release_highlights": {
     "formatted": false,
     "forms": {
-      "other": "Re:TUI 6 adds a full media player for music, podcasts and video, a new two-colour Mono home, community presets you can download and share from inside the launcher, and one tabbed edge stack in place of the sidebar and its pills.\n\n## One media player\n\n- Music, podcasts and video now live in one player with Library, Now playing, Queue, Podcasts and Video tabs. Open it with `music -open` or by tapping the title in the music panel.\n- Music and podcasts share one queue that survives restarts and is included in backups. Add, remove, reorder, shuffle and repeat.\n- Play your own files: `media -add` picks a folder through Android's folder picker, with no storage permission. `media` lists your folders, `media -rm` removes one and `media -scan` looks again.\n- Sleep timer, equaliser with presets, gapless playback, saved lists and search across the whole library.\n- Lyrics from a `.lrc` or `.txt` file beside the song, including `[offset:]`.\n- Podcasts gain chapters, playback speed, skip silence, notes, downloads, and NEW and OFFLINE shelves.\n- Streams are cached ahead (30 minutes, or 10 on metered networks) and recover from dropped connections by themselves.\n- The system media controls, lock screen, headset and Bluetooth buttons control playback. Playback pauses when headphones are unplugged.\n- Video keeps its own full-screen player with picture-in-picture, next-up, an unwatched filter and autoplay that skips watched episodes.\n- Music keeps playing when the launcher restarts.\n\n## Mono mode\n\n- `mode mono` draws Home in two colours, ink and paper, with the VT323 pixel font. Your other settings are left alone, so switching back restores them exactly.\n- A status strip, a dithered weather banner that animates with the weather and time of day, and one session pane with notes, events, reminders, notifications, music, timers and your commands with their answers.\n- An input line under the session runs commands and searches apps, modules and the web.\n\n## Community presets\n\n- `preset -market` now has a COMMUNITY tab next to the terminal themes. Browse presets made by other Re:TUI users, sorted by newest or most popular.\n- Open one to see its screenshot, what it changes (colours, suggestions, layout, behaviour) and whether it comes with a wallpaper or a font link.\n- Download & import checks the file first and saves it beside your presets. Your look stays the same until you run `preset -apply`.\n- A preset's wallpaper can come with it and is set when you apply the preset.\n- + SHARE MINE sends your own setup for review: pick what to share, add a screenshot and an optional wallpaper. It appears for everyone once approved.\n\n## Edge stack\n\n- The edge sidebar and its timer, stopwatch and podcast pills are now one tabbed stack on the screen edge.\n- Tap a small tab to bring it forward, tap the home tab to return to the sidebar, hold to open the sidebar, and drag to move the whole stack.\n\n## Toolbar\n\n- The app drawer button has its own setting, `show_apps_drawer_button` under Toolbar, separate from swipe-up. If you had swipe-up turned off, the button stays hidden after the update, as before.\n\n## Wallpapers and looks\n\n- Doom fire has a custom look. Pick your own background, ember, flame and tip colours.\n- Settings › System & Support uses the official GitHub, Discord and Reddit logos.\n\n## Modules\n\n- Lua modules can make text tappable. Bookmarks 1.0.2 opens a link when you tap it.\n- With a module open, the output shrinks to its tab before notification rows push anything off screen.\n\n## Fixes\n\n- Dot mode: a command's answer shows over the dot. Home or Back brings the dot back. Output nobody asked for no longer covers it.\n- A running or paused timer comes back after Android closes the launcher. A timer that ran out meanwhile is not rung late.\n- Tapping an ended or disconnected terminal tile reconnects it.\n- Adding a podcast selects the new show.\n- Mono's music line stays correct after switching modes.\n- The video library highlight clears when the player closes.\n- Fixed a crash in suggestions, kept the keyboard state across rotation, kept focus on search after a mode switch, and stopped showing unfilled notification formats.\n- Bare parameter commands, such as `apps`, show their help. `breach`, `credits`, `lockdown` and `pomodoro` now have help too.\n- Dot mode: closing the changelog or another screen no longer brings the keyboard up over the dot.\n- Android no longer tints the dot and mono homes grey.\n- The Hack overlay closes when you tap it.\n\n## V.6 · Build 801\n\n- Mono home: a handheld PDA frame with panels on a four-column grid: a pixel-art weather scene, a clock with battery, storage and memory meters, apps as name chips grouped into scrolling sections, media, quick commands, tasks, what's next and alerts. Hold a panel to swap it for another.\n- Mono now defaults to blue ink on navy. If you never changed the old cream on black, you get the new pair; colours you picked are kept.\n- Mono keeps the CRT filter and vignette when they are on, and its Settings soft key opens just the settings that change the Mono home.\n- Live TV: the media player has a TV tab. Import channels from an M3U playlist, from a file or an https link. Channels on plain http:// are explained and left out unless you accept the risk.\n- In Mono, the media panel plays your last channel dithered in ink, with a library of channels, videos to carry on with, shows and music. Full screen plays it in colour from where the panel was, and Back or Home returns it to the panel. A live broadcast always rejoins live; a video at a link keeps its place.\n- eReader: `books` opens a library of EPUB, PDF, text, Markdown and CBZ books from folders you pick. Pages look like e-ink paper, with ghosting and an optional refresh. Turn by tap, swipe or volume keys, left to right, right to left or scrolling.\n- Hold a word to select text: copy, share, pin, or send it to your own apps such as a translator. Pinned lines and pages are listed in the PINS tab. The footer cycles between time and pages left, learning how fast you read.\n- Mono gets a READ panel with the last book of each kind and a read row in Quick; the other modes get a READ module.\n- Mono panels sit on pages you swipe between, with the command line fixed below them, or on one page that scrolls (`mono_layout_style`). Add panels from the add slot, resize, move or remove them on hold, and add terminal panels: a tmux window each, in three sizes. Tap one and it fills the screen above the keyboard with the terminal keys; hold text to copy or paste.\n- Mono colour presets: e-ink lite, e-ink dark or your own ink and paper. Cyberdeck frames work in Mono, and the clock panel shows a running timer, your next alarm, a day meter and AM/PM.\n- The edge sidebar stays visible on a light Mono home.\n- `preset -save` asks what the preset keeps, and presets saved in Mono keep your own colours and fonts.\n- Personal backups are a full snapshot: the journal, quick notes, channels, reader places and pins, wallpaper images and more.\n- Touch Grass: a downloadable wallpaper. Drag through the lawn to part it; tilt to lean it.\n- `mode` on its own suggests every other mode, and dot mode shows a faint hint on how to search.\n- Mono search results stay readable after presets with transparent suggestions or coloured app groups, and no longer push the input line under the keyboard.\n\n## V.6 · Build 802\n\n- Status labels can colour their parts with tags such as `[#FF0088]RAM [#00BFFF]%avgb GB`; `[/]` returns to the label's colour.\n- `home_default_module` keeps a module such as notifications open on the home, also after Android closes the launcher.\n- The edge sidebar has its own bezel colour, text colour and opacity.\n- Each Settings section has its own search box.\n- The edge sidebar no longer flashes at its old spot after a drag, and the Reddit button matches the other logos.\n- The document editor has a text size button (x1, x2, x3) and lines up with the Settings hub.\n\n## V.6 · Build 803\n\n- Applying Touch Grass, Matrix Rain, Astro Chart or Clouds over another live wallpaper no longer closes the launcher.\n- With the built-in player off, `music` commands play, pause and skip in your other music app; `preferred_music_app` picks which one.\n- Removing a panel from the Mono home stays removed when you add a page or change other settings.\n\n## V.6 · Build 804\n\n- Backups work again. Since Build 801 they stopped with “duplicate entry: shared_prefs/retui_focus_friction.properties”.\n- Mono and Dot use both screens on wide windows, foldables and the Surface Duo: Mono puts its pages on one screen and the command line on the other, Dot keeps the dot on one and the search bar on the other. A swap key moves them, and `duo left` / `duo right` keep everything on one screen.\n- Settings show the settings for your current mode, with a button for all modes; search still finds everything.\n- Dropping the sidebar no longer flashes, and `edge_sidebar_pill_color` colours the pill inside the tab.\n- `config -set` with a value a setting does not accept says what it accepts.\n\n## V.6 · Build 805\n\n- In Terminal mode, the dimmed, blurred backdrop behind search now reaches under the navigation bar too, as it already did under the status bar.\n\n## V.6 · Build 806\n\n- Mono in landscape no longer leaves a double-width gap beside the camera cutout, and on wide screens its left half is no longer cut off. Dot keeps its halves clear of the cutout too.\n- On phones held sideways, Mono shows each page in one frame: the status strip across the top, the page's panels in a left and a right half, the soft keys under one half and the command line under the other. The `<<` key swaps their sides. Tablets, foldables and the Duo keep the two-screen split.\n\n## V.6 · Build 807\n\n- Terminal mode is one pane: the launcher's own fetch at the top (your ASCII art, device details, the theme's colours, and live date, weather, music and alarm lines), with your Termux sessions full width below it, titled with powerline pills.\n- Tap a session to type and it fills the pane above the keyboard. Type `exit` and it leaves the pane.\n- Terminal mode search results push the pane up instead of covering it, and Terminal mode has its own settings, wallpaper overlay (`terminal_overlay_color`) and pill colours (`terminal_pill_color`, `terminal_pill2_color`).\n- Dot mode: while music plays the dot is a play button with ripples pulsing out; pips orbit it for apps with notifications; the rings add the date and next alarm; hold the black for Dot settings.\n- Presets downloaded from Community or the website keep their name.\n- Sharing a preset from Community can include your `ascii.txt` as its ASCII art. It is off until you tick it.\n- The Re-T-UI folder shows up in your phone's Files app and file pickers, so you can open your settings, presets and `ascii.txt` in any editor, without root. What you save there applies when you come back, refreshing only what changed.\n- Terminal mode's fetch counts your apps right after the launcher starts.\n- In Mono's scroll layout, panels such as Apps and Books scroll again, then hand on to the page.\n- With the built-in player off, the Music widget buttons control your other music app, and `music -open` opens it.\n- The Mono clock no longer jumps when you go home while already on the home screen.\n- `battery_size` now also sizes the battery progress bar.\n- `songs_folder` plays the same formats as media folders, such as m4a, aac and opus.\n- `weather_key` is gone; weather never needed it. The Re:TUI Fetch terminal widget is gone too.\n\n## V.6 · Build 808\n\n- Colour tags such as `[#FF0088]` show as colours in the Settings preview, not as text.\n- Colour tags work in `status_time_format`; before, a tag left `[]` behind.\n- A see-through edge sidebar no longer shows its pill through the open sidebar, and a dragged tab settles without a second bar beside it.\n- `music -info` shows what your other music app is playing when the built-in player is off or idle.\n- Autofill pop-ups, such as phone numbers, no longer cover the output while you type a command or search."
+      "other": "Re:TUI 7 makes presets do what they say: you pick which parts to apply, two presets never mix, and one command undoes the last change. It also brings seven pixel wallpapers drawn in LED dots, and the app is called Re:TUI everywhere.\n\n## Presets\n\n- Applying a preset asks which parts to use: colours, look, mode, Mono, behaviour and wallpaper. Parts the preset doesn't have are greyed out.\n- Each part you apply replaces that part completely, so nothing from the previous preset is left behind. Behaviour settings are added on top of yours.\n- `preset -undo` puts back your setup from before the last apply or reset.\n- `preset -reset`, or Settings › Presets › Reset to Defaults, sets the parts you tick back to how Re:TUI looks on a fresh install.\n- After applying, the output says what changed, what was kept and any values that were skipped.\n- Saving a preset remembers which parts it keeps, and its look now includes your ASCII art.\n- Presets saved before V7 still work: their parts are worked out from their files, and your own notes header, font and names are kept.\n- Built-in presets reset every colour first, and Settings stays readable after them.\n- Sharing to Community and Create Shareable Configuration use the same checklist.\n- After downloading a Community preset, Apply now applies it.\n- Applying a preset while in Mono tells you its colours show outside Mono.\n\n## Pixel wallpapers\n\nNew wallpapers to download, drawn in LED dots:\n\n- Numeral: today's date as one big number. Your finger scatters the dots.\n- Iron Filings: field lines that follow your finger.\n- Night Sky: the real sky above you. Touch shows the names.\n- Circuit: a circuit board that sends signals where you touch. New board draws another.\n- Fluid: ink you stir with your finger, in rainbow by default.\n\n- Blossoms replaces Sakura: a branch at night with falling petals, still, drifting or in a flurry, in lavender, sakura or white plum. If you used Sakura, you now have Blossoms.\n- Topo Noise is redrawn in dots, as terrain or contours, moving or still. Touch raises low ground and sinks high ground, and New map draws another.\n- Each of these wallpapers can use your theme's colours, a preset's or your own.\n- Pixel Dream reacts to touch in its preview too.\n\n## Settings\n\n- Changing a setting while in Mono no longer saves Mono's colours over your own.\n- `launcher_mode` is a choice of five modes instead of a text box.\n- Command priorities set with `tui -priority` are kept.\n- Settings pages opened from search no longer show the page underneath through them, and opening a section puts the keyboard away.\n- Suggestion text colours left empty are white, and their descriptions say so.\n\n## Fixes\n\n- `music -play`, `-next` and `-previous` control a podcast or your other music app when that is what's playing, like the music widget.\n- The notes module shows your quick notes, leaving out hidden and redacted ones. Mono's notes panel hides redaction marks.\n- Opening an app from Mono, Dot, search, the drawer or a shortcut plays the launch sound and says when the app can't open. Hidden apps stay out of groups.\n- Mono notifications open what they belong to and use your phone's 12 or 24-hour clock.\n- Restoring a backup keeps your downloaded wallpapers and calculator engines.\n- The weather line appears only with a location set, and at most once a minute.\n- Automatic colours keep the accent readable.\n- Setup ticks “make Re:TUI my home screen” for you.\n- Terminal mode's fetch lines no longer run into each other.\n- A typed command and Enter go to the command line, even with the keyboard closed or a hardware keyboard.\n- Nagomi's settings are kept only once you confirm the wallpaper on Android's page."
     },
     "type": "string"
   },
@@ -1550,14 +1550,14 @@
   "command_detail_tbridge_tbridge_file_listing_is_retired_from_the_p_d319c": {
     "formatted": false,
     "forms": {
-      "other": "TBridge file listing is retired from the public command surface.\nUse files, ls, open, or share through Re:T-UI Files.\nTBridge now focuses on Termux runtime checks, scripts, modules, callbacks, and automation."
+      "other": "TBridge file listing is retired from the public command surface.\nUse files, ls, open, or share through Re:TUI Files.\nTBridge now focuses on Termux runtime checks, scripts, modules, callbacks, and automation."
     },
     "type": "string"
   },
   "command_detail_tbridge_termux_bridge_setup_for_scripts_modules_an_de1dc": {
     "formatted": false,
     "forms": {
-      "other": "Termux bridge setup for scripts, modules, and automation:\n1. Install Termux.\n2. In Termux run: termux-setup-storage\n3. In Termux run: mkdir -p ~/.termux && echo allow-external-apps=true >> ~/.termux/termux.properties\n4. Restart Termux.\n5. Grant Re:T-UI the RUN_COMMAND permission from Android app settings.\n6. Run: tbridge -doctor\n\nUse files for file navigation. TBridge is now the Termux runtime for scripts and modules."
+      "other": "Termux bridge setup for scripts, modules, and automation:\n1. Install Termux.\n2. In Termux run: termux-setup-storage\n3. In Termux run: mkdir -p ~/.termux && echo allow-external-apps=true >> ~/.termux/termux.properties\n4. Restart Termux.\n5. Grant Re:TUI the RUN_COMMAND permission from Android app settings.\n6. Run: tbridge -doctor\n\nUse files for file navigation. TBridge is now the Termux runtime for scripts and modules."
     },
     "type": "string"
   },
@@ -2495,21 +2495,21 @@
   "command_orientation_auto_orientation_preference_saved_re_t_ui_218c8": {
     "formatted": false,
     "forms": {
-      "other": "Auto orientation preference saved. Re:T-UI will adapt to the current device or window orientation."
+      "other": "Auto orientation preference saved. Re:TUI will adapt to the current device or window orientation."
     },
     "type": "string"
   },
   "command_orientation_landscape_preference_saved_re_t_ui_will_us_4c485": {
     "formatted": false,
     "forms": {
-      "other": "Landscape preference saved. Re:T-UI will use the split layout only when the window is wide enough."
+      "other": "Landscape preference saved. Re:TUI will use the split layout only when the window is wide enough."
     },
     "type": "string"
   },
   "command_orientation_portrait_preference_saved_re_t_ui_will_kee_d0e0b": {
     "formatted": false,
     "forms": {
-      "other": "Portrait preference saved. Re:T-UI will keep the portrait layout even if Android reports landscape."
+      "other": "Portrait preference saved. Re:TUI will keep the portrait layout even if Android reports landscape."
     },
     "type": "string"
   },
@@ -2726,7 +2726,7 @@
   "command_preset_part_look": {
     "formatted": true,
     "forms": {
-      "other": "Look: fonts, borders, status rows, frames, cyberdeck, CRT and ASCII effects"
+      "other": "Look: fonts, borders, status rows, frames, ASCII art and its effect, cyberdeck and CRT"
     },
     "type": "string"
   },
@@ -2797,6 +2797,27 @@
     "formatted": true,
     "forms": {
       "other": "Saved preset: %1$s"
+    },
+    "type": "string"
+  },
+  "command_preset_skipped": {
+    "formatted": true,
+    "forms": {
+      "other": "Left out %1$d setting(s) this version does not accept: %2$s"
+    },
+    "type": "string"
+  },
+  "command_preset_undo_hint": {
+    "formatted": true,
+    "forms": {
+      "other": "preset -undo puts your previous setup back."
+    },
+    "type": "string"
+  },
+  "command_preset_undone": {
+    "formatted": true,
+    "forms": {
+      "other": "Your previous setup is back. Run preset -undo again to swap."
     },
     "type": "string"
   },
@@ -3328,14 +3349,14 @@
   "command_tbridge_files_use_the_files_command_re_t_ui_files_4f43d": {
     "formatted": false,
     "forms": {
-      "other": "files: use the files command / Re:T-UI Files app"
+      "other": "files: use the files command / Re:TUI Files app"
     },
     "type": "string"
   },
   "command_tbridge_grant_re_t_ui_the_termux_run_command_permi_44e22": {
     "formatted": false,
     "forms": {
-      "other": "Grant Re:T-UI the Termux RUN_COMMAND permission, then retry."
+      "other": "Grant Re:TUI the Termux RUN_COMMAND permission, then retry."
     },
     "type": "string"
   },
@@ -3349,7 +3370,7 @@
   "command_tbridge_re_t_ui_termux_bridge_ca56e": {
     "formatted": false,
     "forms": {
-      "other": "Re:T-UI Termux Bridge"
+      "other": "Re:TUI Termux Bridge"
     },
     "type": "string"
   },
@@ -3757,7 +3778,7 @@
   "edge_sidebar_handle": {
     "formatted": true,
     "forms": {
-      "other": "Re:T-UI sidebar. Tap to search, hold for more"
+      "other": "Re:TUI sidebar. Tap to search, hold for more"
     },
     "type": "string"
   },
@@ -4373,7 +4394,7 @@
   "editor_retuitaskerplugin_choose_what_tasker_should_change_in_retui_58b55": {
     "formatted": false,
     "forms": {
-      "other": "Choose what Tasker should change in RETUI."
+      "other": "Choose what Tasker should change in Re:TUI."
     },
     "type": "string"
   },
@@ -4415,7 +4436,7 @@
   "editor_retuitaskerplugin_retui_action_746d5": {
     "formatted": false,
     "forms": {
-      "other": "RETUI Action"
+      "other": "Re:TUI Action"
     },
     "type": "string"
   },
@@ -6333,7 +6354,7 @@
   "help_apps": {
     "formatted": true,
     "forms": {
-      "other": "-ls [filter] -> open the app drawer, optionally showing only apps matching a name or what they do (music, maps, camera) \n-r [count] -> open the app drawer with the apps you opened from Re:TUI most recently first \n-n [count] -> open the app drawer with the newest installed apps first \n-u [count] -> open the app drawer with your most-used apps first \n-lsh -> list your hidden apps \n-show [appName] -> re-show an hidden app \n-hide [appName] -> hide an app \n-l [appName] -> show details about an app \n-ps [appName] -> show Google Play Store page for an app \n-st [appName] -> show Settings details for an app \n-default_app [index] [appName or most_used or null] -> set the default_app at the specified index \n-frc [appName] -> force Re:T-UI to launch an app \n-file -> open apps.xml \n-reset [appName] -> reset the \"launched_times\" value of the given app to 0 \n-mkgp [groupName] -> create a new group with the given name \n-rmgp [groupName] -> delete the group with the given name \n-gp_bg_color [groupName] [color] -> set the background color for the given group \n-gp_fore_color [groupName] [color] -> set the text color for the given group \n-addtogp [groupName] [appName] -> add the given app to the given group \n-rmfromgp [groupName] [appName] -> remove the given app from the given group \n-lsgp [OPTIONAL: groupName] -> list your groups, or list the content of the given group \n-tutorial -> open the external Apps guide on re-tui.pages.dev (network)"
+      "other": "-ls [filter] -> open the app drawer, optionally showing only apps matching a name or what they do (music, maps, camera) \n-r [count] -> open the app drawer with the apps you opened from Re:TUI most recently first \n-n [count] -> open the app drawer with the newest installed apps first \n-u [count] -> open the app drawer with your most-used apps first \n-lsh -> list your hidden apps \n-show [appName] -> re-show an hidden app \n-hide [appName] -> hide an app \n-l [appName] -> show details about an app \n-ps [appName] -> show Google Play Store page for an app \n-st [appName] -> show Settings details for an app \n-default_app [index] [appName or most_used or null] -> set the default_app at the specified index \n-frc [appName] -> force Re:TUI to launch an app \n-file -> open apps.xml \n-reset [appName] -> reset the \"launched_times\" value of the given app to 0 \n-mkgp [groupName] -> create a new group with the given name \n-rmgp [groupName] -> delete the group with the given name \n-gp_bg_color [groupName] [color] -> set the background color for the given group \n-gp_fore_color [groupName] [color] -> set the text color for the given group \n-addtogp [groupName] [appName] -> add the given app to the given group \n-rmfromgp [groupName] [appName] -> remove the given app from the given group \n-lsgp [OPTIONAL: groupName] -> list your groups, or list the content of the given group \n-tutorial -> open the external Apps guide on re-tui.pages.dev (network)"
     },
     "type": "string"
   },
@@ -6389,7 +6410,7 @@
   "help_cd": {
     "formatted": true,
     "forms": {
-      "other": "Change Re:T-UI's current file path. \nUsage: \n$ cd [folder] \n$ cd .. \n$ cd /sdcard/Download"
+      "other": "Change Re:TUI's current file path. \nUsage: \n$ cd [folder] \n$ cd .. \n$ cd /sdcard/Download"
     },
     "type": "string"
   },
@@ -6452,7 +6473,7 @@
   "help_donate": {
     "formatted": true,
     "forms": {
-      "other": "Open the Re:T-UI GitHub repository in a browser (network). This command does not open a payment page."
+      "other": "Open the Re:TUI GitHub repository in a browser (network). This command does not open a payment page."
     },
     "type": "string"
   },
@@ -6473,14 +6494,14 @@
   "help_exit": {
     "formatted": true,
     "forms": {
-      "other": "Close Re:T-UI and reset the default launcher"
+      "other": "Close Re:TUI and reset the default launcher"
     },
     "type": "string"
   },
   "help_files": {
     "formatted": true,
     "forms": {
-      "other": "Open Re:T-UI Files. \nUsage: \n$ files \n$ files -search <name> [type] \n$ files -open <file> \n$ files -ls \n$ files -share [file] \n$ files -cd <directory> \n\nOpens Re:T-UI FM, searches, lists the current directory, opens or shares a file, or changes the shared directory. Relative paths resolve from the launcher current path. Theme colors, terminal background, margins, and font are included."
+      "other": "Open Re:TUI Files. \nUsage: \n$ files \n$ files -search <name> [type] \n$ files -open <file> \n$ files -ls \n$ files -share [file] \n$ files -cd <directory> \n\nOpens Re:TUI FM, searches, lists the current directory, opens or shares a file, or changes the shared directory. Relative paths resolve from the launcher current path. Theme colors, terminal background, margins, and font are included."
     },
     "type": "string"
   },
@@ -6536,7 +6557,7 @@
   "help_intent": {
     "formatted": true,
     "forms": {
-      "other": "Construct and dispatch Android intents from Re:T-UI. \nUsage: \n$ intent -view <uri> \n$ intent -activity -a <action> [-d <data>] [-t <mime>] [-p <package>] [-n <package/class>] [--es key value] [--ei key value] [--ez key true|false] \n$ intent -broadcast -a <action> [-p <package>] [-n <package/class>] [--es key value] \n$ intent -uri <intent-uri> \n\nOptions: -a action, -d data URI, -t MIME type, -p package, -n component. Advanced extras: --es string, --ei integer, --ez boolean. \nExamples: \n$ intent -view geo:0,0?q=home \n$ intent -activity -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT standup notes \n$ intent -broadcast -a net.dinglisch.android.tasker.ACTION_TASK -p net.dinglisch.android.taskerm --es task_name Work"
+      "other": "Construct and dispatch Android intents from Re:TUI. \nUsage: \n$ intent -view <uri> \n$ intent -activity -a <action> [-d <data>] [-t <mime>] [-p <package>] [-n <package/class>] [--es key value] [--ei key value] [--ez key true|false] \n$ intent -broadcast -a <action> [-p <package>] [-n <package/class>] [--es key value] \n$ intent -uri <intent-uri> \n\nOptions: -a action, -d data URI, -t MIME type, -p package, -n component. Advanced extras: --es string, --ei integer, --ez boolean. \nExamples: \n$ intent -view geo:0,0?q=home \n$ intent -activity -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT standup notes \n$ intent -broadcast -a net.dinglisch.android.tasker.ACTION_TASK -p net.dinglisch.android.taskerm --es task_name Work"
     },
     "type": "string"
   },
@@ -6557,7 +6578,7 @@
   "help_landscape": {
     "formatted": true,
     "forms": {
-      "other": "Save the Re:T-UI landscape preference and enable adaptive split layout when the window is wide enough. \n\nUsage: \n$ landscape \n\nShortcut for orientation landscape."
+      "other": "Save the Re:TUI landscape preference and enable adaptive split layout when the window is wide enough. \n\nUsage: \n$ landscape \n\nShortcut for orientation landscape."
     },
     "type": "string"
   },
@@ -6578,14 +6599,14 @@
   "help_ls": {
     "formatted": true,
     "forms": {
-      "other": "Request a listing at the remembered file path using Re:T-UI Files (com.dvil.retui.fm), which must be installed. \nUsage: \n$ ls \n\nExtra folder arguments are ignored. Use cd [folder] then ls to change the listing path; cd requires the companion provider. This is not shell ls and has no sorting/filter flags. \nFor full browsing, use: \n$ files"
+      "other": "Request a listing at the remembered file path using Re:TUI Files (com.dvil.retui.fm), which must be installed. \nUsage: \n$ ls \n\nExtra folder arguments are ignored. Use cd [folder] then ls to change the listing path; cd requires the companion provider. This is not shell ls and has no sorting/filter flags. \nFor full browsing, use: \n$ files"
     },
     "type": "string"
   },
   "help_lua": {
     "formatted": true,
     "forms": {
-      "other": "Create and open launcher-native Lua apps. \n\nUsage: \n$ lua -apps \n$ lua -new app habit \n$ lua -app habit \n$ lua -edit habit \n$ lua -config habit \n$ lua -check habit \n$ lua -info habit \n$ lua -approve habit \n$ lua -export habit \n$ lua -disable habit \n$ lua -enable habit \n\nLua apps run inside Re:T-UI, not Termux. They use the same sandbox, prefs, files, permissions, editor, and ui:render layout objects as Lua modules, but open in a focused terminal-styled surface. Inside a Lua app, plain input is sent to on_input(text), and renderer buttons with action/value are sent to on_action(value). Local commands use a colon prefix: :help, :refresh, :restart, :config, :edit, :clear, and :close."
+      "other": "Create and open launcher-native Lua apps. \n\nUsage: \n$ lua -apps \n$ lua -new app habit \n$ lua -app habit \n$ lua -edit habit \n$ lua -config habit \n$ lua -check habit \n$ lua -info habit \n$ lua -approve habit \n$ lua -export habit \n$ lua -disable habit \n$ lua -enable habit \n\nLua apps run inside Re:TUI, not Termux. They use the same sandbox, prefs, files, permissions, editor, and ui:render layout objects as Lua modules, but open in a focused terminal-styled surface. Inside a Lua app, plain input is sent to on_input(text), and renderer buttons with action/value are sent to on_action(value). Local commands use a colon prefix: :help, :refresh, :restart, :config, :edit, :clear, and :close."
     },
     "type": "string"
   },
@@ -6606,7 +6627,7 @@
   "help_module": {
     "formatted": true,
     "forms": {
-      "other": "Show and manage Re:T-UI modules. \n\nUsage: \n$ module -ls \n$ module -library \n$ module -library todo \n$ module -show music \n$ module -show notifications \n$ module -show timer \n$ module -show calendar \n$ module -show reminder \n$ module -show notes \n$ module -show rss \n$ module -show weather \n$ module -prompt reminder add \n$ module -prompt reminder edit \n$ module -prompt reminder remove \n$ module -new lua counter \n$ module -edit counter \n$ module -config counter \n$ module -check counter\n$ module -preview counter \n$ module -approve counter \n$ module -export counter \n$ module -add server termux:/data/data/com.termux/files/home/retui/server-health.sh \n$ module -add events termux:/data/data/com.termux/files/home/retui/events.sh \n$ module -refresh server \n$ module -rm server \n$ module -hide music \n$ module -dock -toggle \n$ module -dock add server \n$ module -dock remove music \n$ module -close \n\nModules are the single dock/panel category in Re:T-UI. A module can be native, Termux/shell-backed, launcher-backed, or Lua-backed. Built-in modules include music, notifications, timer, calendar, reminder, notes, rss, and weather. Lua modules are edited locally in Re:T-UI, can render native buttons/layouts, and use module -new lua, module -edit, module -config, module -check, and module -approve. Termux modules execute shell scripts and render ::title, ::body, and ::suggest metadata. Suggestion-only Lua scripts remain helpers because they do not render a dock panel. \n\nAn empty dock stays empty. To hide or show the dock row live, run module -dock -toggle. You can also turn off show_module_dock in Behavior settings or run config -set show_module_dock false."
+      "other": "Show and manage Re:TUI modules. \n\nUsage: \n$ module -ls \n$ module -library \n$ module -library todo \n$ module -show music \n$ module -show notifications \n$ module -show timer \n$ module -show calendar \n$ module -show reminder \n$ module -show notes \n$ module -show rss \n$ module -show weather \n$ module -prompt reminder add \n$ module -prompt reminder edit \n$ module -prompt reminder remove \n$ module -new lua counter \n$ module -edit counter \n$ module -config counter \n$ module -check counter\n$ module -preview counter \n$ module -approve counter \n$ module -export counter \n$ module -add server termux:/data/data/com.termux/files/home/retui/server-health.sh \n$ module -add events termux:/data/data/com.termux/files/home/retui/events.sh \n$ module -refresh server \n$ module -rm server \n$ module -hide music \n$ module -dock -toggle \n$ module -dock add server \n$ module -dock remove music \n$ module -close \n\nModules are the single dock/panel category in Re:TUI. A module can be native, Termux/shell-backed, launcher-backed, or Lua-backed. Built-in modules include music, notifications, timer, calendar, reminder, notes, rss, and weather. Lua modules are edited locally in Re:TUI, can render native buttons/layouts, and use module -new lua, module -edit, module -config, module -check, and module -approve. Termux modules execute shell scripts and render ::title, ::body, and ::suggest metadata. Suggestion-only Lua scripts remain helpers because they do not render a dock panel. \n\nAn empty dock stays empty. To hide or show the dock row live, run module -dock -toggle. You can also turn off show_module_dock in Behavior settings or run config -set show_module_dock false."
     },
     "type": "string"
   },
@@ -6641,7 +6662,7 @@
   "help_orientation": {
     "formatted": true,
     "forms": {
-      "other": "Set Re:T-UI orientation preference. \n\nUsage: \n$ orientation portrait \n$ orientation landscape \n$ orientation auto \n\nRe:T-UI uses split landscape only when the current window is wide enough. Portrait keeps the portrait layout."
+      "other": "Set Re:TUI orientation preference. \n\nUsage: \n$ orientation portrait \n$ orientation landscape \n$ orientation auto \n\nRe:TUI uses split landscape only when the current window is wide enough. Portrait keeps the portrait layout."
     },
     "type": "string"
   },
@@ -6662,7 +6683,7 @@
   "help_portrait": {
     "formatted": true,
     "forms": {
-      "other": "Save the Re:T-UI portrait preference and keep portrait layout even if Android reports landscape. \n\nUsage: \n$ portrait \n\nShortcut for orientation portrait."
+      "other": "Save the Re:TUI portrait preference and keep portrait layout even if Android reports landscape. \n\nUsage: \n$ portrait \n\nShortcut for orientation portrait."
     },
     "type": "string"
   },
@@ -6676,7 +6697,7 @@
   "help_preset": {
     "formatted": true,
     "forms": {
-      "other": "-save [name] -> save the current setup as a local preset; a checklist asks what it keeps: colours, look (ui.xml, frames, effects), mode, Mono, the rest of behavior.xml, and the wallpaper. What is left out stays as it is when the preset is applied. Saved in Mono, a preset keeps your own colours and fonts, not Mono's \n-apply [name] -> apply a saved or built-in preset; saved presets can restore UI, selected behavior settings, and frames as well as colors; disable auto_color_pick \n-duplicate [saved name] -> copy a saved preset and prompt for its new name \n-ls -> list saved and built-in presets \n-market -> open the external Re:T-UI preset marketplace (network) \n-rm [name] -> remove a saved or imported preset \nLocal saved presets are not sanitized portable exports or personal backups. Save your current setup before applying a different preset. \nTo share a look, use Settings > System & Support > Create Shareable Configuration."
+      "other": "-save [name] -> save the current setup as a local preset; a checklist asks what it keeps: colours, look (ui.xml, frames, effects), mode, Mono, the rest of behavior.xml, and the wallpaper. What is left out stays as it is when the preset is applied. Saved in Mono, a preset keeps your own colours and fonts, not Mono's \n-apply [name] -> apply a saved or built-in preset. Each part it holds (colours, look, mode, Mono) replaces yours whole, so nothing from an earlier preset is left mixed in; parts it does not hold stay as they are; behaviour settings are added on top \n-undo -> put back the setup from before the last -apply or -reset; run it again to swap back \n-reset -> set colours, look and Mono colours back to Re:TUI's defaults; -undo brings them back \n-duplicate [saved name] -> copy a saved preset and prompt for its new name \n-ls -> list saved and built-in presets \n-market -> open the external Re:TUI preset marketplace (network) \n-rm [name] -> remove a saved or imported preset \nLocal saved presets are not sanitized portable exports or personal backups. \nTo share a look, use Settings > System & Support > Create Shareable Configuration."
     },
     "type": "string"
   },
@@ -6690,14 +6711,14 @@
   "help_profile": {
     "formatted": true,
     "forms": {
-      "other": "Open your local Re:T-UI profile card.\nUsage:\nprofile"
+      "other": "Open your local Re:TUI profile card.\nUsage:\nprofile"
     },
     "type": "string"
   },
   "help_pwd": {
     "formatted": true,
     "forms": {
-      "other": "Print Re:T-UI's current file path."
+      "other": "Print Re:TUI's current file path."
     },
     "type": "string"
   },
@@ -6739,21 +6760,21 @@
   "help_restart": {
     "formatted": true,
     "forms": {
-      "other": "Restart Re:T-UI and load modified values"
+      "other": "Restart Re:TUI and load modified values"
     },
     "type": "string"
   },
   "help_retuitoken": {
     "formatted": true,
     "forms": {
-      "other": "Manage the private Re:T-UI callback credential for Termux, Tasker, and modules. \n\nUsage: \n$ retui-token -status \n$ retui-token -show \n$ retui-token -rotate \n$ retui-token -on \n$ retui-token -off \n\n-status reports state without revealing the token. -show and -on enable callback authentication and print/copy the token to the clipboard. -rotate creates a new token, enables authentication, and prints/copies it; update existing integrations. -off disables authenticated callbacks. \nWarning: keep this credential out of shared terminal output, screenshots, history, and clipboard contents. Never put a real token in an example or shared script. \n\nCallback action: \ncom.dvil.tui_renewed.RETUI_CALLBACK \n\nExtras: \ntoken, action, text, title, module \n\nSafe actions now: \noutput, notify, module_set \n\nTermux callback example: \nam broadcast -p com.dvil.tui_renewed -a com.dvil.tui_renewed.RETUI_CALLBACK --es token TOKEN --es action module_set --es module server --es text ONLINE"
+      "other": "Manage the private Re:TUI callback credential for Termux, Tasker, and modules. \n\nUsage: \n$ retui-token -status \n$ retui-token -show \n$ retui-token -rotate \n$ retui-token -on \n$ retui-token -off \n\n-status reports state without revealing the token. -show and -on enable callback authentication and print/copy the token to the clipboard. -rotate creates a new token, enables authentication, and prints/copies it; update existing integrations. -off disables authenticated callbacks. \nWarning: keep this credential out of shared terminal output, screenshots, history, and clipboard contents. Never put a real token in an example or shared script. \n\nCallback action: \ncom.dvil.tui_renewed.RETUI_CALLBACK \n\nExtras: \ntoken, action, text, title, module \n\nSafe actions now: \noutput, notify, module_set \n\nTermux callback example: \nam broadcast -p com.dvil.tui_renewed -a com.dvil.tui_renewed.RETUI_CALLBACK --es token TOKEN --es action module_set --es module server --es text ONLINE"
     },
     "type": "string"
   },
   "help_rss": {
     "formatted": true,
     "forms": {
-      "other": "-add -> open the RSS setup form \n-add [ID] [update_time_in_seconds] [url] -> add a new RSS feed. Re:T-UI will try to get new contents every [update_time_in_seconds] seconds \n-rm [ID] -> remove this RSS feed \n-ls -> open your RSS feed list; tap a feed to edit it \n-menu [ID] -> open options for a saved feed \n-l [ID] -> show the latest content of the corresponding RSS feed \n-show [ID] [boolean] -> toggle the [show] property of the given saved RSS feed \n-update_time [ID] [update_time_in_seconds] -> set the update time of the corresponding RSS feed \n-url [ID] [url] -> update the URL of the corresponding RSS feed \n-alias [ID] [alias] -> rename the corresponding RSS feed in lists and modules \n-time_format [ID] [format] -> set the SimpleDateFormat pattern used to parse publication dates in this feed \n-format [ID] [format] -> set the format of the corresponding RSS feed ([format] can be both a string or the ID of an existing format) \n-color [ID] [color] -> set the base color of the corresponding RSS feed \n-wifi_only [ID] [boolean] -> if [boolean] is true, the corresponding feed will be updated only if your device is connected to a WiFi network \n-last_check [ID] -> show the last time Re:T-UI checked this RSS feed \n-entry_tag [ID] [tag] -> set the base tag for every single entry (default: \"item\") \n-date_tag [ID] [tag] -> set the tag which holds info about the publication date (default: \"pubDate\") \n-add_command [ID] [IDs (comma separated)] [regex] [cmd] -> create a new regex command that will be applied on the RSS feeds corresponding to IDs \n-rm_command [ID] -> rm the corresponding regex command \n-frc [ID] -> update the corresponding RSS feed \n-info [ID] -> show info about the corresponding RSS feed settings \n-include_if_matches [ID] [regex] -> if the given regex matches on an RSS feed item, it will be shown ([regex] can be both a string or the ID of a regex saved inside regex.xml) \n-exclude_if_matches [ID] [regex] -> if the given regex matches on an RSS feed item, it won't be shown ([regex] can be both a string or the ID of a regex saved inside regex.xml) \n-add_format [ID] [format] -> create a new format that you will be able to use for more than one RSS feed \n-rm_format [ID] -> remove an existing format \n-file -> open the file rss.xml \n\nWarning: feed refresh uses the network and contacts the chosen URL. -rm deletes feed configuration. Saved regex commands can execute launcher commands triggered by feed content; use only trusted rules. Booleans are true/false. \n\nReddit/module example: \n$ rss -add 1 900 https://www.reddit.com/r/android/.rss \n$ rss -frc 1 \n$ module -dock add rss \n$ module -show rss"
+      "other": "-add -> open the RSS setup form \n-add [ID] [update_time_in_seconds] [url] -> add a new RSS feed. Re:TUI will try to get new contents every [update_time_in_seconds] seconds \n-rm [ID] -> remove this RSS feed \n-ls -> open your RSS feed list; tap a feed to edit it \n-menu [ID] -> open options for a saved feed \n-l [ID] -> show the latest content of the corresponding RSS feed \n-show [ID] [boolean] -> toggle the [show] property of the given saved RSS feed \n-update_time [ID] [update_time_in_seconds] -> set the update time of the corresponding RSS feed \n-url [ID] [url] -> update the URL of the corresponding RSS feed \n-alias [ID] [alias] -> rename the corresponding RSS feed in lists and modules \n-time_format [ID] [format] -> set the SimpleDateFormat pattern used to parse publication dates in this feed \n-format [ID] [format] -> set the format of the corresponding RSS feed ([format] can be both a string or the ID of an existing format) \n-color [ID] [color] -> set the base color of the corresponding RSS feed \n-wifi_only [ID] [boolean] -> if [boolean] is true, the corresponding feed will be updated only if your device is connected to a WiFi network \n-last_check [ID] -> show the last time Re:TUI checked this RSS feed \n-entry_tag [ID] [tag] -> set the base tag for every single entry (default: \"item\") \n-date_tag [ID] [tag] -> set the tag which holds info about the publication date (default: \"pubDate\") \n-add_command [ID] [IDs (comma separated)] [regex] [cmd] -> create a new regex command that will be applied on the RSS feeds corresponding to IDs \n-rm_command [ID] -> rm the corresponding regex command \n-frc [ID] -> update the corresponding RSS feed \n-info [ID] -> show info about the corresponding RSS feed settings \n-include_if_matches [ID] [regex] -> if the given regex matches on an RSS feed item, it will be shown ([regex] can be both a string or the ID of a regex saved inside regex.xml) \n-exclude_if_matches [ID] [regex] -> if the given regex matches on an RSS feed item, it won't be shown ([regex] can be both a string or the ID of a regex saved inside regex.xml) \n-add_format [ID] [format] -> create a new format that you will be able to use for more than one RSS feed \n-rm_format [ID] -> remove an existing format \n-file -> open the file rss.xml \n\nWarning: feed refresh uses the network and contacts the chosen URL. -rm deletes feed configuration. Saved regex commands can execute launcher commands triggered by feed content; use only trusted rules. Booleans are true/false. \n\nReddit/module example: \n$ rss -add 1 900 https://www.reddit.com/r/android/.rss \n$ rss -frc 1 \n$ module -dock add rss \n$ module -show rss"
     },
     "type": "string"
   },
@@ -6767,7 +6788,7 @@
   "help_settings": {
     "formatted": true,
     "forms": {
-      "other": "Open the Re:T-UI settings/Themer overlay, or search every setting at once. \n\nUsage: \n$ settings \n$ settings clock format"
+      "other": "Open the Re:TUI settings/Themer overlay, or search every setting at once. \n\nUsage: \n$ settings \n$ settings clock format"
     },
     "type": "string"
   },
@@ -6788,7 +6809,7 @@
   "help_shortcut": {
     "formatted": true,
     "forms": {
-      "other": "Requires Android API 25 or later. \n-ls [optional: appName] -> list shortcuts; without an app, also list accepted pinned handles \n-use [shortcutID] [optional: appName] -> launch the matching shortcut \n-use [zero-based shortcut index] [appName] -> launch an indexed app shortcut \n-use @handle -> launch a pinned shortcut already accepted by Re:T-UI \nCheck -ls before -use: shortcuts may perform app-specific actions."
+      "other": "Requires Android API 25 or later. \n-ls [optional: appName] -> list shortcuts; without an app, also list accepted pinned handles \n-use [shortcutID] [optional: appName] -> launch the matching shortcut \n-use [zero-based shortcut index] [appName] -> launch an indexed app shortcut \n-use @handle -> launch a pinned shortcut already accepted by Re:TUI \nCheck -ls before -use: shortcuts may perform app-specific actions."
     },
     "type": "string"
   },
@@ -6830,7 +6851,7 @@
   "help_tbridge": {
     "formatted": true,
     "forms": {
-      "other": "Use Termux as Re:T-UI's power-user bridge for scripts, modules, callbacks, and automation. \nUsage: \ntbridge -status \ntbridge -doctor \ntbridge -setup \ntbridge -probe \n\n-status/-doctor inspect local readiness; -setup prints instructions. -probe executes a diagnostic shell script after readiness checks and may request permission. \n\nFile browsing and ls/open/share require the separate Re:T-UI Files app (com.dvil.retui.fm). Legacy bridge file-listing options are retired; changing the file backend does not restore them. \n\nThe bridge needs Termux, RUN_COMMAND permission, and allow-external-apps=true in Termux. Shared-storage scripts may also need termux-setup-storage. Run only scripts you trust."
+      "other": "Use Termux as Re:TUI's power-user bridge for scripts, modules, callbacks, and automation. \nUsage: \ntbridge -status \ntbridge -doctor \ntbridge -setup \ntbridge -probe \n\n-status/-doctor inspect local readiness; -setup prints instructions. -probe executes a diagnostic shell script after readiness checks and may request permission. \n\nFile browsing and ls/open/share require the separate Re:TUI Files app (com.dvil.retui.fm). Legacy bridge file-listing options are retired; changing the file backend does not restore them. \n\nThe bridge needs Termux, RUN_COMMAND permission, and allow-external-apps=true in Termux. Shared-storage scripts may also need termux-setup-storage. Run only scripts you trust."
     },
     "type": "string"
   },
@@ -6865,7 +6886,7 @@
   "help_tui": {
     "formatted": true,
     "forms": {
-      "other": "-rm -> uninstall Re:T-UI \n-about -> show info about the developer and the current version \n-reset -> immediately deletes configuration-folder contents and reloads, without command-level confirmation; keep a personal backup first \n-log [fileName] -> write terminal text to a file; output may contain private data \n-priority [command] [int] -> set the priority of the selected command \n-sourcecode -> open the GitHub page \n-folder -> open the actual configuration folder when a handler exists, otherwise print its path"
+      "other": "-rm -> uninstall Re:TUI \n-about -> show info about the developer and the current version \n-reset -> immediately deletes configuration-folder contents and reloads, without command-level confirmation; keep a personal backup first \n-log [fileName] -> write terminal text to a file; output may contain private data \n-priority [command] [int] -> set the priority of the selected command \n-sourcecode -> open the GitHub page \n-folder -> open the actual configuration folder when a handler exists, otherwise print its path"
     },
     "type": "string"
   },
@@ -6900,7 +6921,7 @@
   "help_tutorial": {
     "formatted": true,
     "forms": {
-      "other": "Open the Re:T-UI wiki"
+      "other": "Open the Re:TUI wiki"
     },
     "type": "string"
   },
@@ -6970,7 +6991,7 @@
   "help_workstation_quickstart": {
     "formatted": true,
     "forms": {
-      "other": "Re:T-UI workstation quickstart \nThis launcher expects you to drive. Use commands first; UI surfaces are helpers. \n \nTry: \n guide -> start a non-blocking walkthrough \n app name -> launch an app by name \n alias -add ll apps -ls -> create a reusable shortcut \n apps -hide appName -> remove visual noise from the drawer \n wallpaper -auto -> derive a theme from your current wallpaper \n preset -save mylook -> save the result \n module -ls -> inspect available terminal modules \n \nWiki: \n https://github.com/DvilSpawn/Re-TUI/wiki/Getting-Started \n https://github.com/DvilSpawn/Re-TUI/wiki/Command-Reference \n https://github.com/DvilSpawn/Re-TUI/wiki/Aliases \n https://github.com/DvilSpawn/Re-TUI/wiki/App-Drawer \n https://github.com/DvilSpawn/Re-TUI/wiki/Presets-and-Wallpaper-Auto-Color \n https://re-tui.pages.dev/termux"
+      "other": "Re:TUI workstation quickstart \nThis launcher expects you to drive. Use commands first; UI surfaces are helpers. \n \nTry: \n guide -> start a non-blocking walkthrough \n app name -> launch an app by name \n alias -add ll apps -ls -> create a reusable shortcut \n apps -hide appName -> remove visual noise from the drawer \n wallpaper -auto -> derive a theme from your current wallpaper \n preset -save mylook -> save the result \n module -ls -> inspect available terminal modules \n \nWiki: \n https://github.com/DvilSpawn/Re-TUI/wiki/Getting-Started \n https://github.com/DvilSpawn/Re-TUI/wiki/Command-Reference \n https://github.com/DvilSpawn/Re-TUI/wiki/Aliases \n https://github.com/DvilSpawn/Re-TUI/wiki/App-Drawer \n https://github.com/DvilSpawn/Re-TUI/wiki/Presets-and-Wallpaper-Auto-Color \n https://re-tui.pages.dev/termux"
     },
     "type": "string"
   },
@@ -7040,7 +7061,7 @@
   "hub_credits_summary": {
     "formatted": true,
     "forms": {
-      "other": "Sign up for Retui Credits: %1$s"
+      "other": "Sign up for Re:TUI Credits: %1$s"
     },
     "type": "string"
   },
@@ -7177,6 +7198,13 @@
     },
     "type": "string"
   },
+  "hub_reset_preset": {
+    "formatted": true,
+    "forms": {
+      "other": "Reset to Defaults"
+    },
+    "type": "string"
+  },
   "hub_restore": {
     "formatted": true,
     "forms": {
@@ -7187,7 +7215,7 @@
   "hub_retui_wallpaper": {
     "formatted": true,
     "forms": {
-      "other": "RETUI WALLPAPER"
+      "other": "Re:TUI Wallpaper"
     },
     "type": "string"
   },
@@ -7208,7 +7236,7 @@
   "hub_sign_up_for_retui_credits": {
     "formatted": true,
     "forms": {
-      "other": "Sign up for Retui Credits"
+      "other": "Sign up for Re:TUI Credits"
     },
     "type": "string"
   },
@@ -7251,6 +7279,13 @@
     "formatted": true,
     "forms": {
       "other": "Typography"
+    },
+    "type": "string"
+  },
+  "hub_undo_preset": {
+    "formatted": true,
+    "forms": {
+      "other": "Undo Last Preset"
     },
     "type": "string"
   },
@@ -7313,21 +7348,21 @@
   "integration_luawidgetreminderreceiver_notifications_scheduled_by_re_t_ui_lua_mod_55ae4": {
     "formatted": false,
     "forms": {
-      "other": "Notifications scheduled by Re:T-UI Lua modules."
+      "other": "Notifications scheduled by Re:TUI Lua modules."
     },
     "type": "string"
   },
   "integration_luawidgetreminderreceiver_re_t_ui_module_52869": {
     "formatted": false,
     "forms": {
-      "other": "Re:T-UI module"
+      "other": "Re:TUI module"
     },
     "type": "string"
   },
   "integration_luawidgetreminderreceiver_re_t_ui_module_notifications_424d3": {
     "formatted": false,
     "forms": {
-      "other": "Re:T-UI Module Notifications"
+      "other": "Re:TUI Module Notifications"
     },
     "type": "string"
   },
@@ -7341,14 +7376,14 @@
   "integration_reminderreceiver_re_t_ui_reminder_825dc": {
     "formatted": false,
     "forms": {
-      "other": "Re:T-UI reminder"
+      "other": "Re:TUI reminder"
     },
     "type": "string"
   },
   "integration_reminderreceiver_re_t_ui_reminders_091c3": {
     "formatted": false,
     "forms": {
-      "other": "Re:T-UI Reminders"
+      "other": "Re:TUI Reminders"
     },
     "type": "string"
   },
@@ -7362,21 +7397,21 @@
   "integration_reminderreceiver_reminder_notifications_created_by_re_t_ui_f0999": {
     "formatted": false,
     "forms": {
-      "other": "Reminder notifications created by Re:T-UI modules."
+      "other": "Reminder notifications created by Re:TUI modules."
     },
     "type": "string"
   },
   "integration_retuifilescontract_re_t_ui_files_could_not_be_opened_6c7b3": {
     "formatted": false,
     "forms": {
-      "other": "Re:T-UI Files could not be opened."
+      "other": "Re:TUI Files could not be opened."
     },
     "type": "string"
   },
   "integration_retuifilescontract_re_t_ui_files_is_not_installed_fb10e": {
     "formatted": false,
     "forms": {
-      "other": "Re:T-UI Files is not installed."
+      "other": "Re:TUI Files is not installed."
     },
     "type": "string"
   },
@@ -8757,7 +8792,7 @@
   "launcher_grant_storage": {
     "formatted": true,
     "forms": {
-      "other": "Please grant storage permissions to Re:T-UI"
+      "other": "Please grant storage permissions to Re:TUI"
     },
     "type": "string"
   },
@@ -8771,7 +8806,7 @@
   "launcher_storage_required": {
     "formatted": true,
     "forms": {
-      "other": "Storage permission is required for Re:T-UI to function."
+      "other": "Storage permission is required for Re:TUI to function."
     },
     "type": "string"
   },
@@ -10367,14 +10402,14 @@
   "manager_retuicreditmanager_retui_credits_are_disabled_enable_sign_up_23767": {
     "formatted": false,
     "forms": {
-      "other": "Retui Credits are disabled. Enable 'Sign up for Retui Credits' under Personalization."
+      "other": "Re:TUI Credits are disabled. Enable 'Sign up for Re:TUI Credits' under Personalization."
     },
     "type": "string"
   },
   "manager_retuicreditmanager_retui_credits_breach_keys_de4a8": {
     "formatted": true,
     "forms": {
-      "other": "Retui Credits: %1$d\nBreach Keys: %2$d"
+      "other": "Re:TUI Credits: %1$d\nBreach Keys: %2$d"
     },
     "type": "string"
   },
@@ -10535,7 +10570,7 @@
   "manager_taskerintegrationmanager_invalid_retui_action_input_ea9f8": {
     "formatted": false,
     "forms": {
-      "other": "Invalid RETUI action input."
+      "other": "Invalid Re:TUI action input."
     },
     "type": "string"
   },
@@ -10598,7 +10633,7 @@
   "manager_taskerintegrationmanager_retui_action_failed_aa579": {
     "formatted": false,
     "forms": {
-      "other": "RETUI action failed."
+      "other": "Re:TUI action failed."
     },
     "type": "string"
   },
@@ -10654,7 +10689,7 @@
   "manager_taskerintegrationmanager_tasker_integration_is_disabled_in_retui_9165f": {
     "formatted": false,
     "forms": {
-      "other": "Tasker integration is disabled in RETUI."
+      "other": "Tasker integration is disabled in Re:TUI."
     },
     "type": "string"
   },
@@ -10682,7 +10717,7 @@
   "manager_taskerintegrationmanager_tasker_run_task_permission_is_not_granted_8de4a": {
     "formatted": false,
     "forms": {
-      "other": "Tasker run-task permission is not granted. Enable Tasker Integration in RETUI settings."
+      "other": "Tasker run-task permission is not granted. Enable Tasker Integration in Re:TUI settings."
     },
     "type": "string"
   },
@@ -10780,7 +10815,7 @@
   "manager_taskerintegrationmanager_unsupported_retui_action_0dc00": {
     "formatted": false,
     "forms": {
-      "other": "Unsupported RETUI action."
+      "other": "Unsupported Re:TUI action."
     },
     "type": "string"
   },
@@ -12147,7 +12182,7 @@
   "no_notification_access": {
     "formatted": true,
     "forms": {
-      "other": "Unfortunately Re:T-UI can't redirect you to the \"Notification access\" page of your system settings"
+      "other": "Unfortunately Re:TUI can't redirect you to the \"Notification access\" page of your system settings"
     },
     "type": "string"
   },
@@ -13057,7 +13092,7 @@
   "notification_reader": {
     "formatted": true,
     "forms": {
-      "other": "Re:T-UI notification reader"
+      "other": "Re:TUI notification reader"
     },
     "type": "string"
   },
@@ -13519,7 +13554,7 @@
   "offline_help_article_file_workflow_body": {
     "formatted": false,
     "forms": {
-      "other": "files, ls, open and share use the Re:T-UI Files companion (com.dvil.retui.fm). Missing companion access reports an error rather than browsing locally. cd resolves a directory through its provider, remembers it and synchronizes the embedded shell. Relative file actions use that path. ls ignores a supplied folder argument: use cd then ls. files -search sends a name and optional type without restricting search to the current path.\n\nshare opens the companion share action; review recipients because the file leaves the launcher boundary. termuxopen is an older hidden name for open with the same Files dependency.\n\n## Examples\n\n```\npwd\n```\n\nPrint the launcher’s current directory.\n\n```\ncd /sdcard/Download\n```\n\nChange the remembered file directory if the companion can resolve it.\n\n```\nls\n```\n\nRequest companion listing at the remembered path.\n\n```\nfiles -search invoice pdf\n```\n\nRequest companion search; supported type interpretation belongs to the companion."
+      "other": "files, ls, open and share use the Re:TUI Files companion (com.dvil.retui.fm). Missing companion access reports an error rather than browsing locally. cd resolves a directory through its provider, remembers it and synchronizes the embedded shell. Relative file actions use that path. ls ignores a supplied folder argument: use cd then ls. files -search sends a name and optional type without restricting search to the current path.\n\nshare opens the companion share action; review recipients because the file leaves the launcher boundary. termuxopen is an older hidden name for open with the same Files dependency.\n\n## Examples\n\n```\npwd\n```\n\nPrint the launcher’s current directory.\n\n```\ncd /sdcard/Download\n```\n\nChange the remembered file directory if the companion can resolve it.\n\n```\nls\n```\n\nRequest companion listing at the remembered path.\n\n```\nfiles -search invoice pdf\n```\n\nRequest companion search; supported type interpretation belongs to the companion."
     },
     "type": "string"
   },
@@ -13645,7 +13680,7 @@
   "offline_help_article_import_retui_body": {
     "formatted": false,
     "forms": {
-      "other": "Open/share a correctly typed .retui to Re:TUI, or use Import RetUI Preset in Settings. The public importer accepts readable content URIs, not arbitrary filesystem paths or private app providers. Manual document selection accepts the custom MIME plus ZIP/binary types when the sender lost metadata.\nThe file is copied to bounded private staging before inspection. You see name, sections, producer version, supported schema and included behavior XML. This is textual inspection, not a rendered screenshot or proof that commands are harmless. Import revalidates the private captured archive, saves a uniquely named preset, and tells you the saved name. Cancel leaves active settings and saved presets unchanged. Import does not run included commands, apply a theme or restore personal data.\nUse preset -ls afterward; apply the displayed saved name only when you intend to change settings. Type is determined by validated manifest, not extension. Personal backups renamed .retui remain rejected; supported old shared packages with a .retui-backup filename can still be shareable by their manifest.\n\n## Examples\n\n```\nsettings\n```\n\nOpen explicit preset-import picker from the Hub.\n\n```\npreset -ls\n```\n\nFind uniquely saved imported name before choosing apply."
+      "other": "Open/share a correctly typed .retui to Re:TUI, or use Import Re:TUI Preset in Settings. The public importer accepts readable content URIs, not arbitrary filesystem paths or private app providers. Manual document selection accepts the custom MIME plus ZIP/binary types when the sender lost metadata.\nThe file is copied to bounded private staging before inspection. You see name, sections, producer version, supported schema and included behavior XML. This is textual inspection, not a rendered screenshot or proof that commands are harmless. Import revalidates the private captured archive, saves a uniquely named preset, and tells you the saved name. Cancel leaves active settings and saved presets unchanged. Import does not run included commands, apply a theme or restore personal data.\nUse preset -ls afterward; apply the displayed saved name only when you intend to change settings. Type is determined by validated manifest, not extension. Personal backups renamed .retui remain rejected; supported old shared packages with a .retui-backup filename can still be shareable by their manifest.\n\n## Examples\n\n```\nsettings\n```\n\nOpen explicit preset-import picker from the Hub.\n\n```\npreset -ls\n```\n\nFind uniquely saved imported name before choosing apply."
     },
     "type": "string"
   },
@@ -13939,7 +13974,7 @@
   "offline_help_article_portable_preset_import_body": {
     "formatted": false,
     "forms": {
-      "other": "## Save first, apply later\n\nA shared .retui package is a launcher preset; .retui-backup is the personal-backup extension. Package contents and manifest type, not the filename, decide what may be imported. Open/share a correctly typed preset, or use Import RetUI Preset in Settings when another app lost the MIME type. Public import accepts readable content:// input, stages and validates it privately, then asks for confirmation. Import adds a uniquely named saved preset; it does not apply active settings or restore personal data. Confirmation revalidates the private snapshot rather than reopening the external URI. Apply the saved name later with preset -apply. Imported behavior fields may contain commands; inspection does not run them.\n\n## Examples\n\n```\npreset -apply <saved-name>\n```\n\nApply later; this changes the active configuration. Replace the placeholder."
+      "other": "## Save first, apply later\n\nA shared .retui package is a launcher preset; .retui-backup is the personal-backup extension. Package contents and manifest type, not the filename, decide what may be imported. Open/share a correctly typed preset, or use Import Re:TUI Preset in Settings when another app lost the MIME type. Public import accepts readable content:// input, stages and validates it privately, then asks for confirmation. Import adds a uniquely named saved preset; it does not apply active settings or restore personal data. Confirmation revalidates the private snapshot rather than reopening the external URI. Apply the saved name later with preset -apply. Imported behavior fields may contain commands; inspection does not run them.\n\n## Examples\n\n```\npreset -apply <saved-name>\n```\n\nApply later; this changes the active configuration. Replace the placeholder."
     },
     "type": "string"
   },
@@ -14121,7 +14156,7 @@
   "offline_help_article_tasker_and_callbacks_body": {
     "formatted": false,
     "forms": {
-      "other": "tasker runs a named Tasker task. It checks installed package, RUN_TASKS permission, Tasker enabled state and Allow External Access; task names are case-sensitive. A started message means broadcast dispatched, not necessarily task completed. Optional completion status waits at most 30 seconds. Incoming Tasker-plugin actions are separately controlled by Re:TUI integration enablement and support preset apply, theme color, module show/refresh/text, terminal output and Space switch.\nTermux/script callbacks use exported com.dvil.tui_renewed.RETUI_CALLBACK with a locally generated token. retuitoken -status reports enabled/token-present without printing the token. -show and -on enable callbacks and display/copy the token; -rotate creates and displays/copies a replacement. -off disables callback authorization. Keep tokens out of screenshots, shared behavior text and public docs. Rotate invalidates old callbacks; personal backup includes callback auth preferences.\nCallbacks only support output, notify (terminal output, not Android push) and module_set/module text. They do not implement arbitrary authenticated exec. The Re:TUI Tasker-integration switch gates incoming plugin actions, not the outbound tasker command. Running a task can change device state or send data according to that task; inspect it in Tasker first.\n\nTask names may be quoted, optionally after -run; permanent Tasker suggestions execute when tapped. retui-token is a public alias for retuitoken. Update integrations after token rotation.\n\nThe Re:T-UI Tasker plug-in offers apply preset, set theme, show/refresh/update module, terminal output and switch Space. It shows fields for the selected action, including a custom preset/Space name or Tasker variable where supported. These actions can change live launcher state. The plug-in reports a failed action rather than treating it as successful. Back in plug-in configuration attempts to save; it is not an unconditional discard action. Tasker must already be installed with the required permissions and setup.\n\n## Examples\n\n```\nretuitoken -status\n```\n\nReport callback state without revealing secret token.\n\n```\nretuitoken -off\n```\n\nDisable inbound callback authorization; existing token remains stored.\n\n```\nhelp tasker\n```\n\nRead task invocation help before selecting a real task name."
+      "other": "tasker runs a named Tasker task. It checks installed package, RUN_TASKS permission, Tasker enabled state and Allow External Access; task names are case-sensitive. A started message means broadcast dispatched, not necessarily task completed. Optional completion status waits at most 30 seconds. Incoming Tasker-plugin actions are separately controlled by Re:TUI integration enablement and support preset apply, theme color, module show/refresh/text, terminal output and Space switch.\nTermux/script callbacks use exported com.dvil.tui_renewed.RETUI_CALLBACK with a locally generated token. retuitoken -status reports enabled/token-present without printing the token. -show and -on enable callbacks and display/copy the token; -rotate creates and displays/copies a replacement. -off disables callback authorization. Keep tokens out of screenshots, shared behavior text and public docs. Rotate invalidates old callbacks; personal backup includes callback auth preferences.\nCallbacks only support output, notify (terminal output, not Android push) and module_set/module text. They do not implement arbitrary authenticated exec. The Re:TUI Tasker-integration switch gates incoming plugin actions, not the outbound tasker command. Running a task can change device state or send data according to that task; inspect it in Tasker first.\n\nTask names may be quoted, optionally after -run; permanent Tasker suggestions execute when tapped. retui-token is a public alias for retuitoken. Update integrations after token rotation.\n\nThe Re:TUI Tasker plug-in offers apply preset, set theme, show/refresh/update module, terminal output and switch Space. It shows fields for the selected action, including a custom preset/Space name or Tasker variable where supported. These actions can change live launcher state. The plug-in reports a failed action rather than treating it as successful. Back in plug-in configuration attempts to save; it is not an unconditional discard action. Tasker must already be installed with the required permissions and setup.\n\n## Examples\n\n```\nretuitoken -status\n```\n\nReport callback state without revealing secret token.\n\n```\nretuitoken -off\n```\n\nDisable inbound callback authorization; existing token remains stored.\n\n```\nhelp tasker\n```\n\nRead task invocation help before selecting a real task name."
     },
     "type": "string"
   },
@@ -14149,7 +14184,7 @@
   "offline_help_article_termux_bridge_setup_body": {
     "formatted": false,
     "forms": {
-      "other": "Tbridge -status/-doctor report whether Termux is installed and RUN_COMMAND is declared/granted. -setup prints setup instructions. -probe dispatches a diagnostic shell script only after readiness checks. The bridge requires allow-external-apps=true in Termux in addition to launcher permission; shared-storage scripts may need termux-setup-storage. Legacy -dirs/-files/-ls only print a retirement message. File browsing is delegated to Re:T-UI Files, not restored by changing file_backend. Grant only the access needed by scripts you trust.\n\n## Examples\n\n```\ntbridge -doctor\n```\n\nRead local bridge readiness status.\n\n```\ntbridge -setup\n```\n\nPrint bridge setup instructions without running a script."
+      "other": "Tbridge -status/-doctor report whether Termux is installed and RUN_COMMAND is declared/granted. -setup prints setup instructions. -probe dispatches a diagnostic shell script only after readiness checks. The bridge requires allow-external-apps=true in Termux in addition to launcher permission; shared-storage scripts may need termux-setup-storage. Legacy -dirs/-files/-ls only print a retirement message. File browsing is delegated to Re:TUI Files, not restored by changing file_backend. Grant only the access needed by scripts you trust.\n\n## Examples\n\n```\ntbridge -doctor\n```\n\nRead local bridge readiness status.\n\n```\ntbridge -setup\n```\n\nPrint bridge setup instructions without running a script."
     },
     "type": "string"
   },
@@ -15073,7 +15108,7 @@
   "output_xmlproblem2": {
     "formatted": true,
     "forms": {
-      "other": ", Re:T-UI will use default values.\nFix or delete the file to recover your options"
+      "other": ", Re:TUI will use default values.\nFix or delete the file to recover your options"
     },
     "type": "string"
   },
@@ -16082,7 +16117,7 @@
   "portable_preset_error": {
     "formatted": true,
     "forms": {
-      "other": "Unable to import preset: %1$s\nChoose a readable shared configuration using Import RetUI Preset. Personal backups belong in Restore Backup."
+      "other": "Unable to import preset: %1$s\nChoose a readable shared configuration using Import Re:TUI Preset. Personal backups belong in Restore Backup."
     },
     "type": "string"
   },
@@ -16096,7 +16131,7 @@
   "portable_preset_import": {
     "formatted": true,
     "forms": {
-      "other": "Import RetUI Preset"
+      "other": "Import Re:TUI Preset"
     },
     "type": "string"
   },
@@ -16139,6 +16174,27 @@
     "formatted": true,
     "forms": {
       "other": "Not provided"
+    },
+    "type": "string"
+  },
+  "preset_apply_button": {
+    "formatted": true,
+    "forms": {
+      "other": "Apply"
+    },
+    "type": "string"
+  },
+  "preset_apply_note": {
+    "formatted": true,
+    "forms": {
+      "other": "Ticked parts replace yours. Untick one to keep your own. Your setup is saved first, so preset -undo puts it back."
+    },
+    "type": "string"
+  },
+  "preset_apply_title": {
+    "formatted": true,
+    "forms": {
+      "other": "Apply preset %1$s"
     },
     "type": "string"
   },
@@ -16310,6 +16366,13 @@
     },
     "type": "string"
   },
+  "preset_market_apply_now": {
+    "formatted": true,
+    "forms": {
+      "other": "Apply now"
+    },
+    "type": "string"
+  },
   "preset_market_cancelled": {
     "formatted": true,
     "forms": {
@@ -16341,7 +16404,7 @@
   "preset_market_intro": {
     "formatted": true,
     "forms": {
-      "other": "Preview a palette, then download and import it. Apply it later with preset -apply. Your current look stays as it is."
+      "other": "Preview a palette, then download it. Apply it straight away or later; your current look stays as it is until you do."
     },
     "type": "string"
   },
@@ -16401,6 +16464,118 @@
     },
     "type": "string"
   },
+  "preset_part_adds": {
+    "formatted": true,
+    "forms": {
+      "other": "added to yours"
+    },
+    "type": "string"
+  },
+  "preset_part_ascii": {
+    "formatted": true,
+    "forms": {
+      "other": "ASCII art"
+    },
+    "type": "string"
+  },
+  "preset_part_included": {
+    "formatted": true,
+    "forms": {
+      "other": "included"
+    },
+    "type": "string"
+  },
+  "preset_part_included_no_art": {
+    "formatted": true,
+    "forms": {
+      "other": "included · ASCII art only if ticked below"
+    },
+    "type": "string"
+  },
+  "preset_part_kept": {
+    "formatted": true,
+    "forms": {
+      "other": "yours is kept"
+    },
+    "type": "string"
+  },
+  "preset_part_left_out": {
+    "formatted": true,
+    "forms": {
+      "other": "left out"
+    },
+    "type": "string"
+  },
+  "preset_part_not_available": {
+    "formatted": true,
+    "forms": {
+      "other": "not available here"
+    },
+    "type": "string"
+  },
+  "preset_part_not_in_preset": {
+    "formatted": true,
+    "forms": {
+      "other": "not in this preset · yours stays"
+    },
+    "type": "string"
+  },
+  "preset_part_replaces": {
+    "formatted": true,
+    "forms": {
+      "other": "replaces yours"
+    },
+    "type": "string"
+  },
+  "preset_part_sets_wallpaper": {
+    "formatted": true,
+    "forms": {
+      "other": "sets the wallpaper"
+    },
+    "type": "string"
+  },
+  "preset_part_to_default": {
+    "formatted": true,
+    "forms": {
+      "other": "back to default"
+    },
+    "type": "string"
+  },
+  "preset_reset_button": {
+    "formatted": true,
+    "forms": {
+      "other": "Reset"
+    },
+    "type": "string"
+  },
+  "preset_reset_note": {
+    "formatted": true,
+    "forms": {
+      "other": "Ticked parts go back to how Re:TUI looks on a fresh install. Your setup is saved first, so preset -undo puts it back."
+    },
+    "type": "string"
+  },
+  "preset_reset_title": {
+    "formatted": true,
+    "forms": {
+      "other": "Reset to defaults"
+    },
+    "type": "string"
+  },
+  "preset_summary_changed": {
+    "formatted": true,
+    "forms": {
+      "other": "Replaced: %1$s"
+    },
+    "type": "string"
+  },
+  "preset_summary_kept": {
+    "formatted": true,
+    "forms": {
+      "other": "Kept yours: %1$s"
+    },
+    "type": "string"
+  },
   "preset_wallpaper_ask_message": {
     "formatted": true,
     "forms": {
@@ -16440,6 +16615,27 @@
     "formatted": true,
     "forms": {
       "other": "Without wallpaper"
+    },
+    "type": "string"
+  },
+  "preset_warning_colours_only": {
+    "formatted": true,
+    "forms": {
+      "other": "A built-in preset sets colours only; the rest of your setup stays."
+    },
+    "type": "string"
+  },
+  "preset_warning_live_wallpaper": {
+    "formatted": true,
+    "forms": {
+      "other": "Its wallpaper is a live one: Android asks you to confirm it."
+    },
+    "type": "string"
+  },
+  "preset_warning_mono": {
+    "formatted": true,
+    "forms": {
+      "other": "You are in Mono, which draws in its own ink and paper: new colours are kept and show when you leave Mono."
     },
     "type": "string"
   },
@@ -17323,14 +17519,14 @@
   "restarting": {
     "formatted": true,
     "forms": {
-      "other": "Re:T-UI will be closed in some seconds. Click the home button to restart it"
+      "other": "Re:TUI will be closed in some seconds. Click the home button to restart it"
     },
     "type": "string"
   },
   "retui_wallpaper_description": {
     "formatted": true,
     "forms": {
-      "other": "csakura live wallpaper for Re:T-UI"
+      "other": "Live wallpapers for Re:TUI"
     },
     "type": "string"
   },
@@ -17520,7 +17716,7 @@
   "search_contacts_permission": {
     "formatted": false,
     "forms": {
-      "other": "PERMISSION · Allow Re:T-UI to search contacts"
+      "other": "PERMISSION · Allow Re:TUI to search contacts"
     },
     "type": "string"
   },
@@ -17682,7 +17878,7 @@
   "setting_behavior_alias_replace_all_markers_description": {
     "formatted": false,
     "forms": {
-      "other": "If true, if you pass a lower number of parameters to an alias, Re:T-UI will use the first one to replace the others"
+      "other": "If true, if you pass a lower number of parameters to an alias, Re:TUI will use the first one to replace the others"
     },
     "type": "string"
   },
@@ -17717,14 +17913,14 @@
   "setting_behavior_append_quote_before_file_description": {
     "formatted": false,
     "forms": {
-      "other": "If true, Re:T-UI will automatically append a quote before a file inserted clicking on a suggestion"
+      "other": "If true, Re:TUI will automatically append a quote before a file inserted clicking on a suggestion"
     },
     "type": "string"
   },
   "setting_behavior_ascii_animation_description": {
     "formatted": false,
     "forms": {
-      "other": "If true, Re:T-UI will animate framed content pasted into ascii.txt"
+      "other": "If true, Re:TUI will animate framed content pasted into ascii.txt"
     },
     "type": "string"
   },
@@ -17780,14 +17976,14 @@
   "setting_behavior_auto_show_keyboard_description": {
     "formatted": false,
     "forms": {
-      "other": "If true, your keyboard will be shown everytime you go back to Re:T-UI"
+      "other": "If true, your keyboard will be shown everytime you go back to Re:TUI"
     },
     "type": "string"
   },
   "setting_behavior_auto_show_music_widget_description": {
     "formatted": false,
     "forms": {
-      "other": "If true, Re:T-UI will automatically show the music module when music starts playing"
+      "other": "If true, Re:TUI will automatically show the music module when music starts playing"
     },
     "type": "string"
   },
@@ -17899,7 +18095,7 @@
   "setting_behavior_clear_on_lock_description": {
     "formatted": false,
     "forms": {
-      "other": "If true, Re:T-UI will clear the screen when you lock the phone"
+      "other": "If true, Re:TUI will clear the screen when you lock the phone"
     },
     "type": "string"
   },
@@ -17928,6 +18124,13 @@
     "formatted": false,
     "forms": {
       "other": "Dot mode: how the dot sits at rest. blink, steady or breathe."
+    },
+    "type": "string"
+  },
+  "setting_behavior_dot_dial_description": {
+    "formatted": false,
+    "forms": {
+      "other": "Dot mode: a tap shows a clock face, with red hands for the time and rings for the day gone and the battery. Off shows the dotted rings instead."
     },
     "type": "string"
   },
@@ -17969,7 +18172,7 @@
   "setting_behavior_double_tap_lock_description": {
     "formatted": false,
     "forms": {
-      "other": "If true, Re:T-UI will lock the screen on double tap"
+      "other": "If true, Re:TUI will lock the screen on double tap"
     },
     "type": "string"
   },
@@ -18046,21 +18249,21 @@
   "setting_behavior_enable_crt_filter_description": {
     "formatted": false,
     "forms": {
-      "other": "If true, Re:T-UI draws a CRT scanline overlay over the launcher"
+      "other": "If true, Re:TUI draws a CRT scanline overlay over the launcher"
     },
     "type": "string"
   },
   "setting_behavior_enable_cyberdeck_mode_description": {
     "formatted": false,
     "forms": {
-      "other": "If true, Re:T-UI uses angular cyberdeck drawables while keeping the active theme colors"
+      "other": "If true, Re:TUI uses angular cyberdeck drawables while keeping the active theme colors"
     },
     "type": "string"
   },
   "setting_behavior_enable_music_description": {
     "formatted": false,
     "forms": {
-      "other": "If true, you will be able to use Re:T-UI as a music player. Otherwise, the music command will try to communicate with the music player that your using"
+      "other": "If true, you will be able to use Re:TUI as a music player. Otherwise, the music command will try to communicate with the music player that your using"
     },
     "type": "string"
   },
@@ -18123,7 +18326,7 @@
   "setting_behavior_launcher_sounds_description": {
     "formatted": false,
     "forms": {
-      "other": "If true, Re:T-UI will play its bundled launcher sound pack"
+      "other": "If true, Re:TUI will play its bundled launcher sound pack"
     },
     "type": "string"
   },
@@ -18172,7 +18375,7 @@
   "setting_behavior_max_optional_depth_description": {
     "formatted": false,
     "forms": {
-      "other": "A value which is used to tell how deep Re:T-UI can go in a nested optional value"
+      "other": "A value which is used to tell how deep Re:TUI can go in a nested optional value"
     },
     "type": "string"
   },
@@ -18375,21 +18578,21 @@
   "setting_behavior_show_android_widget_drawer_button_description": {
     "formatted": false,
     "forms": {
-      "other": "If true, Re:T-UI will show the Android widgets button in the launcher toolbar"
+      "other": "If true, Re:TUI will show the Android widgets button in the launcher toolbar"
     },
     "type": "string"
   },
   "setting_behavior_show_launch_history_description": {
     "formatted": false,
     "forms": {
-      "other": "If false, Re:T-UI won't show the apps that you launch"
+      "other": "If false, Re:TUI won't show the apps that you launch"
     },
     "type": "string"
   },
   "setting_behavior_show_module_dock_description": {
     "formatted": false,
     "forms": {
-      "other": "If false, Re:T-UI will hide the module dock row while keeping modules available through commands"
+      "other": "If false, Re:TUI will hide the module dock row while keeping modules available through commands"
     },
     "type": "string"
   },
@@ -18403,14 +18606,14 @@
   "setting_behavior_show_tmux_workspace_button_description": {
     "formatted": false,
     "forms": {
-      "other": "If true, Re:T-UI will show the tmux workspace button in the launcher toolbar"
+      "other": "If true, Re:TUI will show the tmux workspace button in the launcher toolbar"
     },
     "type": "string"
   },
   "setting_behavior_show_weather_updates_description": {
     "formatted": false,
     "forms": {
-      "other": "If false, Re:T-UI won't show information about the weather in the output field"
+      "other": "If false, Re:TUI won't show information about the weather in the output field"
     },
     "type": "string"
   },
@@ -18424,7 +18627,7 @@
   "setting_behavior_songs_from_mediastore_description": {
     "formatted": false,
     "forms": {
-      "other": "If true, Re:T-UI will get tracks from the system mediastore"
+      "other": "If true, Re:TUI will get tracks from the system mediastore"
     },
     "type": "string"
   },
@@ -18522,35 +18725,35 @@
   "setting_behavior_tui_notification_click_cmd_description": {
     "formatted": false,
     "forms": {
-      "other": "The command ran when the Re:T-UI notification is clicked"
+      "other": "The command ran when the Re:TUI notification is clicked"
     },
     "type": "string"
   },
   "setting_behavior_tui_notification_click_showhome_description": {
     "formatted": false,
     "forms": {
-      "other": "If false, the click on the Re:T-UI notification won't bring you to your phone home"
+      "other": "If false, the click on the Re:TUI notification won't bring you to your phone home"
     },
     "type": "string"
   },
   "setting_behavior_tui_notification_description": {
     "formatted": false,
     "forms": {
-      "other": "If true, there will always be a notification in your status bar, telling you that Re:T-UI is running"
+      "other": "If true, there will always be a notification in your status bar, telling you that Re:TUI is running"
     },
     "type": "string"
   },
   "setting_behavior_tui_notification_input_text_color_description": {
     "formatted": false,
     "forms": {
-      "other": "The input color inside the Re:T-UI notification"
+      "other": "The input color inside the Re:TUI notification"
     },
     "type": "string"
   },
   "setting_behavior_tui_notification_lastcmds_size_description": {
     "formatted": false,
     "forms": {
-      "other": "The number of used commands that will appear inside the Re:T-UI notification (<0 will disable the feature)"
+      "other": "The number of used commands that will appear inside the Re:TUI notification (<0 will disable the feature)"
     },
     "type": "string"
   },
@@ -18564,28 +18767,28 @@
   "setting_behavior_tui_notification_priority_description": {
     "formatted": false,
     "forms": {
-      "other": "The priority of the Re:T-UI notification (min: -2, max: 2)"
+      "other": "The priority of the Re:TUI notification (min: -2, max: 2)"
     },
     "type": "string"
   },
   "setting_behavior_tui_notification_subtitle_description": {
     "formatted": false,
     "forms": {
-      "other": "The subtitle of the Re:T-UI notification"
+      "other": "The subtitle of the Re:TUI notification"
     },
     "type": "string"
   },
   "setting_behavior_tui_notification_time_text_color_description": {
     "formatted": false,
     "forms": {
-      "other": "The time color inside the Re:T-UI notification"
+      "other": "The time color inside the Re:TUI notification"
     },
     "type": "string"
   },
   "setting_behavior_tui_notification_title_description": {
     "formatted": false,
     "forms": {
-      "other": "The title of the Re:T-UI notification"
+      "other": "The title of the Re:TUI notification"
     },
     "type": "string"
   },
@@ -18655,14 +18858,14 @@
   "setting_notifications_app_notification_enabled_default_description": {
     "formatted": false,
     "forms": {
-      "other": "If true, Re:T-UI will show notifications from all apps, unless they are explicitly excluded. If false, Re:T-UI won't show a notification from a specific app unless it was \texplicitly included"
+      "other": "If true, Re:TUI will show notifications from all apps, unless they are explicitly excluded. If false, Re:TUI won't show a notification from a specific app unless it was \texplicitly included"
     },
     "type": "string"
   },
   "setting_notifications_click_notification_description": {
     "formatted": false,
     "forms": {
-      "other": "If true, Re:T-UI will perform the operation associated with the original notification when you click it"
+      "other": "If true, Re:TUI will perform the operation associated with the original notification when you click it"
     },
     "type": "string"
   },
@@ -18711,7 +18914,7 @@
   "setting_notifications_show_notifications_description": {
     "formatted": false,
     "forms": {
-      "other": "If true, Re:T-UI will show every incoming notification"
+      "other": "If true, Re:TUI will show every incoming notification"
     },
     "type": "string"
   },
@@ -18788,7 +18991,7 @@
   "setting_rss_show_rss_download_description": {
     "formatted": false,
     "forms": {
-      "other": "If true, you will see a message when Re:T-UI downloads a feed"
+      "other": "If true, you will see a message when Re:TUI downloads a feed"
     },
     "type": "string"
   },
@@ -18802,7 +19005,7 @@
   "setting_suggestions_alias_text_color_description": {
     "formatted": false,
     "forms": {
-      "other": "Aliases suggestions text color"
+      "other": "Aliases suggestions text color. Empty: white."
     },
     "type": "string"
   },
@@ -18816,7 +19019,7 @@
   "setting_suggestions_apps_text_color_description": {
     "formatted": false,
     "forms": {
-      "other": "Apps suggestions text color"
+      "other": "Apps suggestions text color. Empty: white."
     },
     "type": "string"
   },
@@ -18837,7 +19040,7 @@
   "setting_suggestions_cmd_text_color_description": {
     "formatted": false,
     "forms": {
-      "other": "Commands suggestions text color"
+      "other": "Commands suggestions text color. Empty: white."
     },
     "type": "string"
   },
@@ -18851,7 +19054,7 @@
   "setting_suggestions_contact_text_color_description": {
     "formatted": false,
     "forms": {
-      "other": "Contacts suggestions text color"
+      "other": "Contacts suggestions text color. Empty: white."
     },
     "type": "string"
   },
@@ -18872,7 +19075,7 @@
   "setting_suggestions_double_space_click_first_suggestion_description": {
     "formatted": false,
     "forms": {
-      "other": "If true, Re:T-UI will simulate a click on the current first suggestion if you double-click the space bar"
+      "other": "If true, Re:TUI will simulate a click on the current first suggestion if you double-click the space bar"
     },
     "type": "string"
   },
@@ -18886,7 +19089,7 @@
   "setting_suggestions_file_text_color_description": {
     "formatted": false,
     "forms": {
-      "other": "Files suggestions text color"
+      "other": "Files suggestions text color. Empty: white."
     },
     "type": "string"
   },
@@ -18928,7 +19131,7 @@
   "setting_suggestions_song_text_color_description": {
     "formatted": false,
     "forms": {
-      "other": "Songs suggestions text color"
+      "other": "Songs suggestions text color. Empty: white."
     },
     "type": "string"
   },
@@ -18977,7 +19180,7 @@
   "setting_suggestions_suggestions_quickcompare_n_description": {
     "formatted": false,
     "forms": {
-      "other": "If the input is shorter than n characters, Re:T-UI will try to show you the entries which start with those characters"
+      "other": "If the input is shorter than n characters, Re:TUI will try to show you the entries which start with those characters"
     },
     "type": "string"
   },
@@ -21105,7 +21308,7 @@
   "setting_ui_fullscreen_description": {
     "formatted": false,
     "forms": {
-      "other": "If true, Re:T-UI will run in fullscreen mode"
+      "other": "If true, Re:TUI will run in fullscreen mode"
     },
     "type": "string"
   },
@@ -21896,7 +22099,7 @@
   "share_ascii": {
     "formatted": true,
     "forms": {
-      "other": "ASCII art (ascii.txt, %1$s)"
+      "other": "Include my ASCII art with the look (ascii.txt, %1$s)"
     },
     "type": "string"
   },
@@ -21959,7 +22162,7 @@
   "share_consent": {
     "formatted": true,
     "forms": {
-      "other": "I checked the behaviour settings I picked and removed personal paths, commands, tokens and other private data."
+      "other": "I made this setup and checked it holds no personal paths, commands, tokens or other private data."
     },
     "type": "string"
   },
@@ -22155,7 +22358,7 @@
   "start_notification": {
     "formatted": true,
     "forms": {
-      "other": "Re:T-UI started"
+      "other": "Re:TUI started"
     },
     "type": "string"
   },
@@ -22338,6 +22541,13 @@
     "formatted": true,
     "forms": {
       "other": "Writing settings"
+    },
+    "type": "string"
+  },
+  "startup_build_stage_system_palette": {
+    "formatted": true,
+    "forms": {
+      "other": "Using system colours"
     },
     "type": "string"
   },
@@ -22729,7 +22939,7 @@
   "startup_tasker_detected_allow_re_t_ui_actions_and_tasks": {
     "formatted": false,
     "forms": {
-      "other": "Tasker detected; allow Re:T-UI actions and tasks."
+      "other": "Tasker detected; allow Re:TUI actions and tasks."
     },
     "type": "string"
   },
@@ -22897,14 +23107,14 @@
   "surface_4_create_a_re_t_ui_script_alias_5761e": {
     "formatted": false,
     "forms": {
-      "other": "4. Create a Re:T-UI script alias:"
+      "other": "4. Create a Re:TUI script alias:"
     },
     "type": "string"
   },
   "surface_5_run_it_from_re_t_ui_67a47": {
     "formatted": false,
     "forms": {
-      "other": "5. Run it from Re:T-UI:"
+      "other": "5. Run it from Re:TUI:"
     },
     "type": "string"
   },
@@ -23807,7 +24017,7 @@
   "surface_grant_re_t_ui_permission_to_run_commands_in_termux_when_pr_a9d96": {
     "formatted": false,
     "forms": {
-      "other": "Grant Re:T-UI permission to run commands in Termux when prompted by Android/Termux."
+      "other": "Grant Re:TUI permission to run commands in Termux when prompted by Android/Termux."
     },
     "type": "string"
   },
@@ -23884,14 +24094,14 @@
   "surface_if_android_asks_for_run_command_permission_allow_re_t_ui_a_ec158": {
     "formatted": false,
     "forms": {
-      "other": "If Android asks for RUN_COMMAND permission, allow Re:T-UI and retry."
+      "other": "If Android asks for RUN_COMMAND permission, allow Re:TUI and retry."
     },
     "type": "string"
   },
   "surface_if_android_shows_a_permission_prompt_allow_re_t_ui_and_ret_1eb39": {
     "formatted": false,
     "forms": {
-      "other": "If Android shows a permission prompt, allow Re:T-UI and retry."
+      "other": "If Android shows a permission prompt, allow Re:TUI and retry."
     },
     "type": "string"
   },
@@ -24298,7 +24508,7 @@
   "surface_move_re_t_ui_to_screen_eba98": {
     "formatted": true,
     "forms": {
-      "other": "Move Re:T-UI to %1$s screen"
+      "other": "Move Re:TUI to %1$s screen"
     },
     "type": "string"
   },
@@ -24915,35 +25125,35 @@
   "surface_re_t_ui_app_session_local_commands_help_refresh_restart_st_d4cdf": {
     "formatted": true,
     "forms": {
-      "other": "Re:T-UI app: %1$s\nsession: %2$s\nlocal commands: :help :refresh :restart :stop :detach :open%3$s"
+      "other": "Re:TUI app: %1$s\nsession: %2$s\nlocal commands: :help :refresh :restart :stop :detach :open%3$s"
     },
     "type": "string"
   },
   "surface_re_t_ui_lua_app_2c557": {
     "formatted": false,
     "forms": {
-      "other": "Re:T-UI Lua app: "
+      "other": "Re:TUI Lua app: "
     },
     "type": "string"
   },
   "surface_re_t_ui_lua_app_dfb07": {
     "formatted": true,
     "forms": {
-      "other": "Re:T-UI Lua app: %1$s"
+      "other": "Re:TUI Lua app: %1$s"
     },
     "type": "string"
   },
   "surface_re_t_ui_termux_console_341d4": {
     "formatted": false,
     "forms": {
-      "other": "Re:T-UI Termux console"
+      "other": "Re:TUI Termux console"
     },
     "type": "string"
   },
   "surface_re_t_ui_tmux_workspace_a062d": {
     "formatted": false,
     "forms": {
-      "other": "Re:T-UI tmux workspace"
+      "other": "Re:TUI tmux workspace"
     },
     "type": "string"
   },
@@ -25125,7 +25335,7 @@
   "surface_runcommand_permission_is_not_granted_yet_allow_re_t_ui_and_dcbb9": {
     "formatted": false,
     "forms": {
-      "other": "RunCommand permission is not granted yet. Allow Re:T-UI and retry."
+      "other": "RunCommand permission is not granted yet. Allow Re:TUI and retry."
     },
     "type": "string"
   },
@@ -26210,7 +26420,7 @@
   "tasker_choose_action": {
     "formatted": true,
     "forms": {
-      "other": "Choose a RETUI action."
+      "other": "Choose a Re:TUI action."
     },
     "type": "string"
   },
@@ -26231,7 +26441,7 @@
   "tasker_generic_action": {
     "formatted": true,
     "forms": {
-      "other": "RETUI action"
+      "other": "Re:TUI action"
     },
     "type": "string"
   },
@@ -27127,7 +27337,7 @@
   "themer_enables_local_retui_credits_breach_keys_breach_puzzles_pai_408b6": {
     "formatted": false,
     "forms": {
-      "other": "Enables local Retui Credits, breach keys, breach puzzles, paid Pomodoro exits, and Lockdown. Retui Credits are fictional app points only: no cash value, no purchase value, and nothing leaves this device."
+      "other": "Enables local Re:TUI Credits, breach keys, breach puzzles, paid Pomodoro exits, and Lockdown. Re:TUI Credits are fictional app points only: no cash value, no purchase value, and nothing leaves this device."
     },
     "type": "string"
   },
@@ -27323,7 +27533,7 @@
   "themer_hold_to_sign_up_for_retui_credits_cc650": {
     "formatted": false,
     "forms": {
-      "other": "Hold to sign up for Retui Credits"
+      "other": "Hold to sign up for Re:TUI Credits"
     },
     "type": "string"
   },
@@ -27575,7 +27785,7 @@
   "themer_open_re_t_ui_website_3a242": {
     "formatted": false,
     "forms": {
-      "other": "Open Re:T-UI website"
+      "other": "Open Re:TUI website"
     },
     "type": "string"
   },
@@ -27722,70 +27932,70 @@
   "themer_re_t_ui_appearance_settings_f0df9": {
     "formatted": false,
     "forms": {
-      "other": "Re:T-UI Appearance Settings"
+      "other": "Re:TUI Appearance Settings"
     },
     "type": "string"
   },
   "themer_re_t_ui_behavior_settings_01843": {
     "formatted": false,
     "forms": {
-      "other": "Re:T-UI Behavior Settings"
+      "other": "Re:TUI Behavior Settings"
     },
     "type": "string"
   },
   "themer_re_t_ui_fonts_45a98": {
     "formatted": false,
     "forms": {
-      "other": "Re:T-UI Fonts"
+      "other": "Re:TUI Fonts"
     },
     "type": "string"
   },
   "themer_re_t_ui_frames_b462d": {
     "formatted": false,
     "forms": {
-      "other": "Re:T-UI Frames"
+      "other": "Re:TUI Frames"
     },
     "type": "string"
   },
   "themer_re_t_ui_integrations_5c80d": {
     "formatted": false,
     "forms": {
-      "other": "Re:T-UI Integrations"
+      "other": "Re:TUI Integrations"
     },
     "type": "string"
   },
   "themer_re_t_ui_personalization_settings_5032f": {
     "formatted": false,
     "forms": {
-      "other": "Re:T-UI Personalization Settings"
+      "other": "Re:TUI Personalization Settings"
     },
     "type": "string"
   },
   "themer_re_t_ui_presets_b7e7f": {
     "formatted": false,
     "forms": {
-      "other": "Re:T-UI Presets"
+      "other": "Re:TUI Presets"
     },
     "type": "string"
   },
   "themer_re_t_ui_settings_hub_ed322": {
     "formatted": false,
     "forms": {
-      "other": "Re:T-UI Settings Hub"
+      "other": "Re:TUI Settings Hub"
     },
     "type": "string"
   },
   "themer_re_t_ui_system_support_84def": {
     "formatted": false,
     "forms": {
-      "other": "Re:T-UI System & Support"
+      "other": "Re:TUI System & Support"
     },
     "type": "string"
   },
   "themer_re_t_ui_typography_3e40f": {
     "formatted": false,
     "forms": {
-      "other": "Re:T-UI Typography"
+      "other": "Re:TUI Typography"
     },
     "type": "string"
   },
@@ -27918,14 +28128,14 @@
   "themer_retui_credits_disabled_e91ca": {
     "formatted": false,
     "forms": {
-      "other": "Retui Credits disabled."
+      "other": "Re:TUI Credits disabled."
     },
     "type": "string"
   },
   "themer_retui_credits_enabled_1000_fake_credits_granted_51fe4": {
     "formatted": false,
     "forms": {
-      "other": "Retui Credits enabled. 1000 fake credits granted."
+      "other": "Re:TUI Credits enabled. 1000 fake credits granted."
     },
     "type": "string"
   },
@@ -28037,7 +28247,7 @@
   "themer_setup_1_enable_tasker_integration_in_retui_2_grant_the_tas_0fc35": {
     "formatted": false,
     "forms": {
-      "other": "SETUP\n1. Enable Tasker integration in RETUI.\n2. Grant the Tasker run-task permission.\n3. In Tasker, enable Allow External Access.\n4. Add an action: Plugin → RETUI Action.\n\nTASKER → RETUI\n• Apply a night preset at sunset\n• Change a theme color from a profile\n• Show or refresh a module\n• Switch Spaces; RETUI saves the current Space automatically\n• Send text to the RETUI terminal\n\nRETUI → TASKER\ntasker Work\ntasker -run \"Evening Setup\""
+      "other": "SETUP\n1. Enable Tasker integration in Re:TUI.\n2. Grant the Tasker run-task permission.\n3. In Tasker, enable Allow External Access.\n4. Add an action: Plugin → Re:TUI Action.\n\nTASKER → Re:TUI\n• Apply a night preset at sunset\n• Change a theme color from a profile\n• Show or refresh a module\n• Switch Spaces; Re:TUI saves the current Space automatically\n• Send text to the Re:TUI terminal\n\nRETUI → TASKER\ntasker Work\ntasker -run \"Evening Setup\""
     },
     "type": "string"
   },
@@ -28079,14 +28289,14 @@
   "themer_sign_up_for_retui_credits_852b5": {
     "formatted": true,
     "forms": {
-      "other": "Sign up for Retui Credits: %1$s"
+      "other": "Sign up for Re:TUI Credits: %1$s"
     },
     "type": "string"
   },
   "themer_sign_up_for_retui_credits_99c9d": {
     "formatted": false,
     "forms": {
-      "other": "Sign up for Retui Credits"
+      "other": "Sign up for Re:TUI Credits"
     },
     "type": "string"
   },
@@ -28471,7 +28681,7 @@
   "tui_reset": {
     "formatted": true,
     "forms": {
-      "other": "Re:T-UI reset to default settings"
+      "other": "Re:TUI reset to default settings"
     },
     "type": "string"
   },
@@ -29238,6 +29448,13 @@
     },
     "type": "string"
   },
+  "unified_status_title": {
+    "formatted": true,
+    "forms": {
+      "other": "Status"
+    },
+    "type": "string"
+  },
   "uninstalling_package": {
     "formatted": true,
     "forms": {
@@ -29987,10 +30204,38 @@
     },
     "type": "string"
   },
+  "wallpaper_blossoms": {
+    "formatted": true,
+    "forms": {
+      "other": "blossoms"
+    },
+    "type": "string"
+  },
+  "wallpaper_blossoms_new_branch": {
+    "formatted": true,
+    "forms": {
+      "other": "New branch"
+    },
+    "type": "string"
+  },
   "wallpaper_browse_downloads": {
     "formatted": true,
     "forms": {
       "other": "Get more wallpapers"
+    },
+    "type": "string"
+  },
+  "wallpaper_circuit": {
+    "formatted": true,
+    "forms": {
+      "other": "circuit"
+    },
+    "type": "string"
+  },
+  "wallpaper_circuit_new_board": {
+    "formatted": true,
+    "forms": {
+      "other": "New board"
     },
     "type": "string"
   },
@@ -30036,6 +30281,13 @@
     },
     "type": "string"
   },
+  "wallpaper_fluid": {
+    "formatted": true,
+    "forms": {
+      "other": "fluid"
+    },
+    "type": "string"
+  },
   "wallpaper_hex_hint": {
     "formatted": true,
     "forms": {
@@ -30047,6 +30299,27 @@
     "formatted": true,
     "forms": {
       "other": "Enter a valid #AARRGGBB or #RRGGBB value"
+    },
+    "type": "string"
+  },
+  "wallpaper_ink_color_label": {
+    "formatted": true,
+    "forms": {
+      "other": "Colour"
+    },
+    "type": "string"
+  },
+  "wallpaper_ink_pick_color": {
+    "formatted": true,
+    "forms": {
+      "other": "Pick colour"
+    },
+    "type": "string"
+  },
+  "wallpaper_iron_filings": {
+    "formatted": true,
+    "forms": {
+      "other": "iron filings"
     },
     "type": "string"
   },
@@ -30197,6 +30470,20 @@
     },
     "type": "string"
   },
+  "wallpaper_night_sky": {
+    "formatted": true,
+    "forms": {
+      "other": "night sky"
+    },
+    "type": "string"
+  },
+  "wallpaper_numeral": {
+    "formatted": true,
+    "forms": {
+      "other": "numeral"
+    },
+    "type": "string"
+  },
   "wallpaper_optional_restore_description": {
     "formatted": true,
     "forms": {
@@ -30274,13 +30561,6 @@
     },
     "type": "string"
   },
-  "wallpaper_sakura": {
-    "formatted": true,
-    "forms": {
-      "other": "Sakura"
-    },
-    "type": "string"
-  },
   "wallpaper_shore_edit_text": {
     "formatted": true,
     "forms": {
@@ -30323,24 +30603,10 @@
     },
     "type": "string"
   },
-  "wallpaper_topo_colors": {
+  "wallpaper_topo_new_map": {
     "formatted": true,
     "forms": {
-      "other": "COLORS"
-    },
-    "type": "string"
-  },
-  "wallpaper_topo_contours": {
-    "formatted": true,
-    "forms": {
-      "other": "CONTOURS"
-    },
-    "type": "string"
-  },
-  "wallpaper_topo_detail": {
-    "formatted": true,
-    "forms": {
-      "other": "DETAIL"
+      "other": "New map"
     },
     "type": "string"
   },
@@ -30348,20 +30614,6 @@
     "formatted": true,
     "forms": {
       "other": "Topo noise"
-    },
-    "type": "string"
-  },
-  "wallpaper_topo_pick_color": {
-    "formatted": true,
-    "forms": {
-      "other": "Pick Topo Color"
-    },
-    "type": "string"
-  },
-  "wallpaper_topo_relief": {
-    "formatted": true,
-    "forms": {
-      "other": "RELIEF"
     },
     "type": "string"
   },

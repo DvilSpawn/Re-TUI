@@ -40,11 +40,11 @@ class WallpaperLifecycleTest {
             val event = MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, 100f, 100f, 0)
             try {
                 view.setInteractionEnabled(true)
-                assertTrue(view.handleTouch(event))
+                assertTrue(view.acceptTouch(event))
                 view.setInteractionEnabled(false)
-                assertFalse(view.handleTouch(event))
+                assertFalse(view.acceptTouch(event))
                 view.setInteractionEnabled(true)
-                assertTrue(view.handleTouch(event))
+                assertTrue(view.acceptTouch(event))
             } finally {
                 event.recycle()
             }

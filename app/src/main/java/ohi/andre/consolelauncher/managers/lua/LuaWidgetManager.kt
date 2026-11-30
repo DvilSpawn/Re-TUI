@@ -956,7 +956,7 @@ object LuaWidgetManager {
                 + "-- name = \"Timer\"\n"
                 + "-- type = \"module\"\n"
                 + "-- retui = \"1\"\n"
-                + "-- description = \"System timer module backed by Re:T-UI clock state\"\n"
+                + "-- description = \"System timer module backed by Re:TUI clock state\"\n"
                 + "\n"
                 + "local clock = require \"clock\"\n"
                 + "local fmt = require \"fmt\"\n"

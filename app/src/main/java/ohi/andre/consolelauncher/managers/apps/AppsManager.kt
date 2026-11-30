@@ -240,6 +240,7 @@ class AppsManager(context: Context) : XMLPrefsElement {
     fun fill() {
         val allApps = createAppMap(context!!.getPackageManager())
         hiddenApps = ArrayList<LaunchInfo>()
+        Group.hiddenCheck = { info -> info.write().let { id -> hiddenApps?.toList()?.any { it.write() == id } == true } }
         privateShownApps = ArrayList(allApps.filter { it.isPrivateProfile })
         privateHiddenApps = ArrayList()
 
@@ -811,6 +812,23 @@ class AppsManager(context: Context) : XMLPrefsElement {
         if (appsHolder != null) appsHolder!!.update(true)
     }
 
+    /**
+     * Opens [info] from a tap anywhere (Mono tiles, Dot rings, search results, the drawer, keyboard shortcuts): the
+     * launch sound on success, the failure sound and a message saying why on failure. Typed commands go through
+     * MainManager.performLaunch, which also prints the history line.
+     */
+    fun open(launchContext: Context?, info: LaunchInfo?): Boolean {
+        if (launchContext == null || info == null) return false
+        if (launch(launchContext, info)) {
+            ohi.andre.consolelauncher.managers.LauncherSoundManager.play(launchContext, ohi.andre.consolelauncher.managers.LauncherSoundManager.Event.SUCCESS)
+            return true
+        }
+        ohi.andre.consolelauncher.managers.LauncherSoundManager.play(launchContext, ohi.andre.consolelauncher.managers.LauncherSoundManager.Event.ERROR)
+        android.widget.Toast.makeText(launchContext, if (info.isPrivateProfile && isPrivateSpaceLocked()) R.string.output_private_space_not_ready
+            else R.string.output_app_launch_failed, android.widget.Toast.LENGTH_LONG).show()
+        return false
+    }
+
     fun launch(launchContext: Context?, info: LaunchInfo?): Boolean {
         if (launchContext == null || info == null) {
             return false
@@ -1344,6 +1362,12 @@ class AppsManager(context: Context) : XMLPrefsElement {
             apps = ArrayList<GroupLaunchInfo>()
         }
 
+        /** The members to show and open: an app hidden with `apps -hide` stays hidden inside its groups too. */
+        fun shown(): List<GroupLaunchInfo> {
+            val hidden = hiddenCheck ?: return apps
+            return apps.filter { !hidden(it) }
+        }
+
         fun add(info: LaunchInfo, sort: Boolean) {
             apps.add(GroupLaunchInfo(info, apps.size))
 
@@ -1379,14 +1403,14 @@ class AppsManager(context: Context) : XMLPrefsElement {
         }
 
         override fun members(): MutableList<out Any> {
-            return apps
+            return shown().toMutableList()
         }
 
         override fun use(mainPack: MainPack, input: String): Boolean {
-            val info: LaunchInfo? = AppUtils.findLaunchInfoWithLabel(apps, input)
+            val info: LaunchInfo? = AppUtils.findLaunchInfoWithLabel(shown().toMutableList(), input)
             if (info == null) return false
 
-            return mainPack.appsManager.launch(mainPack.context, info)
+            return mainPack.appsManager.open(mainPack.context, info)
         }
 
         override fun name(): String {
@@ -1423,6 +1447,8 @@ class AppsManager(context: Context) : XMLPrefsElement {
         }
 
         companion object {
+            /** Set by AppsManager: whether an app is hidden. */
+            @Volatile var hiddenCheck: ((LaunchInfo) -> Boolean)? = null
             const val ALPHABETIC_UP_DOWN: Int = 0
             const val ALPHABETIC_DOWN_UP: Int = 1
             const val TIME_UP_DOWN: Int = 2

@@ -75,12 +75,12 @@ class tui : ParamCommand() {
 
             override fun exec(pack: ExecutePack): String? {
                 val file: File = File(Tuils.getFolder(), "cmd.xml")
-                return XMLPrefsManager.set(
-                    file,
-                    pack.get()!!.javaClass.getSimpleName() + CommandsPreferences.PRIORITY_SUFFIX,
-                    arrayOf<String>(XMLPrefsManager.VALUE_ATTRIBUTE),
-                    arrayOf<String>(pack.getInt().toString())
-                )
+                val label = pack.get()!!.javaClass.getSimpleName() + CommandsPreferences.PRIORITY_SUFFIX
+                val value = pack.getInt().toString()
+                val error = XMLPrefsManager.set(file, label, arrayOf<String>(XMLPrefsManager.VALUE_ATTRIBUTE), arrayOf<String>(value))
+                // Takes effect now, not only after the next restart.
+                if (error == null) XMLPrefsManager.XMLPrefsRoot.CMD.getValues()?.add(label, value)
+                return error
             }
 
             override fun onNotArgEnough(pack: ExecutePack, n: Int): String? {

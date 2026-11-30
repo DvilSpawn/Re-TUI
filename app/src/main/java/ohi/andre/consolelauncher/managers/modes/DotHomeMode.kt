@@ -124,7 +124,7 @@ internal class DotHomeMode(private val host: HomeModeHost) : HomeMode {
         dot = view
         view.rings = {
             HomeApps.picks(host.pack.appsManager).map { app ->
-                DotHomeView.Ring(app.publicLabel?.lowercase(Locale.getDefault()).orEmpty()) { host.pack.appsManager.launch(host.context, app) }
+                DotHomeView.Ring(app.publicLabel?.lowercase(Locale.getDefault()).orEmpty()) { host.pack.appsManager.open(host.context, app) }
             }
         }
         view.temperature = { host.weatherDetails?.substringBefore(" · ")?.trim()?.takeIf { it.contains('°') || it.endsWith(" K") } }
@@ -132,6 +132,15 @@ internal class DotHomeMode(private val host: HomeModeHost) : HomeMode {
         view.music = { host.music?.let { DotHomeView.Playing(it.title, it.artist, it.playing, it.progress()) } }
         // Quietly: the music command's answer must not pull the dot behind the output tray.
         view.onPlayPause = { quiet = true; try { host.executeSearchCommand("music -play") } finally { quiet = false } }
+        // The home swipes work here as on the classic home, when they are turned on.
+        view.onSwipe = { up ->
+            val setting = if (up) ohi.andre.consolelauncher.managers.xml.options.Behavior.swipe_up_apps_drawer
+                else ohi.andre.consolelauncher.managers.xml.options.Behavior.swipe_down_notifications
+            if (ohi.andre.consolelauncher.managers.settings.LauncherSettings.get(setting)?.trim()?.toBoolean() == true) {
+                // The drawer lives in the classic layout underneath, so the dot steps aside; Back brings it back.
+                if (up) { hide(keyboard = false); host.appDrawer(); returnAfterDrawer() } else host.notificationShade()
+            }
+        }
         view.onSettings = { runCatching { host.context.startActivity(ohi.andre.consolelauncher.commands.tuixt.TuixtActivity.dotSettingsIntent(host.context)) } }
         view.hintWanted = {
             when (ohi.andre.consolelauncher.managers.settings.LauncherSettings.get(ohi.andre.consolelauncher.managers.xml.options.Behavior.dot_hint)?.trim()?.lowercase(Locale.ROOT)) {
@@ -165,6 +174,18 @@ internal class DotHomeMode(private val host: HomeModeHost) : HomeMode {
         view.translationZ = 0f
         view.alpha = 1f
         view.visibility = View.VISIBLE
+    }
+
+    /** Shows the dot again once the drawer a swipe opened is closed. */
+    private fun returnAfterDrawer() {
+        val drawer = host.root?.findViewById<View>(ohi.andre.consolelauncher.R.id.apps_drawer_root) ?: return
+        drawer.viewTreeObserver.addOnGlobalLayoutListener(object : android.view.ViewTreeObserver.OnGlobalLayoutListener {
+            override fun onGlobalLayout() {
+                if (drawer.visibility == View.VISIBLE) return
+                drawer.viewTreeObserver.removeOnGlobalLayoutListener(this)
+                if (dot != null) show()
+            }
+        })
     }
 
     private fun hide(keyboard: Boolean) {

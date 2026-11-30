@@ -11,9 +11,9 @@
     <!-- appendTermuxSetup -->
     <string name="surface_3_put_scripts_in_a_stable_folder_for_example_b5179" formatted="false">"3. Put scripts in a stable folder, for example:"</string>
     <!-- appendTermuxSetup -->
-    <string name="surface_4_create_a_re_t_ui_script_alias_5761e" formatted="false">"4. Create a Re:T-UI script alias:"</string>
+    <string name="surface_4_create_a_re_t_ui_script_alias_5761e" formatted="false">"4. Create a Re:TUI script alias:"</string>
     <!-- appendTermuxSetup -->
-    <string name="surface_5_run_it_from_re_t_ui_67a47" formatted="false">"5. Run it from Re:T-UI:"</string>
+    <string name="surface_5_run_it_from_re_t_ui_67a47" formatted="false">"5. Run it from Re:TUI:"</string>
     <!-- appendTermuxSetup -->
     <string name="surface_6_for_callback_modules_package_scope_the_broadcast_ff541" formatted="false">"6. For callback modules, package-scope the broadcast:"</string>
     <!-- appendTermuxSetup -->
@@ -245,7 +245,7 @@
     <!-- updatePomodoroOverlay -->
     <string name="surface_good_job_you_did_great_c4fb2" formatted="false">"Good job! You did great!"</string>
     <!-- appendTermuxStatus -->
-    <string name="surface_grant_re_t_ui_permission_to_run_commands_in_termux_when_pr_a9d96" formatted="false">"Grant Re:T-UI permission to run commands in Termux when prompted by Android/Termux."</string>
+    <string name="surface_grant_re_t_ui_permission_to_run_commands_in_termux_when_pr_a9d96" formatted="false">"Grant Re:TUI permission to run commands in Termux when prompted by Android/Termux."</string>
     <!-- handleLuaAppLocalCommand -->
     <string name="surface_help_refresh_restart_config_edit_clear_close_other_input_i_e0b4c" formatted="false">":help, :refresh, :restart, :config, :edit, :clear, :close. Other input is sent to the app."</string>
     <!-- handleTermuxAppLocalCommand -->
@@ -267,9 +267,9 @@
     <!--  -->
     <string name="surface_i_o_reading_wallpaper_palette_cache_b75c8" formatted="false">"[I/O ] reading wallpaper palette cache..."</string>
     <!-- appendTermuxSetup -->
-    <string name="surface_if_android_asks_for_run_command_permission_allow_re_t_ui_a_ec158" formatted="false">"If Android asks for RUN_COMMAND permission, allow Re:T-UI and retry."</string>
+    <string name="surface_if_android_asks_for_run_command_permission_allow_re_t_ui_a_ec158" formatted="false">"If Android asks for RUN_COMMAND permission, allow Re:TUI and retry."</string>
     <!-- ensureTermuxBridgeReady -->
-    <string name="surface_if_android_shows_a_permission_prompt_allow_re_t_ui_and_ret_1eb39" formatted="false">"If Android shows a permission prompt, allow Re:T-UI and retry."</string>
+    <string name="surface_if_android_shows_a_permission_prompt_allow_re_t_ui_and_ret_1eb39" formatted="false">"If Android shows a permission prompt, allow Re:TUI and retry."</string>
     <!-- buildTermuxWorkspaceTmuxCommand -->
     <string name="surface_if_retui_workspace_shell_bash_then_tmux_retui_workspace_sh_4a152">"if [ \"${retui_workspace_shell##*/}\" = \"bash\" ]; then\n  tmux %1$s \"$retui_workspace_shell\" --noprofile --norc\nelse\n  tmux %2$s \"$retui_workspace_shell\"\nfi"</string>
     <!-- submitLuaAppInput -->
@@ -383,7 +383,7 @@
     <!-- buildNotesModuleText -->
     <string name="surface_more_82fdf" formatted="false">" more\n"</string>
     <!-- createDuoSwitchButton -->
-    <string name="surface_move_re_t_ui_to_screen_eba98">"Move Re:T-UI to %1$s screen"</string>
+    <string name="surface_move_re_t_ui_to_screen_eba98">"Move Re:TUI to %1$s screen"</string>
     <!-- appendTermuxSetup -->
     <string name="surface_nano_retui_test_sh_ff3a9" formatted="false">"   nano ~/retui/test.sh"</string>
     <!--  -->
@@ -554,15 +554,15 @@
     <!-- executeTermuxConsoleCommand -->
     <string name="surface_pwd_ls_whoami_run_shell_commands_in_termux_a6ede" formatted="false">"pwd / ls / whoami -&gt; run shell commands in Termux"</string>
     <!-- renderTermuxAppFrame -->
-    <string name="surface_re_t_ui_app_session_local_commands_help_refresh_restart_st_d4cdf">"Re:T-UI app: %1$s\nsession: %2$s\nlocal commands: :help :refresh :restart :stop :detach :open%3$s"</string>
+    <string name="surface_re_t_ui_app_session_local_commands_help_refresh_restart_st_d4cdf">"Re:TUI app: %1$s\nsession: %2$s\nlocal commands: :help :refresh :restart :stop :detach :open%3$s"</string>
     <!-- renderLuaAppFrame -->
-    <string name="surface_re_t_ui_lua_app_2c557" formatted="false">"Re:T-UI Lua app: "</string>
+    <string name="surface_re_t_ui_lua_app_2c557" formatted="false">"Re:TUI Lua app: "</string>
     <!-- renderLuaAppRichFrame -->
-    <string name="surface_re_t_ui_lua_app_dfb07">"Re:T-UI Lua app: %1$s"</string>
+    <string name="surface_re_t_ui_lua_app_dfb07">"Re:TUI Lua app: %1$s"</string>
     <!-- openTermuxConsole -->
-    <string name="surface_re_t_ui_termux_console_341d4" formatted="false">"Re:T-UI Termux console"</string>
+    <string name="surface_re_t_ui_termux_console_341d4" formatted="false">"Re:TUI Termux console"</string>
     <!-- appendTermuxWorkspaceResult -->
-    <string name="surface_re_t_ui_tmux_workspace_a062d" formatted="false">"Re:T-UI tmux workspace"</string>
+    <string name="surface_re_t_ui_tmux_workspace_a062d" formatted="false">"Re:TUI tmux workspace"</string>
     <!-- renderPodcastShows -->
     <string name="surface_recent_76eec" formatted="false">"Recent"</string>
     <!-- renderPodcastRecents -->
@@ -614,7 +614,7 @@
     <!-- ensureTermuxBridgeReady -->
     <string name="surface_runcommand_permission_is_not_granted_yet_29f35" formatted="false">"RunCommand permission is not granted yet."</string>
     <!-- ensureTermuxWorkspaceBridgeReady -->
-    <string name="surface_runcommand_permission_is_not_granted_yet_allow_re_t_ui_and_dcbb9" formatted="false">"RunCommand permission is not granted yet. Allow Re:T-UI and retry."</string>
+    <string name="surface_runcommand_permission_is_not_granted_yet_allow_re_t_ui_and_dcbb9" formatted="false">"RunCommand permission is not granted yet. Allow Re:TUI and retry."</string>
     <!-- showPodcastTagsDialog -->
     <string name="surface_save_50815" formatted="false">"SAVE"</string>
     <!-- renderTermuxWorkspaceLauncherList -->
