@@ -19,7 +19,8 @@ class WallpaperPackStore(private val root: File) {
         const val MAX_BYTES = 4 * 1024 * 1024
         val SCENES = linkedMapOf("topo" to "topo noise", "pixel" to "pixel dream", "clouds" to "clouds", "nagomi" to "nagomi",
             "astro" to "astro chart", "matrix" to "matrix rain", "grass" to "touch grass",
-            "numeral" to "numeral", "filings" to "iron filings", "nightsky" to "night sky", "circuit" to "circuit", "fluid" to "fluid")
+            "numeral" to "numeral", "filings" to "iron filings", "nightsky" to "night sky", "circuit" to "circuit", "fluid" to "fluid",
+            "bz" to "bz reaction", "crown" to "crown shyness", "storm" to "storm", "horizon" to "horizon")
         fun assets(id: String): Set<String> = when (id) {
             "clouds" -> (1..8).flatMap { scene ->
                 val count = when (scene) { 5 -> 5; 6, 8 -> 6; else -> 4 }

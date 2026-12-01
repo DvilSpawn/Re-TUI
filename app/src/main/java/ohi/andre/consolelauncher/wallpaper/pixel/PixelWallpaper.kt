@@ -7,6 +7,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
+import android.os.PowerManager
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
@@ -72,6 +73,11 @@ object PixelDither {
  * otherwise through [advance].
  */
 abstract class PixelWallpaperView(context: Context, private val gridShortSide: Float) : View(context) {
+    companion object {
+        /** Frame gap while battery saver is on: four frames a second. */
+        const val POWER_SAVE_FRAME_MS = 250L
+    }
+
     private val paint = Paint().apply { isFilterBitmap = false; isAntiAlias = false; isDither = false }
     protected var gw = 0; private set
     protected var gh = 0; private set
@@ -85,12 +91,20 @@ abstract class PixelWallpaperView(context: Context, private val gridShortSide: F
             if (!running) return
             advance()
             invalidate()
-            postDelayed(this, frameDelayMs())
+            postDelayed(this, pacedFrameDelayMs())
         }
     }
 
     /** Milliseconds until the next frame is worth drawing; a still scene can ask for long gaps. */
     abstract fun frameDelayMs(): Long
+
+    private val power = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
+
+    /** [frameDelayMs], slowed to a few frames a second while the phone's battery saver is on. */
+    fun pacedFrameDelayMs(): Long {
+        val delay = frameDelayMs()
+        return if (power?.isPowerSaveMode == true) max(delay, POWER_SAVE_FRAME_MS) else delay
+    }
     /** False while nothing moves, so the service draws once and waits. */
     open val animated: Boolean get() = true
     protected abstract fun onGrid(width: Int, height: Int)
@@ -109,7 +123,7 @@ abstract class PixelWallpaperView(context: Context, private val gridShortSide: F
         step(seconds)
     }
 
-    fun resetClock() { lastFrameMs = 0L }
+    open fun resetClock() { lastFrameMs = 0L }
 
     private fun ensureGrid(): Boolean {
         if (width <= 0 || height <= 0) return false

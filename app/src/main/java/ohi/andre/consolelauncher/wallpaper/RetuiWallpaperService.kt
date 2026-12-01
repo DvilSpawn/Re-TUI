@@ -35,6 +35,10 @@ import ohi.andre.consolelauncher.wallpaper.pixel.NightSkyView
 import ohi.andre.consolelauncher.wallpaper.pixel.BlossomsView
 import ohi.andre.consolelauncher.wallpaper.pixel.CircuitView
 import ohi.andre.consolelauncher.wallpaper.pixel.TopoView
+import ohi.andre.consolelauncher.wallpaper.pixel.BzView
+import ohi.andre.consolelauncher.wallpaper.pixel.CrownShynessView
+import ohi.andre.consolelauncher.wallpaper.pixel.StormView
+import ohi.andre.consolelauncher.wallpaper.pixel.HorizonView
 import ohi.andre.consolelauncher.wallpaper.pixel.FluidView
 import ohi.andre.consolelauncher.wallpaper.pixel.IronFilingsView
 import ohi.andre.consolelauncher.wallpaper.pixel.ShorelineView
@@ -271,7 +275,6 @@ class RetuiWallpaperService : WallpaperService() {
             is BlackHoleView -> current.wallpaperColors()
             is PixelDreamView -> current.wallpaperColors()
             is CloudsView -> current.wallpaperColors()
-            is AstroChartView -> current.wallpaperColors()
             is MatrixRainView -> current.wallpaperColors()
             is PixelWallpaperView -> current.wallpaperColors()
             else -> (current as SolidColorView).wallpaperColors()
@@ -281,7 +284,6 @@ class RetuiWallpaperService : WallpaperService() {
             if (!isPreview) WallpaperPreviewSource.register(this)
             layoutView(width, height)
             (view as? CloudsView)?.resetClock()
-            (view as? AstroChartView)?.resetClock()
             (view as? MatrixRainView)?.resetClock()
             (view as? PixelWallpaperView)?.resetClock()
             fullRedrawPending = !draw(fullSurface = true)
@@ -335,9 +337,8 @@ class RetuiWallpaperService : WallpaperService() {
         private fun scheduleIfVisible() {
             handler.removeCallbacks(drawFrame)
             (view as? CloudsView)?.resetClock()
-            (view as? AstroChartView)?.resetClock()  // resume where it paused, without replaying hidden time
             (view as? MatrixRainView)?.resetClock()
-            (view as? PixelWallpaperView)?.resetClock()
+            (view as? PixelWallpaperView)?.resetClock()  // resume where it paused, without replaying hidden time
             if (shouldScheduleWallpaperFrame(shouldRender(), fullRedrawPending, isAnimated())) {
                 handler.post(drawFrame)
             }
@@ -406,7 +407,7 @@ class RetuiWallpaperService : WallpaperService() {
             }
             // Bitmap layers need the same GPU path as the picker; CPU compositing is costly. A surface keeps the
             // path it started with, so switching scenes never mixes the two on one surface.
-            val wantsHardware = current is CloudsView || current is AstroChartView || current is MatrixRainView || current is PixelWallpaperView
+            val wantsHardware = current is CloudsView || current is MatrixRainView || current is PixelWallpaperView
             val useHardware = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && (surfaceUsesHardware ?: wantsHardware)
             val hardware = if (useHardware) {
                 try { surfaceHolder.lockHardwareCanvas() } catch (_: Exception) { null }
@@ -418,7 +419,6 @@ class RetuiWallpaperService : WallpaperService() {
                 when (current) {
                     is BlackHoleView -> current.advance()
                     is CloudsView -> current.advance()
-                    is AstroChartView -> current.advance()
                     is MatrixRainView -> current.advance()
                     is PixelWallpaperView -> current.advance()
                 }
@@ -436,9 +436,8 @@ class RetuiWallpaperService : WallpaperService() {
         private fun frameDelayMs() = when (view) {
             is BlackHoleView -> BlackHoleView.FRAME_DELAY_MS
             is CloudsView -> CloudsView.FRAME_DELAY_MS
-            is AstroChartView -> AstroChartView.FRAME_DELAY_MS
             is MatrixRainView -> MatrixRainView.FRAME_DELAY_MS
-            is PixelWallpaperView -> (view as PixelWallpaperView).frameDelayMs()
+            is PixelWallpaperView -> (view as PixelWallpaperView).pacedFrameDelayMs()
             else -> 1000L
         }
 
@@ -446,7 +445,6 @@ class RetuiWallpaperService : WallpaperService() {
             when (val current = view) {
                 is BlackHoleView -> current.release()
                 is CloudsView -> current.release()
-                is AstroChartView -> current.release()
                 is MatrixRainView -> current.release()
                 is PixelWallpaperView -> current.release()
             }
@@ -469,6 +467,10 @@ class RetuiWallpaperService : WallpaperService() {
             DoomFireView.SCENE -> DoomFireView(settingsContext)
             ShorelineView.SCENE -> ShorelineView(settingsContext)
             TopoView.SCENE -> TopoView(settingsContext)
+            BzView.SCENE -> BzView(settingsContext)
+            CrownShynessView.SCENE -> CrownShynessView(settingsContext)
+            StormView.SCENE -> StormView(settingsContext)
+            HorizonView.SCENE -> HorizonView(settingsContext)
             PixelDreamView.SCENE -> PixelDreamView(settingsContext).apply {
                 loadPosition()
                 setMediaPlaying(mediaPlaying)
@@ -493,18 +495,21 @@ class RetuiWallpaperService : WallpaperService() {
             DoomFireView.SCENE -> view is DoomFireView
             ShorelineView.SCENE -> view is ShorelineView
             TopoView.SCENE -> view is TopoView
+            BzView.SCENE -> view is BzView
+            CrownShynessView.SCENE -> view is CrownShynessView
+            StormView.SCENE -> view is StormView
+            HorizonView.SCENE -> view is HorizonView
             PixelDreamView.SCENE -> view is PixelDreamView
             else -> view is BlossomsView
         }
 
-        private fun isAnimated(): Boolean = view is BlackHoleView || view is CloudsView || view is AstroChartView || view is MatrixRainView ||
+        private fun isAnimated(): Boolean = view is BlackHoleView || view is CloudsView || view is MatrixRainView ||
             (view as? PixelWallpaperView)?.animated == true
 
         private fun loadPosition() = when (val current = view) {
             is BlackHoleView -> current.loadPosition()
             is PixelDreamView -> current.loadPosition()
             is CloudsView -> current.setScene(RetuiWallpaperSettings.cloudScene(settingsContext))
-            is AstroChartView -> current.loadSeed()
             is MatrixRainView -> current.loadSettings()
             is PixelWallpaperView -> current.loadSettings()
             else -> Unit

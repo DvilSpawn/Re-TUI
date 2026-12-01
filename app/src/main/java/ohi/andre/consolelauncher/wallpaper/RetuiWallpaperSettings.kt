@@ -37,6 +37,7 @@ object RetuiWallpaperSettings {
     private const val BLACK_HOLE_PALETTE = "black_hole_palette"
     private const val SOLID_COLOR = "solid_color"
     private const val TOPO_SEED = "topo_seed"
+    private const val SCENE_SEED = "scene_seed_"
     private const val PIXEL_PALETTE = "pixel_palette"
     private const val PIXEL_SEED = "pixel_seed"
     private const val PIXEL_BACKGROUND = "pixel_background"
@@ -128,6 +129,9 @@ object RetuiWallpaperSettings {
         prefs(context).getString(BLACK_HOLE_PALETTE, "amber") ?: "amber"
     fun solidColor(context: Context): String =
         prefs(context).getString(SOLID_COLOR, "#FF000000") ?: "#FF000000"
+    /** A scene's seed (which layout it draws), so the same one comes back after a restart. */
+    fun sceneSeed(context: Context, scene: String, default: Int = 1): Int = prefs(context).getInt(SCENE_SEED + scene, default)
+    fun saveSceneSeed(context: Context, scene: String, seed: Int) { prefs(context).edit().putInt(SCENE_SEED + scene, seed).apply() }
     fun topoSeed(context: Context): Int {
         val prefs = prefs(context)
         if (prefs.contains(TOPO_SEED)) return prefs.getInt(TOPO_SEED, 0)

@@ -33,24 +33,39 @@ internal object AstroPixels {
         return ((h xor (h ushr 16)).toLong() and 0xffffffffL).toFloat() / 0xffffffffL.toFloat()
     }
 
-    fun noise(x: Float, y: Float, seed: Int, wrap: Int = 0): Float {
+    /** Value noise; [wrap] and [wrapY] (lattice cells, 0 = none) make it tile across and down. */
+    fun noise(x: Float, y: Float, seed: Int, wrap: Int = 0, wrapY: Int = 0): Float {
         val ix = floor(x).toInt(); val iy = floor(y).toInt()
         var fx = x - ix; var fy = y - iy
         fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy)
         val x0 = if (wrap > 0) Math.floorMod(ix, wrap) else ix
         val x1 = if (wrap > 0) Math.floorMod(ix + 1, wrap) else ix + 1
-        val a = lattice(x0, iy, seed); val b = lattice(x1, iy, seed)
-        val c = lattice(x0, iy + 1, seed); val d = lattice(x1, iy + 1, seed)
+        val y0 = if (wrapY > 0) Math.floorMod(iy, wrapY) else iy
+        val y1 = if (wrapY > 0) Math.floorMod(iy + 1, wrapY) else iy + 1
+        val a = lattice(x0, y0, seed); val b = lattice(x1, y0, seed)
+        val c = lattice(x0, y1, seed); val d = lattice(x1, y1, seed)
         return (a + (b - a) * fx) * (1 - fy) + (c + (d - c) * fx) * fy
     }
 
-    fun fbm(x: Float, y: Float, seed: Int, wrap: Int = 0, octaves: Int = 4): Float {
+    fun fbm(x: Float, y: Float, seed: Int, wrap: Int = 0, octaves: Int = 4, wrapY: Int = 0): Float {
         var total = 0f; var amp = 1f; var norm = 0f; var f = 1
         for (o in 0 until octaves) {
-            total += noise(x * f, y * f, seed + o, if (wrap > 0) wrap * f else 0) * amp
+            total += noise(x * f, y * f, seed + o, if (wrap > 0) wrap * f else 0, if (wrapY > 0) wrapY * f else 0) * amp
             norm += amp; amp *= 0.5f; f *= 2
         }
         return total / norm
+    }
+
+    /** Ordered (Bayer 4x4) dithering of each pixel's brightness in [px] to black or [ink], like a halftone print. */
+    fun monochrome(px: IntArray, w: Int, h: Int, ink: Int, gain: Float = 1f) {
+        for (y in 0 until h) {
+            val row = y * w
+            for (x in 0 until w) {
+                val c = px[row + x]
+                val lum = ((c shr 16 and 255) * 299 + (c shr 8 and 255) * 587 + (c and 255) * 114) / 255000f
+                px[row + x] = if (minOf(1f, lum * gain) > dither(x, y)) ink else OPAQUE
+            }
+        }
     }
 
     const val OPAQUE = -0x1000000
@@ -68,17 +83,8 @@ internal class AstroFrame(val w: Int, val h: Int) {
         px[i] = if (alpha >= 1f) c else AstroPixels.mix(px[i], c, alpha)
     }
 
-    /** Ordered (Bayer 4x4) dithering of each pixel's brightness to pure black or white, like a halftone print. */
-    fun monochrome(gain: Float = MONO_GAIN) {
-        for (y in 0 until h) {
-            val row = y * w
-            for (x in 0 until w) {
-                val c = px[row + x]
-                val lum = ((c shr 16 and 255) * 299 + (c shr 8 and 255) * 587 + (c and 255) * 114) / 255000f
-                px[row + x] = if (minOf(1f, lum * gain) > AstroPixels.dither(x, y)) MONO_WHITE else MONO_BLACK
-            }
-        }
-    }
+    /** Ordered (Bayer 4x4) dithering of each pixel's brightness to black or [ink], like a halftone print. */
+    fun monochrome(gain: Float = MONO_GAIN, ink: Int = MONO_WHITE) = AstroPixels.monochrome(px, w, h, ink, gain)
 
     companion object {
         const val MONO_GAIN = 1f

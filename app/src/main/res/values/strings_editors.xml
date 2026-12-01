@@ -445,7 +445,6 @@
     <string name="wallpaper_clouds_scene_label">Scene</string>
     <string name="wallpaper_astro_world_label">World</string>
     <string name="wallpaper_astro_reseed">RESEED</string>
-    <string name="wallpaper_astro_monochrome">monochrome</string>
     <string name="wallpaper_dither_photo">dither photo</string>
     <string name="wallpaper_ripples">ripples</string>
     <string name="wallpaper_touch_grass">touch grass</string>
@@ -463,6 +462,14 @@
     <string name="wallpaper_blossoms">blossoms</string>
     <string name="wallpaper_blossoms_new_branch">New branch</string>
     <string name="wallpaper_topo_new_map">New map</string>
+    <string name="wallpaper_bz">BZ reaction</string>
+    <string name="wallpaper_bz_new_dish">New dish</string>
+    <string name="wallpaper_crown_shyness">crown shyness</string>
+    <string name="wallpaper_crown_new_canopy">New canopy</string>
+    <string name="wallpaper_storm">storm</string>
+    <string name="wallpaper_storm_new_storm">New storm</string>
+    <string name="wallpaper_horizon">horizon</string>
+    <string name="wallpaper_horizon_new_world">New world</string>
     <string name="wallpaper_shore_text_label">Text</string>
     <string name="wallpaper_shore_edit_text">EDIT TEXT</string>
     <string name="wallpaper_shore_text_title">Write on the sand</string>
