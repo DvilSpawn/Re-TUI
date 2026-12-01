@@ -101,7 +101,9 @@ internal object UnifiedStatusPresentation {
 
     fun positionModulesToggle(root:View) {
         val container=root.findViewById<View>(R.id.unified_status_container)?:return
-        root.findViewById<View>(R.id.unified_modules_toggle)?.let { it.translationY=container.paddingBottom+it.height/2f }
+        // The unified frame draws the line under the status block and the input row covers anything below it,
+        // so the toggle stays inside the block, in the room reserved for it above that line.
+        root.findViewById<View>(R.id.unified_modules_toggle)?.let { it.translationY=0f }
     }
 
     fun style(root:View,appearance:HomeAppearance) {

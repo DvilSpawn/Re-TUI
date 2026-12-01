@@ -1455,8 +1455,9 @@ class UIManager(
     private fun setUnifiedModulesVisible(visible: Boolean, autoHide: Boolean) {
         if (!unifiedStatusActive) return
         val enabled = getBoolean(Behavior.show_module_dock)
-        unifiedModulesVisible = visible && enabled
-        unifiedDockHost?.visibility = if (unifiedModulesVisible) View.VISIBLE else View.GONE
+        // The dock setting hides the dock strip only; a module opened with module -show still appears.
+        unifiedModulesVisible = visible
+        unifiedDockHost?.visibility = if (unifiedModulesVisible && enabled) View.VISIBLE else View.GONE
         unifiedModulesToggle?.apply {
             visibility = if (enabled) View.VISIBLE else View.GONE
             rotation = if (unifiedModulesVisible) 180f else 0f

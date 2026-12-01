@@ -88,8 +88,10 @@ internal object UnifiedFramePresentation {
         val band = max(lines.stroke * 2f, Tuils.dpToPx(group.context, 3).toFloat())
         val gutter = Tuils.dpToPx(group.context, 4).toFloat()
         val frame = RectF(0f, y, group.width.toFloat(), group.height.toFloat())
-        lines.layout(frame, emptyList(), listOf(RectF(max(Tuils.dpToPx(group.context, 6).toFloat(), bounds.left - gutter), y - band, bounds.right + gutter, y + band)))
-        fill?.layout(frame, emptyList(), emptyList())
+        val gapLeft = max(Tuils.dpToPx(group.context, 6).toFloat(), bounds.left - gutter)
+        lines.layout(frame, emptyList(), listOf(RectF(gapLeft, y - band, bounds.right + gutter, y + band)))
+        // The title's top half stands above the line; give it the panel's background so it never sits on the wallpaper.
+        fill?.layout(frame, emptyList(), listOf(RectF(gapLeft, bounds.top.toFloat(), bounds.right + gutter, y + band)))
     }
 
     /** Where the frame, dividers and label gaps fall, from the sections as they are laid out now. */
@@ -125,7 +127,8 @@ internal object UnifiedFramePresentation {
         val cutouts = listOfNotNull(gap(tab, top), gap(title, title?.exactCenterY() ?: 0f))
         val frame = RectF(0f, top, tray.width.toFloat(), bottom)
         lines.layout(frame, dividers, cutouts)
-        fill?.layout(frame, emptyList(), emptyList())
+        val tabPatch = tab?.let { RectF(max(corner, it.left - gutter), it.top.toFloat(), it.right + gutter, top + band) }
+        fill?.layout(frame, emptyList(), listOfNotNull(tabPatch))
     }
 
     private class Frame(val lines: Boolean, val color: Int, val stroke: Float, val dash: Float, val gap: Float, val radius: Float) : Drawable() {
@@ -149,7 +152,11 @@ internal object UnifiedFramePresentation {
             if (frame.isEmpty) return
             val inset = stroke / 2f
             val rect = RectF(frame.left + inset, frame.top + inset, frame.right - inset, frame.bottom - inset)
-            if (!lines) { canvas.drawRoundRect(rect, radius, radius, paint); return }
+            if (!lines) {
+                canvas.drawRoundRect(rect, radius, radius, paint)
+                for (patch in cutouts) canvas.drawRect(patch, paint)
+                return
+            }
             val saved = canvas.save()
             for (cut in cutouts) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) canvas.clipOutRect(cut)

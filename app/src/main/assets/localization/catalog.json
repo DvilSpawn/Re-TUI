@@ -29451,7 +29451,7 @@
   "unified_status_title": {
     "formatted": true,
     "forms": {
-      "other": "Status"
+      "other": "STATUS"
     },
     "type": "string"
   },
@@ -30176,13 +30176,6 @@
     },
     "type": "string"
   },
-  "wallpaper_astro_monochrome": {
-    "formatted": true,
-    "forms": {
-      "other": "monochrome"
-    },
-    "type": "string"
-  },
   "wallpaper_astro_reseed": {
     "formatted": true,
     "forms": {
@@ -30225,6 +30218,20 @@
     },
     "type": "string"
   },
+  "wallpaper_bz": {
+    "formatted": true,
+    "forms": {
+      "other": "BZ reaction"
+    },
+    "type": "string"
+  },
+  "wallpaper_bz_new_dish": {
+    "formatted": true,
+    "forms": {
+      "other": "New dish"
+    },
+    "type": "string"
+  },
   "wallpaper_circuit": {
     "formatted": true,
     "forms": {
@@ -30257,6 +30264,20 @@
     "formatted": true,
     "forms": {
       "other": "Scene"
+    },
+    "type": "string"
+  },
+  "wallpaper_crown_new_canopy": {
+    "formatted": true,
+    "forms": {
+      "other": "New canopy"
+    },
+    "type": "string"
+  },
+  "wallpaper_crown_shyness": {
+    "formatted": true,
+    "forms": {
+      "other": "crown shyness"
     },
     "type": "string"
   },
@@ -30299,6 +30320,20 @@
     "formatted": true,
     "forms": {
       "other": "Enter a valid #AARRGGBB or #RRGGBB value"
+    },
+    "type": "string"
+  },
+  "wallpaper_horizon": {
+    "formatted": true,
+    "forms": {
+      "other": "horizon"
+    },
+    "type": "string"
+  },
+  "wallpaper_horizon_new_world": {
+    "formatted": true,
+    "forms": {
+      "other": "New world"
     },
     "type": "string"
   },
@@ -30600,6 +30635,20 @@
     "formatted": true,
     "forms": {
       "other": "Solid color"
+    },
+    "type": "string"
+  },
+  "wallpaper_storm": {
+    "formatted": true,
+    "forms": {
+      "other": "storm"
+    },
+    "type": "string"
+  },
+  "wallpaper_storm_new_storm": {
+    "formatted": true,
+    "forms": {
+      "other": "New storm"
     },
     "type": "string"
   },

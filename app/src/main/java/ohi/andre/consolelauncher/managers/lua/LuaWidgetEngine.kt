@@ -1344,11 +1344,9 @@ class LuaWidgetEngine(
             ValueFunction(ValueAction { args: Varargs -> LuaValue.valueOf((System.currentTimeMillis() / 1000L).toDouble()) })
         )
         date.set("format", ValueFunction(ValueAction { args: Varargs ->
-            LuaValue.valueOf(
-                osDate(
-                    stringAt(args, 1, "%Y-%m-%d %H:%M:%S"),
-                    numberAt(args, 2, System.currentTimeMillis() / 1000.0)
-                )
+            osDateValue(
+                stringAt(args, 1, "%Y-%m-%d %H:%M:%S"),
+                numberAt(args, 2, System.currentTimeMillis() / 1000.0)
             )
         }))
         date.set("parts", ValueFunction(ValueAction { args: Varargs ->
@@ -1659,11 +1657,9 @@ class LuaWidgetEngine(
             })
         )
         safe.set("date", ValueFunction(ValueAction { args: Varargs ->
-            LuaValue.valueOf(
-                osDate(
-                    stringAt(args, 1, "%Y-%m-%d %H:%M:%S"),
-                    numberAt(args, 2, System.currentTimeMillis() / 1000.0)
-                )
+            osDateValue(
+                stringAt(args, 1, "%Y-%m-%d %H:%M:%S"),
+                numberAt(args, 2, System.currentTimeMillis() / 1000.0)
             )
         }))
         return safe
@@ -2749,20 +2745,77 @@ class LuaWidgetEngine(
             return out.toString()
         }
 
-        private fun osDate(pattern: String, seconds: Double): String {
-            return SimpleDateFormat(convertLuaDatePattern(pattern), Locale.getDefault())
-                .format(Date((seconds * 1000.0).toLong()))
+        /** os.date as Lua 5.2 has it: strftime conversions, "*t" for a table, a leading "!" for UTC. */
+        internal fun osDateValue(format: String, seconds: Double): LuaValue {
+            var pattern = format
+            val utc = pattern.startsWith("!")
+            if (utc) pattern = pattern.substring(1)
+            val cal = java.util.Calendar.getInstance(if (utc) java.util.TimeZone.getTimeZone("UTC") else java.util.TimeZone.getDefault())
+            cal.timeInMillis = (seconds * 1000.0).toLong()
+            if (pattern.startsWith("*t")) {
+                val t = LuaTable()
+                t.set("year", cal.get(java.util.Calendar.YEAR))
+                t.set("month", cal.get(java.util.Calendar.MONTH) + 1)
+                t.set("day", cal.get(java.util.Calendar.DAY_OF_MONTH))
+                t.set("hour", cal.get(java.util.Calendar.HOUR_OF_DAY))
+                t.set("min", cal.get(java.util.Calendar.MINUTE))
+                t.set("sec", cal.get(java.util.Calendar.SECOND))
+                t.set("wday", cal.get(java.util.Calendar.DAY_OF_WEEK))
+                t.set("yday", cal.get(java.util.Calendar.DAY_OF_YEAR))
+                t.set("isdst", LuaValue.valueOf(cal.timeZone.inDaylightTime(cal.time)))
+                return t
+            }
+            return LuaValue.valueOf(strftime(pattern, cal))
         }
 
-        private fun convertLuaDatePattern(pattern: String): String {
-            return pattern
-                .replace("%Y", "yyyy")
-                .replace("%y", "yy")
-                .replace("%m", "MM")
-                .replace("%d", "dd")
-                .replace("%H", "HH")
-                .replace("%M", "mm")
-                .replace("%S", "ss")
+        internal fun strftime(pattern: String, cal: java.util.Calendar): String {
+            val symbols = java.text.DateFormatSymbols.getInstance(Locale.getDefault())
+            val out = StringBuilder()
+            fun two(n: Int) = (if (n < 10) "0" else "") + n
+            var i = 0
+            while (i < pattern.length) {
+                val c = pattern[i]
+                if (c != '%' || i + 1 >= pattern.length) { out.append(c); i++; continue }
+                val k = pattern[i + 1]
+                i += 2
+                val hour = cal.get(java.util.Calendar.HOUR_OF_DAY)
+                when (k) {
+                    'Y' -> out.append(cal.get(java.util.Calendar.YEAR))
+                    'y' -> out.append(two(cal.get(java.util.Calendar.YEAR) % 100))
+                    'm' -> out.append(two(cal.get(java.util.Calendar.MONTH) + 1))
+                    'd' -> out.append(two(cal.get(java.util.Calendar.DAY_OF_MONTH)))
+                    'e' -> out.append(cal.get(java.util.Calendar.DAY_OF_MONTH).toString().padStart(2, ' '))
+                    'H' -> out.append(two(hour))
+                    'I' -> out.append(two(if (hour % 12 == 0) 12 else hour % 12))
+                    'M' -> out.append(two(cal.get(java.util.Calendar.MINUTE)))
+                    'S' -> out.append(two(cal.get(java.util.Calendar.SECOND)))
+                    'p' -> out.append(symbols.amPmStrings[if (hour < 12) 0 else 1])
+                    'A' -> out.append(symbols.weekdays[cal.get(java.util.Calendar.DAY_OF_WEEK)])
+                    'a' -> out.append(symbols.shortWeekdays[cal.get(java.util.Calendar.DAY_OF_WEEK)])
+                    'B' -> out.append(symbols.months[cal.get(java.util.Calendar.MONTH)])
+                    'b', 'h' -> out.append(symbols.shortMonths[cal.get(java.util.Calendar.MONTH)])
+                    'j' -> out.append(cal.get(java.util.Calendar.DAY_OF_YEAR).toString().padStart(3, '0'))
+                    'w' -> out.append(cal.get(java.util.Calendar.DAY_OF_WEEK) - 1)
+                    'u' -> out.append((cal.get(java.util.Calendar.DAY_OF_WEEK) + 5) % 7 + 1)
+                    'c' -> out.append(strftime("%a %b %e %H:%M:%S %Y", cal))
+                    'x', 'D' -> out.append(strftime("%m/%d/%y", cal))
+                    'X', 'T' -> out.append(strftime("%H:%M:%S", cal))
+                    'F' -> out.append(strftime("%Y-%m-%d", cal))
+                    'R' -> out.append(strftime("%H:%M", cal))
+                    'Z' -> out.append(cal.timeZone.getDisplayName(cal.timeZone.inDaylightTime(cal.time), java.util.TimeZone.SHORT))
+                    'z' -> {
+                        val minutes = (cal.get(java.util.Calendar.ZONE_OFFSET) + cal.get(java.util.Calendar.DST_OFFSET)) / 60000
+                        val abs = kotlin.math.abs(minutes)
+                        out.append(if (minutes < 0) '-' else '+').append(two(abs / 60)).append(two(abs % 60))
+                    }
+                    'n' -> out.append('\n')
+                    't' -> out.append('\t')
+                    '%' -> out.append('%')
+                    // Lua 5.2 refuses unknown conversions rather than guessing.
+                    else -> throw LuaError("bad argument #1 to 'date' (invalid conversion specifier '%$k')")
+                }
+            }
+            return out.toString()
         }
 
         private fun titleCase(text: String): String {
