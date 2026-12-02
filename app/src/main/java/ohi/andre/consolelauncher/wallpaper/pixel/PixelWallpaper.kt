@@ -48,7 +48,10 @@ enum class PixelLook(val id: String, private val fixed: IntArray?) {
 object PixelDither {
     private val BAYER = intArrayOf(0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5)
 
-    fun threshold(x: Int, y: Int): Float = (BAYER[(y and 3) * 4 + (x and 3)] + 0.5f) / 16f
+    /** [threshold] for every cell of the 4x4 pattern, indexed (y and 3) * 4 + (x and 3); for hot loops. */
+    val thresholds = FloatArray(16) { (BAYER[it] + 0.5f) / 16f }
+
+    fun threshold(x: Int, y: Int): Float = thresholds[(y and 3) * 4 + (x and 3)]
 
     /** Brightness [value] (0..1) at pixel (x, y) as one of [palette]'s colours, ordered-dithered between neighbours. */
     fun pick(value: Float, x: Int, y: Int, palette: IntArray): Int {
@@ -225,6 +228,9 @@ class RippleField(val w: Int, val h: Int, private val damping: Float = 0.985f) {
 
     fun height(x: Int, y: Int): Float = if (x in 0 until w && y in 0 until h) current[y * w + x] else 0f
 
+    /** The surface as it stands, row by row ([w] per row); read-only for renderers. */
+    fun heights(): FloatArray = current
+
     fun drop(cx: Int, cy: Int, radius: Int = 3, strength: Float = 6f) {
         for (y in cy - radius..cy + radius) for (x in cx - radius..cx + radius) {
             if (x !in 1 until w - 1 || y !in 1 until h - 1) continue
@@ -237,12 +243,16 @@ class RippleField(val w: Int, val h: Int, private val damping: Float = 0.985f) {
     fun step() {
         if (quiet) return
         var energy = 0f
+        // Locals, so the hot loop does not re-read the fields for every cell.
+        val cur = current
+        val prev = previous
+        val damp = damping
         for (y in 1 until h - 1) {
             val row = y * w
             for (x in 1 until w - 1) {
                 val i = row + x
-                val next = ((current[i - 1] + current[i + 1] + current[i - w] + current[i + w]) / 2f - previous[i]) * damping
-                previous[i] = next
+                val next = ((cur[i - 1] + cur[i + 1] + cur[i - w] + cur[i + w]) / 2f - prev[i]) * damp
+                prev[i] = next
                 val a = if (next < 0) -next else next
                 if (a > energy) energy = a
             }

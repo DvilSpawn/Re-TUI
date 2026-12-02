@@ -553,6 +553,8 @@
             </intent-filter>
         </activity>
         <activity android:name=".localization.LanguagePackActivity" android:exported="false" android:label="@string/language_packs_title" />
+        <!-- Lets Android and adb measure release builds (startup profiles, simpleperf); no data access. -->
+        <profileable android:shell="true" />
     </application>
 
 </manifest>
