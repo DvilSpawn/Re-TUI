@@ -644,7 +644,7 @@ class UIManager(
                     label.length,label.length+net.length,android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 text.setSpan(android.text.style.ForegroundColorSpan(appearance.color(Theme.accent_color)),downAt,text.length,android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
-            title.text=text
+            ohi.andre.consolelauncher.tuils.StyledText.setIfChanged(title,text)
         }
         unifiedTitleRefresh={ show(lastUnifiedDown,lastUnifiedUp) }
         show(lastUnifiedDown,lastUnifiedUp)

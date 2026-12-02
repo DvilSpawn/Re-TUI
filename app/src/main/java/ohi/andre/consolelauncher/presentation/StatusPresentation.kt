@@ -122,7 +122,7 @@ ohi.andre.consolelauncher.managers.status.StatusColors.apply(
                 }
             }
         }
-        view.text=TextUtils.concat(*parts.toTypedArray())
+        ohi.andre.consolelauncher.tuils.StyledText.setIfChanged(view,TextUtils.concat(*parts.toTypedArray()))
         view.visibility=if(view.text.isNullOrEmpty()) View.GONE else View.VISIBLE
     }
 

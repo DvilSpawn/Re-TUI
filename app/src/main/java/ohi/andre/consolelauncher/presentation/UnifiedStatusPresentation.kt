@@ -54,7 +54,8 @@ internal object UnifiedStatusPresentation {
     }
 
     fun bindContent(root:View,content:Content,appearance:HomeAppearance,saved:HomeAppearance?=null) {
-        content.texts.forEach { (id,text)->root.findViewById<TextView>(id)?.text=text }
+        // Ticks rebuild every line; only lines whose text or styling changed are set (and re-laid out).
+        content.texts.forEach { (id,text)->root.findViewById<TextView>(id)?.let { ohi.andre.consolelauncher.tuils.StyledText.setIfChanged(it,text) } }
         content.visibility.forEach { (id,visible)->root.findViewById<View>(id)?.visibility=visible }
         content.meters.forEach { (id,fraction)->root.findViewById<ohi.andre.consolelauncher.tuils.MeterView>(id)?.fraction=fraction }
         content.batteryColor?.let { source ->
