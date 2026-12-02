@@ -335,6 +335,8 @@ object StartupMenuManager {
         LauncherSettings.set(context, Behavior.show_tmux_workspace_button, selected(TERMUX).toString())
         TaskerIntegrationManager.setEnabled(context, selected(TASKER))
         LauncherSettings.set(context, Behavior.launcher_sounds, selected(SOUNDS).toString())
+        // New users start with the output tray in auto, so the home screen reads as full rather than empty.
+        LauncherSettings.set(context, Behavior.output_tray_mode, "auto")
         val effects = effectValues(level(context), cyberdeck(context), crt(context))
         LauncherSettings.set(context, Behavior.enable_cyberdeck_mode, effects.first.toString())
         LauncherSettings.set(context, Behavior.enable_crt_filter, effects.second.toString())

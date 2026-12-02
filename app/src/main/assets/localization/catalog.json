@@ -6484,6 +6484,13 @@
     },
     "type": "string"
   },
+  "help_edit": {
+    "formatted": true,
+    "forms": {
+      "other": "edit — change the home screen where it is\nedit             show ✎ on every part you can change\nedit clock       open the clock's editor (also: status, output, input, chips, toolbar, dock, wallpaper…)\nedit done        leave edit mode"
+    },
+    "type": "string"
+  },
   "help_events": {
     "formatted": true,
     "forms": {
@@ -7013,6 +7020,482 @@
     "formatted": true,
     "forms": {
       "other": "Yes/No"
+    },
+    "type": "string"
+  },
+  "home_edit_align": {
+    "formatted": true,
+    "forms": {
+      "other": "align"
+    },
+    "type": "string"
+  },
+  "home_edit_align_centre": {
+    "formatted": true,
+    "forms": {
+      "other": "centre"
+    },
+    "type": "string"
+  },
+  "home_edit_align_left": {
+    "formatted": true,
+    "forms": {
+      "other": "left"
+    },
+    "type": "string"
+  },
+  "home_edit_align_right": {
+    "formatted": true,
+    "forms": {
+      "other": "right"
+    },
+    "type": "string"
+  },
+  "home_edit_all_settings": {
+    "formatted": true,
+    "forms": {
+      "other": "all settings…"
+    },
+    "type": "string"
+  },
+  "home_edit_bigger": {
+    "formatted": true,
+    "forms": {
+      "other": "Bigger"
+    },
+    "type": "string"
+  },
+  "home_edit_close": {
+    "formatted": true,
+    "forms": {
+      "other": "close"
+    },
+    "type": "string"
+  },
+  "home_edit_colour": {
+    "formatted": true,
+    "forms": {
+      "other": "colour"
+    },
+    "type": "string"
+  },
+  "home_edit_cursor": {
+    "formatted": true,
+    "forms": {
+      "other": "cursor"
+    },
+    "type": "string"
+  },
+  "home_edit_done": {
+    "formatted": true,
+    "forms": {
+      "other": "done"
+    },
+    "type": "string"
+  },
+  "home_edit_drag": {
+    "formatted": true,
+    "forms": {
+      "other": "Drag to move %1$s"
+    },
+    "type": "string"
+  },
+  "home_edit_drag_hint": {
+    "formatted": true,
+    "forms": {
+      "other": "Drag ≡ to change the order on your home screen."
+    },
+    "type": "string"
+  },
+  "home_edit_drawer_hint": {
+    "formatted": true,
+    "forms": {
+      "other": "What shows on your home screen. Tap a name on the screen to change how it looks."
+    },
+    "type": "string"
+  },
+  "home_edit_drawer_home": {
+    "formatted": true,
+    "forms": {
+      "other": "on screen"
+    },
+    "type": "string"
+  },
+  "home_edit_drawer_status": {
+    "formatted": true,
+    "forms": {
+      "other": "status lines"
+    },
+    "type": "string"
+  },
+  "home_edit_drawer_title": {
+    "formatted": true,
+    "forms": {
+      "other": "home"
+    },
+    "type": "string"
+  },
+  "home_edit_entered": {
+    "formatted": true,
+    "forms": {
+      "other": "Edit mode: tap ✎ on any part to change it. Type edit done when you are finished."
+    },
+    "type": "string"
+  },
+  "home_edit_format": {
+    "formatted": true,
+    "forms": {
+      "other": "format"
+    },
+    "type": "string"
+  },
+  "home_edit_hidden": {
+    "formatted": true,
+    "forms": {
+      "other": "%1$s hidden. Bring it back with: edit status"
+    },
+    "type": "string"
+  },
+  "home_edit_hide": {
+    "formatted": true,
+    "forms": {
+      "other": "hide"
+    },
+    "type": "string"
+  },
+  "home_edit_left": {
+    "formatted": true,
+    "forms": {
+      "other": "Edit mode off."
+    },
+    "type": "string"
+  },
+  "home_edit_line_ascii": {
+    "formatted": true,
+    "forms": {
+      "other": "ASCII art"
+    },
+    "type": "string"
+  },
+  "home_edit_line_battery": {
+    "formatted": true,
+    "forms": {
+      "other": "battery"
+    },
+    "type": "string"
+  },
+  "home_edit_line_device": {
+    "formatted": true,
+    "forms": {
+      "other": "device"
+    },
+    "type": "string"
+  },
+  "home_edit_line_network": {
+    "formatted": true,
+    "forms": {
+      "other": "network"
+    },
+    "type": "string"
+  },
+  "home_edit_line_notes": {
+    "formatted": true,
+    "forms": {
+      "other": "notes"
+    },
+    "type": "string"
+  },
+  "home_edit_line_ram": {
+    "formatted": true,
+    "forms": {
+      "other": "memory"
+    },
+    "type": "string"
+  },
+  "home_edit_line_storage": {
+    "formatted": true,
+    "forms": {
+      "other": "storage"
+    },
+    "type": "string"
+  },
+  "home_edit_line_time": {
+    "formatted": true,
+    "forms": {
+      "other": "clock"
+    },
+    "type": "string"
+  },
+  "home_edit_line_unlock": {
+    "formatted": true,
+    "forms": {
+      "other": "unlocks"
+    },
+    "type": "string"
+  },
+  "home_edit_line_weather": {
+    "formatted": true,
+    "forms": {
+      "other": "weather"
+    },
+    "type": "string"
+  },
+  "home_edit_lines": {
+    "formatted": true,
+    "forms": {
+      "other": "lines (tap to show or hide)"
+    },
+    "type": "string"
+  },
+  "home_edit_mode_header": {
+    "formatted": true,
+    "forms": {
+      "other": "✎ editing home ─ tap a name to change it ─ tap here for more ›"
+    },
+    "type": "string"
+  },
+  "home_edit_move": {
+    "formatted": true,
+    "forms": {
+      "other": "move"
+    },
+    "type": "string"
+  },
+  "home_edit_move_down": {
+    "formatted": true,
+    "forms": {
+      "other": "Move down"
+    },
+    "type": "string"
+  },
+  "home_edit_move_up": {
+    "formatted": true,
+    "forms": {
+      "other": "Move up"
+    },
+    "type": "string"
+  },
+  "home_edit_not_here": {
+    "formatted": true,
+    "forms": {
+      "other": "edit works in Classic mode for now. Other modes are coming."
+    },
+    "type": "string"
+  },
+  "home_edit_off": {
+    "formatted": true,
+    "forms": {
+      "other": "off"
+    },
+    "type": "string"
+  },
+  "home_edit_on": {
+    "formatted": true,
+    "forms": {
+      "other": "on"
+    },
+    "type": "string"
+  },
+  "home_edit_overlay": {
+    "formatted": true,
+    "forms": {
+      "other": "dim the wallpaper"
+    },
+    "type": "string"
+  },
+  "home_edit_overlay_dark": {
+    "formatted": true,
+    "forms": {
+      "other": "dark"
+    },
+    "type": "string"
+  },
+  "home_edit_overlay_light": {
+    "formatted": true,
+    "forms": {
+      "other": "light"
+    },
+    "type": "string"
+  },
+  "home_edit_overlay_medium": {
+    "formatted": true,
+    "forms": {
+      "other": "medium"
+    },
+    "type": "string"
+  },
+  "home_edit_overlay_none": {
+    "formatted": true,
+    "forms": {
+      "other": "none"
+    },
+    "type": "string"
+  },
+  "home_edit_pane_subtitle": {
+    "formatted": true,
+    "forms": {
+      "other": "the whole pane"
+    },
+    "type": "string"
+  },
+  "home_edit_part_chips": {
+    "formatted": true,
+    "forms": {
+      "other": "chips"
+    },
+    "type": "string"
+  },
+  "home_edit_part_dock": {
+    "formatted": true,
+    "forms": {
+      "other": "dock"
+    },
+    "type": "string"
+  },
+  "home_edit_part_input": {
+    "formatted": true,
+    "forms": {
+      "other": "input"
+    },
+    "type": "string"
+  },
+  "home_edit_part_output": {
+    "formatted": true,
+    "forms": {
+      "other": "output"
+    },
+    "type": "string"
+  },
+  "home_edit_part_status": {
+    "formatted": true,
+    "forms": {
+      "other": "status"
+    },
+    "type": "string"
+  },
+  "home_edit_part_subtitle": {
+    "formatted": true,
+    "forms": {
+      "other": "tap to change it"
+    },
+    "type": "string"
+  },
+  "home_edit_part_toolbar": {
+    "formatted": true,
+    "forms": {
+      "other": "toolbar"
+    },
+    "type": "string"
+  },
+  "home_edit_part_wallpaper": {
+    "formatted": true,
+    "forms": {
+      "other": "wallpaper"
+    },
+    "type": "string"
+  },
+  "home_edit_retui_wallpaper": {
+    "formatted": true,
+    "forms": {
+      "other": "Re:TUI wallpapers…"
+    },
+    "type": "string"
+  },
+  "home_edit_show": {
+    "formatted": true,
+    "forms": {
+      "other": "show"
+    },
+    "type": "string"
+  },
+  "home_edit_size": {
+    "formatted": true,
+    "forms": {
+      "other": "size"
+    },
+    "type": "string"
+  },
+  "home_edit_smaller": {
+    "formatted": true,
+    "forms": {
+      "other": "Smaller"
+    },
+    "type": "string"
+  },
+  "home_edit_subtitle": {
+    "formatted": true,
+    "forms": {
+      "other": "status line"
+    },
+    "type": "string"
+  },
+  "home_edit_system_wallpaper": {
+    "formatted": true,
+    "forms": {
+      "other": "phone wallpaper"
+    },
+    "type": "string"
+  },
+  "home_edit_text_size": {
+    "formatted": true,
+    "forms": {
+      "other": "text size"
+    },
+    "type": "string"
+  },
+  "home_edit_transparent": {
+    "formatted": true,
+    "forms": {
+      "other": "see-through"
+    },
+    "type": "string"
+  },
+  "home_edit_tray": {
+    "formatted": true,
+    "forms": {
+      "other": "tray"
+    },
+    "type": "string"
+  },
+  "home_edit_tray_auto": {
+    "formatted": true,
+    "forms": {
+      "other": "auto"
+    },
+    "type": "string"
+  },
+  "home_edit_tray_native": {
+    "formatted": true,
+    "forms": {
+      "other": "always open"
+    },
+    "type": "string"
+  },
+  "home_edit_tray_toggled": {
+    "formatted": true,
+    "forms": {
+      "other": "tap to open"
+    },
+    "type": "string"
+  },
+  "home_edit_undo": {
+    "formatted": true,
+    "forms": {
+      "other": "undo"
+    },
+    "type": "string"
+  },
+  "home_edit_unified": {
+    "formatted": true,
+    "forms": {
+      "other": "unified pane"
+    },
+    "type": "string"
+  },
+  "home_edit_unknown": {
+    "formatted": true,
+    "forms": {
+      "other": "Nothing called %1$s to edit here. Try: %2$s"
     },
     "type": "string"
   },

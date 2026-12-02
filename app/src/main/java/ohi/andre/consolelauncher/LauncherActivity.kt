@@ -549,6 +549,11 @@ class LauncherActivity : ohi.andre.consolelauncher.localization.LocalizedAppComp
     fun refreshUiInPlace() {
         runOnUiThread {
             if (isFinishing || isDestroyed || uiManager == null) return@runOnUiThread
+            // A status line being edited in place: find it again once the new home screen is laid out.
+            window.decorView.post {
+                ohi.andre.consolelauncher.presentation.HomeEditMode.reattach()
+                ohi.andre.consolelauncher.presentation.HomeEditPopup.reattach()
+            }
             XMLPrefsManager.dispose()
             if (!XMLPrefsManager.loadCommons(this)) return@runOnUiThread
             val oldManager = uiManager
@@ -723,6 +728,7 @@ class LauncherActivity : ohi.andre.consolelauncher.localization.LocalizedAppComp
     }
 
     override fun onPause() {
+        ohi.andre.consolelauncher.presentation.HomeEditMode.exit()
         ohi.andre.consolelauncher.managers.settings.ConfigFileWatcher.setResumed(false)
         startupMenuRequested = false
         changelogRequested = false

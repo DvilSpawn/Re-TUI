@@ -1145,6 +1145,18 @@ class SuggestionsManager(
                 suggestionList.add(Suggestion(null, "search $query", true, Suggestion.TYPE_COMMAND))
             }
         }
+        // edit: the parts this mode can edit, the ones on screen first, then the hidden ones to bring back.
+        if (beforeLastSpace.equals("edit", true) || fullInput == "edit") {
+            val parts = ohi.andre.consolelauncher.presentation.HomeEditMode.parts()
+            if (parts.isNotEmpty()) {
+                comparator.noInput = false
+                val prefix = if (fullInput == "edit") "" else lastWord.lowercase(Locale.getDefault())
+                val words = parts.sortedBy { !ohi.andre.consolelauncher.presentation.HomeEditMode.isVisible(it) }.map { it.id } +
+                    if (ohi.andre.consolelauncher.presentation.HomeEditMode.isOn()) listOf("done") else emptyList()
+                words.filter { it.startsWith(prefix) }.forEach { suggestionList.add(Suggestion("edit", it, true, Suggestion.TYPE_COMMAND)) }
+                return suggestionList
+            }
+        }
         if (beforeLastSpace.equals("mode", true)) {
             comparator.noInput = false
             modeTargets(lastWord).forEach { target ->

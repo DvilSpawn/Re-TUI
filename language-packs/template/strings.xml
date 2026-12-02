@@ -1213,6 +1213,10 @@ $ duo toggle
 Use aliases such as: 
 $ alias -add duo-on duo on 
 $ alias -add duo-off duo off</string>
+    <string name="help_edit">edit — change the home screen where it is
+edit             show ✎ on every part you can change
+edit clock       open the clock's editor (also: status, output, input, chips, toolbar, dock, wallpaper…)
+edit done        leave edit mode</string>
     <string name="help_events">Create or open the editable upcoming events Termux module. 
 Usage: 
 $ events 
@@ -1799,6 +1803,74 @@ Wiki:
     <string name="hint_file_console_input">Enter file command</string>
     <string name="hint_termux_input">Enter command</string>
     <string name="hint_wallpaper_auto_confirm">Yes/No</string>
+    <string name="home_edit_align">align</string>
+    <string name="home_edit_align_centre">centre</string>
+    <string name="home_edit_align_left">left</string>
+    <string name="home_edit_align_right">right</string>
+    <string name="home_edit_all_settings">all settings…</string>
+    <string name="home_edit_bigger">Bigger</string>
+    <string name="home_edit_close">close</string>
+    <string name="home_edit_colour">colour</string>
+    <string name="home_edit_cursor">cursor</string>
+    <string name="home_edit_done">done</string>
+    <string name="home_edit_drag">Drag to move %1$s</string>
+    <string name="home_edit_drag_hint">Drag ≡ to change the order on your home screen.</string>
+    <string name="home_edit_drawer_hint">What shows on your home screen. Tap a name on the screen to change how it looks.</string>
+    <string name="home_edit_drawer_home">on screen</string>
+    <string name="home_edit_drawer_status">status lines</string>
+    <string name="home_edit_drawer_title">home</string>
+    <string name="home_edit_entered">Edit mode: tap ✎ on any part to change it. Type edit done when you are finished.</string>
+    <string name="home_edit_format">format</string>
+    <string name="home_edit_hidden">%1$s hidden. Bring it back with: edit status</string>
+    <string name="home_edit_hide">hide</string>
+    <string name="home_edit_left">Edit mode off.</string>
+    <string name="home_edit_line_ascii">ASCII art</string>
+    <string name="home_edit_line_battery">battery</string>
+    <string name="home_edit_line_device">device</string>
+    <string name="home_edit_line_network">network</string>
+    <string name="home_edit_line_notes">notes</string>
+    <string name="home_edit_line_ram">memory</string>
+    <string name="home_edit_line_storage">storage</string>
+    <string name="home_edit_line_time">clock</string>
+    <string name="home_edit_line_unlock">unlocks</string>
+    <string name="home_edit_line_weather">weather</string>
+    <string name="home_edit_lines">lines (tap to show or hide)</string>
+    <string name="home_edit_mode_header">✎ editing home ─ tap a name to change it ─ tap here for more ›</string>
+    <string name="home_edit_move">move</string>
+    <string name="home_edit_move_down">Move down</string>
+    <string name="home_edit_move_up">Move up</string>
+    <string name="home_edit_not_here">edit works in Classic mode for now. Other modes are coming.</string>
+    <string name="home_edit_off">off</string>
+    <string name="home_edit_on">on</string>
+    <string name="home_edit_overlay">dim the wallpaper</string>
+    <string name="home_edit_overlay_dark">dark</string>
+    <string name="home_edit_overlay_light">light</string>
+    <string name="home_edit_overlay_medium">medium</string>
+    <string name="home_edit_overlay_none">none</string>
+    <string name="home_edit_pane_subtitle">the whole pane</string>
+    <string name="home_edit_part_chips">chips</string>
+    <string name="home_edit_part_dock">dock</string>
+    <string name="home_edit_part_input">input</string>
+    <string name="home_edit_part_output">output</string>
+    <string name="home_edit_part_status">status</string>
+    <string name="home_edit_part_subtitle">tap to change it</string>
+    <string name="home_edit_part_toolbar">toolbar</string>
+    <string name="home_edit_part_wallpaper">wallpaper</string>
+    <string name="home_edit_retui_wallpaper">Re:TUI wallpapers…</string>
+    <string name="home_edit_show">show</string>
+    <string name="home_edit_size">size</string>
+    <string name="home_edit_smaller">Smaller</string>
+    <string name="home_edit_subtitle">status line</string>
+    <string name="home_edit_system_wallpaper">phone wallpaper</string>
+    <string name="home_edit_text_size">text size</string>
+    <string name="home_edit_transparent">see-through</string>
+    <string name="home_edit_tray">tray</string>
+    <string name="home_edit_tray_auto">auto</string>
+    <string name="home_edit_tray_native">always open</string>
+    <string name="home_edit_tray_toggled">tap to open</string>
+    <string name="home_edit_undo">undo</string>
+    <string name="home_edit_unified">unified pane</string>
+    <string name="home_edit_unknown">Nothing called %1$s to edit here. Try: %2$s</string>
     <string name="hub_appearance">Appearance</string>
     <string name="hub_apply_preset">Apply Preset</string>
     <string name="hub_ascii_settings">ASCII Settings</string>

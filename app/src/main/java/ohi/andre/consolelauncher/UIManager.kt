@@ -284,6 +284,30 @@ class UIManager(
     canApplyTheme: Boolean,
     executer: CommandExecuter
 ) : OnTouchListener {
+    /** The visible status line showing this label (Classic status lines only), or null. */
+    fun statusLineView(label: Label): View? {
+        if (unifiedStatusActive) return null
+        val row = labelIndexes[label.ordinal].toInt()
+        return labelViews.getOrNull(row)?.takeIf { it.isShown }
+    }
+
+    /** The status lines that are showing, top to bottom, each with the view it is drawn in. */
+    fun visibleStatusLines(): List<Pair<Label, View>> {
+        if (unifiedStatusActive) return emptyList()
+        val appearance = statusAppearance ?: ohi.andre.consolelauncher.presentation.HomeAppearance.saved()
+        return Label.entries.filter { appearance.bool(ohi.andre.consolelauncher.presentation.StatusPresentation.descriptors[it.ordinal].visible) }
+            .sortedBy { labelIndexes[it.ordinal] }
+            .mapNotNull { label -> statusLineView(label)?.let { label to it } }
+            .distinctBy { it.second }
+    }
+
+    /** The whole status pane: the unified block, or the group holding the Classic status lines. */
+    fun statusPaneView(): View? {
+        val root = mRootView ?: return null
+        if (unifiedStatusActive) return root.findViewById<View>(R.id.unified_status_container)?.takeIf { it.isShown }
+        return labelViews.firstOrNull { it?.isShown == true }?.parent as? View
+    }
+
     enum class Label {
         ram,
         device,
