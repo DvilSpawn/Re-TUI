@@ -652,6 +652,7 @@ class UIManager(
     }
 
     private var unifiedTitleRefresh: (() -> Unit)? = null
+    private val unifiedFormats = ohi.andre.consolelauncher.presentation.UnifiedStatusFormats()
     private var lastUnifiedDown = 0L
     private var lastUnifiedUp = 0L
 
@@ -683,8 +684,8 @@ class UIManager(
         val customTime=XMLPrefsManager.get(Behavior.status_time_format)!=Behavior.status_time_format.defaultValue()
         fun percent(fraction:Float?)=fraction?.let { "${(it*100).roundToInt()}%" }.orEmpty()
         val texts=linkedMapOf<Int,CharSequence>(
-            R.id.unified_status_date to if(customTime) "" else java.text.SimpleDateFormat("EEE d MMM",java.util.Locale.getDefault()).format(now).lowercase(java.util.Locale.getDefault()),
-            R.id.unified_status_time to if(customTime) labelTexts[Label.time.ordinal] ?: "" else android.text.format.DateFormat.getTimeFormat(mContext).format(now),
+            R.id.unified_status_date to if(customTime) "" else unifiedFormats.date().format(now).lowercase(java.util.Locale.getDefault()),
+            R.id.unified_status_time to if(customTime) labelTexts[Label.time.ordinal] ?: "" else unifiedFormats.time(mContext).format(now),
             R.id.unified_status_battery to tagged("BAT",batteryLevel?.let { "$it%" } ?: compactUnifiedLine(labelTexts[Label.battery.ordinal])),
             R.id.unified_status_weather to tagged("wx",condition),
             R.id.unified_status_weather_location to "",
@@ -8071,6 +8072,7 @@ class UIManager(
         private val EVENTS_REFRESH_FALLBACK_MS = (60 * 1000).toLong()
         private val LABEL_INDEX_UNMAPPED = -1f
         private val BATTERY_PERCENT = Regex("\\b\\d{1,3}%")
+        private val DECIMAL_NUMBER = Regex("[0-9]+(?:[.,][0-9]+)?")
         const val DUO_LAYOUT_OFF: String = "off"
         const val DUO_LAYOUT_LEFT: String = "left"
         const val DUO_LAYOUT_RIGHT: String = "right"
@@ -8177,7 +8179,7 @@ class UIManager(
 
         /** How full a compact "available/total" value is, 0 to 1; null when it does not read as two numbers. */
         internal fun unifiedUsedFraction(value: String?): Float? {
-            val numbers = Regex("[0-9]+(?:[.,][0-9]+)?").findAll(value.orEmpty()).map { it.value.replace(',', '.').toFloatOrNull() }.toList()
+            val numbers = DECIMAL_NUMBER.findAll(value.orEmpty()).map { it.value.replace(',', '.').toFloatOrNull() }.toList()
             val available = numbers.getOrNull(0) ?: return null
             val total = numbers.getOrNull(1)?.takeIf { it > 0f } ?: return null
             return (1f - available / total).coerceIn(0f, 1f)

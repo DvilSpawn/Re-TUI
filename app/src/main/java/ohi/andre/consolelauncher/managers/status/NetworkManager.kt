@@ -205,8 +205,9 @@ class NetworkManager(
         copy = b2.matcher(copy).replaceAll(if (bluetoothOn) ON else OFF)
         copy = b3.matcher(copy).replaceAll(if (bluetoothOn) _true else _false)
         copy = b4.matcher(copy).replaceAll(if (bluetoothOn) TRUE else FALSE)
-        copy = ip4.matcher(copy).replaceAll(getIPAddress(true))
-        copy = ip6.matcher(copy).replaceAll(getIPAddress(false))
+        // Looking up an address walks every network interface; only do it when the format shows one.
+        ip4.matcher(copy).let { if (it.find()) copy = it.replaceAll(Matcher.quoteReplacement(getIPAddress(true))) }
+        ip6.matcher(copy).let { if (it.find()) copy = it.replaceAll(Matcher.quoteReplacement(getIPAddress(false))) }
         copy = dt.matcher(copy).replaceAll(mobileType)
         copy = Tuils.patternNewline.matcher(copy).replaceAll(Tuils.NEWLINE)
 
