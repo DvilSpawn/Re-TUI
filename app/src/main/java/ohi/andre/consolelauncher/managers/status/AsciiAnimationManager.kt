@@ -72,13 +72,10 @@ class AsciiAnimationManager(
         ColoredAsciiHtmlParser.parseOrNull(text)?.let { parsed ->
             return AsciiFrameText(cleanFrameText(parsed.text), color, parsed.colors)
         }
-        if (!animationEnabled) {
-            return span(text)
-        }
-
         val parsed = parseFrames(text, defaultDelayMillis)
-        if (parsed.size < 2) {
-            return span(text)
+        if (!animationEnabled || parsed.size < 2) {
+            // Static art, or animation off: show the first frame without any ::frame marker lines.
+            return span(parsed.firstOrNull()?.text ?: text)
         }
 
         frames = parsed.map { Frame(span(it.text), it.delayMillis) }

@@ -25,7 +25,7 @@
     <!-- weather -->
     <string name="weather_error">The weather API is busy. Trying again at:</string>
     <string name="weather_updated">Weather updated at</string>
-    <string name="weather_location_required">Weather location is not configured.</string>
+    <string name="weather_location_required">Weather location is not set. Type: tuiweather -set_location London (or latitude,longitude)</string>
     <string name="weather_location_not_found">Couldn\'t find that Weather location. Try a more specific place name or latitude,longitude.</string>
     <string name="weather_response_invalid">The weather service returned an invalid response.</string>
 

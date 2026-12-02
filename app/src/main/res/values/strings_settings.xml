@@ -40,7 +40,7 @@
     <string name="setting_behavior_show_launch_history_description" formatted="false">"If false, Re:TUI won\'t show the apps that you launch"</string>
     <!-- Behavior.kt: show_module_dock -->
     <string name="setting_behavior_home_default_module_description" formatted="false">"A module that opens by itself on the home, such as notifications: when the launcher starts and when you press Home with no module open. Empty opens none"</string>
-    <string name="setting_behavior_show_module_dock_description" formatted="false">"If false, Re:TUI will hide the module dock row while keeping modules available through commands"</string>
+    <string name="setting_behavior_show_module_dock_description" formatted="false">"Shows the row of module buttons (music, notifications, timer, calendar...). Add or remove buttons with module -dock add &lt;name&gt; and module -dock remove &lt;name&gt;; module -ls lists them. If false, the row is hidden and modules stay available through commands."</string>
     <!-- Behavior.kt: show_tmux_workspace_button -->
     <string name="setting_behavior_show_tmux_workspace_button_description" formatted="false">"If true, Re:TUI will show the tmux workspace button in the launcher toolbar"</string>
     <!-- Behavior.kt: show_android_widget_drawer_button -->
