@@ -60,7 +60,7 @@ internal object SettingsPane {
     private var jump: String? = null
 
     /** Keeps the pane's scroll across a rebuild, unless the section changed. */
-    fun keepScroll(y: Int) { if (fresh) fresh = false else scroll = y }
+    fun keepScroll(y: Int?) { if (fresh) fresh = false else if (y != null) scroll = y }
 
     private val byName: Map<String, XMLPrefsSave> by lazy { SettingsMap.all.associateBy { it.label().orEmpty() } }
 
@@ -98,16 +98,22 @@ internal object SettingsPane {
         val body = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; setPadding(0, 0, 0, dp(act, 12)) }
         resultsBody = if (query != null) body else null
         if (query != null) results(act, k, bg, body) else section(act, k, bg, body)
-        pane.addView(ScrollView(act).apply {
+        val scroller = ScrollView(act).apply {
             tag = "body"; isVerticalScrollBarEnabled = false
             addView(body, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-            post {
+        }
+        // Restore the scroll once the new rows are laid out; before that the scroll view has nothing to scroll.
+        body.addOnLayoutChangeListener(object : View.OnLayoutChangeListener {
+            override fun onLayoutChange(v: View, l: Int, t: Int, r: Int, b: Int, ol: Int, ot: Int, or: Int, ob: Int) {
+                if (b - t <= 0) return
+                v.removeOnLayoutChangeListener(this)
                 val target = jump?.let { body.findViewWithTag<View>(it) }
                 jump = null
                 if (target != null) { scroll = target.top; fresh = false }
-                scrollTo(0, scroll)
+                scroller.scrollTo(0, scroll)
             }
-        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        })
+        pane.addView(scroller, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         pane.addView(prompt(act, k, bg))
         return pane
     }
@@ -183,7 +189,9 @@ internal object SettingsPane {
         if (words.isEmpty()) { body.addView(note(act, k, act.getString(R.string.settings_page_search_empty))); return }
         val hits = SettingsMap.all.filter { s ->
             val hay = (s.label().orEmpty().replace('_', ' ') + " " + settingDisplayLabel(act, s) + " " + SettingsMap.pathOf(s) + " " +
-                runCatching { s.info(act) }.getOrDefault("")).lowercase()
+                runCatching { s.info(act) }.getOrDefault("") + " " +
+                // What a format can show counts too: "wifi" finds the network format.
+                FormatTokens.of(s).joinToString(" ") { it.meaning }).lowercase()
             words.all { it in hay }
         }.sortedBy { s -> if (words.all { it in s.label().orEmpty().replace('_', ' ') }) 0 else 1 }.take(40)
         body.addView(note(act, k, act.resources.getQuantityString(R.plurals.settings_page_found, hits.size, hits.size)))
@@ -363,7 +371,8 @@ internal object SettingsPane {
         "{clock_words}" to "time in words", ":" to ":", " " to "space", " · " to "·")
 
     fun clockSample(format: String): String = runCatching {
-        java.text.SimpleDateFormat(format.replace("{clock_words}", "'Eleven Forty One'"), java.util.Locale.getDefault()).format(java.util.Date())
+        java.util.Date().let { now -> java.text.SimpleDateFormat(format.replace("{clock_words}",
+            "'" + ohi.andre.consolelauncher.managers.time.TimeManager.clockWords(now) + "'"), java.util.Locale.getDefault()).format(now) }
     }.getOrDefault(format)
 
     private fun clockEditor(act: Activity, k: HomeEditPopup.Kit, bg: Int, s: XMLPrefsSave, value: String): View {

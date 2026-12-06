@@ -290,6 +290,8 @@ internal object HomeEditMode {
             canvas.drawRect(hole, stroke)
             if (l != null) {
                 // Reverse video: the lit part's colours are inverted, the way a terminal marks a selection.
+                // Inverting by the accent turns the dark background into the accent and the text dark.
+                invert.color = accent or (0xFF shl 24)
                 if (android.os.Build.VERSION.SDK_INT >= 29) canvas.drawRect(RectF(l).apply { intersect(hole) }, invert)
                 stroke.color = accent; canvas.drawRect(l, stroke)
             }
@@ -314,7 +316,7 @@ internal object HomeEditMode {
     private fun refresh() {
         val frame = overlay ?: return
         val act = activity ?: return
-        (frame.findViewWithTag<View>("body") as? android.widget.ScrollView)?.let { SettingsPane.keepScroll(it.scrollY) }
+        SettingsPane.keepScroll((frame.findViewWithTag<View>("body") as? android.widget.ScrollView)?.scrollY)
         frame.removeAllViews()
         val k = HomeEditPopup.Kit(act)
         val appearance = k.appearance
@@ -337,7 +339,10 @@ internal object HomeEditMode {
             background = GradientDrawable().apply { setColor(k.accent) }
         }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.END))
 
-        frame.addView(SettingsPane.build(act, k, frame.bg), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        // Built at the size and place it had, so its first layout is final and the scroll comes back where it was.
+        frame.addView(SettingsPane.build(act, k, frame.bg).apply {
+            if (paneHeight > 0) { translationY = paneTop; val m = Tuils.dpToPx(act, 14); setPadding(m, 0, m, 0) }
+        }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, if (paneHeight > 0) paneHeight else ViewGroup.LayoutParams.WRAP_CONTENT))
         frame.post { place() }
     }
 
@@ -368,6 +373,7 @@ internal object HomeEditMode {
                 "pane" -> {
                     if (child.layoutParams.height != paneH) child.layoutParams = child.layoutParams.apply { height = paneH }
                     child.translationY = (usable - paneH).toFloat()
+                    paneHeight = paneH; paneTop = child.translationY
                     child.setPadding(margin.toInt(), 0, margin.toInt(), 0)
                 }
             }
@@ -408,6 +414,9 @@ internal object HomeEditMode {
 
     /** The offset the home is sliding to; NaN until the first placement, which jumps instead of sliding. */
     private var target = Float.NaN
+    /** The pane's last size and place, for the next rebuild. */
+    private var paneHeight = 0
+    private var paneTop = 0f
 
     private fun set(values: Map<XMLPrefsSave, String?>) {
         val act = activity ?: return

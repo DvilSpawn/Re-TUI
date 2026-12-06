@@ -127,7 +127,7 @@ object FormatTokens {
     private val CONDITION_RX = Regex("""%\(([^()]*)\)""")
     private val LIST_RX = Regex("""%t\(([^()]*)\)(\d*)""", RegexOption.IGNORE_CASE)
     private val BAR_RX = Regex("""%a(\d+)(.)""")
-    private val MODIFIED_RX = Regex("""%(?:\[(\d+)])?(?:\[([^]]+)])?(\{[a-zA-Z.: ]+}|[a-zA-Z.:]+)""")
+    private val MODIFIED_RX = Regex("""%(?:\[(\d+)\])?(?:\[([^\]]+)\])?(\{[a-zA-Z.: ]+\}|[a-zA-Z.:]+)""")
 
     /** Splits a format into literal text and placeholders, longest code first, so `%avgb` isn't read as `%av`. */
     fun split(format: String, tokens: List<Token>): List<String> {
@@ -197,8 +197,8 @@ object FormatTokens {
         s = CONDITION_RX.replace(s) { it.groupValues[1].substringBefore('/') }
         s = BAR_RX.replace(s) { m -> val w = m.groupValues[1].toInt(); "█".repeat(w * 3 / 10) + "░".repeat(w - w * 3 / 10) }
         // Lengths and colours don't change the words: %[100][teal]title reads as %title.
-        s = Regex("""%\[\d+]""").replace(s, "%")
-        s = Regex("""%\[[^]]+]""").replace(s, "%")
+        s = Regex("""%\[\d+\]""").replace(s, "%")
+        s = Regex("""%\[[^\]]+\]""").replace(s, "%")
         for (token in tokens.filter { !it.code.startsWith("%(") }.sortedByDescending { it.code.length })
             s = s.replace(token.code, token.sample, ignoreCase = true)
         return s.replace("%%", "%")
