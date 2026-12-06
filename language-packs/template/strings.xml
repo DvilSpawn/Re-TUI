@@ -732,10 +732,6 @@ Android AppWidgets: open the widgets pane from the toolbar.</string>
     <string name="dot_home_now_playing">Now playing: %1$s</string>
     <string name="dot_home_search_hint">double-tap the dot to search</string>
     <string name="dot_home_toggle_modules">Show or hide the time, battery and temperature</string>
-    <string name="dot_settings_apps">Apps</string>
-    <string name="dot_settings_dot">Dot</string>
-    <string name="dot_settings_rings">Rings</string>
-    <string name="dot_settings_title">Dot settings</string>
     <string name="duo_status">Duo command: enabled
 Duo layout: %1$s
 Usage: %2$s</string>
@@ -1019,9 +1015,7 @@ Timer paused.</string>
     <string name="frame_pack_name_length">Pack name must be 1 to 80 characters.</string>
     <string name="frame_right">Right</string>
     <string name="frame_role_error">%1$s: %2$s</string>
-    <string name="frame_selector_collapsed">Collapsed</string>
     <string name="frame_selector_default">Default border</string>
-    <string name="frame_selector_expanded">Expanded</string>
     <string name="frame_slices_center">Slices must leave a center region inside the %1$s x %2$s PNG.</string>
     <string name="frame_slices_positive">Slice values must be positive whole pixels.</string>
     <string name="frame_stretch">Stretch</string>
@@ -1109,8 +1103,8 @@ Timer paused.</string>
     <string name="guide_start_by_seeing_every_built_in_and_script_backed_module_the_launcher_k">Start by seeing every built-in and script-backed module the launcher knows.</string>
     <string name="guide_start_with_guide_start_basics">Start with: guide -start basics</string>
     <string name="guide_started">Started guide: %1$s</string>
-    <string name="guide_the_settings_hub_is_still_available_when_a_visual_edit_surface_is_fast">The settings hub is still available when a visual edit surface is faster than XML.</string>
-    <string name="guide_the_settings_hub_is_the_main_route_for_precise_appearance_changes">The settings hub is the main route for precise appearance changes.</string>
+    <string name="guide_the_settings_hub_is_still_available_when_a_visual_edit_surface_is_fast">Settings shows your home screen live with every setting under it: tap a part to change it.</string>
+    <string name="guide_the_settings_hub_is_the_main_route_for_precise_appearance_changes">Pick a style card, then tweak it; every change also shows the set command that does it.</string>
     <string name="guide_timer_demonstrates_a_module_with_actions_and_live_status">Timer demonstrates a module with actions and live status.</string>
     <string name="guide_try_wallpaper_color_presets_appearance_settings_and_config_discovery">Try wallpaper color, presets, appearance settings, and config discovery.</string>
     <string name="guide_unknown_path">Unknown guide path: %1$s</string>
@@ -1584,11 +1578,14 @@ Template tokens: {query}, {query+}, {slug}, {raw}, {url}
 Example: search -add sdw https://stardewvalleywiki.com/{slug} 
 
 Providers open in the one app that can handle their link, otherwise in your browser.</string>
-    <string name="help_settings">Open the Re:TUI settings/Themer overlay, or search every setting at once. 
+    <string name="help_set">Change one setting: the short form of config -set. The settings page shows this command for every change you make there. Usage: $ set battery_format %v% $ set time_text_color #FF8A7DE0</string>
+    <string name="help_settings">Open the settings page: your home screen live at the top, every setting under it. 
 
 Usage: 
 $ settings 
-$ settings clock format</string>
+$ settings look -&gt; open a tab (look, home, wall, apps, more) 
+$ settings battery -&gt; open a section 
+$ settings clock format -&gt; search every setting</string>
     <string name="help_share">$ share [pathToFile]</string>
     <string name="help_shell">Run an explicit embedded shell command. 
 Usage: 
@@ -1625,6 +1622,7 @@ $ stopwatch
 $ stopwatch -stop 
 $ stopwatch -reset 
 $ stopwatch -status</string>
+    <string name="help_style">Apply a ready-made look to a part of the home screen, the same cards the settings page shows. Usage: $ style -&gt; list the parts with styles $ style clock -&gt; list the clock styles $ style clock day</string>
     <string name="help_tasker">Run a named Tasker task. 
 Usage: 
 $ tasker &lt;task name&gt; 
@@ -1821,6 +1819,7 @@ Wiki:
     <string name="home_edit_drawer_title">home</string>
     <string name="home_edit_entered">Edit mode: tap ✎ on any part to change it. Type edit done when you are finished.</string>
     <string name="home_edit_format">format</string>
+    <string name="home_edit_frame_title">settings</string>
     <string name="home_edit_hidden">%1$s hidden. Bring it back with: edit status</string>
     <string name="home_edit_hide">hide</string>
     <string name="home_edit_left">Edit mode off.</string>
@@ -1849,11 +1848,20 @@ Wiki:
     <string name="home_edit_overlay_none">none</string>
     <string name="home_edit_pane_subtitle">the whole pane</string>
     <string name="home_edit_part_chips">chips</string>
+    <string name="home_edit_part_colours">colours</string>
     <string name="home_edit_part_dock">dock</string>
+    <string name="home_edit_part_dot">dot</string>
+    <string name="home_edit_part_fetch">fetch</string>
     <string name="home_edit_part_input">input</string>
+    <string name="home_edit_part_mono">mono</string>
     <string name="home_edit_part_output">output</string>
+    <string name="home_edit_part_pages">pages</string>
+    <string name="home_edit_part_panels">panels</string>
+    <string name="home_edit_part_results">results</string>
+    <string name="home_edit_part_search">search bar</string>
     <string name="home_edit_part_status">status</string>
     <string name="home_edit_part_subtitle">tap to change it</string>
+    <string name="home_edit_part_terminal">terminal</string>
     <string name="home_edit_part_toolbar">toolbar</string>
     <string name="home_edit_part_wallpaper">wallpaper</string>
     <string name="home_edit_retui_wallpaper">Re:TUI wallpapers…</string>
@@ -1871,45 +1879,20 @@ Wiki:
     <string name="home_edit_undo">undo</string>
     <string name="home_edit_unified">unified pane</string>
     <string name="home_edit_unknown">Nothing called %1$s to edit here. Try: %2$s</string>
-    <string name="hub_appearance">Appearance</string>
-    <string name="hub_apply_preset">Apply Preset</string>
-    <string name="hub_ascii_settings">ASCII Settings</string>
     <string name="hub_backup">Backup</string>
-    <string name="hub_behavior">Behavior</string>
     <string name="hub_create_shareable_configuration">Create Shareable Configuration</string>
-    <string name="hub_credits_summary">Sign up for Re:TUI Credits: %1$s</string>
-    <string name="hub_default_system_font">Android System Font</string>
     <string name="hub_discord">Discord</string>
-    <string name="hub_edge_sidebar">Edge Sidebar</string>
-    <string name="hub_fonts">Fonts</string>
-    <string name="hub_frames">Frames</string>
     <string name="hub_github">GitHub</string>
     <string name="hub_import_font">Import Font...</string>
-    <string name="hub_integrations">Integrations</string>
     <string name="hub_learn_more">Learn More</string>
-    <string name="hub_music_summary">Preferred Music App: %1$s</string>
-    <string name="hub_open_live_wallpaper_picker">Open Live Wallpaper Picker</string>
-    <string name="hub_open_wallpaper_picker">Open Wallpaper Picker</string>
-    <string name="hub_personalization">Personalization</string>
-    <string name="hub_preferred_music_app">Preferred Music App</string>
-    <string name="hub_presets">Presets</string>
     <string name="hub_rate_the_app">Rate the App</string>
-    <string name="hub_re_keyboard_shortcuts">RE:TUI Keys Shortcuts</string>
     <string name="hub_reddit">Reddit</string>
     <string name="hub_remove_preset">Remove Preset</string>
     <string name="hub_reset_preset">Reset to Defaults</string>
     <string name="hub_restore">Restore</string>
-    <string name="hub_retui_wallpaper">Re:TUI Wallpaper</string>
     <string name="hub_save_current_as_preset">Save Current as Preset</string>
     <string name="hub_send_feedback">Send Feedback</string>
     <string name="hub_sign_up_for_retui_credits">Sign up for Re:TUI Credits</string>
-    <string name="hub_sounds">Sounds</string>
-    <string name="hub_system_support">System &amp; Support</string>
-    <string name="hub_tasker_integration">Tasker Integration</string>
-    <string name="hub_tasker_summary">Tasker Integration: %1$s</string>
-    <string name="hub_toolbar_buttons">Toolbar Buttons</string>
-    <string name="hub_typography">Typography</string>
-    <string name="hub_undo_preset">Undo Last Preset</string>
     <string name="hub_view_crash_log">View Crash Log</string>
     <string name="id_already">Busy ID</string>
     <string name="id_notfound">Invalid ID</string>
@@ -2656,13 +2639,6 @@ Unable to read Android Calendar.</string>
     <string name="mono_read_none">No book yet</string>
     <string name="mono_read_title">Read</string>
     <string name="mono_remove_panel">remove</string>
-    <string name="mono_settings_all">All settings</string>
-    <string name="mono_settings_home">Home</string>
-    <string name="mono_settings_mode">Mode</string>
-    <string name="mono_settings_preset">Preset</string>
-    <string name="mono_settings_screen">Screen</string>
-    <string name="mono_settings_title">Mono settings</string>
-    <string name="mono_settings_weather">Weather</string>
     <string name="mono_stopwatch_paused">stopwatch %1$s · paused</string>
     <string name="mono_stopwatch_running">stopwatch %1$s</string>
     <string name="mono_tasks_title">Tasks</string>
@@ -5027,6 +5003,7 @@ Apply it later through preset -apply. Active settings have not changed.</string>
     <string name="preset_apply_note">Ticked parts replace yours. Untick one to keep your own. Your setup is saved first, so preset -undo puts it back.</string>
     <string name="preset_apply_title">Apply preset %1$s</string>
     <string name="preset_community_anonymous">anonymous</string>
+    <string name="preset_community_ascii_option">Also download its ASCII art (%1$s) and show it when you apply this preset; your current art is kept as ascii.txt.bak</string>
     <string name="preset_community_back">Back</string>
     <string name="preset_community_by">by %1$s · ↓ %2$d</string>
     <string name="preset_community_checking">Checking…</string>
@@ -5035,6 +5012,7 @@ Apply it later through preset -apply. Active settings have not changed.</string>
     <string name="preset_community_extras">EXTRAS</string>
     <string name="preset_community_font_link">Uses a custom font. Open the link in your browser, then import it with Settings › Fonts.</string>
     <string name="preset_community_font_none">No custom font.</string>
+    <string name="preset_community_has_ascii">ASCII art</string>
     <string name="preset_community_has_font">font link</string>
     <string name="preset_community_has_wallpaper">wallpaper</string>
     <string name="preset_community_intro">Made by Re:TUI users and reviewed before listing. Downloading checks the file, then saves it beside your presets.</string>
@@ -5385,7 +5363,7 @@ Disabling this option hides Re:TUI access; it does not lock Private Space. Save 
     <string name="setting_behavior_show_alias_content_description">If true, when you use an alias you'll also be able to know what command has been executed</string>
     <string name="setting_behavior_show_android_widget_drawer_button_description">If true, Re:TUI will show the Android widgets button in the launcher toolbar</string>
     <string name="setting_behavior_show_launch_history_description">If false, Re:TUI won't show the apps that you launch</string>
-    <string name="setting_behavior_show_module_dock_description">If false, Re:TUI will hide the module dock row while keeping modules available through commands</string>
+    <string name="setting_behavior_show_module_dock_description">Shows the row of module buttons (music, notifications, timer, calendar...). Add or remove buttons with module -dock add &lt;name&gt; and module -dock remove &lt;name&gt;; module -ls lists them. If false, the row is hidden and modules stay available through commands.</string>
     <string name="setting_behavior_show_music_widget_description">If true, the music module will be shown in the context container</string>
     <string name="setting_behavior_show_tmux_workspace_button_description">If true, Re:TUI will show the tmux workspace button in the launcher toolbar</string>
     <string name="setting_behavior_show_weather_updates_description">If false, Re:TUI won't show information about the weather in the output field</string>
@@ -5865,29 +5843,57 @@ Disabling this option hides Re:TUI access; it does not lock Private Space. Save 
     <string name="settings_mode_filter_current">%1$s only</string>
     <string name="settings_mode_filter_description">Show only the settings for the current home mode, or all of them</string>
     <string name="settings_other_mode">other mode</string>
-    <string name="settings_preview_ansi">ANSI</string>
-    <string name="settings_preview_ansi_caption">ANSI SAMPLE · Draft palette · Save to apply</string>
-    <string name="settings_preview_current_home">YOUR LAUNCHER · Unsaved preview · Tap to expand</string>
-    <string name="settings_preview_disabled">Disabled</string>
-    <string name="settings_preview_draft">LIVE VALUES · Draft appearance · Save to apply</string>
-    <string name="settings_preview_expand">Expand launcher preview</string>
-    <string name="settings_preview_home_unavailable">Open the launcher first to preview your current layout.</string>
-    <string name="settings_preview_module_card">MODULE</string>
-    <string name="settings_preview_modules">Modules</string>
-    <string name="settings_preview_no_launcher">Open the launcher to preview its current output and input.</string>
-    <string name="settings_preview_normal">Normal</string>
-    <string name="settings_preview_page">%1$s · %2$d / %3$d · Swipe to explore</string>
-    <string name="settings_preview_palette">ANSI palette · Normal 30–37 / Bright 90–97</string>
-    <string name="settings_preview_return_editor">Return to editor · Changes are not applied</string>
-    <string name="settings_preview_sample_caption">SAMPLE CONTENT · Draft appearance · Save to apply</string>
-    <string name="settings_preview_selected">Selected</string>
-    <string name="settings_preview_status">Status</string>
-    <string name="settings_preview_status_card">STATUS</string>
-    <string name="settings_preview_status_hidden">Status lines are hidden. Enable one below to preview it.</string>
-    <string name="settings_preview_terminal">Terminal</string>
-    <string name="settings_preview_terminal_card">TERMINAL</string>
-    <string name="settings_preview_title">Preview</string>
-    <string name="settings_preview_wallpaper_full">System wallpaper is shown in the full preview.</string>
+    <string name="settings_page_also">%1$s, from other sections</string>
+    <string name="settings_page_card">%1$s style</string>
+    <string name="settings_page_clock_add">Add to the clock (tap the name above to reset):</string>
+    <string name="settings_page_community">community</string>
+    <plurals name="settings_page_count">
+        <item quantity="one">%d setting</item>
+        <item quantity="other">%d settings</item>
+    </plurals>
+    <string name="settings_page_default">default: %1$s</string>
+    <string name="settings_page_edit_file">edit %1$s</string>
+    <string name="settings_page_fonts_hold">Tap a font to use it. Hold an imported font to delete it.</string>
+    <string name="settings_page_format_add">add</string>
+    <string name="settings_page_format_add_text">text</string>
+    <string name="settings_page_format_bar_width">bar width</string>
+    <string name="settings_page_format_colour">colour</string>
+    <string name="settings_page_format_empty">(empty)</string>
+    <string name="settings_page_format_left">Move left</string>
+    <string name="settings_page_format_length">longest it gets (cut after)</string>
+    <string name="settings_page_format_line_colour">line colour</string>
+    <string name="settings_page_format_otherwise">otherwise:</string>
+    <string name="settings_page_format_pieces">pieces · tap one to change it</string>
+    <string name="settings_page_format_recent_count">how many</string>
+    <string name="settings_page_format_recent_item">each line</string>
+    <string name="settings_page_format_remove">remove</string>
+    <string name="settings_page_format_right">Move right</string>
+    <string name="settings_page_format_shows">shows</string>
+    <string name="settings_page_format_text">text</string>
+    <string name="settings_page_format_whole">whole</string>
+    <plurals name="settings_page_found">
+        <item quantity="one">%d setting found</item>
+        <item quantity="other">%d settings found</item>
+    </plurals>
+    <string name="settings_page_live_wallpaper">live wallpapers</string>
+    <string name="settings_page_other_modes">%1$d more in other modes</string>
+    <string name="settings_page_output_sample">$ ls
+Download Music Pictures
+--&gt; Camera</string>
+    <string name="settings_page_presets_apply">Tap a preset to choose which parts of it to take. ◇ built in, ◆ yours.</string>
+    <string name="settings_page_presets_none_saved">No saved presets to remove.</string>
+    <string name="settings_page_presets_undo">undo the last preset</string>
+    <string name="settings_page_prompt">Type a command: set, style, cd, search, undo, done</string>
+    <string name="settings_page_prompt_hint">set battery_format %v% · style clock day · cd look</string>
+    <string name="settings_page_search">Search every setting</string>
+    <string name="settings_page_search_empty">Type what you are looking for; every word has to match.</string>
+    <string name="settings_page_search_hint">search: colour, battery, notifications…</string>
+    <string name="settings_page_system_wallpaper">system wallpaper</string>
+    <string name="settings_page_tab">%1$s tab</string>
+    <string name="settings_page_unknown_command">%1$s: try set, style, cd, search, undo or done</string>
+    <string name="settings_page_unknown_place">no section called %1$s</string>
+    <string name="settings_page_unknown_setting">no setting called %1$s</string>
+    <string name="settings_page_unknown_style">no style %1$s</string>
     <string name="share_ascii">Include my ASCII art with the look (ascii.txt, %1$s)</string>
     <string name="share_ascii_none">ASCII art (no ascii.txt to share)</string>
     <string name="share_back_to_community">Back to Community</string>
@@ -6034,6 +6040,10 @@ Effects: %5$s</string>
     <string name="startup_welcome_body">Your home screen, reimagined as a terminal. Launch apps, use everyday tools, and make a workspace that feels like yours. No terminal experience needed.</string>
     <string name="startup_welcome_title">Welcome to Re:TUI</string>
     <string name="startup_your_setup">Your setup, your way</string>
+    <string name="style_applied">%1$s -&gt; %2$s</string>
+    <string name="style_list_part">%1$s styles: %2$s</string>
+    <string name="style_parts">Parts with styles: %1$s. Try: style clock</string>
+    <string name="style_unknown">No %1$s style for %2$s. Try: %3$s</string>
     <string name="surface_1_install_current_termux_from_f_droid_github_7baec">1. Install current Termux from F-Droid/GitHub.</string>
     <string name="surface_2_in_termux_enable_external_app_commands_2fff2">2. In Termux, enable external app commands:</string>
     <string name="surface_30s_1c6a4">-30s: %1$s</string>
@@ -6588,10 +6598,6 @@ Updated: </string>
     <string name="term_now_alarm">Alarm</string>
     <string name="term_now_time">Date/Time</string>
     <string name="term_settings_ascii">ASCII art</string>
-    <string name="term_settings_colours">Colours</string>
-    <string name="term_settings_fetch">Fetch</string>
-    <string name="term_settings_terminals">Terminals</string>
-    <string name="term_settings_title">Terminal settings</string>
     <string name="terminal_home_add">Add terminal</string>
     <string name="terminal_home_arrange">Drag to move. Other panes move down to make room. Drag an edge handle to resize. Tap outside or Back to finish.</string>
     <string name="terminal_home_background_help">Termux is not responding. Open Termux once and allow background activity in Android settings, then tap here to reconnect.</string>
@@ -6612,31 +6618,23 @@ Updated: </string>
     <string name="terminal_home_setup">Open Termux setup to install or update the helper and grant access. Tap here to reconnect.</string>
     <string name="terminal_home_setup_button">Termux setup</string>
     <string name="terminal_home_shell">New shell</string>
-    <string name="themer_1_app_2_apps_5e208">•  1 APP     ••  2 APPS</string>
-    <string name="themer_active_5b74a">  •  ACTIVE</string>
     <string name="themer_all_surfaces_d0273">All surfaces</string>
     <string name="themer_app_fc4a6">App</string>
     <string name="themer_app_shortcuts_b6cc6">%1$s, %2$d app shortcuts</string>
     <string name="themer_applied_56d65">%1$s applied.</string>
-    <string name="themer_applied_d879d">APPLIED</string>
-    <string name="themer_apply_4433c">APPLY</string>
     <string name="themer_apply_edits_ec4da">APPLY EDITS</string>
     <string name="themer_apply_one_frame_to_all_surfaces_aa400">Apply one frame to all surfaces</string>
-    <string name="themer_apply_preset_72454">Apply Preset</string>
     <string name="themer_auto_detect_85cd1">Auto detect</string>
     <string name="themer_backup_cancelled_8ae7e">Backup cancelled.</string>
-    <string name="themer_backup_cancelled_before_export_67b17">Backup cancelled before export.</string>
     <string name="themer_backup_exported_and_verified_52e08">Backup exported and verified.</string>
     <string name="themer_backup_failed_7fd26">Backup failed.</string>
     <string name="themer_backup_password_d96a6">Backup password</string>
     <string name="themer_backup_password_f6bc2">Backup Password</string>
-    <string name="themer_backup_picker_is_unavailable_on_this_device_5eb44">Backup picker is unavailable on this device.</string>
     <string name="themer_backup_protection_6fea3">Backup Protection</string>
     <string name="themer_backup_restored_reloading_49aae">Backup restored. Reloading...</string>
     <string name="themer_behavior_sharing_441b1">Behavior Sharing</string>
     <string name="themer_border_size_dp_42fb4">BORDER SIZE (DP)</string>
     <string name="themer_borders_must_be_between_0_and_256_dp_49480">Borders must be between 0 and 256 dp.</string>
-    <string name="themer_built_in_9cfde">  •  BUILT-IN</string>
     <string name="themer_cancel_1507c">CANCEL</string>
     <string name="themer_cancel_77dfd">Cancel</string>
     <string name="themer_choose_a_file_ending_in_retui_ui_zip_0571c">Choose a file ending in .retui_ui.zip.</string>
@@ -6644,14 +6642,10 @@ Updated: </string>
     <string name="themer_choose_app_8234e">CHOOSE APP</string>
     <string name="themer_choose_which_behavior_values_to_include_the_existing_safe_56372">Choose which behavior values to include. The existing safe set starts enabled. Optional values may contain locations, folders, API keys, notification text, or executable commands.</string>
     <string name="themer_clear_slot_e4ba8">Clear slot</string>
-    <string name="themer_command_is_required_475a6">Command is required.</string>
-    <string name="themer_command_or_app_name_9daa1">Command or app name</string>
     <string name="themer_configuration_export_cancelled_92e07">Configuration export cancelled.</string>
     <string name="themer_configuration_export_failed_36f82">Configuration export failed.</string>
-    <string name="themer_configuration_picker_is_unavailable_on_this_device_6c2c4">Configuration picker is unavailable on this device.</string>
     <string name="themer_confirm_password_4a7c5">Confirm password</string>
     <string name="themer_continue_2e026">Continue</string>
-    <string name="themer_could_not_apply_font_8bf6d">Could not apply font: %1$s</string>
     <string name="themer_could_not_apply_frame_pack_abfd3">Could not apply frame pack: %1$s</string>
     <string name="themer_could_not_create_frame_pack_f8989">Could not create frame pack: %1$s</string>
     <string name="themer_could_not_delete_font_559bc">Could not delete font.</string>
@@ -6664,63 +6658,41 @@ Updated: </string>
     <string name="themer_create_frame_pack_35416">Create Frame Pack</string>
     <string name="themer_create_new_pack_bc161">Create new pack</string>
     <string name="themer_current_active_look_ffd5a">Current Active Look</string>
-    <string name="themer_custom_frame_72172"> custom frame</string>
-    <string name="themer_custom_frames_43417"> custom frames</string>
     <string name="themer_custom_frames_disabled_your_active_pack_is_preserved_a8170">Custom frames disabled. Your active pack is preserved.</string>
     <string name="themer_custom_frames_enabled_4475d">Custom frames enabled.</string>
-    <string name="themer_decrease_font_size_offset_18761">Decrease font size offset</string>
-    <string name="themer_decrease_size_469ef">Decrease %1$s size</string>
     <string name="themer_default_border_selected_09de3">Default border selected.</string>
     <string name="themer_delete_137cd">Delete %1$s?</string>
-    <string name="themer_delete_d6f56">DELETE</string>
     <string name="themer_delete_f6fdb">Delete</string>
     <string name="themer_delete_font_bdc67">Delete Font</string>
     <string name="themer_delete_frame_pack_7c7f4">Delete Frame Pack</string>
     <string name="themer_deleted_b89bd">%1$s deleted.</string>
-    <string name="themer_disable_slot_8bc2b">Disable slot</string>
-    <string name="themer_discard_36fff">Discard</string>
     <string name="themer_discard_and_apply_bfec7">Discard and Apply</string>
-    <string name="themer_discard_and_continue_6ee1b">Discard and Continue</string>
-    <string name="themer_discard_changes_f99ee">Discard Changes?</string>
     <string name="themer_discard_unsaved_edits_a391b">Discard Unsaved Edits?</string>
-    <string name="themer_discard_unsaved_frame_edits_9bf85">Discard Unsaved Frame Edits?</string>
     <string name="themer_drawing_4c495">DRAWING</string>
     <string name="themer_edit_17865">EDIT</string>
     <string name="themer_edit_5fa4d">Edit %1$s</string>
     <string name="themer_enable_custom_frames_c7fdd">Enable custom frames</string>
     <string name="themer_enable_integration_f2a7e">ENABLE INTEGRATION</string>
-    <string name="themer_enable_slot_0673c">Enable slot</string>
     <string name="themer_enables_local_retui_credits_breach_keys_breach_puzzles_pai_408b6">Enables local Re:TUI Credits, breach keys, breach puzzles, paid Pomodoro exits, and Lockdown. Re:TUI Credits are fictional app points only: no cash value, no purchase value, and nothing leaves this device.</string>
     <string name="themer_encrypt_with_password_1b2c0">Encrypt with Password</string>
-    <string name="themer_enter_the_same_text_you_would_type_at_the_prompt_examples_c3596">Enter the same text you would type at the prompt. Examples: whatsapp, notifications -open, ytm, module -show rss.</string>
     <string name="themer_export_f3e4f">Export</string>
     <string name="themer_export_without_password_159da">Export Without Password</string>
-    <string name="themer_file_picker_is_unavailable_on_this_device_9a200">File picker is unavailable on this device.</string>
     <string name="themer_font_deleted_3f979">Font deleted.</string>
     <string name="themer_font_import_cancelled_ae79a">Font import cancelled.</string>
     <string name="themer_font_import_failed_2185f">Font import failed: %1$s</string>
     <string name="themer_font_import_failed_empty_file_a88dd">Font import failed: empty file.</string>
     <string name="themer_font_imported_84bdf">Font imported.</string>
-    <string name="themer_font_picker_is_unavailable_on_this_device_b8d21">Font picker is unavailable on this device.</string>
-    <string name="themer_font_size_offset_27f1f">Font size offset</string>
-    <string name="themer_frame_9fec1">FRAME: %1$s</string>
     <string name="themer_frame_controls_updated_b0b31">Frame controls updated.</string>
-    <string name="themer_frame_default_border_03aae">FRAME: DEFAULT BORDER</string>
     <string name="themer_frame_import_cancelled_c8e8e">Frame import cancelled.</string>
     <string name="themer_frame_import_failed_b43bd">Frame import failed: %1$s</string>
     <string name="themer_frame_imported_66bc7">Frame imported: %1$s</string>
     <string name="themer_frame_pack_created_and_applied_7c5de">Frame pack created and applied.</string>
     <string name="themer_frame_packs_086f2">FRAME PACKS</string>
-    <string name="themer_frame_png_missing_or_corrupt_5b52d">Frame PNG missing or corrupt</string>
     <string name="themer_granted_5ae8e">GRANTED</string>
-    <string name="themer_hidden_1ba34">HIDDEN</string>
-    <string name="themer_hold_05336">HOLD %1$s</string>
     <string name="themer_hold_fingerprint_for_3_seconds_4acf7">HOLD FINGERPRINT FOR 3 SECONDS</string>
     <string name="themer_hold_or_tap_a_letter_to_choose_up_to_two_apps_hold_that_ke_10a8c">Hold or tap a letter to choose up to two apps. Hold that key on Re Keyboard to launch one.</string>
-    <string name="themer_hold_to_configure_289b4">HOLD TO CONFIGURE</string>
     <string name="themer_hold_to_sign_up_for_retui_credits_cc650">Hold to sign up for Re:TUI Credits</string>
     <string name="themer_image_slices_px_ff2d9">IMAGE SLICES (PX)</string>
-    <string name="themer_import_a_retui_ui_zip_package_it_is_added_to_frame_packs_w_29903">Import a .retui_ui.zip package. It is added to Frame Packs without replacing the active frames until you tap Apply.</string>
     <string name="themer_import_a_square_3_x_3_png_or_a_retui_frame_file_per_surfac_67740">Import a square 3 x 3 PNG or a .retui-frame file per surface. Button states, toggle states, and slider parts can be supplied independently; missing assignments keep their defaults.</string>
     <string name="themer_import_a_square_3_x_3_png_or_a_retui_frame_file_the_import_f8690">Import a square 3 x 3 PNG or a .retui-frame file. The imported frame replaces generated borders on every supported surface.</string>
     <string name="themer_import_b034f">IMPORT</string>
@@ -6728,69 +6700,33 @@ Updated: </string>
     <string name="themer_imported_frame_651d9">Imported frame</string>
     <string name="themer_imported_tap_apply_when_ready_6eb44">%1$s imported. Tap Apply when ready.</string>
     <string name="themer_importing_a_ui_package_installs_a_separate_saved_pack_disc_0b86a">Importing a UI package installs a separate saved pack. Discard the current element edits first?</string>
-    <string name="themer_increase_font_size_offset_24b0b">Increase font size offset</string>
-    <string name="themer_increase_size_1e8c3">Increase %1$s size</string>
     <string name="themer_installed_32554">INSTALLED</string>
-    <string name="themer_integration_5c0a9">INTEGRATION  </string>
     <string name="themer_invalid_frame_settings_7301e">Invalid frame settings.</string>
-    <string name="themer_keep_editing_ced7d">Keep Editing</string>
     <string name="themer_keys_app_required">RE:TUI Keys is not installed. These shortcuts only work in the RE:TUI Keys keyboard, so install it and set it as your keyboard to use them.</string>
     <string name="themer_launcher_app_list_is_not_ready_return_home_and_reopen_sett_a05a4">Launcher app list is not ready. Return home and reopen Settings.</string>
-    <string name="themer_live_wallpaper_picker_is_unavailable_on_this_device_05a68">Live wallpaper picker is unavailable on this device.</string>
     <string name="themer_lockdown_disabled_5cdbb">Lockdown disabled.</string>
     <string name="themer_long_press_a_key_80497">long-press a key</string>
-    <string name="themer_master_sp_d57ee">%1$s  /  MASTER %2$sSP</string>
     <string name="themer_missing_or_corrupt_c7da0">MISSING OR CORRUPT</string>
     <string name="themer_my_frame_pack_a0f31">My frame pack</string>
     <string name="themer_no_browser_app_found_e360b">No browser app found.</string>
     <string name="themer_no_crash_log_found_79ebe">No crash log found.</string>
     <string name="themer_no_email_app_found_198b3">No email app found.</string>
-    <string name="themer_no_frame_default_border_fallback_d21cf">NO FRAME
-DEFAULT BORDER FALLBACK</string>
-    <string name="themer_no_frame_imported_b07b6">No frame imported</string>
     <string name="themer_not_granted_fe998">NOT GRANTED</string>
     <string name="themer_not_installed_b81b3">NOT INSTALLED</string>
-    <string name="themer_off_ad504">OFF</string>
-    <string name="themer_on_387d7">ON</string>
-    <string name="themer_open_discord_d6540">Open Discord</string>
     <string name="themer_open_full_documentation_927ce">OPEN FULL DOCUMENTATION</string>
-    <string name="themer_open_github_0b4cb">Open GitHub</string>
-    <string name="themer_open_re_t_ui_website_3a242">Open Re:TUI website</string>
-    <string name="themer_open_reddit_f3fd5">Open Reddit</string>
     <string name="themer_original_frame_png_preview_86c26">Original frame PNG preview</string>
-    <string name="themer_original_png_b57db">%1$s
-ORIGINAL PNG</string>
     <string name="themer_pack_name_20f8a">Pack name</string>
     <string name="themer_password_8be3c">Password</string>
     <string name="themer_password_is_required_99234">Password is required.</string>
     <string name="themer_passwords_do_not_match_f7c3c">Passwords do not match.</string>
     <string name="themer_permission_60b6d">
 PERMISSION   </string>
-    <string name="themer_png_missing_or_corrupt_default_border_fallback_a1eb5">PNG MISSING OR CORRUPT
-DEFAULT BORDER FALLBACK</string>
     <string name="themer_preferred_music_app_1e994">Preferred Music App</string>
-    <string name="themer_preferred_music_app_reset_to_automatic_detection_9a1d3">Preferred music app reset to automatic detection.</string>
-    <string name="themer_preferred_music_app_set_to_73cf9">Preferred music app set to %1$s.</string>
-    <string name="themer_preset_applied_reloading_5539d">Preset applied! Reloading...</string>
     <string name="themer_preset_f6b28">Preset: %1$s</string>
     <string name="themer_preset_imported_dc305">Preset imported: %1$s</string>
     <string name="themer_preset_name_eb39e">Preset name</string>
     <string name="themer_preset_removed_3a121">Preset removed.</string>
     <string name="themer_preset_saved_bb391">Preset saved.</string>
-    <string name="themer_presets_theme_modules_terminal_output_e4fc7">
-
-PRESETS · THEME · MODULES · TERMINAL OUTPUT</string>
-    <string name="themer_re_keyboard_shortcuts_310c5">RE:TUI Keys Shortcuts</string>
-    <string name="themer_re_t_ui_appearance_settings_f0df9">Re:TUI Appearance Settings</string>
-    <string name="themer_re_t_ui_behavior_settings_01843">Re:TUI Behavior Settings</string>
-    <string name="themer_re_t_ui_fonts_45a98">Re:TUI Fonts</string>
-    <string name="themer_re_t_ui_frames_b462d">Re:TUI Frames</string>
-    <string name="themer_re_t_ui_integrations_5c80d">Re:TUI Integrations</string>
-    <string name="themer_re_t_ui_personalization_settings_5032f">Re:TUI Personalization Settings</string>
-    <string name="themer_re_t_ui_presets_b7e7f">Re:TUI Presets</string>
-    <string name="themer_re_t_ui_settings_hub_ed322">Re:TUI Settings Hub</string>
-    <string name="themer_re_t_ui_system_support_84def">Re:TUI System &amp; Support</string>
-    <string name="themer_re_t_ui_typography_3e40f">Re:TUI Typography</string>
     <string name="themer_remove_436e1">Remove %1$s?</string>
     <string name="themer_remove_e9639">Remove</string>
     <string name="themer_remove_preset_2d12c">Remove Preset</string>
@@ -6801,14 +6737,10 @@ PRESETS · THEME · MODULES · TERMINAL OUTPUT</string>
     <string name="themer_replace_frame_pack_f44f9">Replace Frame Pack</string>
     <string name="themer_replace_this_pack_with_the_complete_current_frame_setup_576ad">Replace this pack with the complete current frame setup?</string>
     <string name="themer_replaced_and_applied_997ba">%1$s replaced and applied.</string>
-    <string name="themer_reset_995f2">RESET</string>
-    <string name="themer_reset_all_ca151">RESET ALL</string>
-    <string name="themer_reset_size_51a7d">Reset %1$s size</string>
     <string name="themer_restore_3cbe6">Restore</string>
     <string name="themer_restore_cancelled_56adf">Restore cancelled.</string>
     <string name="themer_restore_failed_0f5f0">Restore failed.</string>
     <string name="themer_restore_password_3ba9b">Restore Password</string>
-    <string name="themer_restore_picker_is_unavailable_on_this_device_95294">Restore picker is unavailable on this device.</string>
     <string name="themer_retui_credits_disabled_e91ca">Re:TUI Credits disabled.</string>
     <string name="themer_retui_credits_enabled_1000_fake_credits_granted_51fe4">Re:TUI Credits enabled. 1000 fake credits granted.</string>
     <string name="themer_save_current_pack_72386">Save current pack</string>
@@ -6817,15 +6749,8 @@ PRESETS · THEME · MODULES · TERMINAL OUTPUT</string>
     <string name="themer_save_frame_settings_cd8c7">Save Frame Settings</string>
     <string name="themer_save_preset_008df">Save Preset</string>
     <string name="themer_saved_and_applied_57003">%1$s saved and applied.</string>
-    <string name="themer_search_all_settings">Search all settings…</string>
     <string name="themer_search_apps_ca3ce">Search apps</string>
-    <string name="themer_search_no_results">No setting matches. Try fewer or shorter words.</string>
-    <string name="themer_search_section">Search %1$s…</string>
     <string name="themer_select_and_save_another_font_before_deleting_the_active_fo_add4a">Select and save another font before deleting the active font.</string>
-    <string name="themer_select_wallpaper_4842b">Select wallpaper</string>
-    <string name="themer_selected_font_is_no_longer_available_b914c">Selected font is no longer available.</string>
-    <string name="themer_set_command_c7afe">Set command: %1$s</string>
-    <string name="themer_set_icon_96d11">Set icon: %1$s</string>
     <string name="themer_setup_1_enable_tasker_integration_in_retui_2_grant_the_tas_0fc35">SETUP
 1. Enable Tasker integration in Re:TUI.
 2. Grant the Tasker run-task permission.
@@ -6843,24 +6768,13 @@ RETUI → TASKER
 tasker Work
 tasker -run "Evening Setup"</string>
     <string name="themer_setup_examples_7ef67">SETUP &amp; EXAMPLES</string>
-    <string name="themer_shareable_configuration_exported_and_verified_2b7f9">Shareable configuration exported and verified.</string>
     <string name="themer_shareable_source_06d7c">Shareable Source</string>
     <string name="themer_show_task_statuses_fee80">SHOW TASK STATUSES</string>
-    <string name="themer_shown_830ab">SHOWN</string>
-    <string name="themer_sign_up_for_retui_credits_852b5">Sign up for Re:TUI Credits: %1$s</string>
     <string name="themer_sign_up_for_retui_credits_99c9d">Sign up for Re:TUI Credits</string>
     <string name="themer_slice_values_must_be_positive_whole_pixels_bcdc1">Slice values must be positive whole pixels.</string>
     <string name="themer_slot_13d02">SLOT %1$d   %2$s</string>
-    <string name="themer_slot_54b40">Slot %1$d: %2$s -&gt; %3$s</string>
     <string name="themer_slot_aff9c">%1$s · SLOT %2$d</string>
-    <string name="themer_slot_off_b2989">Slot %1$d: off</string>
-    <string name="themer_sounds_fb1c3">Sounds</string>
-    <string name="themer_sp_base_7639d">%1$dSP  ·  BASE %2$d</string>
-    <string name="themer_sp_ca43c">%1$dSP</string>
-    <string name="themer_sp_font_preview_4055c">%1$dsp font preview</string>
     <string name="themer_system_29d43">SYSTEM</string>
-    <string name="themer_task_status_6002c">
-TASK STATUS  </string>
     <string name="themer_tasker_551d9">
 TASKER       </string>
     <string name="themer_tasker_integration_50a1b">Tasker integration</string>
@@ -6869,15 +6783,6 @@ TASKER       </string>
     <string name="themer_test_integration_b2a66">TEST INTEGRATION</string>
     <string name="themer_the_active_frame_setup_will_return_to_defaults_9a38a"> The active frame setup will return to defaults.</string>
     <string name="themer_this_frame_cannot_be_edited_73f23">This frame cannot be edited.</string>
-    <string name="themer_toolbar_button_disabled_412cc">Toolbar button disabled.</string>
-    <string name="themer_toolbar_button_saved_62678">Toolbar button saved.</string>
-    <string name="themer_toolbar_buttons_8936a">Toolbar Buttons</string>
-    <string name="themer_toolbar_command_f70c1">Toolbar Command</string>
-    <string name="themer_toolbar_icon_b7566">Toolbar Icon</string>
-    <string name="themer_toolbar_slot_b5a77">Toolbar Slot %1$d</string>
-    <string name="themer_toolbar_slot_cleared_ce6b8">Toolbar slot cleared.</string>
-    <string name="themer_turn_frames_off_to_use_generated_borders_your_active_pack_26eea">Turn frames off to use generated borders. Your active pack and assignments stay saved.</string>
-    <string name="themer_typography_saved_applying_7cc74">Typography saved. Applying...</string>
     <string name="themer_ui_package_zip_import_cancelled_1451c">UI package ZIP import cancelled.</string>
     <string name="themer_ui_package_zip_import_failed_f51b2">UI package ZIP import failed: %1$s</string>
     <string name="themer_unable_to_read_preset_behavior_e8a41">Unable to read preset behavior.</string>
@@ -6886,11 +6791,8 @@ TASKER       </string>
     <string name="themer_unable_to_read_the_selected_ui_package_zip_ffc9a">Unable to read the selected UI package ZIP.</string>
     <string name="themer_unsaved_element_edits_will_be_discarded_38d5f"> Unsaved element edits will be discarded.</string>
     <string name="themer_unsaved_element_edits_will_be_discarded_before_applying_98e49">Unsaved element edits will be discarded before applying %1$s.</string>
-    <string name="themer_unsaved_font_and_scale_changes_will_be_lost_18b63">Unsaved font and scale changes will be lost.</string>
-    <string name="themer_unsaved_frame_settings_and_imports_will_be_lost_05741">Unsaved frame settings and imports will be lost.</string>
     <string name="themer_use_default_8e95d">USE DEFAULT</string>
     <string name="themer_value_a89f9">VALUE: </string>
-    <string name="themer_wallpaper_picker_is_unavailable_on_this_device_a5a4d">Wallpaper picker is unavailable on this device.</string>
     <string name="themer_x_px_changes_stay_staged_until_save_frame_settings_d0a46">%1$s  •  %2$d x %3$d px
 Changes stay staged until Save Frame Settings.</string>
     <string name="toolbar_gesture_hint">Hold, drag up/down/left/right, then release</string>
@@ -6909,37 +6811,6 @@ Changes stay staged until Save Frame Settings.</string>
     <string name="tui_reset">Re:TUI reset to default settings</string>
     <string name="tuixt_label">TUIXT</string>
     <string name="tuixt_saved">Saved</string>
-    <string name="typography_1e7f242177">ASCII legacy size</string>
-    <string name="typography_38d345e18f">Output and overlay headers</string>
-    <string name="typography_3ce1e0a76b">STORAGE 64%</string>
-    <string name="typography_4d1bb46cf4">apps   settings   files</string>
-    <string name="typography_4e59487d0e">┌─ RE:TUI ─┐</string>
-    <string name="typography_4f02e9a678">Storage status</string>
-    <string name="typography_50a019ba96">22:08</string>
-    <string name="typography_5902d64dc5">Time status</string>
-    <string name="typography_5b3fc4e80d">Weather status</string>
-    <string name="typography_5dc9e5dbdd">NOTES READY</string>
-    <string name="typography_6073f5768b">RAM 42%</string>
-    <string name="typography_6208d62be1">RAM status</string>
-    <string name="typography_84157ec9ff">Module headers</string>
-    <string name="typography_861edba005">Suggestions</string>
-    <string name="typography_8cff46ef5b">UNLOCKS 4</string>
-    <string name="typography_8d2eaed52b">Device status</string>
-    <string name="typography_96798b33dd">Battery status</string>
-    <string name="typography_981752f693">WEATHER 26°C</string>
-    <string name="typography_9d0b571792">NETWORK WIFI</string>
-    <string name="typography_9d18578bbb">Unlock status</string>
-    <string name="typography_a7c8ee4433">Notes status</string>
-    <string name="typography_ac10e8e95b">Input and terminal output</string>
-    <string name="typography_bacd1228fe">$ help
-Ready for the next command</string>
-    <string name="typography_c5308e6694">Network status</string>
-    <string name="typography_cede01dc27">OUTPUT  ^</string>
-    <string name="typography_d7053f25bb">Forecast: clear</string>
-    <string name="typography_d859b29e9b">BAT 86%</string>
-    <string name="typography_d8b4f70ace">DEVICE ONLINE</string>
-    <string name="typography_e43ff230eb">Module body</string>
-    <string name="typography_e733daecea">WEATHER  [X]</string>
     <string name="ui_about_device_view_show_modules">Show modules</string>
     <string name="ui_android_widget_drawer_grid_4">grid 4</string>
     <string name="ui_android_widget_drawer_run">RUN</string>
@@ -7222,7 +7093,7 @@ Ready for the next command</string>
     <string name="weather_condition_unknown">Unknown</string>
     <string name="weather_error">The weather API is busy. Trying again at:</string>
     <string name="weather_location_not_found">Couldn't find that Weather location. Try a more specific place name or latitude,longitude.</string>
-    <string name="weather_location_required">Weather location is not configured.</string>
+    <string name="weather_location_required">Weather location is not set. Type: tuiweather -set_location London (or latitude,longitude)</string>
     <string name="weather_response_invalid">The weather service returned an invalid response.</string>
     <string name="weather_updated">Weather updated at</string>
     <string name="widget_pane_add">+ Add widget</string>
