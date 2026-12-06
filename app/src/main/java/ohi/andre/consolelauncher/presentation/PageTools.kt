@@ -65,9 +65,9 @@ internal object PageTools {
     private fun presets(act: Activity, k: HomeEditPopup.Kit) = col(act).apply {
         addView(k.line(
             k.button("+ " + act.getString(R.string.hub_save_current_as_preset)) { savePreset(act) },
-            k.button("⇪ " + act.getString(R.string.hub_create_shareable_configuration)) { share(act) }))
+            k.button("▴ " + act.getString(R.string.hub_create_shareable_configuration)) { share(act) }))
         addView(k.line(
-            k.button("⇩ " + act.getString(R.string.portable_preset_import)) {
+            k.button("▾ " + act.getString(R.string.portable_preset_import)) {
                 HomeEditMode.startTool(act, Intent(act, ohi.andre.consolelauncher.commands.tuixt.PresetImportActivity::class.java).setAction(Intent.ACTION_MAIN))
             },
             k.button("◈ " + act.getString(R.string.preset_market_title)) {
@@ -258,8 +258,8 @@ internal object PageTools {
 
     private fun system(act: Activity, k: HomeEditPopup.Kit) = col(act).apply {
         addView(k.line(
-            k.button("⇪ " + act.getString(R.string.hub_backup)) { backup(act) },
-            k.button("⇩ " + act.getString(R.string.hub_restore)) { restore(act) }))
+            k.button("▴ " + act.getString(R.string.hub_backup)) { backup(act) },
+            k.button("▾ " + act.getString(R.string.hub_restore)) { restore(act) }))
         addView(k.line(
             k.button("▸ " + act.getString(R.string.language_packs_title)) {
                 HomeEditMode.startTool(act, Intent(act, ohi.andre.consolelauncher.localization.LanguagePackActivity::class.java))
@@ -271,7 +271,7 @@ internal object PageTools {
         addView(k.text(act.getString(R.string.settings_page_community), k.dim).apply { setPadding(0, SettingsPane.dp(act, 10), 0, 0) })
         addView(SettingsPane.FlowLayout(act, SettingsPane.dp(act, 6)).apply {
             addView(k.button("★ " + act.getString(R.string.hub_rate_the_app)) { rate(act) })
-            addView(k.button("✉ " + act.getString(R.string.hub_send_feedback)) { feedback(act) })
+            addView(k.button("▸ " + act.getString(R.string.hub_send_feedback)) { feedback(act) })
             addView(k.button(act.getString(R.string.hub_github)) { open(act, GITHUB_URL) })
             addView(k.button(act.getString(R.string.hub_discord)) { open(act, DISCORD_URL) })
             addView(k.button(act.getString(R.string.hub_reddit)) { open(act, REDDIT_URL) })

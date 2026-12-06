@@ -77,7 +77,7 @@ internal object PageIntegrations {
         val tasker = TaskerIntegrationManager
         addView(k.text(act.getString(R.string.themer_tasker_integration_50a1b), k.ink, bold = true))
         addView(SettingsPane.note(act, k, buildString {
-            append(act.getString(R.string.themer_tasker_551d9).trim()).append(if (tasker.isTaskerInstalled(act)) act.getString(R.string.themer_installed_32554) else act.getString(R.string.themer_not_installed_b81b3))
+            append(act.getString(R.string.themer_tasker_551d9).trimStart()).append(if (tasker.isTaskerInstalled(act)) act.getString(R.string.themer_installed_32554) else act.getString(R.string.themer_not_installed_b81b3))
             append(act.getString(R.string.themer_permission_60b6d)).append(if (tasker.hasRunTasksPermission(act)) act.getString(R.string.themer_granted_5ae8e) else act.getString(R.string.themer_not_granted_fe998))
         }))
         val on = tasker.isEnabled(act)

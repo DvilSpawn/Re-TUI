@@ -54,7 +54,7 @@ internal object PageFrames {
         addView(k.line(
             k.button("✓ " + act.getString(R.string.themer_save_frame_settings_796a7)) { save(act) }
                 .apply { if (!s.hasChanges()) setTextColor(k.dim) },
-            k.button("⇩ " + act.getString(R.string.themer_import_ui_package_e6f87)) { importPackage(act) }))
+            k.button("▾ " + act.getString(R.string.themer_import_ui_package_e6f87)) { importPackage(act) }))
         val packs = s.packs()
         if (packs.isNotEmpty()) {
             addView(k.text(act.getString(R.string.themer_frame_packs_086f2), k.ink, bold = true).apply { setPadding(0, SettingsPane.dp(act, 12), 0, 0) })
@@ -113,7 +113,7 @@ internal object PageFrames {
         }
         val has = s.hasAssignedFrame(target)
         addView(k.line(*listOfNotNull(
-            k.button("⇩ " + act.getString(if (has) R.string.themer_replace_c336f else R.string.themer_import_b034f)) { importFrame(act, target) },
+            k.button("▾ " + act.getString(if (has) R.string.themer_replace_c336f else R.string.themer_import_b034f)) { importFrame(act, target) },
             if (has) k.button("✎ " + act.getString(R.string.themer_edit_17865)) { edit(act, k, target) } else null,
             if (has) k.button("↺ " + act.getString(R.string.themer_use_default_8e95d)) {
                 tryOr(act) { s.select(target, null); toast(act, act.getString(R.string.themer_default_border_selected_09de3)); HomeEditMode.repaint() }
