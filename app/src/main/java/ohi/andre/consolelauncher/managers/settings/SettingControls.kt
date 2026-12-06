@@ -26,6 +26,10 @@ object SettingControls {
             put("calculator_digit_grouping", ohi.andre.consolelauncher.calculator.CalculatorSession.GROUPINGS)
             put("ascii_effect", ohi.andre.consolelauncher.tuils.asciifx.AsciiEffects.NAMES)
             put("ascii_effect_speed", ohi.andre.consolelauncher.tuils.asciifx.AsciiEffects.SPEEDS)
+            // The toolbar's two shortcut buttons draw one of a fixed set of icons.
+            ohi.andre.consolelauncher.managers.ToolbarShortcutManager.icons().map { it.key }.let { icons ->
+                put("shortcut_button_1_icon", icons); put("shortcut_button_2_icon", icons)
+            }
             // Status line alignment: left, centre, right.
             SettingsMap.all.mapNotNull { it.label() }.filter { it.endsWith("_status_alignment") }.forEach { put(it, listOf("-1", "0", "1")) }
         }.filterValues { it.isNotEmpty() }
