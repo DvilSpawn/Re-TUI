@@ -686,8 +686,15 @@ class LauncherActivity : ohi.andre.consolelauncher.localization.LocalizedAppComp
         return changelogRequested
     }
 
+    // Touches and keys anywhere on the launcher bring back the idle cursor, which hides after a quiet spell.
+    override fun onUserInteraction() {
+        super.onUserInteraction()
+        ohi.andre.consolelauncher.tuils.OutlineEditText.wakeIdleCursors()
+    }
+
     override fun onResume() {
         super.onResume()
+        ohi.andre.consolelauncher.tuils.OutlineEditText.wakeIdleCursors()
         ohi.andre.consolelauncher.sidebar.EdgeSidebar.sync(this)
         launcherResumed = true
         // Files edited in other apps while the launcher was away apply now, refreshing only what they changed.

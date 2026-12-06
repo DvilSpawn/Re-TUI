@@ -5,8 +5,13 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.util.AttributeSet
 import androidx.appcompat.widget.AppCompatEditText
-import kotlin.math.max
-import kotlin.math.min
+import android.os.SystemClock
+import java.util.Collections
+import java.util.WeakHashMap
+
+/** The idle cursor blinks for a while after the last interaction, then hides so an untouched home stops redrawing. */
+internal fun idleCursorKeepsBlinking(lastWakeMs: Long, nowMs: Long, idleLimitMs: Long = OutlineEditText.IDLE_CURSOR_LIMIT_MS): Boolean =
+    nowMs - lastWakeMs < idleLimitMs
 
 class OutlineEditText : AppCompatEditText {
     /**
@@ -19,9 +24,15 @@ class OutlineEditText : AppCompatEditText {
     private var idleCursorVisible = false
     private var idleCursorDrawn = true
     private var idleCursorColor = 0xffffffff.toInt()
+    private var idleCursorWokeAt = SystemClock.uptimeMillis()
     private val idleCursorBlink = object : Runnable {
         override fun run() {
             if (!idleCursorVisible || !isAttachedToWindow) return
+            if (!idleCursorKeepsBlinking(idleCursorWokeAt, SystemClock.uptimeMillis())) {
+                // Left alone long enough: hide the cursor and stop the loop until something wakes it.
+                if (idleCursorDrawn) { idleCursorDrawn = false; invalidate() }
+                return
+            }
             idleCursorDrawn = !idleCursorDrawn
             invalidate()
             postDelayed(this, IDLE_CURSOR_BLINK_MS)
@@ -48,12 +59,29 @@ class OutlineEditText : AppCompatEditText {
             return
         }
         idleCursorVisible = visible
+        restartIdleCursor()
+    }
+
+    /** Shows the idle cursor and blinks it again for another full idle period. */
+    fun wakeIdleCursor() {
+        if (idleCursorVisible) restartIdleCursor()
+    }
+
+    private fun restartIdleCursor() {
+        idleCursorWokeAt = SystemClock.uptimeMillis()
         idleCursorDrawn = true
         removeCallbacks(idleCursorBlink)
-        if (visible && isAttachedToWindow) {
+        if (idleCursorVisible && isAttachedToWindow) {
             postDelayed(idleCursorBlink, IDLE_CURSOR_BLINK_MS)
         }
         invalidate()
+    }
+
+    override fun onTextChanged(text: CharSequence?, start: Int, lengthBefore: Int, lengthAfter: Int) {
+        super.onTextChanged(text, start, lengthBefore, lengthAfter)
+        // Called from the superclass constructor, before this class's fields exist.
+        @Suppress("SENSELESS_COMPARISON")
+        if (idleCursorBlink != null) wakeIdleCursor()
     }
 
     fun setIdleCursorColor(color: Int) {
@@ -74,19 +102,25 @@ class OutlineEditText : AppCompatEditText {
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        if (idleCursorVisible) {
-            idleCursorDrawn = true
-            removeCallbacks(idleCursorBlink)
-            postDelayed(idleCursorBlink, IDLE_CURSOR_BLINK_MS)
-        }
+        attached.add(this)
+        wakeIdleCursor()
     }
 
     override fun onDetachedFromWindow() {
+        attached.remove(this)
         removeCallbacks(idleCursorBlink)
         super.onDetachedFromWindow()
     }
 
-    private companion object {
-        const val IDLE_CURSOR_BLINK_MS = 500L
+    companion object {
+        private const val IDLE_CURSOR_BLINK_MS = 500L
+        internal const val IDLE_CURSOR_LIMIT_MS = 30_000L
+        private val attached: MutableSet<OutlineEditText> = Collections.newSetFromMap(WeakHashMap())
+
+        /** Any touch or key on the launcher brings back every idle cursor on screen. Main thread only. */
+        @JvmStatic
+        fun wakeIdleCursors() {
+            for (input in attached.toList()) input.wakeIdleCursor()
+        }
     }
 }
