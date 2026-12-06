@@ -116,11 +116,9 @@
     <!-- showToolbarButtonSlotDialog -->
     <!-- onBackPressed -->
     <!-- withCleanFrameSession -->
-    <string name="themer_discard_and_apply_bfec7" formatted="false">"Discard and Apply"</string>
     <!-- launchUiPackagePicker -->
     <!-- onBackPressed -->
     <!-- withCleanFrameSession -->
-    <string name="themer_discard_unsaved_edits_a391b" formatted="false">"Discard Unsaved Edits?"</string>
     <!-- launchUiPackagePicker -->
     <!-- showFrameEditor -->
     <string name="themer_drawing_4c495" formatted="false">"DRAWING"</string>
@@ -197,7 +195,6 @@
     <!-- handleUiPackageZipImportResult -->
     <string name="themer_imported_tap_apply_when_ready_6eb44">"%1$s imported. Tap Apply when ready."</string>
     <!-- launchUiPackagePicker -->
-    <string name="themer_importing_a_ui_package_installs_a_separate_saved_pack_disc_0b86a" formatted="false">"Importing a UI package installs a separate saved pack. Discard the current element edits first?"</string>
     <!-- createFontScaleViewHolder -->
     <!-- bindFontScalePanel -->
     <!-- updateStatus -->
@@ -320,7 +317,6 @@
     <!-- showToolbarButtonCommandDialog -->
     <string name="themer_save_efc00" formatted="false">"Save"</string>
     <!-- bindFramePanel -->
-    <string name="themer_save_frame_settings_796a7" formatted="false">"SAVE FRAME SETTINGS"</string>
     <!-- saveFrameChanges -->
     <string name="themer_save_frame_settings_cd8c7" formatted="false">"Save Frame Settings"</string>
     <!-- showSavePresetInput -->
@@ -399,9 +395,7 @@
     <!-- handleUiPackageZipImportResult -->
     <string name="themer_unable_to_read_the_selected_ui_package_zip_ffc9a" formatted="false">"Unable to read the selected UI package ZIP."</string>
     <!-- confirmDeleteFramePack -->
-    <string name="themer_unsaved_element_edits_will_be_discarded_38d5f" formatted="false">" Unsaved element edits will be discarded."</string>
     <!-- applyFramePack -->
-    <string name="themer_unsaved_element_edits_will_be_discarded_before_applying_98e49">"Unsaved element edits will be discarded before applying %1$s."</string>
     <!-- onBackPressed -->
     <!-- onBackPressed -->
     <!-- frameAssignmentRow -->
@@ -410,7 +404,6 @@
     <string name="themer_value_a89f9" formatted="false">"VALUE: "</string>
     <!-- launchWallpaperPicker -->
     <!-- showFrameEditor -->
-    <string name="themer_x_px_changes_stay_staged_until_save_frame_settings_d0a46">"%1$s  •  %2$d x %3$d px\nChanges stay staged until Save Frame Settings."</string>
     <string name="themer_keys_app_required">RE:TUI Keys is not installed. These shortcuts only work in the RE:TUI Keys keyboard, so install it and set it as your keyboard to use them.</string>
     <string name="hub_save_current_as_preset">Save Current as Preset</string>
     <string name="hub_remove_preset">Remove Preset</string>

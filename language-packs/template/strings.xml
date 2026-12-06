@@ -987,7 +987,6 @@ Timer paused.</string>
     <string name="frame_bottom">Bottom</string>
     <string name="frame_center">Center</string>
     <string name="frame_center_modes">Center mode must be stretch, tile, or none.</string>
-    <string name="frame_draft_discard">Discard draft and use current frames</string>
     <string name="frame_draft_stale">Your active frames changed since these edits began. Your draft is preserved. Discard these edits before starting from the current frames.</string>
     <string name="frame_draft_unreadable">Saved frame edits could not be reopened. The original draft has been retained for recovery.</string>
     <string name="frame_edge_modes">Edge modes must be stretch or tile.</string>
@@ -5875,6 +5874,9 @@ Disabling this option hides Re:TUI access; it does not lock Private Space. Save 
         <item quantity="one">%d setting found</item>
         <item quantity="other">%d settings found</item>
     </plurals>
+    <string name="settings_page_frames_save_pack">Save as pack</string>
+    <string name="settings_page_frames_size">%1$s • %2$d × %3$d px</string>
+    <string name="settings_page_frames_undo_gone">Those frames could not be put back: their saved copy is gone.</string>
     <string name="settings_page_live_wallpaper">live wallpapers</string>
     <string name="settings_page_other_modes">%1$d more in other modes</string>
     <string name="settings_page_output_sample">$ ls
@@ -6666,8 +6668,6 @@ Updated: </string>
     <string name="themer_delete_font_bdc67">Delete Font</string>
     <string name="themer_delete_frame_pack_7c7f4">Delete Frame Pack</string>
     <string name="themer_deleted_b89bd">%1$s deleted.</string>
-    <string name="themer_discard_and_apply_bfec7">Discard and Apply</string>
-    <string name="themer_discard_unsaved_edits_a391b">Discard Unsaved Edits?</string>
     <string name="themer_drawing_4c495">DRAWING</string>
     <string name="themer_edit_17865">EDIT</string>
     <string name="themer_edit_5fa4d">Edit %1$s</string>
@@ -6699,7 +6699,6 @@ Updated: </string>
     <string name="themer_import_ui_package_e6f87">IMPORT UI PACKAGE</string>
     <string name="themer_imported_frame_651d9">Imported frame</string>
     <string name="themer_imported_tap_apply_when_ready_6eb44">%1$s imported. Tap Apply when ready.</string>
-    <string name="themer_importing_a_ui_package_installs_a_separate_saved_pack_disc_0b86a">Importing a UI package installs a separate saved pack. Discard the current element edits first?</string>
     <string name="themer_installed_32554">INSTALLED</string>
     <string name="themer_invalid_frame_settings_7301e">Invalid frame settings.</string>
     <string name="themer_keys_app_required">RE:TUI Keys is not installed. These shortcuts only work in the RE:TUI Keys keyboard, so install it and set it as your keyboard to use them.</string>
@@ -6745,7 +6744,6 @@ PERMISSION   </string>
     <string name="themer_retui_credits_enabled_1000_fake_credits_granted_51fe4">Re:TUI Credits enabled. 1000 fake credits granted.</string>
     <string name="themer_save_current_pack_72386">Save current pack</string>
     <string name="themer_save_efc00">Save</string>
-    <string name="themer_save_frame_settings_796a7">SAVE FRAME SETTINGS</string>
     <string name="themer_save_frame_settings_cd8c7">Save Frame Settings</string>
     <string name="themer_save_preset_008df">Save Preset</string>
     <string name="themer_saved_and_applied_57003">%1$s saved and applied.</string>
@@ -6789,12 +6787,8 @@ TASKER       </string>
     <string name="themer_unable_to_read_selected_font_857be">Unable to read selected font.</string>
     <string name="themer_unable_to_read_the_selected_frame_c6fec">Unable to read the selected frame.</string>
     <string name="themer_unable_to_read_the_selected_ui_package_zip_ffc9a">Unable to read the selected UI package ZIP.</string>
-    <string name="themer_unsaved_element_edits_will_be_discarded_38d5f"> Unsaved element edits will be discarded.</string>
-    <string name="themer_unsaved_element_edits_will_be_discarded_before_applying_98e49">Unsaved element edits will be discarded before applying %1$s.</string>
     <string name="themer_use_default_8e95d">USE DEFAULT</string>
     <string name="themer_value_a89f9">VALUE: </string>
-    <string name="themer_x_px_changes_stay_staged_until_save_frame_settings_d0a46">%1$s  •  %2$d x %3$d px
-Changes stay staged until Save Frame Settings.</string>
     <string name="toolbar_gesture_hint">Hold, drag up/down/left/right, then release</string>
     <string name="toolbar_icon_apps">Apps</string>
     <string name="toolbar_icon_bell">Bell</string>

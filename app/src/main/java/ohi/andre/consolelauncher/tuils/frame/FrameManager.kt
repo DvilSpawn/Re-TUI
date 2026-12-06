@@ -676,6 +676,27 @@ object FrameManager {
         removeBundledAssets(destination)
     }
 
+    /**
+     * A copy of the frames as they are now, for the settings page to put back on undo. The undo list lives in
+     * memory, so copies left from an earlier run are cleared with the first one taken.
+     */
+    fun snapshot(context: Context): File {
+        ensureMigrated(context)
+        val root = File(context.cacheDir, UNDO_FOLDER)
+        if (!snapshotsCleared) { if (root.exists()) Tuils.delete(root); snapshotsCleared = true }
+        return File(root, UUID.randomUUID().toString()).also { copyFrameFolder(frameDir(), it) }
+    }
+
+    /** Puts back frames from [snapshot]; false when the copy is gone (the system cleared the cache). */
+    fun restoreSnapshot(snapshot: File): Boolean {
+        if (!File(snapshot, STATE_FILE).isFile) return false
+        applyFrameFolder(snapshot)
+        return true
+    }
+
+    private const val UNDO_FOLDER = "frame-undo"
+    @Volatile private var snapshotsCleared = false
+
     fun copyStateTo(context: Context, destinationRoot: File) {
         ensureMigrated(context)
         val destination = File(destinationRoot, FRAME_FOLDER)

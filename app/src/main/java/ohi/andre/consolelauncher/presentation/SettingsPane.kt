@@ -48,7 +48,8 @@ internal object SettingsPane {
     private var open: String? = null
     /** The selected piece in the open format editor. */
     private var piece = -1
-    private val undo = ArrayList<Map<XMLPrefsSave, String?>>()
+    /** How to put back each change, newest last. */
+    private val undo = ArrayList<(Context) -> Unit>()
     /** The command the last change amounts to, shown on the prompt. */
     private var said = ""
     private var typing = false
@@ -554,11 +555,22 @@ internal object SettingsPane {
         if (values.isEmpty()) return
         val before = values.keys.associateWith { LauncherSettings.raw(it) }
         if (apply(context, values)) {
-            undo.add(before)
-            if (undo.size > 50) undo.removeAt(0)
+            remember { c -> apply(c, before.mapValues { (s, v) -> v ?: s.defaultValue() }) }
             said = command
         }
         HomeEditMode.repaintSoon()
+    }
+
+    /** A change made outside the settings files (frames), with how to put it back. */
+    fun changed(command: String, restore: (Context) -> Unit) {
+        remember(restore)
+        said = command
+        HomeEditMode.repaintSoon()
+    }
+
+    private fun remember(restore: (Context) -> Unit) {
+        undo.add(restore)
+        if (undo.size > 50) undo.removeAt(0)
     }
 
     /** Saves [values]; status line positions go through their own reordering. Returns false when a value was refused. */
@@ -577,7 +589,7 @@ internal object SettingsPane {
 
     private fun undoLast(context: Context) {
         val previous = undo.removeLastOrNull() ?: return
-        apply(context, previous.mapValues { (s, v) -> v ?: s.defaultValue() })
+        previous(context)
         said = "undo"
         HomeEditMode.repaintSoon()
     }

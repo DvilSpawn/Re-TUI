@@ -5441,13 +5441,6 @@
     },
     "type": "string"
   },
-  "frame_draft_discard": {
-    "formatted": true,
-    "forms": {
-      "other": "Discard draft and use current frames"
-    },
-    "type": "string"
-  },
   "frame_draft_stale": {
     "formatted": true,
     "forms": {
@@ -22434,6 +22427,27 @@
     },
     "type": "plurals"
   },
+  "settings_page_frames_save_pack": {
+    "formatted": true,
+    "forms": {
+      "other": "Save as pack"
+    },
+    "type": "string"
+  },
+  "settings_page_frames_size": {
+    "formatted": true,
+    "forms": {
+      "other": "%1$s • %2$d × %3$d px"
+    },
+    "type": "string"
+  },
+  "settings_page_frames_undo_gone": {
+    "formatted": true,
+    "forms": {
+      "other": "Those frames could not be put back: their saved copy is gone."
+    },
+    "type": "string"
+  },
   "settings_page_live_wallpaper": {
     "formatted": true,
     "forms": {
@@ -27581,20 +27595,6 @@
     },
     "type": "string"
   },
-  "themer_discard_and_apply_bfec7": {
-    "formatted": false,
-    "forms": {
-      "other": "Discard and Apply"
-    },
-    "type": "string"
-  },
-  "themer_discard_unsaved_edits_a391b": {
-    "formatted": false,
-    "forms": {
-      "other": "Discard Unsaved Edits?"
-    },
-    "type": "string"
-  },
   "themer_drawing_4c495": {
     "formatted": false,
     "forms": {
@@ -27809,13 +27809,6 @@
     "formatted": true,
     "forms": {
       "other": "%1$s imported. Tap Apply when ready."
-    },
-    "type": "string"
-  },
-  "themer_importing_a_ui_package_installs_a_separate_saved_pack_disc_0b86a": {
-    "formatted": false,
-    "forms": {
-      "other": "Importing a UI package installs a separate saved pack. Discard the current element edits first?"
     },
     "type": "string"
   },
@@ -28127,13 +28120,6 @@
     },
     "type": "string"
   },
-  "themer_save_frame_settings_796a7": {
-    "formatted": false,
-    "forms": {
-      "other": "SAVE FRAME SETTINGS"
-    },
-    "type": "string"
-  },
   "themer_save_frame_settings_cd8c7": {
     "formatted": false,
     "forms": {
@@ -28323,20 +28309,6 @@
     },
     "type": "string"
   },
-  "themer_unsaved_element_edits_will_be_discarded_38d5f": {
-    "formatted": false,
-    "forms": {
-      "other": " Unsaved element edits will be discarded."
-    },
-    "type": "string"
-  },
-  "themer_unsaved_element_edits_will_be_discarded_before_applying_98e49": {
-    "formatted": true,
-    "forms": {
-      "other": "Unsaved element edits will be discarded before applying %1$s."
-    },
-    "type": "string"
-  },
   "themer_use_default_8e95d": {
     "formatted": false,
     "forms": {
@@ -28348,13 +28320,6 @@
     "formatted": false,
     "forms": {
       "other": "VALUE: "
-    },
-    "type": "string"
-  },
-  "themer_x_px_changes_stay_staged_until_save_frame_settings_d0a46": {
-    "formatted": true,
-    "forms": {
-      "other": "%1$s  •  %2$d x %3$d px\nChanges stay staged until Save Frame Settings."
     },
     "type": "string"
   },

@@ -102,6 +102,9 @@ edit done        leave edit mode"</string>
     <string name="settings_page_presets_none_saved">No saved presets to remove.</string>
     <string name="settings_page_community">community</string>
     <string name="settings_page_fonts_hold">Tap a font to use it. Hold an imported font to delete it.</string>
+    <string name="settings_page_frames_save_pack">Save as pack</string>
+    <string name="settings_page_frames_size">%1$s  •  %2$d × %3$d px</string>
+    <string name="settings_page_frames_undo_gone">Those frames could not be put back: their saved copy is gone.</string>
     <string name="settings_page_card">%1$s style</string>
     <string name="settings_page_default">default: %1$s</string>
     <string name="settings_page_clock_add">Add to the clock (tap the name above to reset):</string>
