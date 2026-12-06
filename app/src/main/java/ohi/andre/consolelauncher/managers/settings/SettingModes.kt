@@ -53,11 +53,16 @@ object SettingModes {
             Ui.enable_battery_status).forEach { put(it, CLASSIC) }
         // Weather shows in Classic's status, Mono's weather panel and Dot's temperature ring.
         listOf(Behavior.weather_location, Behavior.weather_temperature_measure,
-            Behavior.weather_update_time, Behavior.show_weather_updates, Behavior.weather_format)
+            Behavior.weather_update_time, Behavior.show_weather_updates, Behavior.weather_format,
+            Behavior.location_update_mintime, Behavior.location_update_mindistance)
             .forEach { put(it, setOf(LauncherMode.CLASSIC, LauncherMode.MONO, LauncherMode.DOT)) }
         put(Ui.show_weather, setOf(LauncherMode.CLASSIC, LauncherMode.MONO))
-        // Terminal's fetch draws the ASCII art in its colour and height.
-        listOf(Theme.ascii_text_color, Ui.ascii_pane_height_rows).forEach { put(it, setOf(LauncherMode.CLASSIC, LauncherMode.TERMINAL)) }
+        // Terminal's fetch draws the ASCII art in its colour and height, and the user@device line Classic's session line has.
+        listOf(Theme.ascii_text_color, Ui.ascii_pane_height_rows, Ui.username, Ui.deviceName).forEach { put(it, setOf(LauncherMode.CLASSIC, LauncherMode.TERMINAL)) }
+        // Classic's toolbar, module dock and unified status pane; the other homes do not draw them.
+        listOf(Theme.toolbar_icon_color, Theme.toolbar_background_color, Ui.toolbar_margins, Theme.unified_status_background_color,
+            Theme.module_dock_background_color, Theme.module_dock_text_color, Theme.module_dock_border_color,
+            Behavior.show_tmux_workspace_button, Behavior.show_android_widget_drawer_button).forEach { put(it, CLASSIC) }
         // The search bar homes show the time in the clock tab beside the bar.
         put(Theme.time_text_color, CLASSIC + SEARCH_HOMES)    }
 

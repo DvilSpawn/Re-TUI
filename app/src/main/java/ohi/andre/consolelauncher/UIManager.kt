@@ -472,6 +472,21 @@ class UIManager(
         applyTerminalTrayState(false)
     }
 
+    private var resultsHeldForPreview = false
+
+    /**
+     * Shows Search's results for the settings page's preview, for a sample search that finds apps, commands and the
+     * web, so their colours can be seen while they are changed. An empty search can show nothing, depending on the
+     * suggestion settings. Letting go puts back the results for what is typed.
+     */
+    internal fun holdResultsForPreview(hold: Boolean) {
+        if (hold == resultsHeldForPreview) return
+        val manager = suggestionsManager ?: return
+        resultsHeldForPreview = hold
+        manager.setSearchInputActive(hold)
+        manager.requestSuggestion(if (hold) "settings" else mTerminalAdapter?.input.orEmpty())
+    }
+
     private val terminalOutputAutoHideRunnable = Runnable {
         if (this.isOutputAutoHideEnabled && terminalTrayExpanded && !trayHeldForPreview) {
             terminalTrayExpanded = false

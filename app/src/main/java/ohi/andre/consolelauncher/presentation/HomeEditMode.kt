@@ -92,20 +92,27 @@ internal object HomeEditMode {
             Row.Toggle(Ui.system_wallpaper, R.string.home_edit_system_wallpaper),
             Row.Action(R.string.home_edit_retui_wallpaper, "▣") { it.startActivity(android.content.Intent(it, ohi.andre.consolelauncher.wallpaper.RetuiWallpaperActivity::class.java)) })))
 
-    // The search bar layout Search, Terminal and Dot share: the bar and the clock tab beside it.
+    // The search bar layout Search, Terminal and Dot share: the bar and the clock tab beside it. The tab's colour and
+    // border sit with the home's own section; its format is fixed.
     private val searchBar = Part("search", R.string.home_edit_part_search, path = "home/input", find = { uncovered(it, it.findViewById(R.id.input_group)) })
-    private val clockTab = Part("clock", R.string.home_edit_line_time, path = "home/status/clock", row = "time_text_color",
+    private fun clockTab(path: String) = Part("clock", R.string.home_edit_line_time, path = path, row = "time_text_color",
         find = { uncovered(it, it.findViewById(R.id.search_mode_clock_tab)) })
+    private val clockTab = clockTab("home/search")
 
+    /** The launcher layout itself, for a home whose empty space belongs to its section. */
+    private fun launcherRoot(root: View): View? = root.findViewById<ViewGroup>(android.R.id.content)?.getChildAt(0)
+
+    // The results only show while searching; the empty space above the bar opens the search section (where the
+    // preview holds sample results up), rather than lighting the whole screen.
     private val search: List<Part> = listOf(searchBar, clockTab,
-        Part("results", R.string.home_edit_part_results, path = "home/search", find = { it.findViewById(R.id.search_mode_results_scroll) }))
+        Part("results", R.string.home_edit_part_results, path = "home/search", backdrop = true, find = { launcherRoot(it) }))
 
     private val terminal: List<Part> = listOf(
         Part("terminal", R.string.home_edit_part_terminal, path = "home/terminal", backdrop = true, tagged = false,
             find = { descendant(it) { v -> v is ohi.andre.consolelauncher.managers.termux.TerminalHomeView } }),
         Part("fetch", R.string.home_edit_part_fetch, path = "home/terminal",
             find = { descendant(it) { v -> v is ohi.andre.consolelauncher.managers.modes.TerminalFetchView } }),
-        searchBar, clockTab)
+        searchBar, clockTab("home/terminal"))
 
     private val dot: List<Part> = listOf(
         Part("dot", R.string.home_edit_part_dot, path = "home/dot", backdrop = true, tagged = false, find = { dotView(it) }),
@@ -232,6 +239,7 @@ internal object HomeEditMode {
     private fun detach() {
         unscale()
         LauncherActivity.instance?.uiManager?.holdTrayForPreview(false)
+        LauncherActivity.instance?.uiManager?.holdResultsForPreview(false)
         val frame = overlay ?: return
         overlay = null
         // A rebuild may already have taken the frame off; its listener still sits on the screen's content.
@@ -313,6 +321,8 @@ internal object HomeEditMode {
      */
     private fun firstPath(): String = ohi.andre.consolelauncher.managers.settings.SettingsMap.MODE_SECTION[LauncherMode.current()]
         ?: parts().firstOrNull { it.label != null && view(it) != null }?.let { pathOf(it) } ?: "home/status"
+
+    private val RESULT_SECTIONS = setOf("home/search", "home/chips")
 
     /** The mode the page was last built in; a section left from another mode gives way to this one's. */
     private var builtFor: String? = null
@@ -427,6 +437,8 @@ internal object HomeEditMode {
         // The output section needs the output on screen, even when it hides itself. Only Classic draws that pane;
         // the search bar homes put answers in their own tray and Mono in its panel.
         LauncherActivity.instance?.uiManager?.holdTrayForPreview(SettingsPane.path == "home/output" && mode == LauncherMode.CLASSIC)
+        // Search's results only show while typing; the sections that style them hold a sample up.
+        LauncherActivity.instance?.uiManager?.holdResultsForPreview(mode == LauncherMode.SEARCH && SettingsPane.path in RESULT_SECTIONS)
         selected = partFor(SettingsPane.path)?.takeIf { it.backdrop || view(it) != null }
 
         // ┌─ settings ─ ~/home/status/battery ──────  [d]one
@@ -517,6 +529,8 @@ internal object HomeEditMode {
     private fun previewOffset(root: View, scale: Float, hole: RectF): Float {
         val shown = root.height * scale
         if (shown <= hole.height()) return hole.top + (hole.height() - shown) / 2f
+        // Search's home is its bar and the results over it: keep the bottom in view.
+        if ((selected == null || selected?.backdrop == true) && LauncherMode.isSearch()) return hole.bottom - shown
         val part = selected?.let { view(it) }
         val centre = if (part != null && part.isAttachedToWindow) {
             val r = android.graphics.Rect(0, 0, part.width, part.height)

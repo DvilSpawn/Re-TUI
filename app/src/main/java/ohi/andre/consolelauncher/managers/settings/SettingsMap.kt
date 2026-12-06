@@ -30,7 +30,9 @@ object SettingsMap {
 
     /** Exact names, checked before the prefix rules. */
     private val EXACT: Map<String, String> = buildMap {
-        listOf("status_lines_margins", "unified_status_border", "shadow_params", "text_redraw_times").forEach { put(it, "home/status") }
+        listOf("status_lines_margins", "unified_status_border").forEach { put(it, "home/status") }
+        // They shape every text the launcher draws, in every mode.
+        listOf("shadow_params", "text_redraw_times").forEach { put(it, "look/effects") }
         listOf("show_enter_button", "enter_icon_color", "auto_show_keyboard", "clear_input_after_command", "hint_color", "cursor_color").forEach { put(it, "home/input") }
         listOf("max_lines", "clear_after_cmds", "clear_after_seconds", "auto_scroll", "toggle_output_state", "auto_hide_output",
             "show_launch_history", "show_alias_content", "show_app_installed", "show_app_uninstalled", "app_launch_format",
@@ -147,10 +149,14 @@ object SettingsMap {
             "weather_temperature_measure", "weather_update_time"),
         "home/dot" to listOf("launcher_mode", "weather_location", "weather_temperature_measure", "weather_update_time",
             "swipe_up_apps_drawer", "swipe_down_notifications"),
-        "home/terminal" to listOf("launcher_mode", "username", "deviceName", "ascii_text_color", "ascii_pane_height_rows",
+        "home/terminal" to listOf("launcher_mode", "time_text_color", "username", "deviceName", "ascii_text_color", "ascii_pane_height_rows",
             "input_text_color", "output_text_color", "workspace_output_text_color", "workspace_output_background_color",
             "weather_location", "weather_temperature_measure", "weather_update_time"),
-        "home/search" to listOf("launcher_mode", "time_text_color", "input_text_color", "default_search"))
+        // Everything the search home draws: the results (styled like suggestion chips), the clock tab and its border.
+        "home/search" to listOf("launcher_mode", "default_search", "suggestions_size", "suggestions_background_color",
+            "transparent_suggestions", "default_text_color", "default_background_color", "apps_text_color", "apps_background_color",
+            "contact_text_color", "contact_background_color", "cmd_text_color", "cmd_background_color", "suggestions_text_shadow_color",
+            "terminal_border_color", "time_text_color", "terminal_header_background_color", "terminal_header_border_color", "input_text_color"))
 
     private val byName: Map<String, XMLPrefsSave> by lazy { all.associateBy { it.label().orEmpty() } }
 

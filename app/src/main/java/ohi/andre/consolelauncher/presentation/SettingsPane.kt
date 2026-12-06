@@ -230,14 +230,16 @@ internal object SettingsPane {
             (if (shown.size < settings.size) " · " + act.getString(R.string.settings_page_other_modes, settings.size - shown.size) else ""), k.dim)
             .apply { setPadding(0, dp(act, 6), 0, dp(act, 4)) })
 
+        // Cards only where this home draws what they change (a status line's cards do nothing outside Classic).
         val cards = StyleCards.of(name)
-        if (cards.isNotEmpty()) body.addView(cardsRow(act, k, bg, name))
+        if (cards.isNotEmpty() && cards.first().values.keys.any { n -> byName[n]?.let { SettingModes.appliesTo(it, mode) } == true })
+            body.addView(cardsRow(act, k, bg, name))
 
         for (tool in SettingsTools.at(path)) body.addView(k.line(k.button("▸ " + tool.label) {
             act.startActivity(ThemerActivity.launchIntent(act, tool.section))
         }))
         // The art itself is a file; Terminal's fetch and Classic's ASCII line both show it.
-        if (path == "home/terminal" || path == "home/status/ascii") body.addView(k.line(k.button("▸ " + act.getString(R.string.term_settings_ascii)) {
+        if ((path == "home/terminal" && mode == LauncherMode.TERMINAL) || path == "home/status/ascii") body.addView(k.line(k.button("▸ " + act.getString(R.string.term_settings_ascii)) {
             act.startActivity(android.content.Intent(act, ohi.andre.consolelauncher.commands.tuixt.TuixtActivity::class.java)
                 .putExtra(ohi.andre.consolelauncher.commands.tuixt.TuixtActivity.MODE, ohi.andre.consolelauncher.commands.tuixt.TuixtActivity.MODE_ASCII_SETTINGS))
         }))
