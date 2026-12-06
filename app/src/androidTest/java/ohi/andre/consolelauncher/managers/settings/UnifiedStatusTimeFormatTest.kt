@@ -28,16 +28,6 @@ class UnifiedStatusTimeFormatTest {
                 assertTrue("Home unified time ignored status_time_format: $time", time.startsWith("CLOCK "))
                 assertEquals(View.GONE, home.findViewById<View>(R.id.unified_status_date).visibility)
             }
-            val activity = open(XMLPrefsManager.XMLPrefsRoot.BEHAVIOR)
-            try {
-                search(activity, "status_time_format"); edit(activity, "'DRAFT' HH:mm")
-                instrumentation.runOnMainSync {
-                    val scene = checkNotNull(preview(activity).scene)
-                    val time = scene.findViewById<TextView>(R.id.unified_status_time).text.toString()
-                    assertTrue("Preview unified time ignored the draft: $time", time.startsWith("DRAFT "))
-                    assertEquals("'CLOCK' HH:mm", LauncherSettings.get(Behavior.status_time_format))
-                }
-            } finally { instrumentation.runOnMainSync { activity.finish() } }
         }
     }
 

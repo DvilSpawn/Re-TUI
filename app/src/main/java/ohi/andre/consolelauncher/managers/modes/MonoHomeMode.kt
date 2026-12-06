@@ -5,7 +5,6 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import ohi.andre.consolelauncher.R
-import ohi.andre.consolelauncher.commands.tuixt.TuixtActivity
 import ohi.andre.consolelauncher.managers.terminal.TerminalManager
 import ohi.andre.consolelauncher.managers.apps.AppsManager
 import ohi.andre.consolelauncher.managers.modules.ReminderManager
@@ -150,8 +149,7 @@ internal class MonoHomeMode(private val host: HomeModeHost) : HomeMode {
             openApps = { host.appDrawer() },
             openWidgets = { host.widgetDrawer() },
             openSettings = {
-                if (!ohi.andre.consolelauncher.presentation.HomeEditMode.openSettingsFrom(host.context, "home/mono"))
-                    host.context.startActivity(TuixtActivity.monoSettingsIntent(host.context))
+                ohi.andre.consolelauncher.presentation.HomeEditMode.openSettingsFrom(host.context, "home/mono")
             }
         )
     }

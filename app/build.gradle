@@ -60,9 +60,7 @@ android {
                 .getOrElse(false) ? "ohi.andre.consolelauncher.irc.IrcReleaseSmokeInstrumentation"
                 : providers.gradleProperty('termuxSshReleaseCheck').map { it.toBoolean() }.getOrElse(false)
                     ? "ohi.andre.consolelauncher.managers.termux.TermuxWorkspaceSshReleaseInstrumentation"
-                    : providers.gradleProperty('settingsPreviewReleaseCheck').map { it.toBoolean() }.getOrElse(false)
-                        ? "ohi.andre.consolelauncher.managers.settings.SettingsPreviewReleaseInstrumentation"
-                        : "androidx.test.runner.AndroidJUnitRunner"
+                    : "androidx.test.runner.AndroidJUnitRunner"
         manifestPlaceholders.applicationLabel = '@string/app_name'
     }
 

@@ -291,10 +291,6 @@ class PaletteReadabilityTest {
                 }
             }
             if (variant == "search") all(activity).filterIsInstance<EditText>().firstOrNull()?.setText("calc")
-            if (activity is ThemerActivity) {
-                if (surface.has("section")) invoke(activity, "openSection", surface.getString("section"), false)
-                if (surface.has("dialog")) invoke(activity, surface.getString("dialog"))
-            }
         }
         settle()
         if (surface.getString("id") == "wallpaper-gallery") {

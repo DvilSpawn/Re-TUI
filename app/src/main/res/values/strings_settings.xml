@@ -257,10 +257,6 @@
     <string name="setting_behavior_dot_apps_description">In Dot mode, the apps on the rings around the dot, innermost first, separated by commas (up to 5). Leave empty to use your most-used apps.</string>
     <string name="dot_home_description">Home. Tap for the time, battery and temperature; double-tap to search; hold and slide to a ring to open an app.</string>
     <string name="dot_home_search_hint">double-tap the dot to search</string>
-    <string name="dot_settings_title">Dot settings</string>
-    <string name="dot_settings_apps">Apps</string>
-    <string name="dot_settings_dot">Dot</string>
-    <string name="dot_settings_rings">Rings</string>
     <string name="dot_home_now_playing">Now playing: %1$s</string>
     <string name="dot_home_toggle_modules">Show or hide the time, battery and temperature</string>
     <!-- Behavior.kt: search_only_mode -->

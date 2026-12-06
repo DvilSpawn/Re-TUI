@@ -6,7 +6,6 @@ import android.view.MotionEvent
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import ohi.andre.consolelauncher.LauncherActivity
-import ohi.andre.consolelauncher.commands.tuixt.ThemerActivity
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -24,7 +23,9 @@ class WallpaperLifecycleTest {
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
             instrumentation.waitForIdleSync()
-            val settings = instrumentation.startActivitySync(Intent(context, ThemerActivity::class.java)
+            // Any screen over Home: the alias editor.
+            val settings = instrumentation.startActivitySync(Intent(context, ohi.andre.consolelauncher.commands.tuixt.TuixtActivity::class.java)
+                .putExtra(ohi.andre.consolelauncher.commands.tuixt.TuixtActivity.PATH, java.io.File(ohi.andre.consolelauncher.tuils.Tuils.getFolder(), "alias.txt").absolutePath)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             instrumentation.waitForIdleSync()
             instrumentation.runOnMainSync { settings.finish() }

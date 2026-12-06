@@ -240,7 +240,7 @@ internal object PageTools {
                 try {
                     here.contentResolver.openInputStream(uri).use { input ->
                         checkNotNull(input) { here.getString(R.string.themer_unable_to_read_selected_font_857be) }
-                        java.io.FileOutputStream(dest).use { out -> input.copyTo(out) }
+                        java.io.FileOutputStream(dest).use { out -> copyFontStream(input, out) }
                     }
                     check(dest.length() > 0L) { here.getString(R.string.themer_font_import_failed_empty_file_a88dd) }
                     android.graphics.Typeface.createFromFile(dest)
@@ -506,6 +506,17 @@ internal object PageTools {
                 else done(here, result)
             }
         }.start()
+    }
+
+    private const val MAX_FONT_BYTES = 8L * 1024 * 1024
+
+    /** Copies an imported font, refusing one over [maxBytes] before writing past it. */
+    internal fun copyFontStream(input: java.io.InputStream, output: java.io.OutputStream, maxBytes: Long = MAX_FONT_BYTES) {
+        try { FileOperationCancellation.copy(input, output, maxBytes) }
+        catch (error: java.io.IOException) {
+            if (error.message?.startsWith("File exceeds ") == true) throw ohi.andre.consolelauncher.tuils.LocalizedArgumentException(R.string.settings_font_too_large)
+            throw error
+        }
     }
 
     private const val STORE_ID = "com.dvil.tui_renewed"

@@ -49,8 +49,7 @@ internal class TerminalHomeMode(private val host: HomeModeHost) : HomeMode {
         host.root?.findViewById<View>(R.id.terminal_home_settings_tab)?.setOnClickListener {
             // Like mono's soft key: the settings page, opened on this mode's section.
             setSearchOpen(false)
-            if (!ohi.andre.consolelauncher.presentation.HomeEditMode.openSettingsFrom(host.context, "home/terminal"))
-                host.context.startActivity(ohi.andre.consolelauncher.commands.tuixt.TuixtActivity.terminalSettingsIntent(host.context))
+            ohi.andre.consolelauncher.presentation.HomeEditMode.openSettingsFrom(host.context, "home/terminal")
         }
         host.inputBar?.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
             if (bottom - top != oldBottom - oldTop) host.applyDisplayMargins()

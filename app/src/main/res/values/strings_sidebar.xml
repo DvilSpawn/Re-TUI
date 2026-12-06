@@ -134,13 +134,6 @@
     <string name="mono_library_video">video</string>
     <string name="mono_library_music">music</string>
     <string name="mono_library_open_music">open the music library</string>
-    <string name="mono_settings_title">Mono settings</string>
-    <string name="mono_settings_all">All settings</string>
-    <string name="mono_settings_mode">Mode</string>
-    <string name="mono_settings_home">Home</string>
-    <string name="mono_settings_preset">Preset</string>
-    <string name="mono_settings_screen">Screen</string>
-    <string name="mono_settings_weather">Weather</string>
     <string name="mono_output_close">Close the output</string>
     <string name="mono_remove_panel">remove</string>
     <string name="mono_move_up">up</string>

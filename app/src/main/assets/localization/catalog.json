@@ -3726,34 +3726,6 @@
     },
     "type": "string"
   },
-  "dot_settings_apps": {
-    "formatted": true,
-    "forms": {
-      "other": "Apps"
-    },
-    "type": "string"
-  },
-  "dot_settings_dot": {
-    "formatted": true,
-    "forms": {
-      "other": "Dot"
-    },
-    "type": "string"
-  },
-  "dot_settings_rings": {
-    "formatted": true,
-    "forms": {
-      "other": "Rings"
-    },
-    "type": "string"
-  },
-  "dot_settings_title": {
-    "formatted": true,
-    "forms": {
-      "other": "Dot settings"
-    },
-    "type": "string"
-  },
   "duo_status": {
     "formatted": true,
     "forms": {
@@ -5665,24 +5637,10 @@
     },
     "type": "string"
   },
-  "frame_selector_collapsed": {
-    "formatted": true,
-    "forms": {
-      "other": "Collapsed"
-    },
-    "type": "string"
-  },
   "frame_selector_default": {
     "formatted": true,
     "forms": {
       "other": "Default border"
-    },
-    "type": "string"
-  },
-  "frame_selector_expanded": {
-    "formatted": true,
-    "forms": {
-      "other": "Expanded"
     },
     "type": "string"
   },
@@ -6298,14 +6256,14 @@
   "guide_the_settings_hub_is_still_available_when_a_visual_edit_surface_is_fast": {
     "formatted": false,
     "forms": {
-      "other": "The settings hub is still available when a visual edit surface is faster than XML."
+      "other": "Settings shows your home screen live with every setting under it: tap a part to change it."
     },
     "type": "string"
   },
   "guide_the_settings_hub_is_the_main_route_for_precise_appearance_changes": {
     "formatted": false,
     "forms": {
-      "other": "The settings hub is the main route for precise appearance changes."
+      "other": "Pick a style card, then tweak it; every change also shows the set command that does it."
     },
     "type": "string"
   },
@@ -6792,10 +6750,17 @@
     },
     "type": "string"
   },
+  "help_set": {
+    "formatted": false,
+    "forms": {
+      "other": "Change one setting: the short form of config -set. The settings page shows this command for every change you make there. Usage: $ set battery_format %v% $ set time_text_color #FF8A7DE0"
+    },
+    "type": "string"
+  },
   "help_settings": {
     "formatted": true,
     "forms": {
-      "other": "Open the Re:TUI settings/Themer overlay, or search every setting at once. \n\nUsage: \n$ settings \n$ settings clock format"
+      "other": "Open the settings page: your home screen live at the top, every setting under it. \n\nUsage: \n$ settings \n$ settings look -> open a tab (look, home, wall, apps, more) \n$ settings battery -> open a section \n$ settings clock format -> search every setting"
     },
     "type": "string"
   },
@@ -6845,6 +6810,13 @@
     "formatted": true,
     "forms": {
       "other": "Start or manage a stopwatch. \n\nUsage: \n$ stopwatch \n$ stopwatch -stop \n$ stopwatch -reset \n$ stopwatch -status"
+    },
+    "type": "string"
+  },
+  "help_style": {
+    "formatted": true,
+    "forms": {
+      "other": "Apply a ready-made look to a part of the home screen, the same cards the settings page shows. Usage: $ style -> list the parts with styles $ style clock -> list the clock styles $ style clock day"
     },
     "type": "string"
   },
@@ -7149,6 +7121,13 @@
     },
     "type": "string"
   },
+  "home_edit_frame_title": {
+    "formatted": true,
+    "forms": {
+      "other": "settings"
+    },
+    "type": "string"
+  },
   "home_edit_hidden": {
     "formatted": true,
     "forms": {
@@ -7345,10 +7324,31 @@
     },
     "type": "string"
   },
+  "home_edit_part_colours": {
+    "formatted": true,
+    "forms": {
+      "other": "colours"
+    },
+    "type": "string"
+  },
   "home_edit_part_dock": {
     "formatted": true,
     "forms": {
       "other": "dock"
+    },
+    "type": "string"
+  },
+  "home_edit_part_dot": {
+    "formatted": true,
+    "forms": {
+      "other": "dot"
+    },
+    "type": "string"
+  },
+  "home_edit_part_fetch": {
+    "formatted": true,
+    "forms": {
+      "other": "fetch"
     },
     "type": "string"
   },
@@ -7359,10 +7359,45 @@
     },
     "type": "string"
   },
+  "home_edit_part_mono": {
+    "formatted": true,
+    "forms": {
+      "other": "mono"
+    },
+    "type": "string"
+  },
   "home_edit_part_output": {
     "formatted": true,
     "forms": {
       "other": "output"
+    },
+    "type": "string"
+  },
+  "home_edit_part_pages": {
+    "formatted": true,
+    "forms": {
+      "other": "pages"
+    },
+    "type": "string"
+  },
+  "home_edit_part_panels": {
+    "formatted": true,
+    "forms": {
+      "other": "panels"
+    },
+    "type": "string"
+  },
+  "home_edit_part_results": {
+    "formatted": true,
+    "forms": {
+      "other": "results"
+    },
+    "type": "string"
+  },
+  "home_edit_part_search": {
+    "formatted": true,
+    "forms": {
+      "other": "search bar"
     },
     "type": "string"
   },
@@ -7377,6 +7412,13 @@
     "formatted": true,
     "forms": {
       "other": "tap to change it"
+    },
+    "type": "string"
+  },
+  "home_edit_part_terminal": {
+    "formatted": true,
+    "forms": {
+      "other": "terminal"
     },
     "type": "string"
   },
@@ -7499,38 +7541,10 @@
     },
     "type": "string"
   },
-  "hub_appearance": {
-    "formatted": true,
-    "forms": {
-      "other": "Appearance"
-    },
-    "type": "string"
-  },
-  "hub_apply_preset": {
-    "formatted": true,
-    "forms": {
-      "other": "Apply Preset"
-    },
-    "type": "string"
-  },
-  "hub_ascii_settings": {
-    "formatted": true,
-    "forms": {
-      "other": "ASCII Settings"
-    },
-    "type": "string"
-  },
   "hub_backup": {
     "formatted": true,
     "forms": {
       "other": "Backup"
-    },
-    "type": "string"
-  },
-  "hub_behavior": {
-    "formatted": true,
-    "forms": {
-      "other": "Behavior"
     },
     "type": "string"
   },
@@ -7541,45 +7555,10 @@
     },
     "type": "string"
   },
-  "hub_credits_summary": {
-    "formatted": true,
-    "forms": {
-      "other": "Sign up for Re:TUI Credits: %1$s"
-    },
-    "type": "string"
-  },
-  "hub_default_system_font": {
-    "formatted": true,
-    "forms": {
-      "other": "Android System Font"
-    },
-    "type": "string"
-  },
   "hub_discord": {
     "formatted": true,
     "forms": {
       "other": "Discord"
-    },
-    "type": "string"
-  },
-  "hub_edge_sidebar": {
-    "formatted": true,
-    "forms": {
-      "other": "Edge Sidebar"
-    },
-    "type": "string"
-  },
-  "hub_fonts": {
-    "formatted": true,
-    "forms": {
-      "other": "Fonts"
-    },
-    "type": "string"
-  },
-  "hub_frames": {
-    "formatted": true,
-    "forms": {
-      "other": "Frames"
     },
     "type": "string"
   },
@@ -7597,13 +7576,6 @@
     },
     "type": "string"
   },
-  "hub_integrations": {
-    "formatted": true,
-    "forms": {
-      "other": "Integrations"
-    },
-    "type": "string"
-  },
   "hub_learn_more": {
     "formatted": true,
     "forms": {
@@ -7611,59 +7583,10 @@
     },
     "type": "string"
   },
-  "hub_music_summary": {
-    "formatted": true,
-    "forms": {
-      "other": "Preferred Music App: %1$s"
-    },
-    "type": "string"
-  },
-  "hub_open_live_wallpaper_picker": {
-    "formatted": true,
-    "forms": {
-      "other": "Open Live Wallpaper Picker"
-    },
-    "type": "string"
-  },
-  "hub_open_wallpaper_picker": {
-    "formatted": true,
-    "forms": {
-      "other": "Open Wallpaper Picker"
-    },
-    "type": "string"
-  },
-  "hub_personalization": {
-    "formatted": true,
-    "forms": {
-      "other": "Personalization"
-    },
-    "type": "string"
-  },
-  "hub_preferred_music_app": {
-    "formatted": true,
-    "forms": {
-      "other": "Preferred Music App"
-    },
-    "type": "string"
-  },
-  "hub_presets": {
-    "formatted": true,
-    "forms": {
-      "other": "Presets"
-    },
-    "type": "string"
-  },
   "hub_rate_the_app": {
     "formatted": true,
     "forms": {
       "other": "Rate the App"
-    },
-    "type": "string"
-  },
-  "hub_re_keyboard_shortcuts": {
-    "formatted": true,
-    "forms": {
-      "other": "RE:TUI Keys Shortcuts"
     },
     "type": "string"
   },
@@ -7695,13 +7618,6 @@
     },
     "type": "string"
   },
-  "hub_retui_wallpaper": {
-    "formatted": true,
-    "forms": {
-      "other": "Re:TUI Wallpaper"
-    },
-    "type": "string"
-  },
   "hub_save_current_as_preset": {
     "formatted": true,
     "forms": {
@@ -7720,55 +7636,6 @@
     "formatted": true,
     "forms": {
       "other": "Sign up for Re:TUI Credits"
-    },
-    "type": "string"
-  },
-  "hub_sounds": {
-    "formatted": true,
-    "forms": {
-      "other": "Sounds"
-    },
-    "type": "string"
-  },
-  "hub_system_support": {
-    "formatted": true,
-    "forms": {
-      "other": "System & Support"
-    },
-    "type": "string"
-  },
-  "hub_tasker_integration": {
-    "formatted": true,
-    "forms": {
-      "other": "Tasker Integration"
-    },
-    "type": "string"
-  },
-  "hub_tasker_summary": {
-    "formatted": true,
-    "forms": {
-      "other": "Tasker Integration: %1$s"
-    },
-    "type": "string"
-  },
-  "hub_toolbar_buttons": {
-    "formatted": true,
-    "forms": {
-      "other": "Toolbar Buttons"
-    },
-    "type": "string"
-  },
-  "hub_typography": {
-    "formatted": true,
-    "forms": {
-      "other": "Typography"
-    },
-    "type": "string"
-  },
-  "hub_undo_preset": {
-    "formatted": true,
-    "forms": {
-      "other": "Undo Last Preset"
     },
     "type": "string"
   },
@@ -12431,55 +12298,6 @@
     },
     "type": "string"
   },
-  "mono_settings_all": {
-    "formatted": true,
-    "forms": {
-      "other": "All settings"
-    },
-    "type": "string"
-  },
-  "mono_settings_home": {
-    "formatted": true,
-    "forms": {
-      "other": "Home"
-    },
-    "type": "string"
-  },
-  "mono_settings_mode": {
-    "formatted": true,
-    "forms": {
-      "other": "Mode"
-    },
-    "type": "string"
-  },
-  "mono_settings_preset": {
-    "formatted": true,
-    "forms": {
-      "other": "Preset"
-    },
-    "type": "string"
-  },
-  "mono_settings_screen": {
-    "formatted": true,
-    "forms": {
-      "other": "Screen"
-    },
-    "type": "string"
-  },
-  "mono_settings_title": {
-    "formatted": true,
-    "forms": {
-      "other": "Mono settings"
-    },
-    "type": "string"
-  },
-  "mono_settings_weather": {
-    "formatted": true,
-    "forms": {
-      "other": "Weather"
-    },
-    "type": "string"
-  },
   "mono_stopwatch_paused": {
     "formatted": true,
     "forms": {
@@ -16688,6 +16506,13 @@
     },
     "type": "string"
   },
+  "preset_community_ascii_option": {
+    "formatted": true,
+    "forms": {
+      "other": "Also download its ASCII art (%1$s) and show it when you apply this preset; your current art is kept as ascii.txt.bak"
+    },
+    "type": "string"
+  },
   "preset_community_back": {
     "formatted": true,
     "forms": {
@@ -16741,6 +16566,13 @@
     "formatted": true,
     "forms": {
       "other": "No custom font."
+    },
+    "type": "string"
+  },
+  "preset_community_has_ascii": {
+    "formatted": true,
+    "forms": {
+      "other": "ASCII art"
     },
     "type": "string"
   },
@@ -19075,7 +18907,7 @@
   "setting_behavior_show_module_dock_description": {
     "formatted": false,
     "forms": {
-      "other": "If false, Re:TUI will hide the module dock row while keeping modules available through commands"
+      "other": "Shows the row of module buttons (music, notifications, timer, calendar...). Add or remove buttons with module -dock add <name> and module -dock remove <name>; module -ls lists them. If false, the row is hidden and modules stay available through commands."
     },
     "type": "string"
   },
@@ -22418,164 +22250,306 @@
     },
     "type": "string"
   },
-  "settings_preview_ansi": {
+  "settings_page_also": {
     "formatted": true,
     "forms": {
-      "other": "ANSI"
+      "other": "%1$s, from other sections"
     },
     "type": "string"
   },
-  "settings_preview_ansi_caption": {
+  "settings_page_card": {
     "formatted": true,
     "forms": {
-      "other": "ANSI SAMPLE · Draft palette · Save to apply"
+      "other": "%1$s style"
     },
     "type": "string"
   },
-  "settings_preview_current_home": {
+  "settings_page_clock_add": {
     "formatted": true,
     "forms": {
-      "other": "YOUR LAUNCHER · Unsaved preview · Tap to expand"
+      "other": "Add to the clock (tap the name above to reset):"
     },
     "type": "string"
   },
-  "settings_preview_disabled": {
+  "settings_page_community": {
     "formatted": true,
     "forms": {
-      "other": "Disabled"
+      "other": "community"
     },
     "type": "string"
   },
-  "settings_preview_draft": {
+  "settings_page_count": {
     "formatted": true,
     "forms": {
-      "other": "LIVE VALUES · Draft appearance · Save to apply"
+      "one": "%d setting",
+      "other": "%d settings"
+    },
+    "type": "plurals"
+  },
+  "settings_page_default": {
+    "formatted": true,
+    "forms": {
+      "other": "default: %1$s"
     },
     "type": "string"
   },
-  "settings_preview_expand": {
+  "settings_page_edit_file": {
     "formatted": true,
     "forms": {
-      "other": "Expand launcher preview"
+      "other": "edit %1$s"
     },
     "type": "string"
   },
-  "settings_preview_home_unavailable": {
+  "settings_page_fonts_hold": {
     "formatted": true,
     "forms": {
-      "other": "Open the launcher first to preview your current layout."
+      "other": "Tap a font to use it. Hold an imported font to delete it."
     },
     "type": "string"
   },
-  "settings_preview_module_card": {
+  "settings_page_format_add": {
     "formatted": true,
     "forms": {
-      "other": "MODULE"
+      "other": "add"
     },
     "type": "string"
   },
-  "settings_preview_modules": {
+  "settings_page_format_add_text": {
     "formatted": true,
     "forms": {
-      "other": "Modules"
+      "other": "text"
     },
     "type": "string"
   },
-  "settings_preview_no_launcher": {
+  "settings_page_format_bar_width": {
     "formatted": true,
     "forms": {
-      "other": "Open the launcher to preview its current output and input."
+      "other": "bar width"
     },
     "type": "string"
   },
-  "settings_preview_normal": {
+  "settings_page_format_colour": {
     "formatted": true,
     "forms": {
-      "other": "Normal"
+      "other": "colour"
     },
     "type": "string"
   },
-  "settings_preview_page": {
+  "settings_page_format_empty": {
     "formatted": true,
     "forms": {
-      "other": "%1$s · %2$d / %3$d · Swipe to explore"
+      "other": "(empty)"
     },
     "type": "string"
   },
-  "settings_preview_palette": {
+  "settings_page_format_left": {
     "formatted": true,
     "forms": {
-      "other": "ANSI palette · Normal 30–37 / Bright 90–97"
+      "other": "Move left"
     },
     "type": "string"
   },
-  "settings_preview_return_editor": {
+  "settings_page_format_length": {
     "formatted": true,
     "forms": {
-      "other": "Return to editor · Changes are not applied"
+      "other": "longest it gets (cut after)"
     },
     "type": "string"
   },
-  "settings_preview_sample_caption": {
+  "settings_page_format_line_colour": {
     "formatted": true,
     "forms": {
-      "other": "SAMPLE CONTENT · Draft appearance · Save to apply"
+      "other": "line colour"
     },
     "type": "string"
   },
-  "settings_preview_selected": {
+  "settings_page_format_otherwise": {
     "formatted": true,
     "forms": {
-      "other": "Selected"
+      "other": "otherwise:"
     },
     "type": "string"
   },
-  "settings_preview_status": {
+  "settings_page_format_pieces": {
     "formatted": true,
     "forms": {
-      "other": "Status"
+      "other": "pieces · tap one to change it"
     },
     "type": "string"
   },
-  "settings_preview_status_card": {
+  "settings_page_format_recent_count": {
     "formatted": true,
     "forms": {
-      "other": "STATUS"
+      "other": "how many"
     },
     "type": "string"
   },
-  "settings_preview_status_hidden": {
+  "settings_page_format_recent_item": {
     "formatted": true,
     "forms": {
-      "other": "Status lines are hidden. Enable one below to preview it."
+      "other": "each line"
     },
     "type": "string"
   },
-  "settings_preview_terminal": {
+  "settings_page_format_remove": {
     "formatted": true,
     "forms": {
-      "other": "Terminal"
+      "other": "remove"
     },
     "type": "string"
   },
-  "settings_preview_terminal_card": {
+  "settings_page_format_right": {
     "formatted": true,
     "forms": {
-      "other": "TERMINAL"
+      "other": "Move right"
     },
     "type": "string"
   },
-  "settings_preview_title": {
+  "settings_page_format_shows": {
     "formatted": true,
     "forms": {
-      "other": "Preview"
+      "other": "shows"
     },
     "type": "string"
   },
-  "settings_preview_wallpaper_full": {
+  "settings_page_format_text": {
     "formatted": true,
     "forms": {
-      "other": "System wallpaper is shown in the full preview."
+      "other": "text"
+    },
+    "type": "string"
+  },
+  "settings_page_format_whole": {
+    "formatted": true,
+    "forms": {
+      "other": "whole"
+    },
+    "type": "string"
+  },
+  "settings_page_found": {
+    "formatted": true,
+    "forms": {
+      "one": "%d setting found",
+      "other": "%d settings found"
+    },
+    "type": "plurals"
+  },
+  "settings_page_live_wallpaper": {
+    "formatted": true,
+    "forms": {
+      "other": "live wallpapers"
+    },
+    "type": "string"
+  },
+  "settings_page_other_modes": {
+    "formatted": true,
+    "forms": {
+      "other": "%1$d more in other modes"
+    },
+    "type": "string"
+  },
+  "settings_page_output_sample": {
+    "formatted": true,
+    "forms": {
+      "other": "$ ls\nDownload Music Pictures\n--> Camera"
+    },
+    "type": "string"
+  },
+  "settings_page_presets_apply": {
+    "formatted": true,
+    "forms": {
+      "other": "Tap a preset to choose which parts of it to take. ◇ built in, ◆ yours."
+    },
+    "type": "string"
+  },
+  "settings_page_presets_none_saved": {
+    "formatted": true,
+    "forms": {
+      "other": "No saved presets to remove."
+    },
+    "type": "string"
+  },
+  "settings_page_presets_undo": {
+    "formatted": true,
+    "forms": {
+      "other": "undo the last preset"
+    },
+    "type": "string"
+  },
+  "settings_page_prompt": {
+    "formatted": true,
+    "forms": {
+      "other": "Type a command: set, style, cd, search, undo, done"
+    },
+    "type": "string"
+  },
+  "settings_page_prompt_hint": {
+    "formatted": false,
+    "forms": {
+      "other": "set battery_format %v% · style clock day · cd look"
+    },
+    "type": "string"
+  },
+  "settings_page_search": {
+    "formatted": true,
+    "forms": {
+      "other": "Search every setting"
+    },
+    "type": "string"
+  },
+  "settings_page_search_empty": {
+    "formatted": true,
+    "forms": {
+      "other": "Type what you are looking for; every word has to match."
+    },
+    "type": "string"
+  },
+  "settings_page_search_hint": {
+    "formatted": true,
+    "forms": {
+      "other": "search: colour, battery, notifications…"
+    },
+    "type": "string"
+  },
+  "settings_page_system_wallpaper": {
+    "formatted": true,
+    "forms": {
+      "other": "system wallpaper"
+    },
+    "type": "string"
+  },
+  "settings_page_tab": {
+    "formatted": true,
+    "forms": {
+      "other": "%1$s tab"
+    },
+    "type": "string"
+  },
+  "settings_page_unknown_command": {
+    "formatted": true,
+    "forms": {
+      "other": "%1$s: try set, style, cd, search, undo or done"
+    },
+    "type": "string"
+  },
+  "settings_page_unknown_place": {
+    "formatted": true,
+    "forms": {
+      "other": "no section called %1$s"
+    },
+    "type": "string"
+  },
+  "settings_page_unknown_setting": {
+    "formatted": true,
+    "forms": {
+      "other": "no setting called %1$s"
+    },
+    "type": "string"
+  },
+  "settings_page_unknown_style": {
+    "formatted": true,
+    "forms": {
+      "other": "no style %1$s"
     },
     "type": "string"
   },
@@ -23549,6 +23523,34 @@
     "formatted": false,
     "forms": {
       "other": "Your setup, your way"
+    },
+    "type": "string"
+  },
+  "style_applied": {
+    "formatted": true,
+    "forms": {
+      "other": "%1$s -> %2$s"
+    },
+    "type": "string"
+  },
+  "style_list_part": {
+    "formatted": true,
+    "forms": {
+      "other": "%1$s styles: %2$s"
+    },
+    "type": "string"
+  },
+  "style_parts": {
+    "formatted": true,
+    "forms": {
+      "other": "Parts with styles: %1$s. Try: style clock"
+    },
+    "type": "string"
+  },
+  "style_unknown": {
+    "formatted": true,
+    "forms": {
+      "other": "No %1$s style for %2$s. Try: %3$s"
     },
     "type": "string"
   },
@@ -27103,34 +27105,6 @@
     },
     "type": "string"
   },
-  "term_settings_colours": {
-    "formatted": true,
-    "forms": {
-      "other": "Colours"
-    },
-    "type": "string"
-  },
-  "term_settings_fetch": {
-    "formatted": true,
-    "forms": {
-      "other": "Fetch"
-    },
-    "type": "string"
-  },
-  "term_settings_terminals": {
-    "formatted": true,
-    "forms": {
-      "other": "Terminals"
-    },
-    "type": "string"
-  },
-  "term_settings_title": {
-    "formatted": true,
-    "forms": {
-      "other": "Terminal settings"
-    },
-    "type": "string"
-  },
   "terminal_home_add": {
     "formatted": true,
     "forms": {
@@ -27271,20 +27245,6 @@
     },
     "type": "string"
   },
-  "themer_1_app_2_apps_5e208": {
-    "formatted": false,
-    "forms": {
-      "other": "•  1 APP     ••  2 APPS"
-    },
-    "type": "string"
-  },
-  "themer_active_5b74a": {
-    "formatted": false,
-    "forms": {
-      "other": "  •  ACTIVE"
-    },
-    "type": "string"
-  },
   "themer_all_surfaces_d0273": {
     "formatted": false,
     "forms": {
@@ -27313,20 +27273,6 @@
     },
     "type": "string"
   },
-  "themer_applied_d879d": {
-    "formatted": false,
-    "forms": {
-      "other": "APPLIED"
-    },
-    "type": "string"
-  },
-  "themer_apply_4433c": {
-    "formatted": false,
-    "forms": {
-      "other": "APPLY"
-    },
-    "type": "string"
-  },
   "themer_apply_edits_ec4da": {
     "formatted": false,
     "forms": {
@@ -27341,13 +27287,6 @@
     },
     "type": "string"
   },
-  "themer_apply_preset_72454": {
-    "formatted": false,
-    "forms": {
-      "other": "Apply Preset"
-    },
-    "type": "string"
-  },
   "themer_auto_detect_85cd1": {
     "formatted": false,
     "forms": {
@@ -27359,13 +27298,6 @@
     "formatted": false,
     "forms": {
       "other": "Backup cancelled."
-    },
-    "type": "string"
-  },
-  "themer_backup_cancelled_before_export_67b17": {
-    "formatted": false,
-    "forms": {
-      "other": "Backup cancelled before export."
     },
     "type": "string"
   },
@@ -27394,13 +27326,6 @@
     "formatted": false,
     "forms": {
       "other": "Backup Password"
-    },
-    "type": "string"
-  },
-  "themer_backup_picker_is_unavailable_on_this_device_5eb44": {
-    "formatted": false,
-    "forms": {
-      "other": "Backup picker is unavailable on this device."
     },
     "type": "string"
   },
@@ -27436,13 +27361,6 @@
     "formatted": false,
     "forms": {
       "other": "Borders must be between 0 and 256 dp."
-    },
-    "type": "string"
-  },
-  "themer_built_in_9cfde": {
-    "formatted": false,
-    "forms": {
-      "other": "  •  BUILT-IN"
     },
     "type": "string"
   },
@@ -27495,20 +27413,6 @@
     },
     "type": "string"
   },
-  "themer_command_is_required_475a6": {
-    "formatted": false,
-    "forms": {
-      "other": "Command is required."
-    },
-    "type": "string"
-  },
-  "themer_command_or_app_name_9daa1": {
-    "formatted": false,
-    "forms": {
-      "other": "Command or app name"
-    },
-    "type": "string"
-  },
   "themer_configuration_export_cancelled_92e07": {
     "formatted": false,
     "forms": {
@@ -27523,13 +27427,6 @@
     },
     "type": "string"
   },
-  "themer_configuration_picker_is_unavailable_on_this_device_6c2c4": {
-    "formatted": false,
-    "forms": {
-      "other": "Configuration picker is unavailable on this device."
-    },
-    "type": "string"
-  },
   "themer_confirm_password_4a7c5": {
     "formatted": false,
     "forms": {
@@ -27541,13 +27438,6 @@
     "formatted": false,
     "forms": {
       "other": "Continue"
-    },
-    "type": "string"
-  },
-  "themer_could_not_apply_font_8bf6d": {
-    "formatted": true,
-    "forms": {
-      "other": "Could not apply font: %1$s"
     },
     "type": "string"
   },
@@ -27635,20 +27525,6 @@
     },
     "type": "string"
   },
-  "themer_custom_frame_72172": {
-    "formatted": false,
-    "forms": {
-      "other": " custom frame"
-    },
-    "type": "string"
-  },
-  "themer_custom_frames_43417": {
-    "formatted": false,
-    "forms": {
-      "other": " custom frames"
-    },
-    "type": "string"
-  },
   "themer_custom_frames_disabled_your_active_pack_is_preserved_a8170": {
     "formatted": false,
     "forms": {
@@ -27663,20 +27539,6 @@
     },
     "type": "string"
   },
-  "themer_decrease_font_size_offset_18761": {
-    "formatted": false,
-    "forms": {
-      "other": "Decrease font size offset"
-    },
-    "type": "string"
-  },
-  "themer_decrease_size_469ef": {
-    "formatted": true,
-    "forms": {
-      "other": "Decrease %1$s size"
-    },
-    "type": "string"
-  },
   "themer_default_border_selected_09de3": {
     "formatted": false,
     "forms": {
@@ -27688,13 +27550,6 @@
     "formatted": true,
     "forms": {
       "other": "Delete %1$s?"
-    },
-    "type": "string"
-  },
-  "themer_delete_d6f56": {
-    "formatted": false,
-    "forms": {
-      "other": "DELETE"
     },
     "type": "string"
   },
@@ -27726,20 +27581,6 @@
     },
     "type": "string"
   },
-  "themer_disable_slot_8bc2b": {
-    "formatted": false,
-    "forms": {
-      "other": "Disable slot"
-    },
-    "type": "string"
-  },
-  "themer_discard_36fff": {
-    "formatted": false,
-    "forms": {
-      "other": "Discard"
-    },
-    "type": "string"
-  },
   "themer_discard_and_apply_bfec7": {
     "formatted": false,
     "forms": {
@@ -27747,31 +27588,10 @@
     },
     "type": "string"
   },
-  "themer_discard_and_continue_6ee1b": {
-    "formatted": false,
-    "forms": {
-      "other": "Discard and Continue"
-    },
-    "type": "string"
-  },
-  "themer_discard_changes_f99ee": {
-    "formatted": false,
-    "forms": {
-      "other": "Discard Changes?"
-    },
-    "type": "string"
-  },
   "themer_discard_unsaved_edits_a391b": {
     "formatted": false,
     "forms": {
       "other": "Discard Unsaved Edits?"
-    },
-    "type": "string"
-  },
-  "themer_discard_unsaved_frame_edits_9bf85": {
-    "formatted": false,
-    "forms": {
-      "other": "Discard Unsaved Frame Edits?"
     },
     "type": "string"
   },
@@ -27810,13 +27630,6 @@
     },
     "type": "string"
   },
-  "themer_enable_slot_0673c": {
-    "formatted": false,
-    "forms": {
-      "other": "Enable slot"
-    },
-    "type": "string"
-  },
   "themer_enables_local_retui_credits_breach_keys_breach_puzzles_pai_408b6": {
     "formatted": false,
     "forms": {
@@ -27831,13 +27644,6 @@
     },
     "type": "string"
   },
-  "themer_enter_the_same_text_you_would_type_at_the_prompt_examples_c3596": {
-    "formatted": false,
-    "forms": {
-      "other": "Enter the same text you would type at the prompt. Examples: whatsapp, notifications -open, ytm, module -show rss."
-    },
-    "type": "string"
-  },
   "themer_export_f3e4f": {
     "formatted": false,
     "forms": {
@@ -27849,13 +27655,6 @@
     "formatted": false,
     "forms": {
       "other": "Export Without Password"
-    },
-    "type": "string"
-  },
-  "themer_file_picker_is_unavailable_on_this_device_9a200": {
-    "formatted": false,
-    "forms": {
-      "other": "File picker is unavailable on this device."
     },
     "type": "string"
   },
@@ -27894,38 +27693,10 @@
     },
     "type": "string"
   },
-  "themer_font_picker_is_unavailable_on_this_device_b8d21": {
-    "formatted": false,
-    "forms": {
-      "other": "Font picker is unavailable on this device."
-    },
-    "type": "string"
-  },
-  "themer_font_size_offset_27f1f": {
-    "formatted": false,
-    "forms": {
-      "other": "Font size offset"
-    },
-    "type": "string"
-  },
-  "themer_frame_9fec1": {
-    "formatted": true,
-    "forms": {
-      "other": "FRAME: %1$s"
-    },
-    "type": "string"
-  },
   "themer_frame_controls_updated_b0b31": {
     "formatted": false,
     "forms": {
       "other": "Frame controls updated."
-    },
-    "type": "string"
-  },
-  "themer_frame_default_border_03aae": {
-    "formatted": false,
-    "forms": {
-      "other": "FRAME: DEFAULT BORDER"
     },
     "type": "string"
   },
@@ -27964,31 +27735,10 @@
     },
     "type": "string"
   },
-  "themer_frame_png_missing_or_corrupt_5b52d": {
-    "formatted": false,
-    "forms": {
-      "other": "Frame PNG missing or corrupt"
-    },
-    "type": "string"
-  },
   "themer_granted_5ae8e": {
     "formatted": false,
     "forms": {
       "other": "GRANTED"
-    },
-    "type": "string"
-  },
-  "themer_hidden_1ba34": {
-    "formatted": false,
-    "forms": {
-      "other": "HIDDEN"
-    },
-    "type": "string"
-  },
-  "themer_hold_05336": {
-    "formatted": true,
-    "forms": {
-      "other": "HOLD %1$s"
     },
     "type": "string"
   },
@@ -28006,13 +27756,6 @@
     },
     "type": "string"
   },
-  "themer_hold_to_configure_289b4": {
-    "formatted": false,
-    "forms": {
-      "other": "HOLD TO CONFIGURE"
-    },
-    "type": "string"
-  },
   "themer_hold_to_sign_up_for_retui_credits_cc650": {
     "formatted": false,
     "forms": {
@@ -28024,13 +27767,6 @@
     "formatted": false,
     "forms": {
       "other": "IMAGE SLICES (PX)"
-    },
-    "type": "string"
-  },
-  "themer_import_a_retui_ui_zip_package_it_is_added_to_frame_packs_w_29903": {
-    "formatted": false,
-    "forms": {
-      "other": "Import a .retui_ui.zip package. It is added to Frame Packs without replacing the active frames until you tap Apply."
     },
     "type": "string"
   },
@@ -28083,20 +27819,6 @@
     },
     "type": "string"
   },
-  "themer_increase_font_size_offset_24b0b": {
-    "formatted": false,
-    "forms": {
-      "other": "Increase font size offset"
-    },
-    "type": "string"
-  },
-  "themer_increase_size_1e8c3": {
-    "formatted": true,
-    "forms": {
-      "other": "Increase %1$s size"
-    },
-    "type": "string"
-  },
   "themer_installed_32554": {
     "formatted": false,
     "forms": {
@@ -28104,24 +27826,10 @@
     },
     "type": "string"
   },
-  "themer_integration_5c0a9": {
-    "formatted": false,
-    "forms": {
-      "other": "INTEGRATION  "
-    },
-    "type": "string"
-  },
   "themer_invalid_frame_settings_7301e": {
     "formatted": false,
     "forms": {
       "other": "Invalid frame settings."
-    },
-    "type": "string"
-  },
-  "themer_keep_editing_ced7d": {
-    "formatted": false,
-    "forms": {
-      "other": "Keep Editing"
     },
     "type": "string"
   },
@@ -28139,13 +27847,6 @@
     },
     "type": "string"
   },
-  "themer_live_wallpaper_picker_is_unavailable_on_this_device_05a68": {
-    "formatted": false,
-    "forms": {
-      "other": "Live wallpaper picker is unavailable on this device."
-    },
-    "type": "string"
-  },
   "themer_lockdown_disabled_5cdbb": {
     "formatted": false,
     "forms": {
@@ -28157,13 +27858,6 @@
     "formatted": false,
     "forms": {
       "other": "long-press a key"
-    },
-    "type": "string"
-  },
-  "themer_master_sp_d57ee": {
-    "formatted": true,
-    "forms": {
-      "other": "%1$s  /  MASTER %2$sSP"
     },
     "type": "string"
   },
@@ -28202,20 +27896,6 @@
     },
     "type": "string"
   },
-  "themer_no_frame_default_border_fallback_d21cf": {
-    "formatted": false,
-    "forms": {
-      "other": "NO FRAME\nDEFAULT BORDER FALLBACK"
-    },
-    "type": "string"
-  },
-  "themer_no_frame_imported_b07b6": {
-    "formatted": false,
-    "forms": {
-      "other": "No frame imported"
-    },
-    "type": "string"
-  },
   "themer_not_granted_fe998": {
     "formatted": false,
     "forms": {
@@ -28230,27 +27910,6 @@
     },
     "type": "string"
   },
-  "themer_off_ad504": {
-    "formatted": false,
-    "forms": {
-      "other": "OFF"
-    },
-    "type": "string"
-  },
-  "themer_on_387d7": {
-    "formatted": false,
-    "forms": {
-      "other": "ON"
-    },
-    "type": "string"
-  },
-  "themer_open_discord_d6540": {
-    "formatted": false,
-    "forms": {
-      "other": "Open Discord"
-    },
-    "type": "string"
-  },
   "themer_open_full_documentation_927ce": {
     "formatted": false,
     "forms": {
@@ -28258,38 +27917,10 @@
     },
     "type": "string"
   },
-  "themer_open_github_0b4cb": {
-    "formatted": false,
-    "forms": {
-      "other": "Open GitHub"
-    },
-    "type": "string"
-  },
-  "themer_open_re_t_ui_website_3a242": {
-    "formatted": false,
-    "forms": {
-      "other": "Open Re:TUI website"
-    },
-    "type": "string"
-  },
-  "themer_open_reddit_f3fd5": {
-    "formatted": false,
-    "forms": {
-      "other": "Open Reddit"
-    },
-    "type": "string"
-  },
   "themer_original_frame_png_preview_86c26": {
     "formatted": false,
     "forms": {
       "other": "Original frame PNG preview"
-    },
-    "type": "string"
-  },
-  "themer_original_png_b57db": {
-    "formatted": true,
-    "forms": {
-      "other": "%1$s\nORIGINAL PNG"
     },
     "type": "string"
   },
@@ -28328,38 +27959,10 @@
     },
     "type": "string"
   },
-  "themer_png_missing_or_corrupt_default_border_fallback_a1eb5": {
-    "formatted": false,
-    "forms": {
-      "other": "PNG MISSING OR CORRUPT\nDEFAULT BORDER FALLBACK"
-    },
-    "type": "string"
-  },
   "themer_preferred_music_app_1e994": {
     "formatted": false,
     "forms": {
       "other": "Preferred Music App"
-    },
-    "type": "string"
-  },
-  "themer_preferred_music_app_reset_to_automatic_detection_9a1d3": {
-    "formatted": false,
-    "forms": {
-      "other": "Preferred music app reset to automatic detection."
-    },
-    "type": "string"
-  },
-  "themer_preferred_music_app_set_to_73cf9": {
-    "formatted": true,
-    "forms": {
-      "other": "Preferred music app set to %1$s."
-    },
-    "type": "string"
-  },
-  "themer_preset_applied_reloading_5539d": {
-    "formatted": false,
-    "forms": {
-      "other": "Preset applied! Reloading..."
     },
     "type": "string"
   },
@@ -28395,90 +27998,6 @@
     "formatted": false,
     "forms": {
       "other": "Preset saved."
-    },
-    "type": "string"
-  },
-  "themer_presets_theme_modules_terminal_output_e4fc7": {
-    "formatted": false,
-    "forms": {
-      "other": "\n\nPRESETS · THEME · MODULES · TERMINAL OUTPUT"
-    },
-    "type": "string"
-  },
-  "themer_re_keyboard_shortcuts_310c5": {
-    "formatted": false,
-    "forms": {
-      "other": "RE:TUI Keys Shortcuts"
-    },
-    "type": "string"
-  },
-  "themer_re_t_ui_appearance_settings_f0df9": {
-    "formatted": false,
-    "forms": {
-      "other": "Re:TUI Appearance Settings"
-    },
-    "type": "string"
-  },
-  "themer_re_t_ui_behavior_settings_01843": {
-    "formatted": false,
-    "forms": {
-      "other": "Re:TUI Behavior Settings"
-    },
-    "type": "string"
-  },
-  "themer_re_t_ui_fonts_45a98": {
-    "formatted": false,
-    "forms": {
-      "other": "Re:TUI Fonts"
-    },
-    "type": "string"
-  },
-  "themer_re_t_ui_frames_b462d": {
-    "formatted": false,
-    "forms": {
-      "other": "Re:TUI Frames"
-    },
-    "type": "string"
-  },
-  "themer_re_t_ui_integrations_5c80d": {
-    "formatted": false,
-    "forms": {
-      "other": "Re:TUI Integrations"
-    },
-    "type": "string"
-  },
-  "themer_re_t_ui_personalization_settings_5032f": {
-    "formatted": false,
-    "forms": {
-      "other": "Re:TUI Personalization Settings"
-    },
-    "type": "string"
-  },
-  "themer_re_t_ui_presets_b7e7f": {
-    "formatted": false,
-    "forms": {
-      "other": "Re:TUI Presets"
-    },
-    "type": "string"
-  },
-  "themer_re_t_ui_settings_hub_ed322": {
-    "formatted": false,
-    "forms": {
-      "other": "Re:TUI Settings Hub"
-    },
-    "type": "string"
-  },
-  "themer_re_t_ui_system_support_84def": {
-    "formatted": false,
-    "forms": {
-      "other": "Re:TUI System & Support"
-    },
-    "type": "string"
-  },
-  "themer_re_t_ui_typography_3e40f": {
-    "formatted": false,
-    "forms": {
-      "other": "Re:TUI Typography"
     },
     "type": "string"
   },
@@ -28552,27 +28071,6 @@
     },
     "type": "string"
   },
-  "themer_reset_995f2": {
-    "formatted": false,
-    "forms": {
-      "other": "RESET"
-    },
-    "type": "string"
-  },
-  "themer_reset_all_ca151": {
-    "formatted": false,
-    "forms": {
-      "other": "RESET ALL"
-    },
-    "type": "string"
-  },
-  "themer_reset_size_51a7d": {
-    "formatted": true,
-    "forms": {
-      "other": "Reset %1$s size"
-    },
-    "type": "string"
-  },
   "themer_restore_3cbe6": {
     "formatted": false,
     "forms": {
@@ -28598,13 +28096,6 @@
     "formatted": false,
     "forms": {
       "other": "Restore Password"
-    },
-    "type": "string"
-  },
-  "themer_restore_picker_is_unavailable_on_this_device_95294": {
-    "formatted": false,
-    "forms": {
-      "other": "Restore picker is unavailable on this device."
     },
     "type": "string"
   },
@@ -28664,13 +28155,6 @@
     },
     "type": "string"
   },
-  "themer_search_all_settings": {
-    "formatted": false,
-    "forms": {
-      "other": "Search all settings…"
-    },
-    "type": "string"
-  },
   "themer_search_apps_ca3ce": {
     "formatted": false,
     "forms": {
@@ -28678,52 +28162,10 @@
     },
     "type": "string"
   },
-  "themer_search_no_results": {
-    "formatted": false,
-    "forms": {
-      "other": "No setting matches. Try fewer or shorter words."
-    },
-    "type": "string"
-  },
-  "themer_search_section": {
-    "formatted": true,
-    "forms": {
-      "other": "Search %1$s…"
-    },
-    "type": "string"
-  },
   "themer_select_and_save_another_font_before_deleting_the_active_fo_add4a": {
     "formatted": false,
     "forms": {
       "other": "Select and save another font before deleting the active font."
-    },
-    "type": "string"
-  },
-  "themer_select_wallpaper_4842b": {
-    "formatted": false,
-    "forms": {
-      "other": "Select wallpaper"
-    },
-    "type": "string"
-  },
-  "themer_selected_font_is_no_longer_available_b914c": {
-    "formatted": false,
-    "forms": {
-      "other": "Selected font is no longer available."
-    },
-    "type": "string"
-  },
-  "themer_set_command_c7afe": {
-    "formatted": true,
-    "forms": {
-      "other": "Set command: %1$s"
-    },
-    "type": "string"
-  },
-  "themer_set_icon_96d11": {
-    "formatted": true,
-    "forms": {
-      "other": "Set icon: %1$s"
     },
     "type": "string"
   },
@@ -28741,13 +28183,6 @@
     },
     "type": "string"
   },
-  "themer_shareable_configuration_exported_and_verified_2b7f9": {
-    "formatted": false,
-    "forms": {
-      "other": "Shareable configuration exported and verified."
-    },
-    "type": "string"
-  },
   "themer_shareable_source_06d7c": {
     "formatted": false,
     "forms": {
@@ -28759,20 +28194,6 @@
     "formatted": false,
     "forms": {
       "other": "SHOW TASK STATUSES"
-    },
-    "type": "string"
-  },
-  "themer_shown_830ab": {
-    "formatted": false,
-    "forms": {
-      "other": "SHOWN"
-    },
-    "type": "string"
-  },
-  "themer_sign_up_for_retui_credits_852b5": {
-    "formatted": true,
-    "forms": {
-      "other": "Sign up for Re:TUI Credits: %1$s"
     },
     "type": "string"
   },
@@ -28797,13 +28218,6 @@
     },
     "type": "string"
   },
-  "themer_slot_54b40": {
-    "formatted": true,
-    "forms": {
-      "other": "Slot %1$d: %2$s -> %3$s"
-    },
-    "type": "string"
-  },
   "themer_slot_aff9c": {
     "formatted": true,
     "forms": {
@@ -28811,52 +28225,10 @@
     },
     "type": "string"
   },
-  "themer_slot_off_b2989": {
-    "formatted": true,
-    "forms": {
-      "other": "Slot %1$d: off"
-    },
-    "type": "string"
-  },
-  "themer_sounds_fb1c3": {
-    "formatted": false,
-    "forms": {
-      "other": "Sounds"
-    },
-    "type": "string"
-  },
-  "themer_sp_base_7639d": {
-    "formatted": true,
-    "forms": {
-      "other": "%1$dSP  ·  BASE %2$d"
-    },
-    "type": "string"
-  },
-  "themer_sp_ca43c": {
-    "formatted": true,
-    "forms": {
-      "other": "%1$dSP"
-    },
-    "type": "string"
-  },
-  "themer_sp_font_preview_4055c": {
-    "formatted": true,
-    "forms": {
-      "other": "%1$dsp font preview"
-    },
-    "type": "string"
-  },
   "themer_system_29d43": {
     "formatted": false,
     "forms": {
       "other": "SYSTEM"
-    },
-    "type": "string"
-  },
-  "themer_task_status_6002c": {
-    "formatted": false,
-    "forms": {
-      "other": "\nTASK STATUS  "
     },
     "type": "string"
   },
@@ -28906,69 +28278,6 @@
     "formatted": false,
     "forms": {
       "other": "This frame cannot be edited."
-    },
-    "type": "string"
-  },
-  "themer_toolbar_button_disabled_412cc": {
-    "formatted": false,
-    "forms": {
-      "other": "Toolbar button disabled."
-    },
-    "type": "string"
-  },
-  "themer_toolbar_button_saved_62678": {
-    "formatted": false,
-    "forms": {
-      "other": "Toolbar button saved."
-    },
-    "type": "string"
-  },
-  "themer_toolbar_buttons_8936a": {
-    "formatted": false,
-    "forms": {
-      "other": "Toolbar Buttons"
-    },
-    "type": "string"
-  },
-  "themer_toolbar_command_f70c1": {
-    "formatted": false,
-    "forms": {
-      "other": "Toolbar Command"
-    },
-    "type": "string"
-  },
-  "themer_toolbar_icon_b7566": {
-    "formatted": false,
-    "forms": {
-      "other": "Toolbar Icon"
-    },
-    "type": "string"
-  },
-  "themer_toolbar_slot_b5a77": {
-    "formatted": true,
-    "forms": {
-      "other": "Toolbar Slot %1$d"
-    },
-    "type": "string"
-  },
-  "themer_toolbar_slot_cleared_ce6b8": {
-    "formatted": false,
-    "forms": {
-      "other": "Toolbar slot cleared."
-    },
-    "type": "string"
-  },
-  "themer_turn_frames_off_to_use_generated_borders_your_active_pack_26eea": {
-    "formatted": false,
-    "forms": {
-      "other": "Turn frames off to use generated borders. Your active pack and assignments stay saved."
-    },
-    "type": "string"
-  },
-  "themer_typography_saved_applying_7cc74": {
-    "formatted": false,
-    "forms": {
-      "other": "Typography saved. Applying..."
     },
     "type": "string"
   },
@@ -29028,20 +28337,6 @@
     },
     "type": "string"
   },
-  "themer_unsaved_font_and_scale_changes_will_be_lost_18b63": {
-    "formatted": false,
-    "forms": {
-      "other": "Unsaved font and scale changes will be lost."
-    },
-    "type": "string"
-  },
-  "themer_unsaved_frame_settings_and_imports_will_be_lost_05741": {
-    "formatted": false,
-    "forms": {
-      "other": "Unsaved frame settings and imports will be lost."
-    },
-    "type": "string"
-  },
   "themer_use_default_8e95d": {
     "formatted": false,
     "forms": {
@@ -29053,13 +28348,6 @@
     "formatted": false,
     "forms": {
       "other": "VALUE: "
-    },
-    "type": "string"
-  },
-  "themer_wallpaper_picker_is_unavailable_on_this_device_a5a4d": {
-    "formatted": false,
-    "forms": {
-      "other": "Wallpaper picker is unavailable on this device."
     },
     "type": "string"
   },
@@ -29179,216 +28467,6 @@
     "formatted": true,
     "forms": {
       "other": "Saved"
-    },
-    "type": "string"
-  },
-  "typography_1e7f242177": {
-    "formatted": false,
-    "forms": {
-      "other": "ASCII legacy size"
-    },
-    "type": "string"
-  },
-  "typography_38d345e18f": {
-    "formatted": false,
-    "forms": {
-      "other": "Output and overlay headers"
-    },
-    "type": "string"
-  },
-  "typography_3ce1e0a76b": {
-    "formatted": false,
-    "forms": {
-      "other": "STORAGE 64%"
-    },
-    "type": "string"
-  },
-  "typography_4d1bb46cf4": {
-    "formatted": false,
-    "forms": {
-      "other": "apps   settings   files"
-    },
-    "type": "string"
-  },
-  "typography_4e59487d0e": {
-    "formatted": false,
-    "forms": {
-      "other": "┌─ RE:TUI ─┐"
-    },
-    "type": "string"
-  },
-  "typography_4f02e9a678": {
-    "formatted": false,
-    "forms": {
-      "other": "Storage status"
-    },
-    "type": "string"
-  },
-  "typography_50a019ba96": {
-    "formatted": false,
-    "forms": {
-      "other": "22:08"
-    },
-    "type": "string"
-  },
-  "typography_5902d64dc5": {
-    "formatted": false,
-    "forms": {
-      "other": "Time status"
-    },
-    "type": "string"
-  },
-  "typography_5b3fc4e80d": {
-    "formatted": false,
-    "forms": {
-      "other": "Weather status"
-    },
-    "type": "string"
-  },
-  "typography_5dc9e5dbdd": {
-    "formatted": false,
-    "forms": {
-      "other": "NOTES READY"
-    },
-    "type": "string"
-  },
-  "typography_6073f5768b": {
-    "formatted": false,
-    "forms": {
-      "other": "RAM 42%"
-    },
-    "type": "string"
-  },
-  "typography_6208d62be1": {
-    "formatted": false,
-    "forms": {
-      "other": "RAM status"
-    },
-    "type": "string"
-  },
-  "typography_84157ec9ff": {
-    "formatted": false,
-    "forms": {
-      "other": "Module headers"
-    },
-    "type": "string"
-  },
-  "typography_861edba005": {
-    "formatted": false,
-    "forms": {
-      "other": "Suggestions"
-    },
-    "type": "string"
-  },
-  "typography_8cff46ef5b": {
-    "formatted": false,
-    "forms": {
-      "other": "UNLOCKS 4"
-    },
-    "type": "string"
-  },
-  "typography_8d2eaed52b": {
-    "formatted": false,
-    "forms": {
-      "other": "Device status"
-    },
-    "type": "string"
-  },
-  "typography_96798b33dd": {
-    "formatted": false,
-    "forms": {
-      "other": "Battery status"
-    },
-    "type": "string"
-  },
-  "typography_981752f693": {
-    "formatted": false,
-    "forms": {
-      "other": "WEATHER 26°C"
-    },
-    "type": "string"
-  },
-  "typography_9d0b571792": {
-    "formatted": false,
-    "forms": {
-      "other": "NETWORK WIFI"
-    },
-    "type": "string"
-  },
-  "typography_9d18578bbb": {
-    "formatted": false,
-    "forms": {
-      "other": "Unlock status"
-    },
-    "type": "string"
-  },
-  "typography_a7c8ee4433": {
-    "formatted": false,
-    "forms": {
-      "other": "Notes status"
-    },
-    "type": "string"
-  },
-  "typography_ac10e8e95b": {
-    "formatted": false,
-    "forms": {
-      "other": "Input and terminal output"
-    },
-    "type": "string"
-  },
-  "typography_bacd1228fe": {
-    "formatted": false,
-    "forms": {
-      "other": "$ help\nReady for the next command"
-    },
-    "type": "string"
-  },
-  "typography_c5308e6694": {
-    "formatted": false,
-    "forms": {
-      "other": "Network status"
-    },
-    "type": "string"
-  },
-  "typography_cede01dc27": {
-    "formatted": false,
-    "forms": {
-      "other": "OUTPUT  ^"
-    },
-    "type": "string"
-  },
-  "typography_d7053f25bb": {
-    "formatted": false,
-    "forms": {
-      "other": "Forecast: clear"
-    },
-    "type": "string"
-  },
-  "typography_d859b29e9b": {
-    "formatted": false,
-    "forms": {
-      "other": "BAT 86%"
-    },
-    "type": "string"
-  },
-  "typography_d8b4f70ace": {
-    "formatted": false,
-    "forms": {
-      "other": "DEVICE ONLINE"
-    },
-    "type": "string"
-  },
-  "typography_e43ff230eb": {
-    "formatted": false,
-    "forms": {
-      "other": "Module body"
-    },
-    "type": "string"
-  },
-  "typography_e733daecea": {
-    "formatted": false,
-    "forms": {
-      "other": "WEATHER  [X]"
     },
     "type": "string"
   },
@@ -31369,7 +30447,7 @@
   "weather_location_required": {
     "formatted": true,
     "forms": {
-      "other": "Weather location is not configured."
+      "other": "Weather location is not set. Type: tuiweather -set_location London (or latitude,longitude)"
     },
     "type": "string"
   },

@@ -7,7 +7,6 @@ import android.view.View
 import android.view.WindowManager
 import androidx.test.platform.app.InstrumentationRegistry
 import ohi.andre.consolelauncher.R
-import ohi.andre.consolelauncher.commands.tuixt.ThemerActivity
 import ohi.andre.consolelauncher.commands.tuixt.TuixtTheme
 import ohi.andre.consolelauncher.managers.settings.ThemeColorResolver
 import ohi.andre.consolelauncher.managers.xml.options.Theme
@@ -139,45 +138,4 @@ class PanelBackdropIntegrationTest {
         }
     }
 
-    @Test fun transparentSettingsKeepsLauncherVisibleAndBlursBehindThePane() {
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
-        val context = instrumentation.targetContext
-        WidgetPaneIntegrationTest().fixture(systemBarsVisible = true) { home, drawer ->
-            instrumentation.runOnMainSync {
-                drawer.hide()
-                ThemeColorResolver.preview(Theme.settings_panel_background_color, "#44102030")
-                assertEquals("Panel transparency must remain a display preference", 0x44, android.graphics.Color.alpha(TuixtTheme.surfaceColor()))
-            }
-            val monitor = Instrumentation.ActivityMonitor(ThemerActivity::class.java.name, null, false)
-            instrumentation.addMonitor(monitor)
-            var settings: ThemerActivity? = null
-            try {
-                instrumentation.runOnMainSync { home.uiManager!!.openSettingsSurface(ThemerActivity.SECTION_HOME) }
-                settings = instrumentation.waitForMonitorWithTimeout(monitor, 10000) as ThemerActivity
-                instrumentation.waitForIdleSync(); Thread.sleep(500)
-                val activity = settings
-                instrumentation.runOnMainSync {
-                    assertFalse(home.isFinishing)
-                    assertTrue("Launcher remains visible below translucent Settings", home.window.decorView.visibility == View.VISIBLE)
-                    assertTrue(activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_DIM_BEHIND != 0)
-                    if (Build.VERSION.SDK_INT >= 31) {
-                        assertTrue(activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_BLUR_BEHIND != 0)
-                        if (activity.windowManager.isCrossWindowBlurEnabled) assertTrue(activity.window.attributes.blurBehindRadius > 0)
-                        else assertTrue(activity.window.attributes.dimAmount >= .38f)
-                    }
-                    assertEquals(0x44, android.graphics.Color.alpha(TuixtTheme.surfaceColor()))
-                    assertTrue(activity.findViewById<View>(R.id.settings_panel).isShown)
-                }
-                instrumentation.uiAutomation.takeScreenshot().let { bitmap ->
-                    File(context.filesDir, "settings-transparent-blur.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-                    bitmap.recycle()
-                }
-            } finally {
-                settings?.let { activity -> instrumentation.runOnMainSync { activity.finish() } }
-                instrumentation.removeMonitor(monitor)
-                ThemeColorResolver.clearPreview()
-                instrumentation.waitForIdleSync()
-            }
-        }
-    }
 }

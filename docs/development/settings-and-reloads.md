@@ -83,7 +83,6 @@ always pass an explicit serial and an output directory under `build/`.
 | Coverage | Build or runner | Required setup |
 | --- | --- | --- |
 | Palette matrix | `python3 scripts/terminal_colors/run.py --help` | Isolated `.palettedebug` APKs, explicit device, palettes and surfaces; stress configurations and embedded Termux fixtures require an emulator. Review screenshots and role ownership; execution alone is not a visual pass. |
-| Settings release | `-PsettingsPreviewReleaseCheck=true` | Build release app and instrumentation together; sign both with the same certificate. Runner: `ohi.andre.consolelauncher.managers.settings.SettingsPreviewReleaseInstrumentation`. |
 | SSH release | `-PtermuxSshReleaseCheck=true` | Matching signed release/test APKs, real Termux with SSH/tmux, run-command permission and helper setup. Runner: `ohi.andre.consolelauncher.managers.termux.TermuxWorkspaceSshReleaseInstrumentation`. |
 | IRC smoke | `-PircReleaseSmokeRunner=true` | Explicit credentials and authorization for real server/account/message operations; never part of the unattended safe run. |
 | Language restart | `LanguagePackRestartTest`, `-e packStage install`, then `verify` | Keep package data between invocations; force-stop between phases. |

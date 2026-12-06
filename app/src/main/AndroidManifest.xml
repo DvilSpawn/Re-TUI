@@ -329,19 +329,6 @@
             android:theme="@android:style/Theme.Translucent.NoTitleBar"
             android:exported="false" />
         <activity
-            android:name=".commands.tuixt.ThemerActivity"
-            android:alwaysRetainTaskState="true"
-            android:excludeFromRecents="false"
-            android:label="@string/activity_label_2b3c932bd8"
-            android:taskAffinity="${applicationId}.settings"
-            android:theme="@style/Custom.Floating"
-            android:exported="false">
-            <meta-data
-                android:name="androidx.core.app.PARENT_ACTIVITY"
-                android:value=".LauncherActivity" />
-        </activity>
-
-        <activity
             android:name=".managers.onboarding.StartupMenuActivity"
             android:excludeFromRecents="true"
             android:label="@string/activity_label_ce041b1ca7"

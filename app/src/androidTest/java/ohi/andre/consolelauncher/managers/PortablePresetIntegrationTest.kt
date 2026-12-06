@@ -320,66 +320,6 @@ class PortablePresetIntegrationTest {
     }
 
     @Test
-    fun settingsExposeManualImportAndCustomExportPicker() {
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
-        val activity = instrumentation.startActivitySync(Intent(context,
-            ohi.andre.consolelauncher.commands.tuixt.ThemerActivity::class.java)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        try {
-            val method = activity.javaClass.getDeclaredMethod("getItemsForSection", String::class.java).apply { isAccessible = true }
-            var items: List<*>? = null
-            instrumentation.runOnMainSync { items = method.invoke(activity, "system") as List<*> }
-            assertTrue("Settings must expose manual portable import", items!!.contains("IMPORT_RETUI_PRESET"))
-            var captured: Intent? = null
-            val monitor = object : android.app.Instrumentation.ActivityMonitor() {
-                override fun onStartActivity(intent: Intent): android.app.Instrumentation.ActivityResult? {
-                    captured = intent
-                    return android.app.Instrumentation.ActivityResult(android.app.Activity.RESULT_CANCELED, null)
-                }
-            }
-            instrumentation.addMonitor(monitor)
-            try {
-                instrumentation.runOnMainSync {
-                    activity.javaClass.getDeclaredMethod("launchShareableConfigurationPicker").apply { isAccessible = true }.invoke(activity)
-                }
-                assertEquals(BackupManager.PRESET_MIME, captured?.type)
-                assertTrue(captured?.getStringExtra(Intent.EXTRA_TITLE)?.endsWith(".retui") == true)
-            } finally { instrumentation.removeMonitor(monitor) }
-        } finally { instrumentation.runOnMainSync { activity.finish() } }
-    }
-
-    @Test
-    fun shareSheetReceivesCachedUriAndTemporaryReadGrant() {
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
-        val activity = instrumentation.startActivitySync(Intent(context,
-            ohi.andre.consolelauncher.commands.tuixt.ThemerActivity::class.java)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        try {
-            val method = activity.javaClass.declaredMethods.firstOrNull { it.name == "sharePreset" }
-            assertNotNull("A verified export needs a share sheet action", method)
-            val uri = Uri.parse("content://${GenericFileProvider.PROVIDER_NAME}/cache_files/preset-share/test/test.retui")
-            var captured: Intent? = null
-            val monitor = object : android.app.Instrumentation.ActivityMonitor() {
-                override fun onStartActivity(intent: Intent): android.app.Instrumentation.ActivityResult? {
-                    captured = intent
-                    return android.app.Instrumentation.ActivityResult(0, null)
-                }
-            }
-            instrumentation.addMonitor(monitor)
-            try {
-                instrumentation.runOnMainSync { method!!.apply { isAccessible = true }.invoke(activity, uri) }
-                assertEquals(Intent.ACTION_CHOOSER, captured?.action)
-                val send = captured!!.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!
-                assertEquals(Intent.ACTION_SEND, send.action)
-                assertEquals(BackupManager.PRESET_MIME, send.type)
-                assertEquals(uri, send.getParcelableExtra<Uri>(Intent.EXTRA_STREAM))
-                assertEquals(uri, send.clipData!!.getItemAt(0).uri)
-                assertTrue(send.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
-            } finally { instrumentation.removeMonitor(monitor) }
-        } finally { instrumentation.runOnMainSync { activity.finish() } }
-    }
-
-    @Test
     fun saveKeepsActiveFilesAndAllocatesCaseInsensitiveUniqueNames() {
         ohi.andre.consolelauncher.tuils.Tuils.init(context)
         val name = "Portable unique ${System.nanoTime()}"

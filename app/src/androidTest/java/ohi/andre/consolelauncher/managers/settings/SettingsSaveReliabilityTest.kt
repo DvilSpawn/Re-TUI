@@ -82,7 +82,9 @@ class SettingsSaveReliabilityTest {
         LauncherSettings.set(Theme.dialog_panel_text_color, "#FF000000")
         LauncherSettings.set(Theme.dialog_header_background_color, "#FFFFFFFF")
         LauncherSettings.set(Theme.dialog_header_text_color, "#FF000000")
-        val activity = i.startActivitySync(ThemerActivity.launchIntent(c, ThemerActivity.SECTION_HOME)) as ThemerActivity
+        val activity = i.startActivitySync(android.content.Intent(c, ohi.andre.consolelauncher.commands.tuixt.TuixtActivity::class.java)
+            .putExtra(ohi.andre.consolelauncher.commands.tuixt.TuixtActivity.PATH, java.io.File(ohi.andre.consolelauncher.tuils.Tuils.getFolder(), "alias.txt").absolutePath)
+            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
         try {
             main { TuixtDialog.showConfirm(activity, "Audit dialog", "Audit message", "OK", "Cancel", TuixtDialog.ConfirmAction {}) }
             i.waitForIdleSync()

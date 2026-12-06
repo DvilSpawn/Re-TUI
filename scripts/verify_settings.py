@@ -59,7 +59,6 @@ def inventory():
                              gates=gates,
                              buildArguments={
                                  'IrcReleaseSmokeInstrumentation': ['-PircReleaseSmokeRunner=true'],
-                                 'SettingsPreviewReleaseInstrumentation': ['-PsettingsPreviewReleaseCheck=true'],
                                  'TermuxWorkspaceSshReleaseInstrumentation': ['-PtermuxSshReleaseCheck=true']
                              }.get(name, []),
                              dedicatedRunner='scripts/terminal_colors/run.py' if name == 'PaletteReadabilityTest' else None))

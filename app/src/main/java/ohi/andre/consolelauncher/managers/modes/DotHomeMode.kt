@@ -142,8 +142,7 @@ internal class DotHomeMode(private val host: HomeModeHost) : HomeMode {
             }
         }
         view.onSettings = {
-            if (!ohi.andre.consolelauncher.presentation.HomeEditMode.openSettingsFrom(host.context, "home/dot"))
-                runCatching { host.context.startActivity(ohi.andre.consolelauncher.commands.tuixt.TuixtActivity.dotSettingsIntent(host.context)) }
+            ohi.andre.consolelauncher.presentation.HomeEditMode.openSettingsFrom(host.context, "home/dot")
         }
         view.hintWanted = {
             when (ohi.andre.consolelauncher.managers.settings.LauncherSettings.get(ohi.andre.consolelauncher.managers.xml.options.Behavior.dot_hint)?.trim()?.lowercase(Locale.ROOT)) {
