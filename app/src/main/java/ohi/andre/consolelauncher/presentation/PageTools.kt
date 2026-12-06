@@ -325,10 +325,6 @@ internal object PageTools {
             val uri = data?.data
             val here = front(act)
             if (code != Activity.RESULT_OK || uri == null) { toast(here, here.getString(R.string.themer_restore_cancelled_56adf)); return@pick }
-            runCatching {
-                if (data.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
-                    here.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
             runFile(here, { BackupManager.isEncryptedBackup(here, uri) }) { a, result ->
                 result.fold(onSuccess = { encrypted -> if (encrypted) restorePassword(a, uri) else restoreFrom(a, uri, null) },
                     onFailure = { toast(a, it.displayMessage(a) ?: a.getString(R.string.themer_restore_failed_0f5f0), long = true) })
