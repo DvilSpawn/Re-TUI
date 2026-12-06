@@ -224,10 +224,10 @@ internal object SettingsPane {
     private fun section(act: Activity, k: HomeEditPopup.Kit, bg: Int, body: LinearLayout) {
         val mode = LauncherMode.current()
         val settings = SettingsMap.at(path)
-        val shown = settings.filter { SettingModes.appliesTo(it, mode) }
+        val shown = settings.filter { SettingModes.appliesTo(it, mode) && !hiddenByChoice(it) }
         val name = sectionName(path)
         body.addView(k.text("# $name · " + act.resources.getQuantityString(R.plurals.settings_page_count, shown.size, shown.size) +
-            (if (shown.size < settings.size) " · " + act.getString(R.string.settings_page_other_modes, settings.size - shown.size) else ""), k.dim)
+            settings.count { !SettingModes.appliesTo(it, mode) }.let { n -> if (n > 0) " · " + act.getString(R.string.settings_page_other_modes, n) else "" }, k.dim)
             .apply { setPadding(0, dp(act, 6), 0, dp(act, 4)) })
 
         // Cards only where this home draws what they change (a status line's cards do nothing outside Classic).
@@ -262,6 +262,11 @@ internal object SettingsPane {
             }
         }
     }
+
+    /** Settings that only count under another setting's choice: Mono's own ink and paper, under the custom preset. */
+    private fun hiddenByChoice(s: XMLPrefsSave): Boolean =
+        (s.label() == "mono_ink_color" || s.label() == "mono_paper_color") &&
+            byName["mono_preset"]?.let { value(it).trim().lowercase() } != ohi.andre.consolelauncher.managers.settings.MonoMode.CUSTOM
 
     // ── style cards ───────────────────────────────────────────────────────
 

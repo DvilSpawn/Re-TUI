@@ -401,7 +401,8 @@ internal object HomeEditMode {
                 // Inverting by the accent turns the dark background into the accent and the text dark.
                 invert.color = accent or (0xFF shl 24)
                 if (android.os.Build.VERSION.SDK_INT >= 29) canvas.drawRect(RectF(l).apply { intersect(hole) }, invert)
-                stroke.color = accent; canvas.drawRect(l, stroke)
+                // A part taller than the box is cut at its edge, outline too.
+                stroke.color = accent; canvas.drawRect(RectF(l).apply { intersect(hole) }, stroke)
             }
         }
 

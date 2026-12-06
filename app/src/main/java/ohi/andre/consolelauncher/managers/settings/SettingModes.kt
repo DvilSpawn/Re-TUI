@@ -46,6 +46,8 @@ object SettingModes {
             .forEach { put(it, CLASSIC) }
         // The search bar homes.
         listOf(Behavior.search_category_tabs).forEach { put(it, SEARCH_HOMES) }
+        // The old switch between Classic and Search, read only while launcher_mode is empty.
+        put(Behavior.search_only_mode, setOf(LauncherMode.CLASSIC, LauncherMode.SEARCH))
         // Classic's module dock and the ASCII art above it.
         listOf(Behavior.show_module_dock, Behavior.ascii_animation, Behavior.ascii_animation_frame_delay_ms,
             Behavior.ascii_animation_max_file_kb, Behavior.ascii_effect, Behavior.ascii_effect_loop_seconds,
