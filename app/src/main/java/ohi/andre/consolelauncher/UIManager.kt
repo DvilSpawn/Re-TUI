@@ -94,7 +94,6 @@ import ohi.andre.consolelauncher.commands.main.MainPack
 import ohi.andre.consolelauncher.commands.main.raw.tbridge
 import ohi.andre.consolelauncher.commands.main.specific.RedirectCommand
 import ohi.andre.consolelauncher.commands.tuixt.BreachDialog
-import ohi.andre.consolelauncher.commands.tuixt.ThemerActivity
 import ohi.andre.consolelauncher.commands.tuixt.TuixtDialog
 import ohi.andre.consolelauncher.commands.tuixt.TuixtDialog.ConfirmAction
 import ohi.andre.consolelauncher.managers.terminal.AliasManager
@@ -1421,25 +1420,16 @@ class UIManager(
     }
 
     private fun openToolbarShortcutSettings() {
-        openSettingsSurface(ThemerActivity.SECTION_PERSONALIZATION)
+        openSettingsSurface("home/toolbar")
     }
 
+    /** Opens the settings page over the home screen, at [section] (a page path, tab or search) when given. */
     fun openSettingsSurface(section: String?) {
         if (Looper.myLooper() != Looper.getMainLooper()) {
             runOnMainThread { openSettingsSurface(section) }
             return
         }
-
-        // The settings page opens over the home screen; sections it doesn't hold yet still open the old screen.
-        val activity = mContext as? LauncherActivity
-        val page = when (section) {
-            null, ThemerActivity.SECTION_HOME -> ""
-            ThemerActivity.SECTION_PERSONALIZATION -> "home/toolbar"
-            else -> null
-        }
-        if (activity != null && page != null && ohi.andre.consolelauncher.presentation.HomeEditMode.openSettings(activity, page.ifEmpty { null })) return
-        val intent = ThemerActivity.launchIntent(mContext!!, section)
-        mContext!!.startActivity(intent)
+        ohi.andre.consolelauncher.presentation.HomeEditMode.openSettingsFrom(mContext!!, section)
     }
 
     private fun startActivityAfterChromeHidden(intent: Intent) {

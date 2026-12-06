@@ -175,7 +175,8 @@ class TuixtActivity : ohi.andre.consolelauncher.localization.LocalizedActivity()
                 orientation = LinearLayout.VERTICAL
                 setPadding(0, 0, 0, dp(this@TuixtActivity, 10f))
                 addAsciiAction(this, getString(R.string.mono_settings_all)) {
-                    startActivity(ThemerActivity.launchIntent(this@TuixtActivity, null))
+                    ohi.andre.consolelauncher.presentation.HomeEditMode.openSettingsFrom(this@TuixtActivity, null)
+                    finish()
                 }
                 // Terminal mode's fetch shows ascii.txt; change the art from here.
                 if (terminalSettingsMode) addAsciiAction(this, getString(R.string.term_settings_ascii)) {

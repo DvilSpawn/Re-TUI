@@ -17,7 +17,6 @@ import android.widget.Toast
 import ohi.andre.consolelauncher.LauncherActivity
 import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.UIManager
-import ohi.andre.consolelauncher.commands.tuixt.ThemerActivity
 import ohi.andre.consolelauncher.managers.settings.LauncherSettings
 import ohi.andre.consolelauncher.managers.settings.StatusRowResolver
 import ohi.andre.consolelauncher.managers.xml.options.Behavior
@@ -410,7 +409,7 @@ internal object HomeEditPopup {
 
     private fun openSettings(context: Context, name: String) {
         dismiss()
-        context.startActivity(ThemerActivity.launchIntent(context, ThemerActivity.SECTION_HOME).putExtra(ThemerActivity.EXTRA_QUERY, name))
+        HomeEditMode.openSettingsFrom(context, name)
     }
 
     /** Colours and sizes restyle in place; order, alignment and visibility rebuild the home screen first. */

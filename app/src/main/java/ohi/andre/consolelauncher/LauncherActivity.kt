@@ -696,7 +696,7 @@ class LauncherActivity : ohi.andre.consolelauncher.localization.LocalizedAppComp
     override fun onResume() {
         super.onResume()
         ohi.andre.consolelauncher.tuils.OutlineEditText.wakeIdleCursors()
-        ohi.andre.consolelauncher.presentation.HomeEditMode.onLauncherResumed()
+        ohi.andre.consolelauncher.presentation.HomeEditMode.onLauncherResumed(this)
         // The sidebar stays away while the settings page is up.
         if (!ohi.andre.consolelauncher.presentation.HomeEditMode.isOn()) ohi.andre.consolelauncher.sidebar.EdgeSidebar.sync(this)
         launcherResumed = true

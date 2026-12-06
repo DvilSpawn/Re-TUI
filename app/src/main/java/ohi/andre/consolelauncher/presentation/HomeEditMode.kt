@@ -364,13 +364,28 @@ internal object HomeEditMode {
     /** The launcher went to the background: the page closes, unless one of its own tools is what came in front. */
     fun onLauncherPaused() { if (!toolInFront) exit() }
 
-    /** The launcher is back in front. */
-    fun onLauncherResumed() { toolInFront = false }
+    /** The launcher is back in front; opens the page if something asked for it while the launcher was behind. */
+    fun onLauncherResumed(act: Activity) {
+        toolInFront = false
+        val want = pending ?: return
+        pending = null
+        act.window.decorView.post { openSettings(act, want.ifEmpty { null }) }
+    }
 
-    /** Opens the page from a mode's own settings key; false when there is no launcher to open it over. */
+    /** A section asked for from another screen, opened when the launcher comes back. */
+    private var pending: String? = null
+
+    /**
+     * Opens the page at [tabOrPath] (a tab, a section path or a search) from anywhere: over the launcher when that is
+     * [context], else by bringing the launcher to the front, which opens it on resume.
+     */
     fun openSettingsFrom(context: Context, tabOrPath: String?): Boolean {
-        val act = context as? Activity ?: LauncherActivity.instance ?: return false
-        return openSettings(act, tabOrPath)
+        val launcher = generateSequence(context) { (it as? android.content.ContextWrapper)?.baseContext }.firstOrNull { it is LauncherActivity }
+        if (launcher != null) return openSettings(launcher as Activity, tabOrPath)
+        pending = tabOrPath.orEmpty()
+        context.startActivity(android.content.Intent(context, LauncherActivity::class.java)
+            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP))
+        return true
     }
 
     /** Rebuilds the frame now, keeping the pane's scroll. */
