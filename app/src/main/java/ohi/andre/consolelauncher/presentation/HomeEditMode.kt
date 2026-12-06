@@ -2,6 +2,7 @@ package ohi.andre.consolelauncher.presentation
 
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
@@ -344,6 +345,24 @@ internal object HomeEditMode {
         }
         return enter(activity)
     }
+
+    /** Set while a screen the page opened is in front (a picker, a tool), so the page is still there on return. */
+    private var toolInFront = false
+
+    /** Opens [intent] from the page, keeping the page for when it closes. */
+    fun startTool(act: Activity, intent: Intent) {
+        toolInFront = isOn()
+        try { act.startActivity(intent) } catch (e: Exception) {
+            toolInFront = false
+            android.widget.Toast.makeText(act, e.message ?: act.getString(R.string.output_error), android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /** The launcher went to the background: the page closes, unless one of its own tools is what came in front. */
+    fun onLauncherPaused() { if (!toolInFront) exit() }
+
+    /** The launcher is back in front. */
+    fun onLauncherResumed() { toolInFront = false }
 
     /** Opens the page from a mode's own settings key; false when there is no launcher to open it over. */
     fun openSettingsFrom(context: Context, tabOrPath: String?): Boolean {

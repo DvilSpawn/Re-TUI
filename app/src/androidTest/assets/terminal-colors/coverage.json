@@ -8379,6 +8379,7 @@
   ],
   "activityExceptions": {
     ".tuils.stuff.FakeLauncherActivity": "Transparent launcher routing activity; no readable UI.",
+    ".presentation.ToolPicker$PickerActivity": "Invisible activity that runs a system file picker for the settings page; no readable UI.",
     ".commands.tuixt.PinShortcutConfirmActivity": "System-supplied pin request; test error/cancel UI separately, no synthetic shortcut pinning."
   },
   "limits": [

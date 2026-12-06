@@ -174,16 +174,15 @@ object SettingsMap {
  * matching part of the old settings screen; each moves into the page as it gets its own pane.
  */
 object SettingsTools {
-    class Tool(val path: String, val label: String, val section: String)
+    /** A section with tools; [section] names the old settings screen's page still holding them, null once the page has its own. */
+    class Tool(val path: String, val label: String, val section: String?)
 
     val all: List<Tool> = listOf(
-        Tool("look/presets", "save, share, market, remove", "presets"),
+        Tool("look/presets", "save, share, market, remove", null),
         Tool("look/fonts", "fonts: import, pick, typography", "fonts"),
         Tool("look/frames", "frames", "frames"),
         Tool("more/integrations", "keyboard shortcuts, music app, Tasker", "integrations"),
-        Tool("more/system", "language packs, backup, restore, crash log", "system"),
-        Tool("more/sounds", "sounds", "behavior"),
-        Tool("more/sidebar", "edge sidebar", "behavior"))
+        Tool("more/system", "language packs, backup, restore, crash log", null))
 
     fun paths(tab: SettingsMap.Tab): Set<String> = all.map { it.path }.filter { SettingsMap.tabOf(it) == tab }.toSet()
 

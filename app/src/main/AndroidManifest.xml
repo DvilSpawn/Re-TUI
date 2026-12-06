@@ -324,6 +324,11 @@
         </activity>
 
         <activity
+            android:name=".presentation.ToolPicker$PickerActivity"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:exported="false" />
+        <activity
             android:name=".commands.tuixt.ThemerActivity"
             android:alwaysRetainTaskState="true"
             android:excludeFromRecents="false"

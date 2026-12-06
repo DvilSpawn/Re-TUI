@@ -8438,6 +8438,7 @@
     ".sidebar.FloatingTerminalActivity": "One workspace tmux window in a pane over the current app; draws with the workspace output and panel colors captured on TermuxWorkspaceActivity. Register its own capture with the sidebar styling pass.",
     ".sidebar.GlobalSearchActivity": "Search opened from the edge sidebar; reuses the Search mode input and result renderer captured on LauncherActivity. Register its own capture with the sidebar styling pass.",
     ".tuils.stuff.FakeLauncherActivity": "Transparent launcher routing activity; no readable UI.",
+    ".presentation.ToolPicker$PickerActivity": "Invisible activity that runs a system file picker for the settings page; no readable UI.",
     ".commands.tuixt.PinShortcutConfirmActivity": "System-supplied pin request; test error/cancel UI separately, no synthetic shortcut pinning.",
     ".managers.mediaplayer.MediaPlayerActivity": "Media player music, video and podcast libraries, now playing and queue; draws with the same workspace panel, frame and control colors as the Help pane.",
     ".managers.media.VideoPlayerActivity": "Video library and player; colors come straight from ThemeColorResolver over a fixed black video background.",

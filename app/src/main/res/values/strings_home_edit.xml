@@ -98,6 +98,9 @@ edit done        leave edit mode"</string>
     </plurals>
     <string name="settings_page_other_modes">%1$d more in other modes</string>
     <string name="settings_page_also">%1$s, from other sections</string>
+    <string name="settings_page_edit_file">edit %1$s</string>
+    <string name="settings_page_presets_none_saved">No saved presets to remove.</string>
+    <string name="settings_page_community">community</string>
     <string name="settings_page_card">%1$s style</string>
     <string name="settings_page_default">default: %1$s</string>
     <string name="settings_page_clock_add">Add to the clock (tap the name above to reset):</string>

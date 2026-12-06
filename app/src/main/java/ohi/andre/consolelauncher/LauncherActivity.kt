@@ -696,7 +696,9 @@ class LauncherActivity : ohi.andre.consolelauncher.localization.LocalizedAppComp
     override fun onResume() {
         super.onResume()
         ohi.andre.consolelauncher.tuils.OutlineEditText.wakeIdleCursors()
-        ohi.andre.consolelauncher.sidebar.EdgeSidebar.sync(this)
+        ohi.andre.consolelauncher.presentation.HomeEditMode.onLauncherResumed()
+        // The sidebar stays away while the settings page is up.
+        if (!ohi.andre.consolelauncher.presentation.HomeEditMode.isOn()) ohi.andre.consolelauncher.sidebar.EdgeSidebar.sync(this)
         launcherResumed = true
         // Files edited in other apps while the launcher was away apply now, refreshing only what they changed.
         ohi.andre.consolelauncher.managers.settings.ConfigFileWatcher.start(this)
@@ -736,7 +738,7 @@ class LauncherActivity : ohi.andre.consolelauncher.localization.LocalizedAppComp
     }
 
     override fun onPause() {
-        ohi.andre.consolelauncher.presentation.HomeEditMode.exit()
+        ohi.andre.consolelauncher.presentation.HomeEditMode.onLauncherPaused()
         ohi.andre.consolelauncher.managers.settings.ConfigFileWatcher.setResumed(false)
         startupMenuRequested = false
         changelogRequested = false

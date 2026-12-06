@@ -75,6 +75,9 @@ internal object SettingsPane {
         else -> LauncherSettings.own(s)
     }
 
+    /** Shows [command] on the prompt as what the last action amounts to. */
+    fun say(command: String) { said = command }
+
     fun reset() { query = null; open = null; piece = -1; typing = false; scroll = 0; said = "" }
 
     /** Moves to [newPath], keeping it as that tab's last place. */
@@ -235,14 +238,15 @@ internal object SettingsPane {
         if (cards.isNotEmpty() && cards.first().values.keys.any { n -> byName[n]?.let { SettingModes.appliesTo(it, mode) } == true })
             body.addView(cardsRow(act, k, bg, name))
 
-        for (tool in SettingsTools.at(path)) body.addView(k.line(k.button("▸ " + tool.label) {
-            act.startActivity(ThemerActivity.launchIntent(act, tool.section))
+        for (tool in SettingsTools.at(path).filter { it.section != null }) body.addView(k.line(k.button("▸ " + tool.label) {
+            HomeEditMode.startTool(act, ThemerActivity.launchIntent(act, tool.section))
         }))
         // The art itself is a file; Terminal's fetch and Classic's ASCII line both show it.
         if ((path == "home/terminal" && mode == LauncherMode.TERMINAL) || path == "home/status/ascii") body.addView(k.line(k.button("▸ " + act.getString(R.string.term_settings_ascii)) {
-            act.startActivity(android.content.Intent(act, ohi.andre.consolelauncher.commands.tuixt.TuixtActivity::class.java)
+            HomeEditMode.startTool(act, android.content.Intent(act, ohi.andre.consolelauncher.commands.tuixt.TuixtActivity::class.java)
                 .putExtra(ohi.andre.consolelauncher.commands.tuixt.TuixtActivity.MODE, ohi.andre.consolelauncher.commands.tuixt.TuixtActivity.MODE_ASCII_SETTINGS))
         }))
+        PageTools.addFor(path, act, k, body)
         if (path == "wall") wallActions(act, k, body)
         if (path == "look/presets") presets(act, k, body)
         if (path == "home/status" && LauncherMode.current() == LauncherMode.CLASSIC) body.addView(HomeEditMode.statusOrder(act, k))
@@ -438,13 +442,13 @@ internal object SettingsPane {
     private fun wallActions(act: Activity, k: HomeEditPopup.Kit, body: LinearLayout) {
         body.addView(k.line(
             k.button("▣ " + act.getString(R.string.home_edit_retui_wallpaper)) {
-                act.startActivity(android.content.Intent(act, ohi.andre.consolelauncher.wallpaper.RetuiWallpaperActivity::class.java))
+                HomeEditMode.startTool(act, android.content.Intent(act, ohi.andre.consolelauncher.wallpaper.RetuiWallpaperActivity::class.java))
             },
             k.button("▤ " + act.getString(R.string.settings_page_system_wallpaper)) {
-                runCatching { act.startActivity(android.content.Intent.createChooser(android.content.Intent(android.content.Intent.ACTION_SET_WALLPAPER), null)) }
+                HomeEditMode.startTool(act, android.content.Intent.createChooser(android.content.Intent(android.content.Intent.ACTION_SET_WALLPAPER), null))
             }))
         body.addView(k.line(k.button("≋ " + act.getString(R.string.settings_page_live_wallpaper)) {
-            runCatching { act.startActivity(android.content.Intent(android.app.WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER)) }
+            HomeEditMode.startTool(act, android.content.Intent(android.app.WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER))
         }))
     }
 
@@ -591,7 +595,7 @@ internal object SettingsPane {
         if (on) background = GradientDrawable().apply { setColor(k.accent) }
     }
 
-    private fun note(context: Context, k: HomeEditPopup.Kit, s: String) = k.text(s, k.dim).apply { setPadding(0, dp(context, 6), 0, dp(context, 4)) }
+    internal fun note(context: Context, k: HomeEditPopup.Kit, s: String) = k.text(s, k.dim).apply { setPadding(0, dp(context, 6), 0, dp(context, 4)) }
 
     internal fun swatch(context: Context, k: HomeEditPopup.Kit, colour: Int, on: Boolean, onTap: () -> Unit) = View(context).apply {
         val size = dp(context, 28)
