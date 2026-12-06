@@ -181,7 +181,7 @@ object SettingsTools {
         Tool("look/presets", "save, share, market, remove", null),
         Tool("look/fonts", "fonts: import, pick, typography", null),
         Tool("look/frames", "frames", "frames"),
-        Tool("more/integrations", "keyboard shortcuts, music app, Tasker", "integrations"),
+        Tool("more/integrations", "keyboard shortcuts, music app, Tasker", null),
         Tool("more/system", "language packs, backup, restore, crash log", null))
 
     fun paths(tab: SettingsMap.Tab): Set<String> = all.map { it.path }.filter { SettingsMap.tabOf(it) == tab }.toSet()

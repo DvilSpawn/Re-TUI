@@ -349,6 +349,9 @@ internal object HomeEditMode {
     /** Set while a screen the page opened is in front (a picker, a tool), so the page is still there on return. */
     private var toolInFront = false
 
+    /** Something of the page's own (a permission prompt) is about to cover the launcher: keep the page through it. */
+    fun keepOpen() { toolInFront = isOn() }
+
     /** Opens [intent] from the page, keeping the page for when it closes. */
     fun startTool(act: Activity, intent: Intent) {
         toolInFront = isOn()

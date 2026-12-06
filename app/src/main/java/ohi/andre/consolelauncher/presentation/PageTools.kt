@@ -43,6 +43,8 @@ internal object PageTools {
         when (path) {
             "look/presets" -> body.addView(presets(act, k))
             "look/fonts" -> body.addView(fonts(act, k, bg))
+            "more/integrations" -> body.addView(PageIntegrations.integrations(act, k, bg))
+            "more/music" -> body.addView(PageIntegrations.music(act, k))
             "more/system" -> body.addView(system(act, k))
             "more/commands" -> body.addView(k.line(k.button("▸ " + act.getString(R.string.settings_page_edit_file, "alias.txt")) { editFile(act, "alias.txt") }))
             "more/rss" -> body.addView(k.line(k.button("▸ " + act.getString(R.string.settings_page_edit_file, "rss.xml")) { editFile(act, "rss.xml") }))
