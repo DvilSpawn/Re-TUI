@@ -179,7 +179,7 @@ object SettingsTools {
 
     val all: List<Tool> = listOf(
         Tool("look/presets", "save, share, market, remove", null),
-        Tool("look/fonts", "fonts: import, pick, typography", "fonts"),
+        Tool("look/fonts", "fonts: import, pick, typography", null),
         Tool("look/frames", "frames", "frames"),
         Tool("more/integrations", "keyboard shortcuts, music app, Tasker", "integrations"),
         Tool("more/system", "language packs, backup, restore, crash log", null))

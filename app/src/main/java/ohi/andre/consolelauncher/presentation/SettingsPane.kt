@@ -246,7 +246,7 @@ internal object SettingsPane {
             HomeEditMode.startTool(act, android.content.Intent(act, ohi.andre.consolelauncher.commands.tuixt.TuixtActivity::class.java)
                 .putExtra(ohi.andre.consolelauncher.commands.tuixt.TuixtActivity.MODE, ohi.andre.consolelauncher.commands.tuixt.TuixtActivity.MODE_ASCII_SETTINGS))
         }))
-        PageTools.addFor(path, act, k, body)
+        PageTools.addFor(path, act, k, bg, body)
         if (path == "wall") wallActions(act, k, body)
         if (path == "look/presets") presets(act, k, body)
         if (path == "home/status" && LauncherMode.current() == LauncherMode.CLASSIC) body.addView(HomeEditMode.statusOrder(act, k))

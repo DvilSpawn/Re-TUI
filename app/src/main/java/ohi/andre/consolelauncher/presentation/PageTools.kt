@@ -25,6 +25,7 @@ import ohi.andre.consolelauncher.managers.preset.PresetManager
 import ohi.andre.consolelauncher.managers.backup.BackupManager
 import ohi.andre.consolelauncher.managers.settings.LauncherSettings
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager
+import ohi.andre.consolelauncher.managers.xml.options.Ui
 import ohi.andre.consolelauncher.tuils.Tuils
 import ohi.andre.consolelauncher.tuils.displayMessage
 import java.io.File
@@ -38,9 +39,10 @@ import java.util.concurrent.CancellationException
  */
 internal object PageTools {
     /** The tools shown at the top of [path], if it has any. */
-    fun addFor(path: String, act: Activity, k: HomeEditPopup.Kit, body: LinearLayout) {
+    fun addFor(path: String, act: Activity, k: HomeEditPopup.Kit, bg: Int, body: LinearLayout) {
         when (path) {
             "look/presets" -> body.addView(presets(act, k))
+            "look/fonts" -> body.addView(fonts(act, k, bg))
             "more/system" -> body.addView(system(act, k))
             "more/commands" -> body.addView(k.line(k.button("▸ " + act.getString(R.string.settings_page_edit_file, "alias.txt")) { editFile(act, "alias.txt") }))
             "more/rss" -> body.addView(k.line(k.button("▸ " + act.getString(R.string.settings_page_edit_file, "rss.xml")) { editFile(act, "rss.xml") }))
@@ -156,6 +158,97 @@ internal object PageTools {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         HomeEditMode.startTool(act, Intent.createChooser(send, act.getString(R.string.portable_preset_share)))
+    }
+
+    // ── fonts ─────────────────────────────────────────────────────────────
+
+    private val fontsDir get() = File(Tuils.getFolder(), "fonts").apply { mkdirs() }
+    private fun isFont(name: String) = name.lowercase().let { it.endsWith(".ttf") || it.endsWith(".otf") }
+
+    /** Every font, each in its own face; tap to use it (undoable like any setting), hold an imported one to delete it. */
+    private fun fonts(act: Activity, k: HomeEditPopup.Kit, bg: Int) = col(act).apply {
+        val system = LauncherSettings.own(Ui.system_font).toBoolean()
+        val current = LauncherSettings.own(Ui.font_file).trim()
+        val flow = SettingsPane.FlowLayout(act, SettingsPane.dp(act, 6))
+        fun add(label: String, face: android.graphics.Typeface?, on: Boolean, file: File?, use: () -> Unit) {
+            flow.addView(SettingsPane.reverse(k.button(label) { use() }.apply {
+                if (face != null) typeface = face
+                setTextColor(if (on) bg else k.ink)
+                if (file != null) setOnLongClickListener { deleteFont(act, file, !system && current == file.name); true }
+            }, on, k))
+        }
+        add(act.getString(R.string.themer_system_29d43), android.graphics.Typeface.DEFAULT, system, null) {
+            SettingsPane.change(act, mapOf(Ui.system_font to "true", Ui.font_file to ""), "set system_font true")
+        }
+        add(Tuils.BUNDLED_FONT_NAME, runCatching { android.graphics.Typeface.createFromAsset(act.assets, Tuils.BUNDLED_FONT_ASSET) }.getOrNull(),
+            !system && current.isEmpty(), null) {
+            sweepRootFonts()
+            SettingsPane.change(act, mapOf(Ui.system_font to "false", Ui.font_file to ""), "set font_file \"\"")
+        }
+        (fontsDir.listFiles { _, n -> isFont(n) } ?: emptyArray()).sortedBy { it.name.lowercase() }.forEach { file ->
+            add(file.nameWithoutExtension, runCatching { android.graphics.Typeface.createFromFile(file) }.getOrNull(), !system && current == file.name, file) {
+                useFont(act, file)
+            }
+        }
+        addView(flow)
+        addView(k.line(k.button("+ " + act.getString(R.string.hub_import_font)) { importFont(act) }))
+        addView(SettingsPane.note(act, k, act.getString(R.string.settings_page_fonts_hold)))
+    }
+
+    private fun useFont(act: Activity, file: File) {
+        try { android.graphics.Typeface.createFromFile(file) }
+        catch (e: Exception) { toast(act, act.getString(R.string.themer_could_not_preview_font_c979a, e.displayMessage(act)), long = true); return }
+        SettingsPane.change(act, mapOf(Ui.system_font to "false", Ui.font_file to file.name), "set font_file " + SettingsPane.quote(file.name))
+    }
+
+    /** Loose fonts in the launcher folder win when no font is named; the bundled one needs them out of the way. */
+    private fun sweepRootFonts() = Tuils.getFolder()?.listFiles()?.filter { it.isFile && isFont(it.name) }?.forEach { Tuils.insertOld(it) }
+
+    private fun deleteFont(act: Activity, file: File, active: Boolean) {
+        if (active) { toast(act, act.getString(R.string.themer_select_and_save_another_font_before_deleting_the_active_fo_add4a), long = true); return }
+        TuixtDialog.showConfirm(act, act.getString(R.string.themer_delete_font_bdc67), act.getString(R.string.themer_delete_137cd, file.name),
+            act.getString(R.string.themer_delete_f6fdb), act.getString(R.string.themer_cancel_77dfd), TuixtDialog.ConfirmAction {
+                File(Tuils.getFolder(), file.name).takeIf { it.isFile }?.let { Tuils.insertOld(it) }
+                toast(act, act.getString(if (!file.exists() || file.delete()) R.string.themer_font_deleted_3f979 else R.string.themer_could_not_delete_font_559bc))
+                HomeEditMode.repaint()
+            })
+    }
+
+    private fun importFont(act: Activity) {
+        val request = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+            .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("font/ttf", "font/otf", "application/x-font-ttf", "application/x-font-otf",
+                "application/vnd.ms-opentype", "application/font-sfnt", "application/octet-stream"))
+        ToolPicker.pick(act, request) { code, data ->
+            val uri = data?.data
+            val here = front(act)
+            if (code != Activity.RESULT_OK || uri == null) { toast(here, here.getString(R.string.themer_font_import_cancelled_ae79a)); return@pick }
+            runFile(here, {
+                val shown = runCatching {
+                    here.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                        if (c.moveToFirst()) c.getString(0) else null
+                    }
+                }.getOrNull() ?: uri.lastPathSegment ?: "font.ttf"
+                val name = shown.replace('\\', '/').substringAfterLast('/').trim()
+                    .replace(Regex("[^A-Za-z0-9._ -]"), "_").replace(Regex("\\s+"), "_").ifEmpty { "font.ttf" }
+                require(isFont(name)) { here.getString(R.string.themer_choose_a_ttf_or_otf_font_file_7d188) }
+                var dest = File(fontsDir, name)
+                var n = 2
+                while (dest.exists()) { dest = File(fontsDir, name.substringBeforeLast('.') + "-" + n++ + "." + name.substringAfterLast('.')) }
+                try {
+                    here.contentResolver.openInputStream(uri).use { input ->
+                        checkNotNull(input) { here.getString(R.string.themer_unable_to_read_selected_font_857be) }
+                        java.io.FileOutputStream(dest).use { out -> input.copyTo(out) }
+                    }
+                    check(dest.length() > 0L) { here.getString(R.string.themer_font_import_failed_empty_file_a88dd) }
+                    android.graphics.Typeface.createFromFile(dest)
+                    FileOperationCancellation.check()
+                    dest
+                } catch (e: Exception) { dest.delete(); throw e }
+            }) { a, result ->
+                result.fold(onSuccess = { toast(a, a.getString(R.string.themer_font_imported_84bdf)); useFont(a, it) },
+                    onFailure = { toast(a, a.getString(R.string.themer_font_import_failed_2185f, it.displayMessage(a)), long = true) })
+            }
+        }
     }
 
     // ── system ────────────────────────────────────────────────────────────
