@@ -26,11 +26,12 @@ class edit : CommandAbstraction {
         when (word) {
             "", "-on", "on" -> {
                 main.post { HomeEditMode.enter(activity) }
-                return context.getString(R.string.home_edit_entered)
+                // Nothing printed: output would open the tray under the frame.
+                return Tuils.EMPTYSTRING
             }
             "done", "-off", "off", "exit" -> {
                 main.post { HomeEditMode.exit() }
-                return context.getString(R.string.home_edit_left)
+                return Tuils.EMPTYSTRING
             }
         }
         val part = HomeEditMode.part(word)

@@ -3,11 +3,9 @@ package ohi.andre.consolelauncher.presentation
 import android.app.Activity
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.drawable.GradientDrawable
-import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -26,7 +24,6 @@ import ohi.andre.consolelauncher.managers.xml.options.Theme
 import ohi.andre.consolelauncher.managers.xml.options.Toolbar
 import ohi.andre.consolelauncher.managers.xml.options.Ui
 import ohi.andre.consolelauncher.tuils.Tuils
-import kotlin.math.max
 import kotlin.math.min
 
 /**
@@ -111,237 +108,281 @@ internal object HomeEditMode {
         }
     }
 
-    // ── the edit layer ────────────────────────────────────────────────────
+    // ── the settings frame ────────────────────────────────────────────────
+    //
+    // The home screen itself is the preview: it is scaled down, live, into a box at the top, the chosen part is lit
+    // and the rest dimmed, and the settings pane sits underneath. Taps in the box pick a part; nothing on the home
+    // screen runs while the frame is up.
 
-    private var overlay: FrameLayout? = null
-    private var outlines: Outlines? = null
+    private var overlay: Frame? = null
     private var activity: Activity? = null
     private var layoutListener: ViewTreeObserver.OnGlobalLayoutListener? = null
+    private var selected: Part? = null
+    /** The home view scaled into the preview, and the scale it was given. */
+    private var scaledRoot: View? = null
 
     fun isOn() = overlay != null
 
-    fun enter(activity: Activity): Boolean {
+    fun enter(activity: Activity, part: Part? = null): Boolean {
         if (parts().isEmpty()) return false
+        if (part != null) selected = part
         if (isOn()) { refresh(); return true }
         this.activity = activity
         val content = activity.findViewById<ViewGroup>(android.R.id.content) ?: return false
-        val layer = FrameLayout(activity).apply { isClickable = false; isFocusable = false; elevation = Tuils.dpToPx(activity, 8).toFloat() }
-        content.addView(layer, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-        overlay = layer
-        val listener = ViewTreeObserver.OnGlobalLayoutListener { layer.post { place() } }
+        val frame = Frame(activity)
+        content.addView(frame, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        overlay = frame
+        val listener = ViewTreeObserver.OnGlobalLayoutListener { frame.post { place() } }
         content.viewTreeObserver.addOnGlobalLayoutListener(listener)
         layoutListener = listener
-        // The edge sidebar takes touches along the screen edge; it steps aside until editing is done.
+        // The edge sidebar takes touches along the screen edge, and the keyboard would cover the pane.
         ohi.andre.consolelauncher.sidebar.EdgeSidebarService.stop(activity)
+        hideKeyboard(activity)
         refresh()
         return true
     }
 
     fun exit() {
         HomeEditPopup.dismiss()
-        drawerOpen = false
-        val layer = overlay ?: return
-        overlay = null
-        outlines = null
-        (layer.parent as? ViewGroup)?.let { parent ->
-            layoutListener?.let { parent.viewTreeObserver.removeOnGlobalLayoutListener(it) }
-            parent.removeView(layer)
-        }
-        layoutListener = null
+        detach()
+        selected = null
         activity?.let { ohi.andre.consolelauncher.sidebar.EdgeSidebar.sync(it) }
     }
 
-    /** After the home screen rebuilt itself, put the outlines on the new views. */
+    /** After the home screen rebuilt itself: scale the new home view and light the part again. */
     fun reattach() {
         if (!isOn()) return
         if (parts().isEmpty()) { exit(); return }
-        val layer = overlay
+        val frame = overlay
         val act = LauncherActivity.instance ?: activity
-        // A rebuild can replace the screen's content and take the edit layer with it; put a new one on.
-        if (layer == null || !layer.isAttachedToWindow || act == null || act !== activity) {
-            val keepDrawer = drawerOpen
+        // A rebuild can replace the screen's content and take the frame with it; put a new one on.
+        if (frame == null || !frame.isAttachedToWindow || act == null || act !== activity) {
+            val keep = selected
             detach()
-            if (act != null && enter(act)) { drawerOpen = keepDrawer; refresh() }
+            if (act != null) enter(act, keep)
             return
         }
         refresh()
     }
 
-    /** Removes the layer without ending edit mode's state (the sidebar stays stopped). */
+    /** Takes the frame off and gives the home view back its full size. */
     private fun detach() {
-        val layer = overlay ?: return
+        unscale()
+        val frame = overlay ?: return
         overlay = null
-        outlines = null
-        (layer.parent as? ViewGroup)?.let { parent ->
+        (frame.parent as? ViewGroup)?.let { parent ->
             layoutListener?.let { parent.viewTreeObserver.removeOnGlobalLayoutListener(it) }
-            parent.removeView(layer)
+            parent.removeView(frame)
         }
         layoutListener = null
     }
 
-    /** Text running down the screen edge, top to bottom, on a filled strip with a line on its inner side. */
-    private class EdgeLabel(context: Context, val text: String, val ink: Int, val fill: Int, val line: Int, val font: android.graphics.Typeface) : View(context) {
-        private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = ink; typeface = font; textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 13f, context.resources.displayMetrics)
-        }
-        private val stroke = Paint().apply { color = line; strokeWidth = Tuils.dpToPx(context, 1).toFloat().coerceAtLeast(2f) }
-        init { contentDescription = text }
-        override fun onDraw(canvas: Canvas) {
-            canvas.drawColor(fill)
-            if (line != fill) canvas.drawLine(width - stroke.strokeWidth / 2, 0f, width - stroke.strokeWidth / 2, height.toFloat(), stroke)
-            canvas.save()
-            // Reads top to bottom, the letters' feet towards the screen edge.
-            canvas.rotate(90f)
-            val textWidth = paint.measureText(text)
-            val x = (height - textWidth) / 2f
-            val y = -(width + paint.descent() + paint.ascent()) / 2f
-            canvas.drawText(text, x, y, paint)
-            canvas.restore()
-        }
+    private fun unscale() {
+        scaledRoot?.apply { animate().cancel(); scaleX = 1f; scaleY = 1f; translationX = 0f; translationY = 0f }
+        target = Float.NaN
+        scaledRoot = null
     }
 
-    private class Outlines(context: Context, val color: Int) : View(context) {
-        val rects = ArrayList<RectF>()
-        var last: List<RectF> = emptyList()
-        private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeWidth = Tuils.dpToPx(context, 1).toFloat().coerceAtLeast(2f)
-            this.color = this@Outlines.color
-            val d = Tuils.dpToPx(context, 5).toFloat()
-            pathEffect = DashPathEffect(floatArrayOf(d, d * .7f), 0f)
+    private fun hideKeyboard(act: Activity) {
+        val imm = act.getSystemService(Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager ?: return
+        imm.hideSoftInputFromWindow(act.window.decorView.windowToken, 0)
+        act.currentFocus?.clearFocus()
+    }
+
+    /** The home view under the frame: the content's own child, never the frame. */
+    private fun homeRoot(): View? {
+        val content = overlay?.parent as? ViewGroup ?: return null
+        return (0 until content.childCount).map { content.getChildAt(it) }.firstOrNull { it !== overlay }
+    }
+
+    /** Where a part is drawn on screen now (after the scale), in the frame's coordinates. */
+    private fun rectOf(part: Part): RectF? {
+        val frame = overlay ?: return null
+        val target = view(part) ?: return null
+        if (!isVisible(part)) return null
+        val scale = scaledRoot?.scaleX ?: 1f
+        val origin = IntArray(2).also { frame.getLocationInWindow(it) }
+        val at = IntArray(2).also { target.getLocationInWindow(it) }
+        val left = (at[0] - origin[0]).toFloat()
+        val top = (at[1] - origin[1]).toFloat()
+        return RectF(left, top, left + target.width * scale, top + target.height * scale)
+    }
+
+    /** The part under a tap in the preview: the smallest one that holds it, so a line wins over its pane. */
+    private fun partAt(x: Float, y: Float): Part? = parts()
+        .filter { it.outlined || it.label != null }
+        .mapNotNull { p -> rectOf(p)?.takeIf { it.contains(x, y) }?.let { p to it } }
+        .minByOrNull { it.second.width() * it.second.height() }?.first
+
+    private fun select(part: Part) {
+        selected = part
+        refresh()
+    }
+
+    private fun pathOf(part: Part): String = if (part.label != null) "home/status/${part.id}" else "home/${part.id}"
+
+    /**
+     * The frame drawn over the launcher: an opaque background with a window cut out for the preview, the preview's
+     * box border, and a dim over the preview everywhere but the chosen part.
+     */
+    private class Frame(context: Context) : FrameLayout(context) {
+        val hole = RectF()
+        var lit: RectF? = null
+        var bg = 0xFF000000.toInt()
+        var line = 0xFF3A3452.toInt()
+        private val fill = Paint()
+        private val dim = Paint().apply { color = 0x8C000000.toInt() }
+        private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+        private val path = android.graphics.Path().apply { fillType = android.graphics.Path.FillType.EVEN_ODD }
+
+        init {
+            setWillNotDraw(false)
+            isClickable = true
+            isFocusable = true
+            stroke.strokeWidth = Tuils.dpToPx(context, 1).toFloat().coerceAtLeast(2f)
         }
-        override fun onDraw(canvas: Canvas) { rects.forEach { canvas.drawRect(it, paint) } }
+
+        override fun onDraw(canvas: Canvas) {
+            fill.color = bg
+            path.reset()
+            path.addRect(0f, 0f, width.toFloat(), height.toFloat(), android.graphics.Path.Direction.CW)
+            path.addRect(hole, android.graphics.Path.Direction.CW)
+            canvas.drawPath(path, fill)
+            val l = lit
+            if (l != null) {
+                // Dim the preview around the lit part.
+                path.reset()
+                path.addRect(hole, android.graphics.Path.Direction.CW)
+                path.addRect(RectF(l).apply { intersect(hole) }, android.graphics.Path.Direction.CW)
+                canvas.drawPath(path, dim)
+            }
+            stroke.color = line
+            canvas.drawRect(hole, stroke)
+            if (l != null) { stroke.color = accent; canvas.drawRect(l, stroke) }
+        }
+
+        var accent = 0xFFA99BF0.toInt()
+
+        @android.annotation.SuppressLint("ClickableViewAccessibility")
+        override fun onTouchEvent(e: android.view.MotionEvent): Boolean {
+            if (e.actionMasked == android.view.MotionEvent.ACTION_UP && hole.contains(e.x, e.y)) {
+                partAt(e.x, e.y)?.let { select(it) }
+            }
+            return true
+        }
     }
 
     private fun refresh() {
-        val layer = overlay ?: return
+        val frame = overlay ?: return
         val act = activity ?: return
-        layer.removeAllViews()
-        val appearance = HomeAppearance.saved()
-        val ink = appearance.color(Theme.output_text_color)
-        val accent = appearance.color(Theme.accent_color)
-        val bg = appearance.color(Theme.output_background_color) or (0xFF shl 24)
-        val font = appearance.font(act)
-        val drawn = Outlines(act, accent)
-        outlines = drawn
-        layer.addView(drawn, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-        fun tag(text: String, description: String, solid: Boolean = false, onTap: () -> Unit) = TextView(act).apply {
-            this.text = text; typeface = font; setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-            setTextColor(if (solid) bg else accent)
-            gravity = Gravity.CENTER
-            val p = Tuils.dpToPx(act, 5)
-            setPadding(p, p / 2, p, p / 2)
-            minHeight = Tuils.dpToPx(act, 32)
-            // The tag sits in the outline like a panel title: the background cuts the dashed line behind it.
-            background = GradientDrawable().apply { setColor(if (solid) accent else bg) }
-            contentDescription = description
-            setOnClickListener { onTap() }
+        frame.removeAllViews()
+        val k = HomeEditPopup.Kit(act)
+        val appearance = k.appearance
+        frame.bg = appearance.color(Theme.output_background_color) or (0xFF shl 24)
+        frame.accent = k.accent
+        frame.line = k.dim
+        val part = selected?.takeIf { it in parts() && view(it) != null } ?: parts().firstOrNull { it.label != null && view(it) != null }
+        selected = part
+
+        // ┌─ settings ─ ~/home/status/battery ──────  [d]one
+        val title = k.line(
+            k.text("┌─ ", k.dim),
+            k.text(act.getString(R.string.home_edit_frame_title), k.ink, bold = true),
+            k.text(" ─ ~/" + (part?.let { pathOf(it) } ?: "home") + " ─────────────────", k.dim).apply { maxLines = 1; ellipsize = null },
+        ).apply { tag = "title"; setPadding(Tuils.dpToPx(act, 14), 0, Tuils.dpToPx(act, 14), 0) }
+        frame.addView(title, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        frame.addView(k.button("[d]one", act.getString(R.string.home_edit_done)) { exit() }.apply {
+            tag = "done"
+            setTextColor(frame.bg)
+            background = GradientDrawable().apply { setColor(k.accent) }
+        }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.END))
+
+        // The pane: the parts, ls-style, then (for now) what the drawer held.
+        val pane = android.widget.LinearLayout(act).apply { orientation = android.widget.LinearLayout.VERTICAL; tag = "pane" }
+        val names = android.widget.LinearLayout(act).apply { orientation = android.widget.LinearLayout.HORIZONTAL }
+        for (p in parts().filter { it.label != null || it.tagged }) {
+            val on = p === part
+            names.addView(k.text(if (on) "[${p.id}]" else " ${p.id} ", if (on) k.ink else k.dim, bold = on).apply {
+                minHeight = Tuils.dpToPx(act, 36); gravity = Gravity.CENTER_VERTICAL
+                setPadding(0, 0, Tuils.dpToPx(act, 4), 0)
+                contentDescription = act.getString(p.nameRes)
+                setOnClickListener { select(p) }
+            })
         }
-        // A long banner down the left edge, out of the way of the home screen's own content.
-        val strip = Tuils.dpToPx(act, 28)
-        layer.addView(EdgeLabel(act, act.getString(R.string.home_edit_mode_header), ink, bg, accent, font).apply {
-            tag = "header"
-            // Tap to open or close the drawer. No swipe: the edge belongs to Android's back gesture.
-            setOnClickListener { setDrawer(!drawerOpen) }
-        }, FrameLayout.LayoutParams(strip, ViewGroup.LayoutParams.MATCH_PARENT))
-        layer.addView(buildDrawer(act).apply { tag = "drawer" },
-            FrameLayout.LayoutParams(min(Tuils.dpToPx(act, 320), (act.resources.displayMetrics.widthPixels * .82f).toInt()), ViewGroup.LayoutParams.MATCH_PARENT))
-        layer.addView(EdgeLabel(act, act.getString(R.string.home_edit_done), bg, accent, accent, font).apply {
-            tag = "done"; isClickable = true; setOnClickListener { exit() }
-        }, FrameLayout.LayoutParams(strip, Tuils.dpToPx(act, 72)))
-        for (part in parts().filter { it.tagged }) {
-            val name = act.getString(part.nameRes)
-            layer.addView(tag("✎ $name", name) { open(part) }.apply { setTag(part.id) },
-                FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        }
-        layer.post { place() }
+        pane.addView(android.widget.HorizontalScrollView(act).apply { isHorizontalScrollBarEnabled = false; addView(names) })
+        pane.addView(buildDrawer(act).apply { tag = "drawer" }, android.widget.LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        // $ edit battery▌ — the command that does what was just picked.
+        pane.addView(k.text("$ edit " + (part?.id ?: ""), k.ink).apply {
+            setPadding(Tuils.dpToPx(act, 4), Tuils.dpToPx(act, 8), 0, Tuils.dpToPx(act, 8))
+        })
+        frame.addView(pane, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        frame.post { place() }
     }
 
-    /** Outlines each part and sets its tag into the top-right of the outline (the status pane's into the bottom-left). */
+    /**
+     * Lays the frame out: title under the status bar, the pane over the bottom half, and the home view scaled into
+     * the box between them, centred. Only what changed is set, so the layout listener does not loop.
+     */
     private fun place() {
-        val layer = overlay ?: return
-        val drawn = outlines ?: return
-        val origin = IntArray(2).also { layer.getLocationInWindow(it) }
-        val inset = layer.rootWindowInsets?.systemWindowInsetTop ?: 0
-        val gap = Tuils.dpToPx(layer.context, 3).toFloat()
-        val margin = Tuils.dpToPx(layer.context, 4)
-        val strip = Tuils.dpToPx(layer.context, 28)
-        val bottomInset = layer.rootWindowInsets?.systemWindowInsetBottom ?: 0
-        val left = (strip + margin).toFloat()
-        val headerBottom = inset
-        drawn.rects.clear()
-        for (i in 0 until layer.childCount) {
-            val child = layer.getChildAt(i)
-            when (val tag = child.tag as? String) {
-                null -> continue
-                "header" -> {
-                    child.translationY = inset.toFloat()
-                    // Only when it changes: setting layout params asks for another layout pass.
-                    val wanted = layer.height - inset - bottomInset
-                    if (child.layoutParams.height != wanted) child.layoutParams = child.layoutParams.apply { height = wanted }
-                }
-                "done" -> child.translationY = inset.toFloat()
-                "drawer" -> {
-                    child.translationY = inset.toFloat()
-                    val wanted = layer.height - inset - bottomInset
-                    if (child.layoutParams.height != wanted) child.layoutParams = child.layoutParams.apply { height = wanted }
-                    if (!drawerMoving) child.translationX = if (drawerOpen) strip.toFloat() else -child.width.toFloat() - strip
-                    child.visibility = if (drawerOpen || drawerMoving) View.VISIBLE else View.INVISIBLE
-                }
-                "wallpaper" -> {
-                    child.visibility = View.VISIBLE
-                    child.translationX = left
-                    child.translationY = (headerBottom + margin).toFloat()
-                }
-                else -> {
-                    val part = classic.firstOrNull { it.id == tag }
-                    val target = part?.let { view(it) }
-                    if (part == null || target == null || !isVisible(part)) { child.visibility = View.GONE; continue }
-                    child.visibility = View.VISIBLE
-                    val at = IntArray(2).also { target.getLocationInWindow(it) }
-                    val r = RectF((at[0] - origin[0]).toFloat() + gap, (at[1] - origin[1]).toFloat() + gap,
-                        (at[0] - origin[0] + target.width).toFloat() - gap, (at[1] - origin[1] + target.height).toFloat() - gap)
-                    if (part.outlined) drawn.rects.add(r)
-                    val x = if (tag == "status") r.left + Tuils.dpToPx(layer.context, 10) else r.right - child.width - Tuils.dpToPx(layer.context, 10)
-                    val y = (if (tag == "status") r.bottom else r.top) - child.height / 2f
-                    child.translationX = x.coerceIn(left, max(left, (layer.width - child.width - margin).toFloat()))
-                    child.translationY = max(y, headerBottom.toFloat())
+        val frame = overlay ?: return
+        val root = homeRoot() ?: return
+        if (frame.width == 0 || root.width == 0) return
+        val insets = frame.rootWindowInsets
+        val top = insets?.systemWindowInsetTop ?: 0
+        val bottom = insets?.systemWindowInsetBottom ?: 0
+        val margin = Tuils.dpToPx(frame.context, 14).toFloat()
+        val titleH = Tuils.dpToPx(frame.context, 48)
+        val paneH = (frame.height * 0.50f).toInt()
+        for (i in 0 until frame.childCount) {
+            val child = frame.getChildAt(i)
+            when (child.tag) {
+                "title" -> child.translationY = (top + (titleH - child.height) / 2).toFloat()
+                "done" -> { child.translationY = (top + (titleH - child.height) / 2).toFloat(); child.translationX = -margin }
+                "pane" -> {
+                    if (child.layoutParams.height != paneH - bottom) child.layoutParams = child.layoutParams.apply { height = paneH - bottom }
+                    child.translationY = (frame.height - paneH).toFloat()
+                    child.setPadding(margin.toInt(), 0, margin.toInt(), 0)
                 }
             }
         }
-        if (drawn.rects != drawn.last) { drawn.last = ArrayList(drawn.rects.map { RectF(it) }); drawn.invalidate() }
+        frame.hole.set(margin, (top + titleH).toFloat(), frame.width - margin, (frame.height - paneH).toFloat() - margin / 2)
+        // The home fills the box's width; it is taller than the box, so it slides to keep the chosen part in view
+        // (the frame covers what falls outside the box).
+        val scale = frame.hole.width() / root.width
+        if (scaledRoot !== root) { unscale(); scaledRoot = root; target = Float.NaN }
+        root.pivotX = 0f; root.pivotY = 0f
+        if (root.scaleX != scale) { root.scaleX = scale; root.scaleY = scale }
+        if (root.translationX != frame.hole.left) root.translationX = frame.hole.left
+        val ty = previewOffset(root, scale, frame.hole)
+        if (ty != target) {
+            val first = target.isNaN()
+            target = ty
+            root.animate().cancel()
+            if (first) root.translationY = ty
+            else root.animate().translationY(ty).setDuration(180)
+                .setUpdateListener { overlay?.let { f -> f.lit = selected?.let { rectOf(it) }; f.invalidate() } }.start()
+        }
+        frame.lit = selected?.let { rectOf(it) }
+        frame.invalidate()
     }
 
-    // ── the edge drawer: what is on the home screen ─────────────────────
-
-    private var drawerOpen = false
-    private var drawerMoving = false
-
-    private fun setDrawer(open: Boolean) {
-        val layer = overlay ?: return
-        val drawer = (0 until layer.childCount).map { layer.getChildAt(it) }.firstOrNull { it.tag == "drawer" } ?: return
-        HomeEditPopup.dismiss()
-        drawerOpen = open
-        drawerMoving = true
-        drawer.visibility = View.VISIBLE
-        val strip = Tuils.dpToPx(layer.context, 28).toFloat()
-        drawer.animate().translationX(if (open) strip else -drawer.width - strip).setDuration(160)
-            .withEndAction { drawerMoving = false; place() }.start()
+    /** Where the scaled home sits so the chosen part is centred in the box, without leaving empty space above or below. */
+    private fun previewOffset(root: View, scale: Float, hole: RectF): Float {
+        val shown = root.height * scale
+        if (shown <= hole.height()) return hole.top + (hole.height() - shown) / 2f
+        val part = selected?.let { view(it) }
+        val centre = if (part != null && part.isAttachedToWindow) {
+            val r = android.graphics.Rect(0, 0, part.width, part.height)
+            (root as? ViewGroup)?.offsetDescendantRectToMyCoords(part, r)
+            r.exactCenterY() * scale
+        } else 0f
+        return (hole.centerY() - centre).coerceIn(hole.bottom - shown, hole.top)
     }
 
-    /** Rebuilds the drawer in place, keeping it open (after a change, or a home rebuild). */
-    private fun refreshDrawer() {
-        val layer = overlay ?: return
-        val act = activity ?: return
-        val old = (0 until layer.childCount).map { layer.getChildAt(it) }.firstOrNull { it.tag == "drawer" } ?: return
-        val index = layer.indexOfChild(old)
-        val params = old.layoutParams
-        val scroll = ((old as? android.widget.ScrollView)?.scrollY) ?: 0
-        layer.removeView(old)
-        val fresh = buildDrawer(act).apply { tag = "drawer"; translationX = old.translationX; translationY = old.translationY; visibility = old.visibility }
-        layer.addView(fresh, index, params)
-        fresh.post { fresh.scrollTo(0, scroll) }
-    }
+    /** The offset the home is sliding to; NaN until the first placement, which jumps instead of sliding. */
+    private var target = Float.NaN
+
+    private fun refreshDrawer() = refresh()
 
     private fun set(values: Map<XMLPrefsSave, String?>) {
         val act = activity ?: return
@@ -382,9 +423,6 @@ internal object HomeEditMode {
             panel.addView(body)
             return body
         }
-        panel.addView(k.line(k.text("✎ " + act.getString(R.string.home_edit_drawer_title), k.accent, bold = true),
-            k.button("‹", act.getString(R.string.home_edit_close)) { setDrawer(false) }))
-        panel.addView(k.text(act.getString(R.string.home_edit_drawer_hint), k.dim))
 
         // Status lines in their order on the home screen; drag ≡ to move one.
         val status = section(R.string.home_edit_drawer_status)
@@ -439,8 +477,9 @@ internal object HomeEditMode {
         return android.widget.ScrollView(act).apply {
             isVerticalScrollBarEnabled = false
             addView(panel, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-            background = panel.background; panel.background = null
-            elevation = Tuils.dpToPx(act, 10).toFloat()
+            // It sits in the settings pane, which has the frame's own background.
+            panel.background = null
+            panel.setPadding(0, 0, 0, 0)
         }
     }
 
@@ -518,7 +557,7 @@ internal object HomeEditMode {
         set(values)
     }
 
-    /** Opens a part's popup on the home screen; a hidden status line is shown first so there is something to edit. */
+    /** Opens the frame on a part; a hidden status line is shown first so there is something to light up. */
     fun open(part: Part): Boolean {
         val act = activity ?: LauncherActivity.instance ?: return false
         if (part.label != null && !isVisible(part)) {
@@ -526,12 +565,6 @@ internal object HomeEditMode {
             act.window.decorView.postDelayed({ open(part) }, 450)
             return true
         }
-        val anchor = view(part) ?: act.findViewById<View>(R.id.input_group) ?: return false
-        when {
-            part.id == "status" -> HomeEditPopup.showPane(act, anchor)
-            part.label != null -> HomeEditPopup.show(act, anchor, part.label)
-            else -> HomeEditPopup.showPart(act, anchor, part)
-        }
-        return true
+        return enter(act, part)
     }
 }

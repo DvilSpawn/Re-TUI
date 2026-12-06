@@ -795,6 +795,11 @@ class LauncherActivity : ohi.andre.consolelauncher.localization.LocalizedAppComp
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 if (breathOutRoot?.wake() == true) return
+                // Back closes the settings frame before anything else.
+                if (ohi.andre.consolelauncher.presentation.HomeEditMode.isOn()) {
+                    ohi.andre.consolelauncher.presentation.HomeEditMode.exit()
+                    return
+                }
                 uiManager?.let { ui ->
                     if (!ui.consumeBackPressed()) ui.onBackPressed()
                 }

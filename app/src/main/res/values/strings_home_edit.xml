@@ -36,6 +36,7 @@
     <string name="home_edit_on">on</string>
     <string name="home_edit_off">off</string>
     <string name="home_edit_done">done</string>
+    <string name="home_edit_frame_title">settings</string>
     <string name="home_edit_mode_header">✎ editing home ─ tap a name to change it ─ tap here for more ›</string>
     <string name="home_edit_entered">Edit mode: tap ✎ on any part to change it. Type edit done when you are finished.</string>
     <string name="home_edit_left">Edit mode off.</string>
