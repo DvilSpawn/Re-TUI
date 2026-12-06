@@ -18,7 +18,6 @@ import android.widget.ScrollView
 import android.widget.TextView
 import ohi.andre.consolelauncher.LauncherActivity
 import ohi.andre.consolelauncher.R
-import ohi.andre.consolelauncher.commands.tuixt.ThemerActivity
 import ohi.andre.consolelauncher.commands.tuixt.settingDisplayLabel
 import ohi.andre.consolelauncher.managers.settings.FormatTokens
 import ohi.andre.consolelauncher.managers.settings.LauncherMode
@@ -238,9 +237,6 @@ internal object SettingsPane {
         if (cards.isNotEmpty() && cards.first().values.keys.any { n -> byName[n]?.let { SettingModes.appliesTo(it, mode) } == true })
             body.addView(cardsRow(act, k, bg, name))
 
-        for (tool in SettingsTools.at(path).filter { it.section != null }) body.addView(k.line(k.button("▸ " + tool.label) {
-            HomeEditMode.startTool(act, ThemerActivity.launchIntent(act, tool.section))
-        }))
         // The art itself is a file; Terminal's fetch and Classic's ASCII line both show it.
         if ((path == "home/terminal" && mode == LauncherMode.TERMINAL) || path == "home/status/ascii") body.addView(k.line(k.button("▸ " + act.getString(R.string.term_settings_ascii)) {
             HomeEditMode.startTool(act, android.content.Intent(act, ohi.andre.consolelauncher.commands.tuixt.TuixtActivity::class.java)

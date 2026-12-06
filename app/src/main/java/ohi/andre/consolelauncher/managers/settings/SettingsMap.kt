@@ -174,15 +174,15 @@ object SettingsMap {
  * matching part of the old settings screen; each moves into the page as it gets its own pane.
  */
 object SettingsTools {
-    /** A section with tools; [section] names the old settings screen's page still holding them, null once the page has its own. */
-    class Tool(val path: String, val label: String, val section: String?)
+    /** A section whose tools the page draws itself ([ohi.andre.consolelauncher.presentation.PageTools]). */
+    class Tool(val path: String, val label: String)
 
     val all: List<Tool> = listOf(
-        Tool("look/presets", "save, share, market, remove", null),
-        Tool("look/fonts", "fonts: import, pick, typography", null),
-        Tool("look/frames", "frames", "frames"),
-        Tool("more/integrations", "keyboard shortcuts, music app, Tasker", null),
-        Tool("more/system", "language packs, backup, restore, crash log", null))
+        Tool("look/presets", "save, share, market, remove"),
+        Tool("look/fonts", "fonts: import, pick, typography"),
+        Tool("look/frames", "frames"),
+        Tool("more/integrations", "keyboard shortcuts, music app, Tasker"),
+        Tool("more/system", "language packs, backup, restore, crash log"))
 
     fun paths(tab: SettingsMap.Tab): Set<String> = all.map { it.path }.filter { SettingsMap.tabOf(it) == tab }.toSet()
 
