@@ -398,6 +398,12 @@ object PresetManager {
         file.writeBytes(fitted)
     }
 
+    /** Gives saved preset [name] its own ASCII art, which applying the look then brings. */
+    internal fun saveAscii(name: kotlin.String, bytes: ByteArray) {
+        require(bytes.size in 1..MAX_ASCII_BYTES) { "The preset's ASCII art is too large" }
+        File(getSavedPresetFolder(name), ASCII_FILE).writeBytes(bytes)
+    }
+
     /** Sets the preset's own wallpaper, if it has one. */
     fun applyWallpaper(context: Context, name: kotlin.String) = PresetWallpaper.apply(context, name)
 

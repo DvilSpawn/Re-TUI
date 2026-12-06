@@ -224,6 +224,7 @@ class PresetMarketplaceActivity : LocalizedActivity() {
         if (item.tags.isNotEmpty()) details.addView(small(item.tags.joinToString(" · ")))
         val extras = listOfNotNull(
             if (item.wallpaperUrl != null) getString(R.string.preset_community_has_wallpaper) else null,
+            if (item.asciiUrl != null) getString(R.string.preset_community_has_ascii) else null,
             if (item.fontUrl != null) getString(R.string.preset_community_has_font) else null)
         if (extras.isNotEmpty()) details.addView(small(extras.joinToString(" · ")).apply { setTextColor(TuixtTheme.accentColor()) })
         details.addView(button(getString(R.string.preset_community_view)) { showDetail(item) }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(6) })
@@ -277,11 +278,17 @@ class PresetMarketplaceActivity : LocalizedActivity() {
         }
 
         var wallpaperBox: CheckBox? = null
-        if (item.wallpaperUrl != null || item.fontUrl != null) list.addView(section(getString(R.string.preset_community_extras)))
+        if (item.wallpaperUrl != null || item.fontUrl != null || item.asciiUrl != null) list.addView(section(getString(R.string.preset_community_extras)))
         if (item.wallpaperUrl != null) {
             val size = Formatter.formatShortFileSize(this, (item.wallpaperBytes ?: 0).toLong())
             wallpaperBox = checkBox(getString(R.string.preset_community_wallpaper_option, size), true)
             list.addView(wallpaperBox)
+        }
+        var asciiBox: CheckBox? = null
+        if (item.asciiUrl != null) {
+            val size = Formatter.formatShortFileSize(this, (item.asciiBytes ?: 0).toLong())
+            asciiBox = checkBox(getString(R.string.preset_community_ascii_option, size), true)
+            list.addView(asciiBox)
         }
         if (item.fontUrl != null) {
             list.addView(small(getString(R.string.preset_community_font_link)))
@@ -299,8 +306,9 @@ class PresetMarketplaceActivity : LocalizedActivity() {
         val back = button(getString(R.string.preset_community_back)) { if (cancellation == null) loadCommunity() }
         val download = button(getString(R.string.preset_market_download)) {
             val withWallpaper = wallpaperBox?.isChecked == true
+            val withAscii = asciiBox?.isChecked == true
             runInstall(card, status, cancel, item.presetBytes) { token, progress ->
-                CommunityPresets.install(this, item, withWallpaper, token::get, progress)
+                CommunityPresets.install(this, item, withWallpaper, token::get, progress, withAscii)
             }
         }.apply { TuixtTheme.styleButton(this@PresetMarketplaceActivity, this, true) }
         downloads += download; downloads += back

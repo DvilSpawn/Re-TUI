@@ -75,7 +75,24 @@ object FxColor {
         return out
     }
 
-    fun lighter(color: Int, amount: Float) = mix(color, color or 0x00FFFFFF, amount)
+    /**
+     * A brighter shade of the same hue: brightness rises toward full by [amount], and only a little
+     * saturation is given up, so a red art glows light red instead of fading to white.
+     */
+    fun lighter(color: Int, amount: Float): Int {
+        val f = amount.coerceIn(0f, 1f)
+        val r = (color shr 16) and 0xFF
+        val g = (color shr 8) and 0xFF
+        val b = color and 0xFF
+        val top = max(r, max(g, b))
+        // Black has no hue to keep: plain grey it is.
+        if (top == 0) return mix(color, color or 0x00FFFFFF, f)
+        val value = top + (255 - top) * f
+        val scale = value / top
+        val desaturate = f * 0.35f
+        fun channel(c: Int) = (c * scale + (value - c * scale) * desaturate).roundToInt().coerceIn(0, 255)
+        return (color and 0xFF000000.toInt()) or (channel(r) shl 16) or (channel(g) shl 8) or channel(b)
+    }
     fun darker(color: Int, amount: Float) = mix(color, color and 0xFF000000.toInt(), amount)
 }
 

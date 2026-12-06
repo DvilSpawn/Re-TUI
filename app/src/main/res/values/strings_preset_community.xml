@@ -10,6 +10,7 @@
     <string name="preset_community_by">by %1$s · ↓ %2$d</string>
     <string name="preset_community_anonymous">anonymous</string>
     <string name="preset_community_has_wallpaper">wallpaper</string>
+    <string name="preset_community_has_ascii">ASCII art</string>
     <string name="preset_community_has_font">font link</string>
     <string name="preset_community_view">View &amp; download</string>
     <string name="preset_community_made_on">made on build %1$s</string>
@@ -20,6 +21,7 @@
     <string name="preset_community_part_layout">Layout</string>
     <string name="preset_community_part_behaviour">Behaviour</string>
     <string name="preset_community_extras">EXTRAS</string>
+    <string name="preset_community_ascii_option">Also download its ASCII art (%1$s) and show it when you apply this preset; your current art is kept as ascii.txt.bak</string>
     <string name="preset_community_wallpaper_option">Also download its wallpaper (%1$s) and set it when you apply this preset</string>
     <string name="preset_community_font_none">No custom font.</string>
     <string name="preset_community_font_link">Uses a custom font. Open the link in your browser, then import it with Settings › Fonts.</string>

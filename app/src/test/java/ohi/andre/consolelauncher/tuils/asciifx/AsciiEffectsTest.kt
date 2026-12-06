@@ -64,4 +64,18 @@ class AsciiEffectsTest {
         assertEquals(red, out.color(1, col))
         assertNull(AsciiEffects.create(AsciiEffects.NONE, art))
     }
+
+    @Test
+    fun highlightsKeepTheArtsHue() {
+        // Red art must flash a lighter red, never near-white, whatever the strength.
+        for (amount in listOf(0.65f, 0.95f, 1f)) {
+            val c = FxColor.lighter(red, amount)
+            val r = (c shr 16) and 0xFF; val g = (c shr 8) and 0xFF; val b = c and 0xFF
+            assertEquals(255, r)
+            assertTrue("g=$g at $amount", g < 100)
+            assertEquals(g, b)
+        }
+        // A dark red brightens towards full red.
+        assertEquals(255, (FxColor.lighter(0xFF800000.toInt(), 1f) shr 16) and 0xFF)
+    }
 }
