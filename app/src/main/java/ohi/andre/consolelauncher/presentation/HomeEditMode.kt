@@ -408,7 +408,15 @@ internal object HomeEditMode {
         private val fill = Paint()
         private val dim = Paint().apply { color = 0x8C000000.toInt() }
         private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
-        private val path = android.graphics.Path().apply { fillType = android.graphics.Path.FillType.EVEN_ODD }
+
+        /** Fills [outer] except [inner], as four strips: an even-odd path with a hole fills solid on some phones (Android 12, OnePlus). */
+        private fun around(canvas: Canvas, outer: RectF, inner: RectF, paint: Paint) {
+            if (inner.isEmpty) { canvas.drawRect(outer, paint); return }
+            canvas.drawRect(outer.left, outer.top, outer.right, inner.top, paint)
+            canvas.drawRect(outer.left, inner.bottom, outer.right, outer.bottom, paint)
+            canvas.drawRect(outer.left, inner.top, inner.left, inner.bottom, paint)
+            canvas.drawRect(inner.right, inner.top, outer.right, inner.bottom, paint)
+        }
 
         init {
             setWillNotDraw(false)
@@ -419,18 +427,10 @@ internal object HomeEditMode {
 
         override fun onDraw(canvas: Canvas) {
             fill.color = bg
-            path.reset()
-            path.addRect(0f, 0f, width.toFloat(), height.toFloat(), android.graphics.Path.Direction.CW)
-            path.addRect(hole, android.graphics.Path.Direction.CW)
-            canvas.drawPath(path, fill)
+            around(canvas, RectF(0f, 0f, width.toFloat(), height.toFloat()), hole, fill)
             val l = lit
-            if (l != null) {
-                // Dim the preview around the lit part.
-                path.reset()
-                path.addRect(hole, android.graphics.Path.Direction.CW)
-                path.addRect(RectF(l).apply { intersect(hole) }, android.graphics.Path.Direction.CW)
-                canvas.drawPath(path, dim)
-            }
+            // Dim the preview around the lit part.
+            if (l != null) around(canvas, hole, RectF(l).apply { if (!intersect(hole)) setEmpty() }, dim)
             stroke.color = line
             canvas.drawRect(hole, stroke)
             if (l != null) {
@@ -569,12 +569,16 @@ internal object HomeEditMode {
         if (shown <= hole.height()) return hole.top + (hole.height() - shown) / 2f
         // Search's home is its bar and the results over it: keep the bottom in view.
         if ((selected == null || selected?.backdrop == true) && LauncherMode.isSearch()) return hole.bottom - shown
-        val part = selected?.let { view(it) }
-        val centre = if (part != null && part.isAttachedToWindow) {
-            val r = android.graphics.Rect(0, 0, part.width, part.height)
-            (root as? ViewGroup)?.offsetDescendantRectToMyCoords(part, r)
-            r.exactCenterY() * scale
-        } else 0f
+        // The chosen part, or with none chosen (the other tabs) what the home shows, so the box isn't empty space.
+        val chosen = selected?.let { view(it) }
+        val shownParts = if (chosen != null) listOf(chosen) else parts().filter { !it.backdrop }.mapNotNull { view(it) }
+        val box = android.graphics.Rect()
+        for (v in shownParts) {
+            if (!v.isAttachedToWindow || v.height == 0) continue
+            val r = android.graphics.Rect(0, 0, v.width, v.height)
+            runCatching { (root as? ViewGroup)?.offsetDescendantRectToMyCoords(v, r) }.onSuccess { box.union(r) }
+        }
+        val centre = if (box.isEmpty) 0f else box.exactCenterY() * scale
         return (hole.centerY() - centre).coerceIn(hole.bottom - shown, hole.top)
     }
 
