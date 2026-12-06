@@ -212,6 +212,7 @@ internal object SettingsPane {
             act.startActivity(ThemerActivity.launchIntent(act, tool.section))
         }))
         if (path == "wall") wallActions(act, k, body)
+        if (path == "look/presets") presets(act, k, body)
         if (path == "home/status" && LauncherMode.current() == LauncherMode.CLASSIC) body.addView(HomeEditMode.statusOrder(act, k))
 
         for (s in shown) body.addView(row(act, k, bg, s))
@@ -393,6 +394,38 @@ internal object SettingsPane {
             }))
         body.addView(k.line(k.button("≋ " + act.getString(R.string.settings_page_live_wallpaper)) {
             runCatching { act.startActivity(android.content.Intent(android.app.WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER)) }
+        }))
+    }
+
+    // ── presets ───────────────────────────────────────────────────────────
+
+    /** Every preset, built-in and saved; tap one to pick which parts of it to take, as `preset -apply` does. */
+    private fun presets(act: Activity, k: HomeEditPopup.Kit, body: LinearLayout) {
+        val manager = ohi.andre.consolelauncher.managers.preset.PresetManager
+        val names = runCatching { manager.listAllPresetNames() }.getOrDefault(mutableListOf())
+        body.addView(note(act, k, act.getString(R.string.settings_page_presets_apply)))
+        val flow = FlowLayout(act, dp(act, 6))
+        for (name in names) {
+            val builtIn = runCatching { manager.isBuiltInPreset(name) }.getOrDefault(false)
+            flow.addView(k.button((if (builtIn) "◇ " else "◆ ") + name) {
+                ohi.andre.consolelauncher.commands.tuixt.PresetPartsSheet.askApply(act, name) { parts ->
+                    val message = ohi.andre.consolelauncher.commands.main.raw.preset.Apply.applyParts(act, name, parts)
+                    said = "preset -apply " + quote(name)
+                    android.widget.Toast.makeText(act, message, android.widget.Toast.LENGTH_LONG).show()
+                    LauncherActivity.instance?.refreshUiInPlace()
+                    HomeEditMode.repaintSoon()
+                }
+            })
+        }
+        if (names.isEmpty()) flow.addView(k.text("—", k.dim))
+        body.addView(flow)
+        body.addView(k.line(k.button("↶ " + act.getString(R.string.settings_page_presets_undo)) {
+            val message = try { manager.undo(); act.getString(R.string.command_preset_undone) }
+                catch (e: Exception) { e.message ?: act.getString(R.string.output_error) }
+            said = "preset -undo"
+            android.widget.Toast.makeText(act, message, android.widget.Toast.LENGTH_LONG).show()
+            LauncherActivity.instance?.refreshUiInPlace()
+            HomeEditMode.repaintSoon()
         }))
     }
 

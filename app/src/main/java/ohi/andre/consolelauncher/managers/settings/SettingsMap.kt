@@ -145,7 +145,7 @@ object SettingsTools {
     class Tool(val path: String, val label: String, val section: String)
 
     val all: List<Tool> = listOf(
-        Tool("look/presets", "presets: save, apply, market", "presets"),
+        Tool("look/presets", "save, share, market, remove", "presets"),
         Tool("look/fonts", "fonts: import, pick, typography", "fonts"),
         Tool("look/frames", "frames", "frames"),
         Tool("more/integrations", "keyboard shortcuts, music app, Tasker", "integrations"),

@@ -138,4 +138,6 @@ $ style clock day</string>
     <string name="style_list_part">%1$s styles: %2$s</string>
     <string name="style_unknown">No %1$s style for %2$s. Try: %3$s</string>
     <string name="style_applied">%1$s -> %2$s</string>
+    <string name="settings_page_presets_apply">Tap a preset to choose which parts of it to take. ◇ built in, ◆ yours.</string>
+    <string name="settings_page_presets_undo">undo the last preset</string>
 </resources>
