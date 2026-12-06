@@ -65,6 +65,21 @@ class SettingControlsTest {
     }
 
     @Test
+    fun conditionsMayHoldBrackets() {
+        val notes = FormatTokens.byName.getValue("notes_header")
+        assertEquals(listOf("%(notes (%c)%n/)"), FormatTokens.split("%(notes (%c)%n/)", notes))
+        assertEquals("notes (8)\n", FormatTokens.sample("%(notes (%c)%n/)", notes))
+        val c = FormatTokens.read("%(notes (%c)%n/)", notes) as FormatTokens.Piece.Condition
+        assertEquals("notes (%c)%n", c.yes)
+    }
+
+    @Test
+    fun anEmptyCardMatchesEmptySettings() {
+        val values = mapOf("notes_header" to "", "notes_footer" to "")
+        assertEquals("bare", StyleCards.current("notes") { values[it] }?.name)
+    }
+
+    @Test
     fun theCurrentCardIsFound() {
         val values = mapOf("battery_format" to "%v%", "battery_progress_bar" to "true")
         assertEquals("bar", StyleCards.current("battery") { values[it] }?.name)

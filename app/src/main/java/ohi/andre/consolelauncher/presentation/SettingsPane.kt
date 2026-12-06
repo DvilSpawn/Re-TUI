@@ -66,6 +66,15 @@ internal object SettingsPane {
 
     fun setting(name: String): XMLPrefsSave? = byName[name]
 
+    /**
+     * What a setting holds as the home screen reads it. Text kept empty on purpose (a bare notes header) stays
+     * empty; for colours, numbers and switches an empty value means the default.
+     */
+    fun value(s: XMLPrefsSave): String = when (s.type()) {
+        XMLPrefsSave.TEXT -> LauncherSettings.raw(s) ?: s.defaultValue().orEmpty()
+        else -> LauncherSettings.own(s)
+    }
+
     fun reset() { query = null; open = null; piece = -1; typing = false; scroll = 0; said = "" }
 
     /** Moves to [newPath], keeping it as that tab's last place. */
@@ -230,7 +239,7 @@ internal object SettingsPane {
 
     private fun cardsRow(act: Activity, k: HomeEditPopup.Kit, bg: Int, part: String): View {
         val row = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(act, 4), 0, dp(act, 8)) }
-        val current = StyleCards.current(part) { name -> byName[name]?.let { LauncherSettings.own(it) } }
+        val current = StyleCards.current(part) { name -> byName[name]?.let { value(it) } }
         for (card in StyleCards.of(part)) {
             val on = card === current
             val box = LinearLayout(act).apply {
@@ -269,7 +278,7 @@ internal object SettingsPane {
     private fun row(act: Activity, k: HomeEditPopup.Kit, bg: Int, s: XMLPrefsSave): View {
         val name = s.label().orEmpty()
         val kind = SettingControls.kindOf(s)
-        val value = LauncherSettings.own(s)
+        val value = value(s)
         val isOpen = open == name
         val col = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(act, 6), 0, dp(act, 6)); tag = name }
         val top = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; minimumHeight = dp(act, 40) }
@@ -321,7 +330,7 @@ internal object SettingsPane {
 
     private fun choices(act: Activity, k: HomeEditPopup.Kit, bg: Int, s: XMLPrefsSave): View {
         val name = s.label().orEmpty()
-        val value = LauncherSettings.own(s)
+        val value = value(s)
         val flow = FlowLayout(act, dp(act, 6))
         for (option in SettingControls.CHOICES[name].orEmpty()) {
             val on = option.equals(value, ignoreCase = true)

@@ -124,7 +124,8 @@ object FormatTokens {
     val COLOURS = listOf("teal", "white", "red", "green", "yellow", "blue", "magenta", "cyan", "gray")
 
     /** `%(when/otherwise)`, a list of recent entries `%t(…)3`, and a progress bar `%a10/`. */
-    private val CONDITION_RX = Regex("""%\(([^()]*)\)""")
+    // The same reading as the status lines: up to the first `/`, then up to the first `)`, so `%(notes (%c)/)` works.
+    private val CONDITION_RX = Regex("""%\(([^/]*)/([^)]*)\)""")
     private val LIST_RX = Regex("""%t\(([^()]*)\)(\d*)""", RegexOption.IGNORE_CASE)
     private val BAR_RX = Regex("""%a(\d+)(.)""")
     private val MODIFIED_RX = Regex("""%(?:\[(\d+)\])?(?:\[([^\]]+)\])?(\{[a-zA-Z.: ]+\}|[a-zA-Z.:]+)""")
@@ -165,11 +166,7 @@ object FormatTokens {
     fun read(piece: String, tokens: List<Token>): Piece {
         if (!piece.startsWith("%") || piece == "%" || piece == "%%") return Piece.Text(piece)
         LIST_RX.matchEntire(piece)?.let { return Piece.Recent(piece, it.groupValues[1], it.groupValues[2].toIntOrNull() ?: 1) }
-        CONDITION_RX.matchEntire(piece)?.let { m ->
-            val body = m.groupValues[1]
-            val cut = body.indexOf('/')
-            return if (cut < 0) Piece.Condition(piece, body, "") else Piece.Condition(piece, body.substring(0, cut), body.substring(cut + 1))
-        }
+        CONDITION_RX.matchEntire(piece)?.let { m -> return Piece.Condition(piece, m.groupValues[1], m.groupValues[2]) }
         BAR_RX.matchEntire(piece)?.takeIf { tokens.any { t -> t.code.startsWith("%a") } }?.let { return Piece.Bar(piece, it.groupValues[1].toInt(), it.groupValues[2][0]) }
         tokens.firstOrNull { it.code.equals(piece, ignoreCase = true) }?.let { return Piece.Field(piece, it, piece.drop(1), null, null) }
         MODIFIED_RX.matchEntire(piece)?.let { m ->
@@ -194,7 +191,7 @@ object FormatTokens {
     fun sample(format: String, tokens: List<Token>): String {
         var s = LIST_RX.replace(format) { m -> (1..(m.groupValues[2].toIntOrNull() ?: 1).coerceAtMost(3)).joinToString("\n") { n ->
             m.groupValues[1].replace("%i", n.toString()).replace("%w", "09:4$n") } }
-        s = CONDITION_RX.replace(s) { it.groupValues[1].substringBefore('/') }
+        s = CONDITION_RX.replace(s) { it.groupValues[1] }
         s = BAR_RX.replace(s) { m -> val w = m.groupValues[1].toInt(); "█".repeat(w * 3 / 10) + "░".repeat(w - w * 3 / 10) }
         // Lengths and colours don't change the words: %[100][teal]title reads as %title.
         s = Regex("""%\[\d+\]""").replace(s, "%")
