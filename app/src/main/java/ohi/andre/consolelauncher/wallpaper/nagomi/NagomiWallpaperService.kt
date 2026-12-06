@@ -7,8 +7,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Color
-import android.os.Handler
-import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
 import android.service.wallpaper.WallpaperService
@@ -16,6 +14,7 @@ import android.view.SurfaceHolder
 import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import ohi.andre.consolelauncher.wallpaper.RetuiWallpaperService
+import ohi.andre.consolelauncher.wallpaper.WallpaperRenderThread
 import ohi.andre.consolelauncher.wallpaper.shouldRenderWallpaper
 
 /** Dedicated EGL surface: Android's Canvas wallpapers retain their existing service. */
@@ -46,7 +45,9 @@ class NagomiWallpaperService : WallpaperService() {
     }
 
     private inner class PondEngine : Engine(), ohi.andre.consolelauncher.wallpaper.WallpaperPreviewSource.Source {
-        override fun capturePreview(result: (android.graphics.Bitmap?)->Unit) {
+        override fun capturePreview(result: (android.graphics.Bitmap?)->Unit) = render.post { capturePreviewOnRenderThread(result) }
+
+        private fun capturePreviewOnRenderThread(result: (android.graphics.Bitmap?)->Unit) {
             val rect=surfaceHolder.surfaceFrame
             if (android.os.Build.VERSION.SDK_INT<24 || !surfaceHolder.surface.isValid || rect.width()<=0 || rect.height()<=0) { result(null);return }
             val bitmap=ohi.andre.consolelauncher.wallpaper.WallpaperPreviewSource.bitmap(rect.width(),rect.height())
@@ -58,7 +59,9 @@ class NagomiWallpaperService : WallpaperService() {
             } catch (_: Exception) { bitmap.recycle();result(null) }
         }
 
-        private val handler = Handler(Looper.getMainLooper())
+        // The pond's EGL context, its scene and the fields below belong to this thread.
+        private val render = WallpaperRenderThread("nagomi-wallpaper")
+        private val handler = render.handler
         private val renderer = NagomiRenderer(this@NagomiWallpaperService)
         private val power = getSystemService(PowerManager::class.java)
         private val keyguard = getSystemService(KeyguardManager::class.java)
@@ -106,7 +109,7 @@ class NagomiWallpaperService : WallpaperService() {
                 addAction(Intent.ACTION_USER_PRESENT)
                 addAction(RetuiWallpaperService.ACTION_INTERACTION)
                 addAction(RetuiWallpaperService.ACTION_REFRESH)
-            }, ContextCompat.RECEIVER_NOT_EXPORTED)
+            }, null, handler, ContextCompat.RECEIVER_NOT_EXPORTED)
             registered = true
             NagomiNotifications.engines++
         }
@@ -120,24 +123,32 @@ class NagomiWallpaperService : WallpaperService() {
         }
 
         override fun onVisibilityChanged(visible: Boolean) {
-            this.visible = visible
             // Binding can happen after the launcher's focus broadcast has already been sent.
-            interaction = visible && ohi.andre.consolelauncher.LauncherActivity.instance?.hasWindowFocus() == true
-            schedule()
+            val focused = visible && ohi.andre.consolelauncher.LauncherActivity.instance?.hasWindowFocus() == true
+            render.post {
+                this.visible = visible
+                interaction = focused
+                schedule()
+            }
         }
 
         override fun onSurfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
             if (!isPreview) ohi.andre.consolelauncher.wallpaper.WallpaperPreviewSource.register(this)
-            hasSurface = true
-            schedule()
+            render.post {
+                hasSurface = true
+                schedule()
+            }
         }
 
-        override fun onSurfaceRedrawNeeded(holder: SurfaceHolder) = schedule()
+        override fun onSurfaceRedrawNeeded(holder: SurfaceHolder) = render.post { schedule() }
 
+        // The surface is gone once this returns: wait out any frame being drawn and let go of the EGL surface.
         override fun onSurfaceDestroyed(holder: SurfaceHolder) {
-            hasSurface = false
-            handler.removeCallbacks(frame)
-            renderer.releaseSurface()
+            render.await {
+                hasSurface = false
+                handler.removeCallbacks(frame)
+                renderer.releaseSurface()
+            }
             super.onSurfaceDestroyed(holder)
         }
 
@@ -146,8 +157,12 @@ class NagomiWallpaperService : WallpaperService() {
 
         override fun onDestroy() {
             ohi.andre.consolelauncher.wallpaper.WallpaperPreviewSource.unregister(this)
-            handler.removeCallbacks(frame)
-            renderer.releaseSurface()
+            render.await {
+                handler.removeCallbacksAndMessages(null)
+                hasSurface = false
+                renderer.releaseSurface()
+            }
+            render.quit()
             if (registered) {
                 unregisterReceiver(receiver)
                 NagomiNotifications.engines = (NagomiNotifications.engines - 1).coerceAtLeast(0)

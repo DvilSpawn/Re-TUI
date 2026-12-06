@@ -60,6 +60,37 @@ internal fun shouldRenderWallpaper(
 internal fun wallpaperFrameDelay(drawSucceeded: Boolean, normalDelayMs: Long): Long =
     if (drawSucceeded) normalDelayMs else maxOf(normalDelayMs, 1000L)
 
+/**
+ * A wallpaper engine's own drawing thread. Scenes step, draw and take touches here, so a busy wallpaper never holds
+ * up the launcher's main thread. Engine callbacks arrive on the main thread and hand their work over.
+ */
+internal class WallpaperRenderThread(name: String) {
+    private val thread = android.os.HandlerThread(name, android.os.Process.THREAD_PRIORITY_DEFAULT + android.os.Process.THREAD_PRIORITY_LESS_FAVORABLE).apply { start() }
+    val handler = Handler(thread.looper)
+
+    fun post(block: () -> Unit) { handler.post(block) }
+
+    /**
+     * Runs [block] on the drawing thread and waits for it, so the caller knows no frame is mid-draw. Used where
+     * Android requires drawing to have stopped before the callback returns, such as when the surface goes away.
+     */
+    fun <T> await(timeoutMs: Long = 2000L, fallback: T, block: () -> T): T {
+        if (Looper.myLooper() == handler.looper) return block()
+        val done = java.util.concurrent.CountDownLatch(1)
+        var result = fallback
+        if (!handler.post { try { result = block() } finally { done.countDown() } }) return fallback
+        if (!done.await(timeoutMs, java.util.concurrent.TimeUnit.MILLISECONDS)) {
+            android.util.Log.w("TUI-Wallpaper", "${thread.name} did not answer within ${timeoutMs}ms")
+            return fallback
+        }
+        return result
+    }
+
+    fun await(timeoutMs: Long = 2000L, block: () -> Unit) = await(timeoutMs, Unit, block)
+
+    fun quit() { thread.quitSafely() }
+}
+
 internal fun shouldHandleWallpaperTouch(
     visible: Boolean,
     interactionEnabled: Boolean,
@@ -128,7 +159,9 @@ class RetuiWallpaperService : WallpaperService() {
     override fun onCreateEngine(): Engine = RetuiEngine()
 
     private inner class RetuiEngine : Engine(), WallpaperPreviewSource.Source {
-        override fun capturePreview(result: (android.graphics.Bitmap?)->Unit) {
+        override fun capturePreview(result: (android.graphics.Bitmap?)->Unit) = render.post { capturePreviewOnRenderThread(result) }
+
+        private fun capturePreviewOnRenderThread(result: (android.graphics.Bitmap?)->Unit) {
             if (Build.VERSION.SDK_INT>=24) {
                 val rect=surfaceHolder.surfaceFrame
                 if (!surfaceHolder.surface.isValid) { result(null);return }
@@ -156,7 +189,10 @@ class RetuiWallpaperService : WallpaperService() {
             result(bitmap)
         }
 
-        private val handler = Handler(Looper.getMainLooper())
+        // Everything below the receivers is owned by this thread; main-thread callbacks only hand work to it.
+        private val render = WallpaperRenderThread("retui-wallpaper")
+        private val handler = render.handler
+        private var hasSurface = false
         private val powerManager = getSystemService(PowerManager::class.java)
         private val keyguardManager = getSystemService(KeyguardManager::class.java)
         private val crtOverlay = CrtOverlayDrawable(this@RetuiWallpaperService).apply {
@@ -176,8 +212,11 @@ class RetuiWallpaperService : WallpaperService() {
         private val localBroadcastManager = LocalBroadcastManager.getInstance(applicationContext)
         private val mediaReceiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context?, intent: Intent?) {
-                mediaPlaying = intent?.getBooleanExtra(MusicService.MUSIC_PLAYING, false) ?: false
-                (view as? PixelDreamView)?.setMediaPlaying(mediaPlaying)
+                val playing = intent?.getBooleanExtra(MusicService.MUSIC_PLAYING, false) ?: false
+                render.post {
+                    mediaPlaying = playing
+                    (view as? PixelDreamView)?.setMediaPlaying(mediaPlaying)
+                }
             }
         }
         private val screenReceiver = object : BroadcastReceiver() {
@@ -213,10 +252,11 @@ class RetuiWallpaperService : WallpaperService() {
         override fun onCreate(surfaceHolder: SurfaceHolder) {
             super.onCreate(surfaceHolder)
             android.util.Log.i("TUI-Wallpaper", "engine created preview=$isPreview")
-            if (isPreview) { releaseView(); view = createView(); RetuiWallpaperSettings.markPreviewed(this@RetuiWallpaperService) }
+            if (isPreview) RetuiWallpaperSettings.markPreviewed(this@RetuiWallpaperService)
             // Register once. Changing window touch flags from a visibility callback can
             // synchronously re-enter that callback; filter input in onTouchEvent instead.
             setTouchEventsEnabled(true)
+            // Delivered straight to the drawing thread, which owns everything these change.
             ContextCompat.registerReceiver(
                 this@RetuiWallpaperService,
                 screenReceiver,
@@ -227,19 +267,30 @@ class RetuiWallpaperService : WallpaperService() {
                     addAction(ACTION_INTERACTION)
                     addAction(ACTION_TOUCH_INTERACTION)
                 },
+                null,
+                handler,
                 ContextCompat.RECEIVER_NOT_EXPORTED
             )
             receiverRegistered = true
-            interactionEnabled = launcherInteraction
             localBroadcastManager.registerReceiver(
                 mediaReceiver,
                 IntentFilter(MusicService.ACTION_MUSIC_CHANGED)
             )
             mediaReceiverRegistered = true
-            updateTouchHandling()
+            val preview = isPreview
+            render.post {
+                if (preview) { releaseView(); view = createView() }
+                interactionEnabled = launcherInteraction
+                updateTouchHandling()
+            }
         }
 
         override fun onVisibilityChanged(visible: Boolean) {
+            val preview = isPreview
+            render.post { visibilityChanged(visible, preview) }
+        }
+
+        private fun visibilityChanged(visible: Boolean, isPreview: Boolean) {
             // Back on the home screen after the apply page showed the staged choice: the user applied it (backing out
             // returns to the picker, which hides the wallpaper and discards the choice). vivo applies this way without
             // telling anyone.
@@ -255,6 +306,12 @@ class RetuiWallpaperService : WallpaperService() {
         }
 
         override fun onTouchEvent(event: MotionEvent) {
+            // Android recycles its event once this returns; the drawing thread gets its own copy.
+            val copy = MotionEvent.obtain(event)
+            render.post { try { touch(copy) } finally { copy.recycle() } }
+        }
+
+        private fun touch(event: MotionEvent) {
             if (!touchAllowed()) return
             val current = view
             if (current is MatrixRainView) current.handleTouch(event)
@@ -271,7 +328,10 @@ class RetuiWallpaperService : WallpaperService() {
         }
 
         @RequiresApi(27)
-        override fun onComputeColors(): WallpaperColors = when (val current = view) {
+        override fun onComputeColors(): WallpaperColors? = render.await(500L, null) { computeColors() }
+
+        @RequiresApi(27)
+        private fun computeColors(): WallpaperColors = when (val current = view) {
             is BlackHoleView -> current.wallpaperColors()
             is PixelDreamView -> current.wallpaperColors()
             is CloudsView -> current.wallpaperColors()
@@ -282,6 +342,10 @@ class RetuiWallpaperService : WallpaperService() {
 
         override fun onSurfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
             if (!isPreview) WallpaperPreviewSource.register(this)
+            render.post { surfaceChanged(width, height) }
+        }
+
+        private fun surfaceChanged(width: Int, height: Int) {
             layoutView(width, height)
             (view as? CloudsView)?.resetClock()
             (view as? MatrixRainView)?.resetClock()
@@ -290,7 +354,8 @@ class RetuiWallpaperService : WallpaperService() {
             scheduleIfVisible()
         }
 
-        override fun onSurfaceRedrawNeeded(holder: SurfaceHolder) {
+        // Android shows the surface once this returns, so the frame is drawn before it does.
+        override fun onSurfaceRedrawNeeded(holder: SurfaceHolder) = render.await {
             fullRedrawPending = !draw(fullSurface = true)
             scheduleIfVisible()
         }
@@ -304,25 +369,36 @@ class RetuiWallpaperService : WallpaperService() {
         }
 
         override fun onSurfaceCreated(holder: SurfaceHolder) {
-            surfaceUsesHardware = null
+            render.post {
+                surfaceUsesHardware = null
+                hasSurface = true
+            }
             super.onSurfaceCreated(holder)
         }
 
+        // The surface is gone once this returns: wait out any frame being drawn and draw no more.
         override fun onSurfaceDestroyed(holder: SurfaceHolder) {
-            surfaceUsesHardware = null
-            visible = false
-            updateTouchHandling()
-            handler.removeCallbacks(drawFrame)
+            render.await {
+                hasSurface = false
+                surfaceUsesHardware = null
+                visible = false
+                updateTouchHandling()
+                handler.removeCallbacks(drawFrame)
+            }
             super.onSurfaceDestroyed(holder)
         }
 
         override fun onDestroy() {
             WallpaperPreviewSource.unregister(this)
-            handler.removeCallbacks(drawFrame)
-            visible = false
-            interactionEnabled = false
-            updateTouchHandling()
-            releaseView()
+            render.await {
+                handler.removeCallbacksAndMessages(null)
+                hasSurface = false
+                visible = false
+                interactionEnabled = false
+                updateTouchHandling()
+                releaseView()
+            }
+            render.quit()
             if (receiverRegistered) {
                 unregisterReceiver(screenReceiver)
                 receiverRegistered = false
@@ -397,6 +473,7 @@ class RetuiWallpaperService : WallpaperService() {
         private fun canDraw(): Boolean = shouldRender() && surfaceHolder.surface.isValid
 
         private fun draw(fullSurface: Boolean = false): Boolean {
+            if (!hasSurface) return false
             val current = view
             val lockSoftware = {
                 if (!fullSurface && current is BlackHoleView) {

@@ -41,11 +41,14 @@ internal object NagomiNotifications {
         enqueue(palette[0], palette[1])
     }
 
+    // Notifications arrive on the main thread; the wallpaper reads them from its drawing thread.
+    @Synchronized
     fun enqueue(accent: Int, marking: Int) {
         if (events.size == NagomiSchool.MAX_FISH) events.removeAt(0)
         events += Event(++serial, SystemClock.elapsedRealtime(), accent, marking)
     }
 
+    @Synchronized
     fun after(id: Long): List<Event> {
         val now = SystemClock.elapsedRealtime()
         events.removeAll { now - it.time > 5 * 60_000 }
