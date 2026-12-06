@@ -141,7 +141,10 @@ internal class DotHomeMode(private val host: HomeModeHost) : HomeMode {
                 if (up) { hide(keyboard = false); host.appDrawer(); returnAfterDrawer() } else host.notificationShade()
             }
         }
-        view.onSettings = { runCatching { host.context.startActivity(ohi.andre.consolelauncher.commands.tuixt.TuixtActivity.dotSettingsIntent(host.context)) } }
+        view.onSettings = {
+            if (!ohi.andre.consolelauncher.presentation.HomeEditMode.openSettingsFrom(host.context, "home/dot"))
+                runCatching { host.context.startActivity(ohi.andre.consolelauncher.commands.tuixt.TuixtActivity.dotSettingsIntent(host.context)) }
+        }
         view.hintWanted = {
             when (ohi.andre.consolelauncher.managers.settings.LauncherSettings.get(ohi.andre.consolelauncher.managers.xml.options.Behavior.dot_hint)?.trim()?.lowercase(Locale.ROOT)) {
                 "on" -> true

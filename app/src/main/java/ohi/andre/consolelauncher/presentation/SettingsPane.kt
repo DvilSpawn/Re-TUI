@@ -88,13 +88,21 @@ internal object SettingsPane {
 
     private fun firstPath(tab: SettingsMap.Tab): String = lastByTab[tab] ?: sections(tab).firstOrNull() ?: tab.id
 
-    /** The sections of a tab that matter in the current mode. */
+    /** The sections of a tab that matter in the current mode; on the home tab the mode's own section comes first. */
     private fun sections(tab: SettingsMap.Tab): List<String> {
         val mode = LauncherMode.current()
-        return SettingsMap.sections(tab).filter { p ->
+        val shown = SettingsMap.sections(tab).filter { p ->
             SettingsTools.at(p).isNotEmpty() || SettingsMap.at(p).any { SettingModes.appliesTo(it, mode) }
         }
+        val own = SettingsMap.MODE_SECTION[mode]?.takeIf { it in shown } ?: return shown
+        return listOf(own) + (shown - own)
     }
+
+    /** Whether [p] is a section the page shows in the current mode. */
+    fun fits(p: String): Boolean = p in sections(SettingsMap.tabOf(p))
+
+    /** The setting whose editor is open, by name. */
+    val openRow: String? get() = open
 
     private fun sectionName(p: String) = if (p == "home/status") "status" else SettingsMap.name(p)
 
@@ -228,11 +236,29 @@ internal object SettingsPane {
         for (tool in SettingsTools.at(path)) body.addView(k.line(k.button("▸ " + tool.label) {
             act.startActivity(ThemerActivity.launchIntent(act, tool.section))
         }))
+        // The art itself is a file; Terminal's fetch and Classic's ASCII line both show it.
+        if (path == "home/terminal" || path == "home/status/ascii") body.addView(k.line(k.button("▸ " + act.getString(R.string.term_settings_ascii)) {
+            act.startActivity(android.content.Intent(act, ohi.andre.consolelauncher.commands.tuixt.TuixtActivity::class.java)
+                .putExtra(ohi.andre.consolelauncher.commands.tuixt.TuixtActivity.MODE, ohi.andre.consolelauncher.commands.tuixt.TuixtActivity.MODE_ASCII_SETTINGS))
+        }))
         if (path == "wall") wallActions(act, k, body)
         if (path == "look/presets") presets(act, k, body)
         if (path == "home/status" && LauncherMode.current() == LauncherMode.CLASSIC) body.addView(HomeEditMode.statusOrder(act, k))
 
         for (s in shown) body.addView(row(act, k, bg, s))
+
+        // Settings from other sections that also shape this mode's home.
+        val also = SettingsMap.alsoAt(path).filter { it !in shown && SettingModes.appliesTo(it, mode) }
+        if (also.isNotEmpty()) {
+            body.addView(k.text("# " + act.getString(R.string.settings_page_also, name), k.dim).apply { setPadding(0, dp(act, 14), 0, dp(act, 4)) })
+            for (s in also) {
+                body.addView(k.text("~/" + SettingsMap.pathOf(s), k.dim).apply {
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f); setPadding(0, dp(act, 6), 0, 0)
+                    setOnClickListener { HomeEditMode.go(SettingsMap.pathOf(s), s.label()) }
+                })
+                body.addView(row(act, k, bg, s))
+            }
+        }
     }
 
     // ── style cards ───────────────────────────────────────────────────────

@@ -48,7 +48,13 @@ internal object HomeEditMode {
     class Part(val id: String, val nameRes: Int, val label: UIManager.Label? = null, val viewId: Int = 0,
                val query: String = id, val rows: List<Row> = emptyList(), val outlined: Boolean = true,
                /** Whether it gets a ✎ name on the home screen; the rest live in the edge drawer (and `edit <name>`). */
-               val tagged: Boolean = true)
+               val tagged: Boolean = true,
+               /** The page section it opens, when not worked out from the id; and the setting to open there. */
+               val path: String? = null, val row: String? = null,
+               /** Finds it in the launcher's views, for parts a mode builds in code rather than by id. */
+               val find: ((View) -> View?)? = null,
+               /** The mode's whole home: a tap nothing else claims opens its section, and it is never lit. */
+               val backdrop: Boolean = false)
 
     private val lines = listOf(
         Part("clock", R.string.home_edit_line_time, UIManager.Label.time),
@@ -86,8 +92,64 @@ internal object HomeEditMode {
             Row.Toggle(Ui.system_wallpaper, R.string.home_edit_system_wallpaper),
             Row.Action(R.string.home_edit_retui_wallpaper, "▣") { it.startActivity(android.content.Intent(it, ohi.andre.consolelauncher.wallpaper.RetuiWallpaperActivity::class.java)) })))
 
-    /** The parts the current mode can edit; empty where `edit` isn't available yet. */
-    fun parts(): List<Part> = if (LauncherMode.current() == LauncherMode.CLASSIC) classic else emptyList()
+    // The search bar layout Search, Terminal and Dot share: the bar and the clock tab beside it.
+    private val searchBar = Part("search", R.string.home_edit_part_search, path = "home/input", find = { uncovered(it, it.findViewById(R.id.input_group)) })
+    private val clockTab = Part("clock", R.string.home_edit_line_time, path = "home/status/clock", row = "time_text_color",
+        find = { uncovered(it, it.findViewById(R.id.search_mode_clock_tab)) })
+
+    private val search: List<Part> = listOf(searchBar, clockTab,
+        Part("results", R.string.home_edit_part_results, path = "home/search", find = { it.findViewById(R.id.search_mode_results_scroll) }))
+
+    private val terminal: List<Part> = listOf(
+        Part("terminal", R.string.home_edit_part_terminal, path = "home/terminal", backdrop = true, tagged = false,
+            find = { descendant(it) { v -> v is ohi.andre.consolelauncher.managers.termux.TerminalHomeView } }),
+        Part("fetch", R.string.home_edit_part_fetch, path = "home/terminal",
+            find = { descendant(it) { v -> v is ohi.andre.consolelauncher.managers.modes.TerminalFetchView } }),
+        searchBar, clockTab)
+
+    private val dot: List<Part> = listOf(
+        Part("dot", R.string.home_edit_part_dot, path = "home/dot", backdrop = true, tagged = false, find = { dotView(it) }),
+        searchBar, clockTab)
+
+    private fun monoPart(root: View, piece: String) =
+        (descendant(root) { it is ohi.andre.consolelauncher.mono.MonoHomeView } as? ohi.andre.consolelauncher.mono.MonoHomeView)?.editParts?.get(piece)
+
+    private val mono: List<Part> = listOf(
+        Part("mono", R.string.home_edit_part_mono, path = "home/mono", backdrop = true, tagged = false,
+            find = { descendant(it) { v -> v is ohi.andre.consolelauncher.mono.MonoHomeView } }),
+        Part("colours", R.string.home_edit_part_colours, path = "home/mono", row = "mono_preset", find = { monoPart(it, "mono") }),
+        Part("panels", R.string.home_edit_part_panels, path = "home/mono", row = "mono_layout", find = { monoPart(it, "panels") }),
+        Part("pages", R.string.home_edit_part_pages, path = "home/mono", row = "mono_layout_style", find = { monoPart(it, "pages") }))
+
+    /** The parts the current mode can edit. */
+    fun parts(): List<Part> = when (LauncherMode.current()) {
+        LauncherMode.MONO -> mono
+        LauncherMode.DOT -> dot
+        LauncherMode.TERMINAL -> terminal
+        LauncherMode.SEARCH -> search
+        else -> classic
+    }
+
+    /** The first view under [root] that passes [test], breadth first. */
+    private fun descendant(root: View, test: (View) -> Boolean): View? {
+        val queue = ArrayDeque<View>().apply { add(root) }
+        while (queue.isNotEmpty()) {
+            val v = queue.removeFirst()
+            if (test(v)) return v
+            if (v is ViewGroup) for (i in 0 until v.childCount) queue.add(v.getChildAt(i))
+        }
+        return null
+    }
+
+    private fun dotView(root: View): View? = descendant(root) { it is ohi.andre.consolelauncher.wallpaper.pixel.DotHomeView }
+
+    /** [view], unless Dot's black screen is drawn over it (the search layout stays underneath the dot). */
+    private fun uncovered(root: View, view: View?): View? {
+        view ?: return null
+        val dot = dotView(root)?.takeIf { it.isShown && it.alpha > 0f && it.translationZ >= 0f } ?: return view
+        fun box(v: View) = IntArray(2).also { v.getLocationInWindow(it) }.let { android.graphics.Rect(it[0], it[1], it[0] + v.width, it[1] + v.height) }
+        return view.takeUnless { box(dot).contains(box(view)) }
+    }
 
     fun part(word: String): Part? = parts().firstOrNull { it.id.equals(word, ignoreCase = true) }
 
@@ -101,6 +163,7 @@ internal object HomeEditMode {
         val ui = LauncherActivity.instance?.uiManager ?: return null
         val root = LauncherActivity.instance?.window?.decorView ?: return null
         return when {
+            part.find != null -> part.find.invoke(root)?.takeIf { it.isShown && it.width > 0 && it.height > 0 }
             part.id == "status" -> ui.statusPaneView()
             part.label != null -> ui.statusLineView(part.label)
             part.viewId != 0 -> root.findViewById<View>(part.viewId)?.takeIf { it.isShown && it.width > 0 && it.height > 0 }
@@ -124,7 +187,7 @@ internal object HomeEditMode {
     fun isOn() = overlay != null
 
     fun enter(activity: Activity, part: Part? = null): Boolean {
-        if (part != null) { selected = part; SettingsPane.go(pathOf(part)) }
+        if (part != null) { selected = part; SettingsPane.go(pathOf(part), part.row) }
         if (isOn()) { refresh(); return true }
         if (part == null && SettingsPane.path.isEmpty()) SettingsPane.go(firstPath())
         this.activity = activity
@@ -155,11 +218,11 @@ internal object HomeEditMode {
         if (!isOn()) return
         val frame = overlay
         val act = LauncherActivity.instance ?: activity
-        // A rebuild can replace the screen's content and take the frame with it; put a new one on.
+        // A rebuild can replace the screen's content and take the frame with it; put a new one on. The page keeps
+        // its place, and the lit part is worked out again (a mode change brings other parts).
         if (frame == null || !frame.isAttachedToWindow || act == null || act !== activity) {
-            val keep = selected
             detach()
-            if (act != null) enter(act, keep)
+            if (act != null) enter(act)
             return
         }
         refresh()
@@ -171,18 +234,22 @@ internal object HomeEditMode {
         LauncherActivity.instance?.uiManager?.holdTrayForPreview(false)
         val frame = overlay ?: return
         overlay = null
-        (frame.parent as? ViewGroup)?.let { parent ->
-            layoutListener?.let { parent.viewTreeObserver.removeOnGlobalLayoutListener(it) }
-            parent.removeView(frame)
-        }
+        // A rebuild may already have taken the frame off; its listener still sits on the screen's content.
+        val parent = frame.parent as? ViewGroup ?: activity?.findViewById(android.R.id.content)
+        layoutListener?.let { parent?.viewTreeObserver?.removeOnGlobalLayoutListener(it) }
+        (frame.parent as? ViewGroup)?.removeView(frame)
         layoutListener = null
     }
 
     private fun unscale() {
-        scaledRoot?.apply { animate().cancel(); scaleX = 1f; scaleY = 1f; translationX = 0f; translationY = 0f }
+        (listOfNotNull(scaledRoot) + scaledBeside).forEach { it.apply { animate().cancel(); scaleX = 1f; scaleY = 1f; translationX = 0f; translationY = 0f } }
         target = Float.NaN
         scaledRoot = null
+        scaledBeside = emptyList()
     }
+
+    /** Home views beside the launcher layout (Dot's screen on a dual-screen phone), scaled along with it. */
+    private var scaledBeside: List<View> = emptyList()
 
     private fun hideKeyboard(act: Activity) {
         val imm = act.getSystemService(Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager ?: return
@@ -191,14 +258,17 @@ internal object HomeEditMode {
     }
 
     /** The home view under the frame: the content's own child, never the frame. */
-    private fun homeRoot(): View? {
-        val content = overlay?.parent as? ViewGroup ?: return null
-        return (0 until content.childCount).map { content.getChildAt(it) }.firstOrNull { it !== overlay }
+    private fun homeRoot(): View? = homeViews().firstOrNull()
+
+    private fun homeViews(): List<View> {
+        val content = overlay?.parent as? ViewGroup ?: return emptyList()
+        return (0 until content.childCount).map { content.getChildAt(it) }.filter { it !== overlay }
     }
 
     /** Where a part is drawn on screen now (after the scale), in the frame's coordinates. */
     private fun rectOf(part: Part): RectF? {
         val frame = overlay ?: return null
+        if (part.backdrop) return null
         val target = view(part) ?: return null
         if (!isVisible(part)) return null
         val scale = scaledRoot?.scaleX ?: 1f
@@ -211,25 +281,46 @@ internal object HomeEditMode {
 
     /** The part under a tap in the preview: the smallest one that holds it, so a line wins over its pane. */
     private fun partAt(x: Float, y: Float): Part? = parts()
-        .filter { it.outlined || it.label != null }
+        .filter { !it.backdrop && (it.outlined || it.label != null) }
         .mapNotNull { p -> rectOf(p)?.takeIf { it.contains(x, y) }?.let { p to it } }
         .minByOrNull { it.second.width() * it.second.height() }?.first
+        ?: parts().firstOrNull { it.backdrop && view(it) != null }
 
-    private fun select(part: Part) = go(pathOf(part))
+    private fun select(part: Part) = go(pathOf(part), part.row)
+
+    /**
+     * The part to light for the section shown: the one whose setting is open, else the section's own part, else the
+     * mode's whole home (which is not lit).
+     */
+    private fun partFor(path: String): Part? {
+        val here = parts().filter { pathOf(it) == path }
+        val row = SettingsPane.openRow
+        return here.firstOrNull { it.row != null && it.row == row && view(it) != null }
+            ?: here.firstOrNull { it.row == null && !it.backdrop && view(it) != null }
+            ?: here.firstOrNull { it.backdrop }
+    }
 
     private fun pathOf(part: Part): String = when {
+        part.path != null -> part.path
         part.label != null -> "home/status/${part.id}"
         part.id == "wallpaper" -> "wall"
         else -> "home/${part.id}"
     }
 
-    /** Where the page opens when nothing was asked for: the first status line on screen, else the status section. */
-    private fun firstPath(): String = parts().firstOrNull { it.label != null && view(it) != null }?.let { pathOf(it) } ?: "home/status"
+    /**
+     * Where the page opens when nothing was asked for: the mode's own section, or in Classic the first status line
+     * on screen, else the status section.
+     */
+    private fun firstPath(): String = ohi.andre.consolelauncher.managers.settings.SettingsMap.MODE_SECTION[LauncherMode.current()]
+        ?: parts().firstOrNull { it.label != null && view(it) != null }?.let { pathOf(it) } ?: "home/status"
+
+    /** The mode the page was last built in; a section left from another mode gives way to this one's. */
+    private var builtFor: String? = null
 
     /** Shows the settings at [path]; on the home tab the matching part lights up in the preview. */
     fun go(path: String, openRow: String? = null) {
         SettingsPane.go(path, openRow)
-        selected = parts().firstOrNull { pathOf(it) == path }
+        selected = partFor(path)
         refresh()
     }
 
@@ -239,9 +330,15 @@ internal object HomeEditMode {
         if (want.isNotEmpty()) {
             val target = SettingsPane.find(want)
             if (target != null) SettingsPane.go(target) else SettingsPane.search(want)
-            selected = parts().firstOrNull { pathOf(it) == SettingsPane.path }
+            selected = partFor(SettingsPane.path)
         }
         return enter(activity)
+    }
+
+    /** Opens the page from a mode's own settings key; false when there is no launcher to open it over. */
+    fun openSettingsFrom(context: Context, tabOrPath: String?): Boolean {
+        val act = context as? Activity ?: LauncherActivity.instance ?: return false
+        return openSettings(act, tabOrPath)
     }
 
     /** Rebuilds the frame now, keeping the pane's scroll. */
@@ -324,10 +421,13 @@ internal object HomeEditMode {
         frame.bg = appearance.color(Theme.output_background_color) or (0xFF shl 24)
         frame.accent = k.accent
         frame.line = k.dim
-        if (SettingsPane.path.isEmpty()) SettingsPane.go(firstPath())
-        // The output section needs the output on screen, even when it hides itself.
-        LauncherActivity.instance?.uiManager?.holdTrayForPreview(SettingsPane.path == "home/output")
-        selected = parts().firstOrNull { pathOf(it) == SettingsPane.path }?.takeIf { view(it) != null }
+        val mode = LauncherMode.current()
+        if (SettingsPane.path.isEmpty() || (builtFor != null && builtFor != mode && !SettingsPane.fits(SettingsPane.path))) SettingsPane.go(firstPath())
+        builtFor = mode
+        // The output section needs the output on screen, even when it hides itself. Only Classic draws that pane;
+        // the search bar homes put answers in their own tray and Mono in its panel.
+        LauncherActivity.instance?.uiManager?.holdTrayForPreview(SettingsPane.path == "home/output" && mode == LauncherMode.CLASSIC)
+        selected = partFor(SettingsPane.path)?.takeIf { it.backdrop || view(it) != null }
 
         // ┌─ settings ─ ~/home/status/battery ──────  [d]one
         val title = k.line(
@@ -389,7 +489,18 @@ internal object HomeEditMode {
         root.pivotX = 0f; root.pivotY = 0f
         if (root.scaleX != scale) { root.scaleX = scale; root.scaleY = scale }
         if (root.translationX != frame.hole.left) root.translationX = frame.hole.left
+        // A mode can add views next to the home after the frame went on; the frame stays on top, and they shrink too.
+        val content = frame.parent as? ViewGroup
+        if (content != null && content.getChildAt(content.childCount - 1) !== frame) frame.bringToFront()
+        val beside = homeViews().drop(1)
+        scaledBeside.filter { it !in beside }.forEach { it.apply { scaleX = 1f; scaleY = 1f; translationX = 0f; translationY = 0f } }
+        scaledBeside = beside
         val ty = previewOffset(root, scale, frame.hole)
+        for (v in beside) {
+            v.pivotX = 0f; v.pivotY = 0f; v.scaleX = scale; v.scaleY = scale
+            v.translationX = frame.hole.left + (v.left - root.left) * scale - v.left
+            v.translationY = ty + (v.top - root.top) * scale - v.top
+        }
         if (ty != target) {
             val first = target.isNaN()
             target = ty

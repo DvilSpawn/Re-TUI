@@ -56,7 +56,10 @@ object SettingModes {
             Behavior.weather_update_time, Behavior.show_weather_updates, Behavior.weather_format)
             .forEach { put(it, setOf(LauncherMode.CLASSIC, LauncherMode.MONO, LauncherMode.DOT)) }
         put(Ui.show_weather, setOf(LauncherMode.CLASSIC, LauncherMode.MONO))
-    }
+        // Terminal's fetch draws the ASCII art in its colour and height.
+        listOf(Theme.ascii_text_color, Ui.ascii_pane_height_rows).forEach { put(it, setOf(LauncherMode.CLASSIC, LauncherMode.TERMINAL)) }
+        // The search bar homes show the time in the clock tab beside the bar.
+        put(Theme.time_text_color, CLASSIC + SEARCH_HOMES)    }
 
     /** The modes [setting] changes. */
     fun of(setting: XMLPrefsSave): Set<String> {

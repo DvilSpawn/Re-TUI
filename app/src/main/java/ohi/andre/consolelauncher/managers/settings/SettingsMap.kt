@@ -133,6 +133,32 @@ object SettingsMap {
             "more/commands", "more/calculator", "more/timers", "more/calendar", "more/breath", "more/behaviour",
             "more/integrations", "more/system"))
 
+    /** Each home mode's own section: where the page opens in that mode, first on the home tab. */
+    val MODE_SECTION: Map<String, String> = mapOf(
+        LauncherMode.MONO to "home/mono", LauncherMode.DOT to "home/dot",
+        LauncherMode.TERMINAL to "home/terminal", LauncherMode.SEARCH to "home/search")
+
+    /**
+     * Settings that live elsewhere but also shape a mode's home, shown again under that mode's section so its
+     * section holds everything that changes it (as the old per-mode settings lists did).
+     */
+    private val ALSO: Map<String, List<String>> = mapOf(
+        "home/mono" to listOf("launcher_mode", "enable_crt_filter", "enable_crt_vignette", "show_weather", "weather_location",
+            "weather_temperature_measure", "weather_update_time"),
+        "home/dot" to listOf("launcher_mode", "weather_location", "weather_temperature_measure", "weather_update_time",
+            "swipe_up_apps_drawer", "swipe_down_notifications"),
+        "home/terminal" to listOf("launcher_mode", "username", "deviceName", "ascii_text_color", "ascii_pane_height_rows",
+            "input_text_color", "output_text_color", "workspace_output_text_color", "workspace_output_background_color",
+            "weather_location", "weather_temperature_measure", "weather_update_time"),
+        "home/search" to listOf("launcher_mode", "time_text_color", "input_text_color", "default_search"))
+
+    private val byName: Map<String, XMLPrefsSave> by lazy { all.associateBy { it.label().orEmpty() } }
+
+    /** The settings shown again at [path] from other sections, in order. */
+    fun alsoAt(path: String): List<XMLPrefsSave> = ALSO[path].orEmpty().mapNotNull { byName[it] }
+
+    internal val alsoNames: Collection<List<String>> get() = ALSO.values
+
     /** The last word of a path, as the page names a section: `home/status/battery` → `battery`. */
     fun name(path: String): String = path.substringAfterLast('/')
 }

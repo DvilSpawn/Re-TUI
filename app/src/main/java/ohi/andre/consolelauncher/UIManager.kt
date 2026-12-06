@@ -7529,6 +7529,7 @@ class UIManager(
     }
 
     fun openKeyboard() {
+        if (ohi.andre.consolelauncher.presentation.HomeEditMode.isOn()) return
         activateTerminalInput(true)
         if (mTerminalAdapter != null) {
             sendRetuiKeyboardTheme(mTerminalAdapter!!.inputView as? EditText, "launcher")
@@ -7689,6 +7690,8 @@ class UIManager(
     }
 
     fun activateTerminalInput(showSoftKeyboard: Boolean, preserveSelection: Boolean = false) {
+        // The settings page has its own prompt; a home rebuilt under it must not take the focus or raise the keyboard.
+        if (ohi.andre.consolelauncher.presentation.HomeEditMode.isOn()) return
         onLauncherInteraction()
         if (this.isTermuxConsoleVisible) {
             takeTermuxConsoleFocus(showSoftKeyboard)

@@ -53,6 +53,31 @@ class SettingsMapTest {
         for (tab in SettingsMap.Tab.entries) assertTrue(tab.id, SettingsMap.sections(tab).isNotEmpty())
     }
 
+    @Test
+    fun settingsShownAgainAreRealSettings() {
+        val names = SettingsMap.all.map { it.label() }.toSet()
+        for (name in SettingsMap.alsoNames.flatten()) assertTrue(name, name in names)
+    }
+
+    @Test
+    fun everyModeHasItsOwnSectionWithSettingsForIt() {
+        val paths = SettingsMap.all.map { SettingsMap.pathOf(it) }.toSet()
+        for ((mode, path) in SettingsMap.MODE_SECTION) {
+            assertTrue(path, path in paths)
+            val here = SettingsMap.at(path) + SettingsMap.alsoAt(path)
+            assertTrue("$mode → $path", here.any { SettingModes.appliesTo(it, mode) })
+        }
+    }
+
+    @Test
+    fun terminalAndSearchHomesSeeWhatTheyDraw() {
+        val ascii = SettingsMap.all.first { it.label() == "ascii_text_color" }
+        val time = SettingsMap.all.first { it.label() == "time_text_color" }
+        assertTrue(SettingModes.appliesTo(ascii, LauncherMode.TERMINAL))
+        assertTrue(SettingModes.appliesTo(time, LauncherMode.SEARCH))
+        assertTrue(SettingModes.appliesTo(time, LauncherMode.TERMINAL))
+    }
+
     private companion object {
         /** Behaviour settings still waiting for a better section. */
         val KNOWN_LEFTOVER = setOf<String>()

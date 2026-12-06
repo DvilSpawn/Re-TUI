@@ -576,7 +576,8 @@ class LauncherActivity : ohi.andre.consolelauncher.localization.LocalizedAppComp
             applyFullscreen(this)
             attachLauncherUi(terminalState, openStartupMenu = false, playBootSound = false)
             // The rebuilt home has no focus yet; without this it lands on a status row and the keyboard types nowhere.
-            uiManager?.commandInput?.requestFocus()
+            // Under the settings page the focus stays with the page.
+            if (!ohi.andre.consolelauncher.presentation.HomeEditMode.isOn()) uiManager?.commandInput?.requestFocus()
         }
     }
 
@@ -783,6 +784,7 @@ class LauncherActivity : ohi.andre.consolelauncher.localization.LocalizedAppComp
     // pager, where letters and Enter would go nowhere.
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.action == KeyEvent.ACTION_DOWN && currentFocus !is EditText
+            && !ohi.andre.consolelauncher.presentation.HomeEditMode.isOn()
             && (event.keyCode == KeyEvent.KEYCODE_ENTER || event.isPrintingKey)) {
             uiManager?.commandInput?.takeIf { it.isShown }?.requestFocus()
         }
@@ -932,6 +934,8 @@ class LauncherActivity : ohi.andre.consolelauncher.localization.LocalizedAppComp
         setIntent(intent)
         if (handleKeyboardShortcutIntent(intent)) return
         if (shouldReturnToLauncherHome(intent.action, intent.categories)) {
+            // Home leaves the settings page, as it leaves any other screen.
+            if (ohi.andre.consolelauncher.presentation.HomeEditMode.isOn()) ohi.andre.consolelauncher.presentation.HomeEditMode.exit()
             uiManager?.returnToLauncherHome()
         }
         if (intent.hasExtra(Reloadable.MESSAGE)) {

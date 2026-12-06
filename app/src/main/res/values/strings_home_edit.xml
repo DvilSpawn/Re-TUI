@@ -53,6 +53,15 @@ edit done        leave edit mode"</string>
     <string name="home_edit_part_chips">chips</string>
     <string name="home_edit_part_dock">dock</string>
     <string name="home_edit_part_wallpaper">wallpaper</string>
+    <string name="home_edit_part_search">search bar</string>
+    <string name="home_edit_part_results">results</string>
+    <string name="home_edit_part_terminal">terminal</string>
+    <string name="home_edit_part_fetch">fetch</string>
+    <string name="home_edit_part_dot">dot</string>
+    <string name="home_edit_part_mono">mono</string>
+    <string name="home_edit_part_colours">colours</string>
+    <string name="home_edit_part_panels">panels</string>
+    <string name="home_edit_part_pages">pages</string>
     <string name="home_edit_text_size">text size</string>
     <string name="home_edit_tray">tray</string>
     <string name="home_edit_tray_auto">auto</string>
@@ -88,6 +97,7 @@ edit done        leave edit mode"</string>
         <item quantity="other">%d settings</item>
     </plurals>
     <string name="settings_page_other_modes">%1$d more in other modes</string>
+    <string name="settings_page_also">%1$s, from other sections</string>
     <string name="settings_page_card">%1$s style</string>
     <string name="settings_page_default">default: %1$s</string>
     <string name="settings_page_clock_add">Add to the clock (tap the name above to reset):</string>

@@ -149,7 +149,10 @@ internal class MonoHomeMode(private val host: HomeModeHost) : HomeMode {
             },
             openApps = { host.appDrawer() },
             openWidgets = { host.widgetDrawer() },
-            openSettings = { host.context.startActivity(TuixtActivity.monoSettingsIntent(host.context)) }
+            openSettings = {
+                if (!ohi.andre.consolelauncher.presentation.HomeEditMode.openSettingsFrom(host.context, "home/mono"))
+                    host.context.startActivity(TuixtActivity.monoSettingsIntent(host.context))
+            }
         )
     }
 

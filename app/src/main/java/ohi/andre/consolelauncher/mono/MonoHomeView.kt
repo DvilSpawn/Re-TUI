@@ -171,6 +171,9 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
     }
     val submit = android.widget.ImageView(context).apply { visibility = GONE }
     /** Where the search suggestions go: above the command line, over the panels, only while typing. */
+    /** The pieces the settings page's preview can light: the status strip, the panels and the page dots. */
+    val editParts: Map<String, View> get() = mapOf("mono" to statusStrip, "panels" to panelsFrame, "pages" to dots)
+
     val results = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.BOTTOM }
     private val resultsScroll = CappedScroll().apply {
         isVerticalScrollBarEnabled = false
