@@ -74,4 +74,68 @@ edit done        leave edit mode"</string>
     <string name="home_edit_drawer_home">on screen</string>
     <string name="home_edit_drag_hint">Drag ≡ to change the order on your home screen.</string>
     <string name="home_edit_drag">Drag to move %1$s</string>
+    <!-- The settings page (the pane under the live preview). -->
+    <string name="settings_page_tab">%1$s tab</string>
+    <string name="settings_page_search">Search every setting</string>
+    <string name="settings_page_search_hint">search: colour, battery, notifications…</string>
+    <string name="settings_page_search_empty">Type what you are looking for; every word has to match.</string>
+    <plurals name="settings_page_found">
+        <item quantity="one">%d setting found</item>
+        <item quantity="other">%d settings found</item>
+    </plurals>
+    <plurals name="settings_page_count">
+        <item quantity="one">%d setting</item>
+        <item quantity="other">%d settings</item>
+    </plurals>
+    <string name="settings_page_other_modes">%1$d more in other modes</string>
+    <string name="settings_page_card">%1$s style</string>
+    <string name="settings_page_default">default: %1$s</string>
+    <string name="settings_page_clock_add">Add to the clock (tap the name above to reset):</string>
+    <string name="settings_page_system_wallpaper">system wallpaper</string>
+    <string name="settings_page_live_wallpaper">live wallpapers</string>
+    <string name="settings_page_prompt">Type a command: set, style, cd, search, undo, done</string>
+    <string name="settings_page_prompt_hint" formatted="false">set battery_format "%v%" · style clock day · cd look</string>
+    <string name="settings_page_unknown_setting">no setting called %1$s</string>
+    <string name="settings_page_unknown_style">no style %1$s</string>
+    <string name="settings_page_unknown_place">no section called %1$s</string>
+    <string name="settings_page_unknown_command">%1$s: try set, style, cd, search, undo or done</string>
+    <string name="settings_page_format_shows">shows</string>
+    <string name="settings_page_format_pieces">pieces · tap one to change it</string>
+    <string name="settings_page_format_empty">(empty)</string>
+    <string name="settings_page_format_left">Move left</string>
+    <string name="settings_page_format_right">Move right</string>
+    <string name="settings_page_format_remove">remove</string>
+    <string name="settings_page_format_text">text</string>
+    <string name="settings_page_format_otherwise">otherwise:</string>
+    <string name="settings_page_format_recent_count">how many</string>
+    <string name="settings_page_format_recent_item">each line</string>
+    <string name="settings_page_format_bar_width">bar width</string>
+    <string name="settings_page_format_length">longest it gets (cut after)</string>
+    <string name="settings_page_format_whole">whole</string>
+    <string name="settings_page_format_colour">colour</string>
+    <string name="settings_page_format_line_colour">line colour</string>
+    <string name="settings_page_format_add">add</string>
+    <string name="settings_page_format_add_text">text</string>
+    <string name="help_set" formatted="false">Change one setting: the short form of config -set. The settings page shows this command for every change you make there.
+        
+
+Usage:
+        
+$ set battery_format %v%
+        
+$ set time_text_color #FF8A7DE0</string>
+    <string name="help_style">Apply a ready-made look to a part of the home screen, the same cards the settings page shows.
+        
+
+Usage:
+        
+$ style -> list the parts with styles
+        
+$ style clock -> list the clock styles
+        
+$ style clock day</string>
+    <string name="style_parts">Parts with styles: %1$s. Try: style clock</string>
+    <string name="style_list_part">%1$s styles: %2$s</string>
+    <string name="style_unknown">No %1$s style for %2$s. Try: %3$s</string>
+    <string name="style_applied">%1$s -> %2$s</string>
 </resources>

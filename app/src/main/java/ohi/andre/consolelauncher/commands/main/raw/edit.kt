@@ -21,7 +21,6 @@ class edit : CommandAbstraction {
     private fun run(pack: ExecutePack, word: String): String {
         val context = pack.context
         val activity = context as? Activity ?: LauncherActivity.instance ?: return Tuils.EMPTYSTRING
-        if (HomeEditMode.parts().isEmpty()) return context.getString(R.string.home_edit_not_here)
         val main = Handler(Looper.getMainLooper())
         when (word) {
             "", "-on", "on" -> {
@@ -35,9 +34,13 @@ class edit : CommandAbstraction {
             }
         }
         val part = HomeEditMode.part(word)
-            ?: return context.getString(R.string.home_edit_unknown, word, HomeEditMode.parts().joinToString(", ") { it.id })
-        main.post { HomeEditMode.open(part) }
-        return Tuils.EMPTYSTRING
+        if (part != null) { main.post { HomeEditMode.open(part) }; return Tuils.EMPTYSTRING }
+        // Not a part on this home screen: any section of the settings page (edit notifications, edit look).
+        if (ohi.andre.consolelauncher.presentation.SettingsPane.find(word) != null) {
+            main.post { HomeEditMode.openSettings(activity, word) }
+            return Tuils.EMPTYSTRING
+        }
+        return context.getString(R.string.home_edit_unknown, word, HomeEditMode.parts().joinToString(", ") { it.id })
     }
 
     override fun argType(): IntArray = intArrayOf(CommandAbstraction.PLAIN_TEXT)

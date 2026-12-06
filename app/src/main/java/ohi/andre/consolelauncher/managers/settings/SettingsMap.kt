@@ -1,0 +1,159 @@
+package ohi.andre.consolelauncher.managers.settings
+
+import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager.XMLPrefsRoot
+import ohi.andre.consolelauncher.managers.xml.classes.XMLPrefsSave
+
+/**
+ * Where every setting lives in the settings page: a path such as `home/status/battery` or `more/notifications`.
+ * The first word is the tab (look, home, wall, apps, more); the rest is the section the setting shows in. Every
+ * setting gets a path, so nothing is only reachable by editing files; the order below decides where each one lands.
+ */
+object SettingsMap {
+    enum class Tab(val id: String) { LOOK("look"), HOME("home"), WALL("wall"), APPS("apps"), MORE("more") }
+
+    /** Every setting the launcher has, in file order. */
+    val all: List<XMLPrefsSave> by lazy { XMLPrefsRoot.entries.flatMap { root -> root.enums.map { it } } }
+
+    /** Status lines: the prefix their settings share, and the part name the page uses for them. */
+    val STATUS_PARTS: List<Pair<String, String>> = listOf(
+        "ascii" to "ascii", "ram" to "memory", "battery" to "battery", "time" to "clock", "storage" to "storage",
+        "network" to "network", "notes" to "notes", "weather" to "weather", "unlock" to "unlocks", "device" to "device",
+        "session_info" to "session")
+
+    /** Settings whose names don't carry their status line's prefix. */
+    private val STATUS_EXTRA = mapOf(
+        "status_time_format" to "clock", "show_device_name" to "device", "username" to "device",
+        "show_network_info" to "network", "show_storage_info" to "storage", "show_unlock_counter" to "unlocks",
+        "enable_battery_status" to "battery", "location_update_mintime" to "weather", "location_update_mindistance" to "weather",
+        "show_weather_updates" to "weather", "deviceName" to "device", "locked_notes_text_color" to "notes",
+        "unified_status_background_color" to "")
+
+    /** Exact names, checked before the prefix rules. */
+    private val EXACT: Map<String, String> = buildMap {
+        listOf("status_lines_margins", "unified_status_border", "shadow_params", "text_redraw_times").forEach { put(it, "home/status") }
+        listOf("show_enter_button", "enter_icon_color", "auto_show_keyboard", "clear_input_after_command", "hint_color", "cursor_color").forEach { put(it, "home/input") }
+        listOf("max_lines", "clear_after_cmds", "clear_after_seconds", "auto_scroll", "toggle_output_state", "auto_hide_output",
+            "show_launch_history", "show_alias_content", "show_app_installed", "show_app_uninstalled", "app_launch_format",
+            "app_installed_format", "app_updated_format", "app_uninstalled_format", "show_restart_message",
+            "show_scroll_notes_message", "input_output_size", "alias_content_format", "restart_message_text_color",
+            "app_installed_text_color", "app_uninstalled_text_color").forEach { put(it, "home/output") }
+        listOf("show_module_dock", "home_default_module", "show_tmux_workspace_button", "show_android_widget_drawer_button")
+            .forEach { put(it, "home/dock") }
+        listOf("launcher_mode", "orientation", "duo_mode", "duo_swap_top_panes", "split_duo_launcher", "fullscreen",
+            "keyboard_visible_margin_override", "statusbar_light_icons", "landscape_fold_gutter_mm").forEach { put(it, "look/layout") }
+        listOf("system_font", "font_file", "font_size_offset").forEach { put(it, "look/fonts") }
+        listOf("enable_cyberdeck_mode", "enable_crt_filter", "enable_crt_vignette").forEach { put(it, "look/effects") }
+        listOf("enable_dashed_border").forEach { put(it, "look/frames") }
+        listOf("wallpaper_overlay_color", "settings_wallpaper_overlay_color", "system_wallpaper", "auto_color_pick").forEach { put(it, "wall") }
+        listOf("swipe_up_apps_drawer", "app_groups_sorting", "apps_drawer_text_color").forEach { put(it, "apps/drawer") }
+        put("default_search", "apps/search")
+        listOf("swipe_down_notifications", "terminal_notifications").forEach { put(it, "more/notifications") }
+        listOf("enable_music", "songs_folder", "songs_from_mediastore", "random_play", "show_music_widget", "auto_show_music_widget",
+            "preferred_music_app").forEach { put(it, "more/music") }
+        listOf("launcher_sounds").forEach { put(it, "more/sounds") }
+        listOf("click_commands", "long_click_commands", "long_click_duration", "long_click_vibration_duration", "back_button_enabled")
+            .forEach { put(it, "more/gestures") }
+        listOf("qalculate").forEach { put(it, "more/calculator") }
+        listOf("events_lookahead_days").forEach { put(it, "more/calendar") }
+        listOf("htmlextractor_default_format").forEach { put(it, "more/rss") }
+        listOf("multiple_cmd_separator", "optional_values_separator", "max_optional_depth", "append_quote_before_file", "home_path",
+            "shell_requires_prefix", "enable_private_command", "not_available_text", "clear_on_lock", "regex_match_background_color").forEach { put(it, "more/commands") }
+    }
+
+    /** Prefix rules, in order: the first that matches wins. */
+    private val PREFIX: List<Pair<String, String>> = listOf(
+        "input_" to "home/input", "output_" to "home/output", "suggestions_" to "home/chips", "toolbar_" to "home/toolbar",
+        "module_dock" to "home/dock", "android_widget_" to "home/dock",
+        "mono_" to "home/mono", "dot_" to "home/dot", "terminal_" to "home/terminal", "search_" to "home/search",
+        "display_margin_" to "look/layout", "dashed_border_" to "look/frames",
+        "app_drawer_" to "apps/drawer", "default_app_" to "apps/drawer",
+        "notification" to "more/notifications", "tui_notification" to "more/notifications",
+        "rss_" to "more/rss", "sound_" to "more/sounds", "double_tap_" to "more/gestures", "gesture_" to "more/gestures",
+        "edge_" to "more/sidebar", "calculator_" to "more/calculator", "pomodoro_" to "more/timers", "breath_out" to "more/breath",
+        "alias_" to "more/commands",
+        "module_" to "look/panels", "widget_" to "look/panels", "workspace_" to "look/panels",
+        "ansi_" to "look/terminal-colours",
+        // The colours of the launcher's own controls, apart from the few core colours everything else takes from.
+        "button_" to "look/controls", "primary_button_" to "look/controls", "icon_button_" to "look/controls",
+        "field_" to "look/controls", "list_" to "look/controls", "toggle_" to "look/controls", "slider_" to "look/controls",
+        "chip_" to "look/controls", "tab_" to "look/controls", "settings_" to "look/controls", "dialog_" to "look/controls",
+        "overlay_" to "look/controls")
+
+    /** The path for [setting]. */
+    fun pathOf(setting: XMLPrefsSave): String = pathOf(setting.label().orEmpty(), rootOf(setting))
+
+    internal fun pathOf(name: String, root: XMLPrefsRoot?): String {
+        EXACT[name]?.let { return it }
+        STATUS_EXTRA[name]?.let { return if (it.isEmpty()) "home/status" else "home/status/$it" }
+        statusPart(name)?.let { return "home/status/$it" }
+        PREFIX.firstOrNull { name.startsWith(it.first) }?.let { return it.second }
+        if (name.endsWith("_corner_radius")) return "look/frames"
+        if (name.endsWith("_text_size")) return "look/fonts"
+        return when (root) {
+            XMLPrefsRoot.SUGGESTIONS -> "home/chips"
+            XMLPrefsRoot.TOOLBAR -> "home/toolbar"
+            XMLPrefsRoot.NOTIFICATIONS -> "more/notifications"
+            XMLPrefsRoot.RSS -> "more/rss"
+            XMLPrefsRoot.APPS -> "apps/drawer"
+            XMLPrefsRoot.CMD -> "apps/search"
+            XMLPrefsRoot.THEME -> "look/colours"
+            XMLPrefsRoot.UI -> "look/layout"
+            else -> "more/behaviour"
+        }
+    }
+
+    /** The status line a setting belongs to, from its prefix (with `show_`/`enable_` taken off first). */
+    internal fun statusPart(name: String): String? {
+        val bare = name.removePrefix("show_").removePrefix("enable_")
+        return STATUS_PARTS.firstOrNull { (prefix, _) -> bare == prefix || bare.startsWith(prefix + "_") }?.second
+    }
+
+    private fun rootOf(setting: XMLPrefsSave): XMLPrefsRoot? = XMLPrefsRoot.entries.firstOrNull { setting in it.enums }
+
+    fun tabOf(path: String): Tab = Tab.entries.firstOrNull { path == it.id || path.startsWith(it.id + "/") } ?: Tab.MORE
+
+    /** The settings at [path] exactly. */
+    fun at(path: String): List<XMLPrefsSave> = all.filter { pathOf(it) == path }
+
+    /** The sections of a tab, in the order the page lists them; sections with no settings are left out unless they have tools. */
+    fun sections(tab: Tab): List<String> {
+        val used = all.map { pathOf(it) }.filter { tabOf(it) == tab }.toSet() + SettingsTools.paths(tab)
+        val order = ORDER[tab].orEmpty()
+        return order.filter { it in used } + used.filter { it !in order }.sorted()
+    }
+
+    private val ORDER: Map<Tab, List<String>> = mapOf(
+        Tab.LOOK to listOf("look/presets", "look/colours", "look/fonts", "look/frames", "look/effects", "look/layout", "look/panels",
+            "look/controls", "look/terminal-colours"),
+        Tab.HOME to listOf("home/status") + STATUS_PARTS.map { "home/status/${it.second}" } +
+            listOf("home/input", "home/output", "home/chips", "home/toolbar", "home/dock", "home/mono", "home/dot", "home/terminal", "home/search"),
+        Tab.WALL to listOf("wall"),
+        Tab.APPS to listOf("apps/drawer", "apps/search"),
+        Tab.MORE to listOf("more/notifications", "more/rss", "more/music", "more/sounds", "more/gestures", "more/sidebar",
+            "more/commands", "more/calculator", "more/timers", "more/calendar", "more/breath", "more/behaviour",
+            "more/integrations", "more/system"))
+
+    /** The last word of a path, as the page names a section: `home/status/battery` → `battery`. */
+    fun name(path: String): String = path.substringAfterLast('/')
+}
+
+/**
+ * Tools that are not a single setting (import a font, back up, open the wallpaper picker…). For now they open the
+ * matching part of the old settings screen; each moves into the page as it gets its own pane.
+ */
+object SettingsTools {
+    class Tool(val path: String, val label: String, val section: String)
+
+    val all: List<Tool> = listOf(
+        Tool("look/presets", "presets: save, apply, market", "presets"),
+        Tool("look/fonts", "fonts: import, pick, typography", "fonts"),
+        Tool("look/frames", "frames", "frames"),
+        Tool("more/integrations", "keyboard shortcuts, music app, Tasker", "integrations"),
+        Tool("more/system", "language packs, backup, restore, crash log", "system"),
+        Tool("more/sounds", "sounds", "behavior"),
+        Tool("more/sidebar", "edge sidebar", "behavior"))
+
+    fun paths(tab: SettingsMap.Tab): Set<String> = all.map { it.path }.filter { SettingsMap.tabOf(it) == tab }.toSet()
+
+    fun at(path: String): List<Tool> = all.filter { it.path == path }
+}

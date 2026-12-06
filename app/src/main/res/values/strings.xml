@@ -289,10 +289,12 @@
         \n-theme -> inspect effective theme, auto color, and font state
         \n-presets -> inspect preset directory and available presets
     </string>
-    <string name="help_settings">Open the Re:TUI settings/Themer overlay, or search every setting at once.
+    <string name="help_settings">Open the settings page: your home screen live at the top, every setting under it.
         \n\nUsage:
         \n$ settings
-        \n$ settings clock format
+        \n$ settings look -> open a tab (look, home, wall, apps, more)
+        \n$ settings battery -> open a section
+        \n$ settings clock format -> search every setting
     </string>
     <string name="help_wallpaper">-static -> open the static wallpaper picker
         \n-live -> open the live wallpaper picker

@@ -1,0 +1,615 @@
+package ohi.andre.consolelauncher.presentation
+
+import android.app.Activity
+import android.content.Context
+import android.graphics.drawable.GradientDrawable
+import android.text.InputType
+import android.text.TextUtils
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.KeyEvent
+import android.view.View
+import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
+import android.widget.EditText
+import android.widget.HorizontalScrollView
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import ohi.andre.consolelauncher.LauncherActivity
+import ohi.andre.consolelauncher.R
+import ohi.andre.consolelauncher.commands.tuixt.ThemerActivity
+import ohi.andre.consolelauncher.commands.tuixt.settingDisplayLabel
+import ohi.andre.consolelauncher.managers.settings.FormatTokens
+import ohi.andre.consolelauncher.managers.settings.LauncherMode
+import ohi.andre.consolelauncher.managers.settings.LauncherSettings
+import ohi.andre.consolelauncher.managers.settings.SettingControls
+import ohi.andre.consolelauncher.managers.settings.SettingModes
+import ohi.andre.consolelauncher.managers.settings.SettingsMap
+import ohi.andre.consolelauncher.managers.settings.SettingsTools
+import ohi.andre.consolelauncher.managers.settings.StatusRowResolver
+import ohi.andre.consolelauncher.managers.settings.StyleCards
+import ohi.andre.consolelauncher.managers.xml.classes.XMLPrefsSave
+import ohi.andre.consolelauncher.managers.xml.options.Theme
+import ohi.andre.consolelauncher.managers.xml.options.Ui
+import ohi.andre.consolelauncher.tuils.Tuils
+
+/**
+ * The settings page's lower half: tmux-style tabs, the sections of the tab, then every setting of the chosen
+ * section with the control its type calls for, and a prompt that shows (and takes) the command for each change.
+ * Every setting in the launcher is reachable from here ([SettingsMap]).
+ */
+internal object SettingsPane {
+    /** The section shown, e.g. `home/status/battery`. */
+    var path: String = ""
+    private val lastByTab = HashMap<SettingsMap.Tab, String>()
+    /** Non-null while searching. */
+    private var query: String? = null
+    /** The setting whose editor is open, by name. */
+    private var open: String? = null
+    /** The selected piece in the open format editor. */
+    private var piece = -1
+    private val undo = ArrayList<Map<XMLPrefsSave, String?>>()
+    /** The command the last change amounts to, shown on the prompt. */
+    private var said = ""
+    private var typing = false
+    var scroll = 0
+    /** Set when the section changed, so the next build starts at the top instead of the old scroll. */
+    private var fresh = false
+    /** A row to scroll to on the next build. */
+    private var jump: String? = null
+
+    /** Keeps the pane's scroll across a rebuild, unless the section changed. */
+    fun keepScroll(y: Int) { if (fresh) fresh = false else scroll = y }
+
+    private val byName: Map<String, XMLPrefsSave> by lazy { SettingsMap.all.associateBy { it.label().orEmpty() } }
+
+    fun setting(name: String): XMLPrefsSave? = byName[name]
+
+    fun reset() { query = null; open = null; piece = -1; typing = false; scroll = 0; said = "" }
+
+    /** Moves to [newPath], keeping it as that tab's last place. */
+    fun go(newPath: String, openRow: String? = null) {
+        if (newPath != path) { open = null; piece = -1; scroll = 0; fresh = true }
+        if (openRow != null) { open = openRow; jump = openRow }
+        path = newPath
+        query = null
+        lastByTab[SettingsMap.tabOf(newPath)] = newPath
+    }
+
+    private fun firstPath(tab: SettingsMap.Tab): String = lastByTab[tab] ?: sections(tab).firstOrNull() ?: tab.id
+
+    /** The sections of a tab that matter in the current mode. */
+    private fun sections(tab: SettingsMap.Tab): List<String> {
+        val mode = LauncherMode.current()
+        return SettingsMap.sections(tab).filter { p ->
+            SettingsTools.at(p).isNotEmpty() || SettingsMap.at(p).any { SettingModes.appliesTo(it, mode) }
+        }
+    }
+
+    private fun sectionName(p: String) = if (p == "home/status") "status" else SettingsMap.name(p)
+
+    // ── building ──────────────────────────────────────────────────────────
+
+    fun build(act: Activity, k: HomeEditPopup.Kit, bg: Int): View {
+        val pane = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; tag = "pane" }
+        pane.addView(tabs(act, k, bg))
+        pane.addView(if (query != null) searchField(act, k) else sectionsRow(act, k))
+        val body = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; setPadding(0, 0, 0, dp(act, 12)) }
+        resultsBody = if (query != null) body else null
+        if (query != null) results(act, k, bg, body) else section(act, k, bg, body)
+        pane.addView(ScrollView(act).apply {
+            tag = "body"; isVerticalScrollBarEnabled = false
+            addView(body, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            post {
+                val target = jump?.let { body.findViewWithTag<View>(it) }
+                jump = null
+                if (target != null) { scroll = target.top; fresh = false }
+                scrollTo(0, scroll)
+            }
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        pane.addView(prompt(act, k, bg))
+        return pane
+    }
+
+    // 0:look 1:home 2:wall 3:apps 4:more          /
+    private fun tabs(act: Activity, k: HomeEditPopup.Kit, bg: Int): View {
+        val row = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        val current = SettingsMap.tabOf(path)
+        SettingsMap.Tab.entries.forEachIndexed { i, tab ->
+            val on = tab == current && query == null
+            row.addView(reverse(k.text(" $i:${tab.id} ", if (on) bg else k.dim, bold = on), on, k).apply {
+                minHeight = dp(act, 36); gravity = Gravity.CENTER
+                contentDescription = act.getString(R.string.settings_page_tab, tab.id)
+                setOnClickListener { HomeEditMode.go(firstPath(tab)) }
+            })
+        }
+        row.addView(View(act), LinearLayout.LayoutParams(0, 1, 1f))
+        row.addView(reverse(k.text(" / ", if (query != null) bg else k.accent, bold = true), query != null, k).apply {
+            minHeight = dp(act, 36); minWidth = dp(act, 40); gravity = Gravity.CENTER
+            contentDescription = act.getString(R.string.settings_page_search)
+            setOnClickListener { query = if (query == null) "" else null; open = null; HomeEditMode.repaint() }
+        })
+        return row
+    }
+
+    // clock battery [memory] storage …
+    private fun sectionsRow(act: Activity, k: HomeEditPopup.Kit): View {
+        val names = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
+        var chosen: View? = null
+        for (p in sections(SettingsMap.tabOf(path))) {
+            val on = p == path
+            val name = sectionName(p)
+            names.addView(k.text(if (on) "[$name]" else " $name ", if (on) k.ink else k.dim, bold = on).apply {
+                minHeight = dp(act, 36); gravity = Gravity.CENTER_VERTICAL
+                setPadding(0, 0, dp(act, 4), 0)
+                setOnClickListener { HomeEditMode.go(p) }
+                if (on) chosen = this
+            })
+        }
+        return HorizontalScrollView(act).apply {
+            isHorizontalScrollBarEnabled = false; addView(names)
+            chosen?.let { c -> post { scrollTo((c.left - width / 3).coerceAtLeast(0), 0) } }
+        }
+    }
+
+    private fun searchField(act: Activity, k: HomeEditPopup.Kit): View = field(act, k, query.orEmpty(), act.getString(R.string.settings_page_search_hint)) { text ->
+        query = text; HomeEditMode.repaint()
+    }.apply {
+        // Search as you type.
+        addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(s: android.text.Editable) {
+                if (s.toString() == query) return
+                query = s.toString()
+                removeCallbacks(searchNow); postDelayed(searchNow, 300)
+            }
+        })
+        post { requestFocus(); setSelection(text.length); showKeyboard(this) }
+    }
+
+    private var resultsBody: LinearLayout? = null
+    private val searchNow = Runnable {
+        val body = resultsBody ?: return@Runnable
+        val act = body.context as? Activity ?: return@Runnable
+        val k = HomeEditPopup.Kit(act)
+        body.removeAllViews()
+        results(act, k, k.appearance.color(Theme.output_background_color) or (0xFF shl 24), body)
+    }
+
+    private fun results(act: Activity, k: HomeEditPopup.Kit, bg: Int, body: LinearLayout) {
+        val words = query.orEmpty().lowercase().split(' ').filter { it.isNotBlank() }
+        if (words.isEmpty()) { body.addView(note(act, k, act.getString(R.string.settings_page_search_empty))); return }
+        val hits = SettingsMap.all.filter { s ->
+            val hay = (s.label().orEmpty().replace('_', ' ') + " " + settingDisplayLabel(act, s) + " " + SettingsMap.pathOf(s) + " " +
+                runCatching { s.info(act) }.getOrDefault("")).lowercase()
+            words.all { it in hay }
+        }.sortedBy { s -> if (words.all { it in s.label().orEmpty().replace('_', ' ') }) 0 else 1 }.take(40)
+        body.addView(note(act, k, act.resources.getQuantityString(R.plurals.settings_page_found, hits.size, hits.size)))
+        for (s in hits) {
+            body.addView(k.text("~/" + SettingsMap.pathOf(s), k.dim).apply {
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f); setPadding(0, dp(act, 8), 0, 0)
+                setOnClickListener { HomeEditMode.go(SettingsMap.pathOf(s), s.label()) }
+            })
+            body.addView(row(act, k, bg, s))
+        }
+    }
+
+    private fun section(act: Activity, k: HomeEditPopup.Kit, bg: Int, body: LinearLayout) {
+        val mode = LauncherMode.current()
+        val settings = SettingsMap.at(path)
+        val shown = settings.filter { SettingModes.appliesTo(it, mode) }
+        val name = sectionName(path)
+        body.addView(k.text("# $name · " + act.resources.getQuantityString(R.plurals.settings_page_count, shown.size, shown.size) +
+            (if (shown.size < settings.size) " · " + act.getString(R.string.settings_page_other_modes, settings.size - shown.size) else ""), k.dim)
+            .apply { setPadding(0, dp(act, 6), 0, dp(act, 4)) })
+
+        val cards = StyleCards.of(name)
+        if (cards.isNotEmpty()) body.addView(cardsRow(act, k, bg, name))
+
+        for (tool in SettingsTools.at(path)) body.addView(k.line(k.button("▸ " + tool.label) {
+            act.startActivity(ThemerActivity.launchIntent(act, tool.section))
+        }))
+        if (path == "wall") wallActions(act, k, body)
+        if (path == "home/status" && LauncherMode.current() == LauncherMode.CLASSIC) body.addView(HomeEditMode.statusOrder(act, k))
+
+        for (s in shown) body.addView(row(act, k, bg, s))
+    }
+
+    // ── style cards ───────────────────────────────────────────────────────
+
+    private fun cardsRow(act: Activity, k: HomeEditPopup.Kit, bg: Int, part: String): View {
+        val row = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(act, 4), 0, dp(act, 8)) }
+        val current = StyleCards.current(part) { name -> byName[name]?.let { LauncherSettings.own(it) } }
+        for (card in StyleCards.of(part)) {
+            val on = card === current
+            val box = LinearLayout(act).apply {
+                orientation = LinearLayout.VERTICAL
+                val pad = dp(act, 8)
+                setPadding(pad, pad / 2, pad, pad)
+                background = GradientDrawable().apply { setStroke(dp(act, if (on) 2 else 1), if (on) k.accent else k.dim) }
+                minimumWidth = dp(act, 120)
+                contentDescription = act.getString(R.string.settings_page_card, card.name)
+                setOnClickListener { applyCard(act, part, card) }
+            }
+            box.addView(reverse(k.text(" ${card.name} ", if (on) bg else k.dim, bold = on), on, k).apply { setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f) })
+            box.addView(k.text(cardSample(card), k.ink).apply {
+                setPadding(0, dp(act, 4), 0, 0); maxLines = 3; maxWidth = dp(act, 220)
+            })
+            row.addView(box, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT).apply { marginEnd = dp(act, 8) })
+        }
+        return HorizontalScrollView(act).apply { isHorizontalScrollBarEnabled = false; addView(row) }
+    }
+
+    private fun cardSample(card: StyleCards.Card): String = card.values.entries.joinToString("\n") { (name, value) ->
+        when (name) {
+            "status_time_format" -> clockSample(value)
+            "battery_progress_bar" -> ""
+            else -> FormatTokens.sample(value, FormatTokens.byName[name].orEmpty())
+        }
+    }.trim().let { if (card.values["battery_progress_bar"] == "true") "[■■■■■■■■□□] $it" else it }.ifEmpty { "—" }
+
+    fun applyCard(context: Context, part: String, card: StyleCards.Card) {
+        val values = card.values.mapNotNull { (name, value) -> byName[name]?.let { it to value } }.toMap()
+        change(context, values, "style $part ${quote(card.name)}")
+    }
+
+    // ── a setting's row ───────────────────────────────────────────────────
+
+    private fun row(act: Activity, k: HomeEditPopup.Kit, bg: Int, s: XMLPrefsSave): View {
+        val name = s.label().orEmpty()
+        val kind = SettingControls.kindOf(s)
+        val value = LauncherSettings.own(s)
+        val isOpen = open == name
+        val col = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(act, 6), 0, dp(act, 6)); tag = name }
+        val top = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; minimumHeight = dp(act, 40) }
+        val title = k.text((if (isOpen) "▾ " else "▸ ") + settingDisplayLabel(act, s).replace('_', ' '), if (isOpen) k.accent else k.ink, bold = isOpen).apply {
+            maxLines = 2; ellipsize = TextUtils.TruncateAt.END
+            setOnClickListener { open = if (isOpen) null else name; piece = -1; HomeEditMode.repaint() }
+            setOnLongClickListener { change(act, mapOf(s to s.defaultValue()), "set $name ${quote(s.defaultValue().orEmpty())}"); true }
+            contentDescription = settingDisplayLabel(act, s) + ", " + value
+        }
+        top.addView(title, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        when (kind) {
+            SettingControls.Kind.TOGGLE -> {
+                val on = value.toBoolean()
+                top.addView(k.button(if (on) "■ on" else "□ off") { change(act, mapOf(s to (!on).toString()), "set $name ${!on}") }
+                    .apply { setTextColor(if (on) k.accent else k.dim) })
+            }
+            SettingControls.Kind.COLOUR -> {
+                top.addView(k.text(value, k.dim).apply { setPadding(0, 0, dp(act, 8), 0); setOnClickListener { title.performClick() } })
+                top.addView(swatch(act, k, LauncherSettings.getColor(s), true) { title.performClick() })
+            }
+            SettingControls.Kind.NUMBER -> {
+                val n = value.trim().toIntOrNull() ?: 0
+                val range = SettingControls.rangeOf(s)
+                top.addView(k.button("−") { setNumber(act, s, (n - 1).coerceIn(range)) })
+                top.addView(k.text(n.toString(), k.ink, bold = true).apply {
+                    minWidth = dp(act, 36); gravity = Gravity.CENTER; setOnClickListener { title.performClick() }
+                })
+                top.addView(k.button("+") { setNumber(act, s, (n + 1).coerceIn(range)) })
+            }
+            SettingControls.Kind.CHOICE -> if (SettingControls.CHOICES[name].orEmpty().size > 4)
+                top.addView(k.text(SettingControls.choiceName(name, value), k.ink).apply { setOnClickListener { title.performClick() } })
+            else -> top.addView(k.text(value.replace("\n", "⏎"), k.dim).apply {
+                maxLines = 1; ellipsize = TextUtils.TruncateAt.END; maxWidth = dp(act, 140)
+                setOnClickListener { title.performClick() }
+            })
+        }
+        col.addView(top)
+        // What it shows, for the format kinds: the sample right under the name.
+        if (kind == SettingControls.Kind.FORMAT && !isOpen) col.addView(k.text("  " + FormatTokens.sample(value, FormatTokens.of(s)).replace("\n", " ⏎ ").ifEmpty { "—" }, k.ink)
+            .apply { maxLines = 2; ellipsize = TextUtils.TruncateAt.END })
+        if (kind == SettingControls.Kind.CLOCK) col.addView(k.text("  " + clockSample(value), k.ink))
+        if (kind == SettingControls.Kind.CHOICE && SettingControls.CHOICES[name].orEmpty().size <= 4) col.addView(choices(act, k, bg, s))
+        runCatching { s.info(act) }.getOrNull()?.takeIf { it.isNotBlank() }?.let { info ->
+            col.addView(k.text(info, k.dim).apply { setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f); maxLines = if (isOpen) 8 else 2; ellipsize = TextUtils.TruncateAt.END })
+        }
+        if (isOpen) col.addView(editor(act, k, bg, s, kind, value))
+        return col
+    }
+
+    private fun choices(act: Activity, k: HomeEditPopup.Kit, bg: Int, s: XMLPrefsSave): View {
+        val name = s.label().orEmpty()
+        val value = LauncherSettings.own(s)
+        val flow = FlowLayout(act, dp(act, 6))
+        for (option in SettingControls.CHOICES[name].orEmpty()) {
+            val on = option.equals(value, ignoreCase = true)
+            flow.addView(reverse(k.button(SettingControls.choiceName(name, option)) { change(act, mapOf(s to option), "set $name $option") }, on, k)
+                .apply { setTextColor(if (on) bg else k.dim) })
+        }
+        return flow
+    }
+
+    /** The editor under an open row: the control's long form, then the raw value and the default. */
+    private fun editor(act: Activity, k: HomeEditPopup.Kit, bg: Int, s: XMLPrefsSave, kind: SettingControls.Kind, value: String): View {
+        val name = s.label().orEmpty()
+        val col = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(act, 12), dp(act, 4), 0, 0) }
+        when (kind) {
+            SettingControls.Kind.COLOUR -> {
+                val current = LauncherSettings.getColor(s) or (0xFF shl 24)
+                val flow = FlowLayout(act, dp(act, 6))
+                palette(k).forEach { c ->
+                    flow.addView(swatch(act, k, c, c == current) { change(act, mapOf(s to hex(c)), "set $name ${hex(c)}") })
+                }
+                col.addView(flow)
+            }
+            SettingControls.Kind.CHOICE -> if (SettingControls.CHOICES[name].orEmpty().size > 4) col.addView(choices(act, k, bg, s))
+            SettingControls.Kind.FORMAT -> col.addView(FormatEditor.build(act, k, bg, s, value))
+            SettingControls.Kind.CLOCK -> col.addView(clockEditor(act, k, bg, s, value))
+            else -> {}
+        }
+        // The raw value, for anyone who knows exactly what they want.
+        val raw = field(act, k, value, s.defaultValue().orEmpty()) { text ->
+            if (kind == SettingControls.Kind.NUMBER) setNumber(act, s, text.trim().toIntOrNull() ?: return@field)
+            else change(act, mapOf(s to text), "set $name ${quote(text)}")
+        }
+        if (kind == SettingControls.Kind.NUMBER) raw.inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_SIGNED
+        col.addView(k.line(k.text("raw", k.dim), raw.apply { minWidth = dp(act, 180) }))
+        col.addView(k.line(k.button("↺ " + act.getString(R.string.settings_page_default, s.defaultValue().orEmpty().ifEmpty { "—" })) {
+            change(act, mapOf(s to s.defaultValue()), "set $name ${quote(s.defaultValue().orEmpty())}")
+        }.apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END; maxWidth = dp(act, 300) }))
+        return col
+    }
+
+    private fun setNumber(context: Context, s: XMLPrefsSave, n: Int) = change(context, mapOf(s to n.toString()), "set ${s.label()} $n")
+
+    // ── the clock ─────────────────────────────────────────────────────────
+
+    private val CLOCK_PIECES = listOf("HH" to "hour", "h" to "hour 1–12", "mm" to "minutes", "ss" to "seconds", "a" to "am/pm",
+        "EEE" to "day", "EEEE" to "weekday", "d" to "date", "MMM" to "month", "MM" to "month no.", "yyyy" to "year",
+        "{clock_words}" to "time in words", ":" to ":", " " to "space", " · " to "·")
+
+    fun clockSample(format: String): String = runCatching {
+        java.text.SimpleDateFormat(format.replace("{clock_words}", "'Eleven Forty One'"), java.util.Locale.getDefault()).format(java.util.Date())
+    }.getOrDefault(format)
+
+    private fun clockEditor(act: Activity, k: HomeEditPopup.Kit, bg: Int, s: XMLPrefsSave, value: String): View {
+        val col = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
+        col.addView(k.text(act.getString(R.string.settings_page_clock_add), k.dim))
+        val flow = FlowLayout(act, dp(act, 6))
+        for ((code, meaning) in CLOCK_PIECES) flow.addView(k.button("+ $meaning") {
+            change(act, mapOf(s to value + code), "set ${s.label()} ${quote(value + code)}")
+        })
+        flow.addView(k.button("⌫") {
+            val cut = CLOCK_PIECES.map { it.first }.sortedByDescending { it.length }.firstOrNull { value.endsWith(it) }?.length ?: 1
+            val next = value.dropLast(cut.coerceAtMost(value.length))
+            change(act, mapOf(s to next), "set ${s.label()} ${quote(next)}")
+        })
+        col.addView(flow)
+        return col
+    }
+
+    // ── the wallpaper tab's own actions ───────────────────────────────────
+
+    private fun wallActions(act: Activity, k: HomeEditPopup.Kit, body: LinearLayout) {
+        body.addView(k.line(
+            k.button("▣ " + act.getString(R.string.home_edit_retui_wallpaper)) {
+                act.startActivity(android.content.Intent(act, ohi.andre.consolelauncher.wallpaper.RetuiWallpaperActivity::class.java))
+            },
+            k.button("▤ " + act.getString(R.string.settings_page_system_wallpaper)) {
+                runCatching { act.startActivity(android.content.Intent.createChooser(android.content.Intent(android.content.Intent.ACTION_SET_WALLPAPER), null)) }
+            }))
+        body.addView(k.line(k.button("≋ " + act.getString(R.string.settings_page_live_wallpaper)) {
+            runCatching { act.startActivity(android.content.Intent(android.app.WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER)) }
+        }))
+    }
+
+    // ── the prompt ────────────────────────────────────────────────────────
+
+    // $ set battery_format "%v%"▌                       [u]ndo 3
+    private fun prompt(act: Activity, k: HomeEditPopup.Kit, bg: Int): View {
+        val row = LinearLayout(act).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(act, 4), 0, dp(act, 4))
+        }
+        row.addView(k.text("$ ", k.accent, bold = true))
+        if (typing) {
+            row.addView(field(act, k, "", act.getString(R.string.settings_page_prompt_hint)) { text -> typing = false; run(act, text) }.apply {
+                post { requestFocus(); showKeyboard(this) }
+            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        } else {
+            row.addView(k.text(said.ifEmpty { "edit " + sectionName(path) } + "▌", if (said.startsWith("!")) k.accent else k.ink).apply {
+                maxLines = 1; ellipsize = TextUtils.TruncateAt.START; minHeight = dp(act, 40); gravity = Gravity.CENTER_VERTICAL
+                contentDescription = act.getString(R.string.settings_page_prompt)
+                setOnClickListener { typing = true; HomeEditMode.repaint() }
+            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        }
+        row.addView(k.button("[u]ndo" + if (undo.isEmpty()) "" else " ${undo.size}") { undoLast(act) }.apply {
+            isEnabled = undo.isNotEmpty(); alpha = if (undo.isEmpty()) .45f else 1f
+        })
+        return row
+    }
+
+    /** The section a word names: a path, a section's name, or a tab. */
+    fun find(word: String): String? {
+        val want = word.trim().trim('/').removePrefix("~/").lowercase()
+        if (want.isEmpty()) return null
+        return SettingsMap.Tab.entries.flatMap { SettingsMap.sections(it) }.firstOrNull { it == want || sectionName(it) == want }
+            ?: SettingsMap.Tab.entries.firstOrNull { it.id == want }?.let { firstPath(it) }
+    }
+
+    /** Opens the search with [words] typed in. */
+    fun search(words: String) { query = words; open = null }
+
+    /** Runs what was typed on the prompt: the page's own commands, so it never leaves the page. */
+    fun run(context: Context, line: String) {
+        val words = split(line.trim())
+        if (words.isEmpty()) { HomeEditMode.repaint(); return }
+        val verb = words[0].lowercase()
+        val rest = words.drop(1)
+        when {
+            (verb == "set" || verb == "config") && rest.isNotEmpty() -> {
+                val args = if (rest[0] == "-set") rest.drop(1) else rest
+                val s = args.firstOrNull()?.let { byName[it] }
+                if (s == null) { said = "! " + context.getString(R.string.settings_page_unknown_setting, args.firstOrNull().orEmpty()); HomeEditMode.repaint(); return }
+                change(context, mapOf(s to args.drop(1).joinToString(" ")), line.trim())
+            }
+            verb == "style" && rest.size >= 2 -> {
+                val card = StyleCards.find(rest[0], rest.drop(1).joinToString(" "))
+                if (card == null) { said = "! " + context.getString(R.string.settings_page_unknown_style, rest.joinToString(" ")); HomeEditMode.repaint(); return }
+                applyCard(context, rest[0], card)
+            }
+            (verb == "cd" || verb == "edit") && rest.isNotEmpty() -> {
+                val want = rest[0].trim('/').removePrefix("~/")
+                val target = find(want)
+                if (target == null) { said = "! " + context.getString(R.string.settings_page_unknown_place, want); HomeEditMode.repaint(); return }
+                said = line.trim(); HomeEditMode.go(target)
+            }
+            verb == "search" || verb.startsWith("/") -> { query = (verb.removePrefix("/") + " " + rest.joinToString(" ")).trim().removePrefix("search").trim(); HomeEditMode.repaint() }
+            verb == "undo" -> undoLast(context)
+            verb == "done" || verb == "exit" || verb == "q" -> HomeEditMode.exit()
+            else -> { said = "! " + context.getString(R.string.settings_page_unknown_command, verb); HomeEditMode.repaint() }
+        }
+    }
+
+    // ── changes ───────────────────────────────────────────────────────────
+
+    fun change(context: Context, values: Map<XMLPrefsSave, String?>, command: String) {
+        if (values.isEmpty()) return
+        val before = values.keys.associateWith { LauncherSettings.raw(it) }
+        if (apply(context, values)) {
+            undo.add(before)
+            if (undo.size > 50) undo.removeAt(0)
+            said = command
+        }
+        HomeEditMode.repaintSoon()
+    }
+
+    /** Saves [values]; status line positions go through their own reordering. Returns false when a value was refused. */
+    private fun apply(context: Context, values: Map<XMLPrefsSave, String?>): Boolean {
+        val (index, rest) = values.entries.partition { (s, _) -> s is Ui && StatusRowResolver.isStatusIndex(s) }
+        try {
+            for ((s, v) in index) LauncherSettings.setStatusIndex(context, s as Ui, v)
+            if (rest.isNotEmpty()) LauncherSettings.applyChanges(context, rest.associate { it.key to it.value })
+        } catch (refused: IllegalArgumentException) {
+            said = "! " + (refused.message ?: refused.javaClass.simpleName)
+            return false
+        }
+        if (values.keys.any { SettingControls.rebuilds(it) }) LauncherActivity.instance?.refreshUiInPlace()
+        return true
+    }
+
+    private fun undoLast(context: Context) {
+        val previous = undo.removeLastOrNull() ?: return
+        apply(context, previous.mapValues { (s, v) -> v ?: s.defaultValue() })
+        said = "undo"
+        HomeEditMode.repaintSoon()
+    }
+
+    // ── small pieces ──────────────────────────────────────────────────────
+
+    internal fun dp(context: Context, v: Int) = Tuils.dpToPx(context, v)
+
+    /** Reverse video: the accent behind, the background colour in front. */
+    internal fun <T : TextView> reverse(view: T, on: Boolean, k: HomeEditPopup.Kit): T = view.apply {
+        if (on) background = GradientDrawable().apply { setColor(k.accent) }
+    }
+
+    private fun note(context: Context, k: HomeEditPopup.Kit, s: String) = k.text(s, k.dim).apply { setPadding(0, dp(context, 6), 0, dp(context, 4)) }
+
+    internal fun swatch(context: Context, k: HomeEditPopup.Kit, colour: Int, on: Boolean, onTap: () -> Unit) = View(context).apply {
+        val size = dp(context, 28)
+        layoutParams = LinearLayout.LayoutParams(size, size)
+        minimumWidth = size; minimumHeight = size
+        background = GradientDrawable().apply { setColor(colour); setStroke(dp(context, if (on) 3 else 1), if (on) k.ink else k.dim) }
+        contentDescription = hex(colour)
+        setOnClickListener { onTap() }
+    }
+
+    private fun hex(c: Int) = String.format("#%08X", c)
+
+    /** The look's own colours first, then a few plain ones. */
+    private fun palette(k: HomeEditPopup.Kit): List<Int> {
+        val roles = listOf(Theme.output_text_color, Theme.accent_color, Theme.time_text_color, Theme.link_text_color,
+            Theme.battery_text_high, Theme.battery_text_medium, Theme.battery_text_low, Theme.notes_text_color,
+            Theme.network_info_text_color, Theme.terminal_border_color, Theme.input_text_color, Theme.weather_text_color,
+            Theme.muted_text_color, Theme.success_text_color, Theme.warning_text_color, Theme.error_text_color)
+        val plain = listOf(0xFFFFFFFF, 0xFFBDBDBD, 0xFF6E6E6E, 0xFF000000, 0x00000000).map { it.toInt() }
+        return (roles.map { k.appearance.color(it) or (0xFF shl 24) } + plain).distinct().take(22)
+    }
+
+    /** A one-line text field in the page's look; Enter or Done hands the text to [onDone]. */
+    internal fun field(context: Context, k: HomeEditPopup.Kit, text: String, hint: String, onDone: (String) -> Unit): EditText = EditText(context).apply {
+        setText(text); this.hint = hint
+        setTextColor(k.ink); setHintTextColor(k.dim); typeface = k.font
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+        isSingleLine = true; imeOptions = EditorInfo.IME_ACTION_DONE
+        inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+        background = GradientDrawable().apply { setStroke(dp(context, 1), k.dim) }
+        val pad = dp(context, 8); setPadding(pad, pad / 2, pad, pad / 2)
+        setOnEditorActionListener { v, action, event ->
+            if (action == EditorInfo.IME_ACTION_DONE || event?.keyCode == KeyEvent.KEYCODE_ENTER) {
+                if (event == null || event.action == KeyEvent.ACTION_DOWN) { hideKeyboard(v); onDone(v.text.toString()) }
+                true
+            } else false
+        }
+    }
+
+    private fun showKeyboard(v: View) {
+        (v.context.getSystemService(Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager)?.showSoftInput(v, 0)
+    }
+
+    private fun hideKeyboard(v: View) {
+        (v.context.getSystemService(Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager)?.hideSoftInputFromWindow(v.windowToken, 0)
+    }
+
+    /** Quotes a value for the prompt when it has spaces or is empty. */
+    fun quote(v: String) = if (v.isEmpty() || v.any { it.isWhitespace() || it == '"' }) "\"" + v.replace("\"", "\\\"") + "\"" else v
+
+    /** Splits a typed line into words, keeping "quoted parts" together. */
+    internal fun split(line: String): List<String> {
+        val out = ArrayList<String>()
+        val word = StringBuilder()
+        var quoted = false
+        var i = 0
+        var started = false
+        while (i < line.length) {
+            val c = line[i]
+            when {
+                c == '\\' && quoted && i + 1 < line.length -> { word.append(line[i + 1]); i++ }
+                c == '"' -> { quoted = !quoted; started = true }
+                c.isWhitespace() && !quoted -> { if (started) { out += word.toString(); word.clear(); started = false } }
+                else -> { word.append(c); started = true }
+            }
+            i++
+        }
+        if (started) out += word.toString()
+        return out
+    }
+
+    /** Wraps its children onto as many lines as they need. */
+    internal class FlowLayout(context: Context, private val gap: Int) : ViewGroup(context) {
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            val width = MeasureSpec.getSize(widthMeasureSpec).let { if (MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED) Int.MAX_VALUE else it }
+            var x = 0; var y = 0; var line = 0; var widest = 0
+            for (i in 0 until childCount) {
+                val c = getChildAt(i)
+                if (c.visibility == GONE) continue
+                measureChild(c, MeasureSpec.makeMeasureSpec(width, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
+                if (x > 0 && x + c.measuredWidth > width) { x = 0; y += line + gap; line = 0 }
+                x += c.measuredWidth + gap
+                widest = maxOf(widest, x - gap)
+                line = maxOf(line, c.measuredHeight)
+            }
+            val w = if (MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.EXACTLY) MeasureSpec.getSize(widthMeasureSpec) else widest
+            setMeasuredDimension(w, y + line + paddingTop + paddingBottom)
+        }
+
+        override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+            val width = r - l
+            var x = 0; var y = paddingTop; var line = 0
+            for (i in 0 until childCount) {
+                val c = getChildAt(i)
+                if (c.visibility == GONE) continue
+                if (x > 0 && x + c.measuredWidth > width) { x = 0; y += line + gap; line = 0 }
+                c.layout(x, y, x + c.measuredWidth, y + c.measuredHeight)
+                x += c.measuredWidth + gap
+                line = maxOf(line, c.measuredHeight)
+            }
+        }
+
+        init { setPadding(0, gap / 2, 0, gap / 2) }
+    }
+}

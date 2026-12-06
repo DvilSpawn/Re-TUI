@@ -34,8 +34,8 @@ class CommandGroup(private val packageName: String) {
                         "donate", "duo", "edit", "events", "exit", "files", "flash", "guide", "hack", "help", "htmlextract", "install",
                         "inspect", "intent", "irc", "journal", "landscape", "location", "lockdown", "ls", "lua", "media", "module", "music", "notes", "notifications", "open",
                         "mode", "orientation", "pixelgrid", "podcast", "pomodoro", "portrait", "post", "preset", "private", "profile", "pwd", "rate", "refresh", "regex",
-                        "reminder", "reply", "restart", "retuitoken", "rss", "search", "settings", "share", "shell", "shortcut",
-                        "space", "status", "stopwatch", "tasker", "tbridge", "termux", "termuxopen", "themer", "time", "timer", "tmux",
+                        "reminder", "reply", "restart", "retuitoken", "rss", "search", "set", "settings", "share", "shell", "shortcut",
+                        "space", "status", "stopwatch", "style", "tasker", "tbridge", "termux", "termuxopen", "themer", "time", "timer", "tmux",
                         "tui", "tuiweather", "tuixt", "tutorial", "uninstall", "username", "vibrate", "volume",
                         "wallet", "wallpaper", "webhook", "widget", "wifi"
                     )

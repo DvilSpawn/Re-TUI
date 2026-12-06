@@ -1386,6 +1386,14 @@ class UIManager(
             return
         }
 
+        // The settings page opens over the home screen; sections it doesn't hold yet still open the old screen.
+        val activity = mContext as? LauncherActivity
+        val page = when (section) {
+            null, ThemerActivity.SECTION_HOME -> ""
+            ThemerActivity.SECTION_PERSONALIZATION -> "home/toolbar"
+            else -> null
+        }
+        if (activity != null && page != null && ohi.andre.consolelauncher.presentation.HomeEditMode.openSettings(activity, page.ifEmpty { null })) return
         val intent = ThemerActivity.launchIntent(mContext!!, section)
         mContext!!.startActivity(intent)
     }

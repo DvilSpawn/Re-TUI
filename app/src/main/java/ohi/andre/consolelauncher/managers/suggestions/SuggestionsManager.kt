@@ -1157,6 +1157,25 @@ class SuggestionsManager(
                 return suggestionList
             }
         }
+        // style: the parts with cards, then that part's cards.
+        if (beforeLastSpace.equals("style", true) || fullInput == "style") {
+            comparator.noInput = false
+            val prefix = if (fullInput == "style") "" else lastWord.lowercase(Locale.getDefault())
+            ohi.andre.consolelauncher.managers.settings.StyleCards.byPart.keys.filter { it.startsWith(prefix) }
+                .forEach { suggestionList.add(Suggestion("style", it, true, Suggestion.TYPE_COMMAND)) }
+            return suggestionList
+        }
+        if (beforeLastSpace.lowercase(Locale.getDefault()).startsWith("style ")) {
+            val part = beforeLastSpace.substringAfter(' ').trim().lowercase(Locale.getDefault())
+            val cards = ohi.andre.consolelauncher.managers.settings.StyleCards.of(part)
+            if (cards.isNotEmpty() && !part.contains(' ')) {
+                comparator.noInput = false
+                val prefix = lastWord.lowercase(Locale.getDefault())
+                cards.map { it.name }.filter { !it.contains(' ') && it.startsWith(prefix) }
+                    .forEach { suggestionList.add(Suggestion(beforeLastSpace, it, true, Suggestion.TYPE_COMMAND)) }
+                return suggestionList
+            }
+        }
         if (beforeLastSpace.equals("mode", true)) {
             comparator.noInput = false
             modeTargets(lastWord).forEach { target ->
