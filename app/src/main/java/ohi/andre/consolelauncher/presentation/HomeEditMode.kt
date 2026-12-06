@@ -63,7 +63,7 @@ internal object HomeEditMode {
         Part("ascii", R.string.home_edit_line_ascii, UIManager.Label.ascii))
 
     private val classic: List<Part> = listOf(Part("status", R.string.home_edit_part_status, tagged = false)) + lines + listOf(
-        Part("output", R.string.home_edit_part_output, viewId = R.id.terminal_tray_container, rows = listOf(
+        Part("output", R.string.home_edit_part_output, viewId = R.id.terminal_container, rows = listOf(
             Row.Colour(Theme.output_text_color),
             Row.Number(Ui.input_output_size, R.string.home_edit_text_size, 8, 30),
             Row.Cycle(Behavior.output_tray_mode, R.string.home_edit_tray, listOf("auto" to R.string.home_edit_tray_auto,
@@ -168,6 +168,7 @@ internal object HomeEditMode {
     /** Takes the frame off and gives the home view back its full size. */
     private fun detach() {
         unscale()
+        LauncherActivity.instance?.uiManager?.holdTrayForPreview(false)
         val frame = overlay ?: return
         overlay = null
         (frame.parent as? ViewGroup)?.let { parent ->
@@ -324,6 +325,8 @@ internal object HomeEditMode {
         frame.accent = k.accent
         frame.line = k.dim
         if (SettingsPane.path.isEmpty()) SettingsPane.go(firstPath())
+        // The output section needs the output on screen, even when it hides itself.
+        LauncherActivity.instance?.uiManager?.holdTrayForPreview(SettingsPane.path == "home/output")
         selected = parts().firstOrNull { pathOf(it) == SettingsPane.path }?.takeIf { view(it) != null }
 
         // ┌─ settings ─ ~/home/status/battery ──────  [d]one

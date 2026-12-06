@@ -443,8 +443,37 @@ class UIManager(
     private var terminalTrayToggle: TextView? = null
     private var crtOverlayDrawable: CrtOverlayDrawable? = null
     private var terminalTrayExpanded = false
+    /** Set while the settings page shows the output pane: the tray stays open and nothing is saved. */
+    private var trayHeldForPreview = false
+    private var expandedBeforePreview = false
+    private var hintBeforePreview: CharSequence? = null
+
+    /**
+     * Holds the output tray open for the settings page's preview, so an auto-hiding or collapsed tray still shows
+     * what is being styled; an empty output shows a sample line as a hint. Letting go puts the tray back as it was.
+     */
+    internal fun holdTrayForPreview(hold: Boolean) {
+        if (hold == trayHeldForPreview || terminalContainer == null) return
+        trayHeldForPreview = hold
+        if (hold) {
+            expandedBeforePreview = terminalTrayExpanded
+            cancelTerminalOutputAutoHide()
+            if (this.isOutputTrayToggleEnabled) terminalTrayExpanded = true
+            terminalView?.let { view ->
+                hintBeforePreview = view.hint
+                view.hint = mContext.getString(R.string.settings_page_output_sample)
+                view.setHintTextColor(view.currentTextColor)
+            }
+        } else {
+            terminalTrayExpanded = expandedBeforePreview
+            if (this.isOutputAutoHideEnabled && terminalTrayExpanded) scheduleTerminalOutputAutoHide()
+            terminalView?.hint = hintBeforePreview
+        }
+        applyTerminalTrayState(false)
+    }
+
     private val terminalOutputAutoHideRunnable = Runnable {
-        if (this.isOutputAutoHideEnabled && terminalTrayExpanded) {
+        if (this.isOutputAutoHideEnabled && terminalTrayExpanded && !trayHeldForPreview) {
             terminalTrayExpanded = false
             applyTerminalTrayState(false)
         }
@@ -2137,7 +2166,7 @@ class UIManager(
             suggestionsManager?.showInlineOutput(appended)
             return
         }
-        if (this.isOutputAutoHideEnabled) {
+        if (this.isOutputAutoHideEnabled && !trayHeldForPreview) {
             terminalTrayExpanded = !output.isNullOrEmpty()
             if (terminalTrayExpanded) scheduleTerminalOutputAutoHide() else cancelTerminalOutputAutoHide()
         }

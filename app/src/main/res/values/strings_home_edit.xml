@@ -140,4 +140,5 @@ $ style clock day</string>
     <string name="style_applied">%1$s -> %2$s</string>
     <string name="settings_page_presets_apply">Tap a preset to choose which parts of it to take. ◇ built in, ◆ yours.</string>
     <string name="settings_page_presets_undo">undo the last preset</string>
+    <string name="settings_page_output_sample">$ ls\nDownload  Music  Pictures\n--> Camera</string>
 </resources>
