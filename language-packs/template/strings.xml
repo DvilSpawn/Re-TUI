@@ -5878,7 +5878,14 @@ Disabling this option hides Re:TUI access; it does not lock Private Space. Save 
     <string name="settings_page_frames_save_pack">Save as pack</string>
     <string name="settings_page_frames_size">%1$s • %2$d × %3$d px</string>
     <string name="settings_page_frames_undo_gone">Those frames could not be put back: their saved copy is gone.</string>
+    <string name="settings_page_group_advanced">advanced</string>
+    <string name="settings_page_group_border">border</string>
+    <string name="settings_page_group_close">%1$s, %2$d settings, open. Tap to close.</string>
+    <string name="settings_page_group_colours">colours</string>
+    <string name="settings_page_group_open">%1$s, %2$d settings, closed. Tap to open.</string>
     <string name="settings_page_live_wallpaper">live wallpapers</string>
+    <string name="settings_page_no_preview">These settings don't change the home screen.</string>
+    <string name="settings_page_no_preview_changed">%1$s: done. The home screen doesn't show this.</string>
     <string name="settings_page_opacity">opacity</string>
     <string name="settings_page_opacity_value">Opacity %1$d percent</string>
     <string name="settings_page_other_modes">%1$d more in other modes</string>

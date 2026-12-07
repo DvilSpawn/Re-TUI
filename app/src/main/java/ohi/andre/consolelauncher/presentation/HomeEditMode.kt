@@ -412,6 +412,11 @@ internal object HomeEditMode {
         var sliding = false
         var bg = 0xFF000000.toInt()
         var line = 0xFF3A3452.toInt()
+        /** Shown in a short strip in place of the preview, on sections that do not change the home screen. */
+        var note: String? = null
+        var ink = 0xFFFFFFFF.toInt()
+        var typeface: android.graphics.Typeface? = null
+        private val words = android.text.TextPaint(Paint.ANTI_ALIAS_FLAG)
         private val fill = Paint()
         private val dim = Paint().apply { color = 0x8C000000.toInt() }
         private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
@@ -434,6 +439,16 @@ internal object HomeEditMode {
 
         override fun onDraw(canvas: Canvas) {
             fill.color = bg
+            note?.let { text ->
+                canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), fill)
+                stroke.color = line; canvas.drawRect(hole, stroke)
+                words.color = ink; words.typeface = typeface; words.textSize = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, 13f, resources.displayMetrics)
+                val pad = Tuils.dpToPx(context, 12)
+                val layout = android.text.StaticLayout.Builder.obtain(text, 0, text.length, words, (hole.width() - 2 * pad).toInt().coerceAtLeast(1))
+                    .setMaxLines(2).setEllipsize(android.text.TextUtils.TruncateAt.END).build()
+                canvas.save(); canvas.translate(hole.left + pad, hole.centerY() - layout.height / 2f); layout.draw(canvas); canvas.restore()
+                return
+            }
             around(canvas, RectF(0f, 0f, width.toFloat(), height.toFloat()), hole, fill)
             val l = lit
             // Dim the preview around the lit part.
@@ -490,7 +505,7 @@ internal object HomeEditMode {
                 if (e.actionMasked == android.view.MotionEvent.ACTION_UP) sliding = false
                 return true
             }
-            if (e.actionMasked == android.view.MotionEvent.ACTION_UP && hole.contains(e.x, e.y)) {
+            if (e.actionMasked == android.view.MotionEvent.ACTION_UP && hole.contains(e.x, e.y) && note == null) {
                 partAt(e.x, e.y)?.let { select(it) }
             }
             return true
@@ -507,6 +522,9 @@ internal object HomeEditMode {
         frame.bg = appearance.color(Theme.output_background_color) or (0xFF shl 24)
         frame.accent = k.accent
         frame.line = k.dim
+        frame.ink = k.dim
+        frame.typeface = k.font
+        frame.note = SettingsPane.placeholder(act)
         val mode = LauncherMode.current()
         if (SettingsPane.path.isEmpty() || (builtFor != null && builtFor != mode && !SettingsPane.fits(SettingsPane.path))) SettingsPane.go(firstPath())
         builtFor = mode
@@ -561,7 +579,11 @@ internal object HomeEditMode {
         val usable = (visible.bottom - origin[1]).coerceIn(titleH * 3, frame.height)
         val typing = frame.height - usable > Tuils.dpToPx(frame.context, 160)
         // Half the screen for the pane; nearly all of what is left while typing, so the field stays in view.
-        val paneH = if (typing) usable - top - titleH - Tuils.dpToPx(frame.context, 72) else (frame.height * 0.50f).toInt() - (frame.height - usable)
+        // A section that does not change the home gets a short strip in place of the preview, and the room goes to the pane.
+        val strip = Tuils.dpToPx(frame.context, 64)
+        val paneH = if (typing) usable - top - titleH - Tuils.dpToPx(frame.context, 72)
+            else if (frame.note != null) usable - top - titleH - strip - margin.toInt()
+            else (frame.height * 0.50f).toInt() - (frame.height - usable)
         for (i in 0 until frame.childCount) {
             val child = frame.getChildAt(i)
             when (child.tag) {

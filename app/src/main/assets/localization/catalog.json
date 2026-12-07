@@ -22455,10 +22455,59 @@
     },
     "type": "string"
   },
+  "settings_page_group_advanced": {
+    "formatted": true,
+    "forms": {
+      "other": "advanced"
+    },
+    "type": "string"
+  },
+  "settings_page_group_border": {
+    "formatted": true,
+    "forms": {
+      "other": "border"
+    },
+    "type": "string"
+  },
+  "settings_page_group_close": {
+    "formatted": true,
+    "forms": {
+      "other": "%1$s, %2$d settings, open. Tap to close."
+    },
+    "type": "string"
+  },
+  "settings_page_group_colours": {
+    "formatted": true,
+    "forms": {
+      "other": "colours"
+    },
+    "type": "string"
+  },
+  "settings_page_group_open": {
+    "formatted": true,
+    "forms": {
+      "other": "%1$s, %2$d settings, closed. Tap to open."
+    },
+    "type": "string"
+  },
   "settings_page_live_wallpaper": {
     "formatted": true,
     "forms": {
       "other": "live wallpapers"
+    },
+    "type": "string"
+  },
+  "settings_page_no_preview": {
+    "formatted": true,
+    "forms": {
+      "other": "These settings don't change the home screen."
+    },
+    "type": "string"
+  },
+  "settings_page_no_preview_changed": {
+    "formatted": true,
+    "forms": {
+      "other": "%1$s: done. The home screen doesn't show this."
     },
     "type": "string"
   },

@@ -23,6 +23,7 @@ import ohi.andre.consolelauncher.managers.settings.FormatTokens
 import ohi.andre.consolelauncher.managers.settings.LauncherMode
 import ohi.andre.consolelauncher.managers.settings.LauncherSettings
 import ohi.andre.consolelauncher.managers.settings.SettingControls
+import ohi.andre.consolelauncher.managers.settings.SettingGroups
 import ohi.andre.consolelauncher.managers.settings.SettingModes
 import ohi.andre.consolelauncher.managers.settings.UnifiedStatusSettings
 import ohi.andre.consolelauncher.managers.settings.SettingsMap
@@ -59,6 +60,8 @@ internal object SettingsPane {
     private var fresh = false
     /** A row to scroll to on the next build. */
     private var jump: String? = null
+    /** Groups opened or closed by hand, by "path#group"; the rest start as [startsOpen] says. */
+    private val folded = HashMap<String, Boolean>()
 
     /** Keeps the pane's scroll across a rebuild, unless the section changed. */
     fun keepScroll(y: Int?) { if (fresh) fresh = false else if (y != null) scroll = y }
@@ -76,6 +79,19 @@ internal object SettingsPane {
         else -> LauncherSettings.own(s)
     }
 
+    /** The section the last change was made in. */
+    private var changedAt = ""
+
+    /**
+     * What stands in for the preview on a section that does not change the home screen, or null where the preview
+     * shows: the last change made there, or a line saying nothing here shows on the home.
+     */
+    fun placeholder(context: Context): String? {
+        if (query != null || SettingsMap.changesHome(path)) return null
+        return if (changedAt == path && said.isNotEmpty()) context.getString(R.string.settings_page_no_preview_changed, said)
+        else context.getString(R.string.settings_page_no_preview)
+    }
+
     /** Shows [command] on the prompt as what the last action amounts to. */
     fun say(command: String) { said = command }
 
@@ -84,7 +100,11 @@ internal object SettingsPane {
     /** Moves to [newPath], keeping it as that tab's last place. */
     fun go(newPath: String, openRow: String? = null) {
         if (newPath != path) { open = null; piece = -1; scroll = 0; fresh = true }
-        if (openRow != null) { open = openRow; jump = openRow }
+        if (openRow != null) {
+            open = openRow; jump = openRow
+            // A row jumped to shows, whatever group it sits in.
+            byName[openRow]?.let { s -> SettingGroups.of(newPath, s, SettingsMap.at(newPath))?.let { folded["$newPath#$it"] = true } }
+        }
         path = newPath
         query = null
         lastByTab[SettingsMap.tabOf(newPath)] = newPath
@@ -251,7 +271,16 @@ internal object SettingsPane {
         if (path == "look/presets") presets(act, k, body)
         if (path == "home/status" && LauncherMode.current() == LauncherMode.CLASSIC) body.addView(HomeEditMode.statusOrder(act, k))
 
-        for (s in shown) body.addView(row(act, k, bg, s))
+        val groups = SettingGroups.ordered(path, shown)
+        for ((i, pair) in groups.withIndex()) {
+            val (group, rows) = pair
+            if (group == null) { rows.forEach { body.addView(row(act, k, bg, it)) }; continue }
+            val key = "$path#$group"
+            // With no open part, the first group starts open, so a section never opens to bare headings only.
+            val isOpen = folded[key] ?: (i == 0) || rows.any { it.label() == open }
+            body.addView(groupHeading(act, k, group, rows.size, isOpen) { folded[key] = !isOpen; HomeEditMode.repaint() })
+            if (isOpen) rows.forEach { body.addView(row(act, k, bg, it)) }
+        }
         if (unused.isNotEmpty()) {
             body.addView(note(act, k, act.resources.getQuantityString(R.plurals.settings_page_unified_unused, unused.size, unused.size)))
             body.addView(k.line(k.button("▸ " + act.getString(R.string.settings_page_unified_off)) {
@@ -274,8 +303,30 @@ internal object SettingsPane {
         }
     }
 
-    /** Settings that only count under another setting's choice: Mono's own ink and paper, under the custom preset. */
-    private fun hiddenByChoice(s: XMLPrefsSave): Boolean =
+    // ▸ colours · 5 ─────────────
+    private fun groupHeading(act: Activity, k: HomeEditPopup.Kit, group: String, count: Int, isOpen: Boolean, flip: () -> Unit): View {
+        val name = when (group) {
+            SettingGroups.COLOURS -> act.getString(R.string.settings_page_group_colours)
+            SettingGroups.BORDER -> act.getString(R.string.settings_page_group_border)
+            SettingGroups.ADVANCED -> act.getString(R.string.settings_page_group_advanced)
+            else -> group
+        }
+        return LinearLayout(act).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; minimumHeight = dp(act, 44)
+            setPadding(0, dp(act, 6), 0, 0)
+            addView(k.text((if (isOpen) "▾ " else "▸ ") + "$name · $count ", if (isOpen) k.accent else k.ink, bold = true))
+            addView(View(act).apply { setBackgroundColor(k.dim) }, LinearLayout.LayoutParams(0, dp(act, 1), 1f))
+            contentDescription = act.getString(if (isOpen) R.string.settings_page_group_close else R.string.settings_page_group_open, name, count)
+            setOnClickListener { flip() }
+        }
+    }
+
+    /**
+     * Settings the page leaves out of their section: Mono's own ink and paper unless its custom preset is on, the font
+     * switch and file the font picker above them sets, and the dash lengths while borders are solid.
+     */
+    private fun hiddenByChoice(s: XMLPrefsSave): Boolean = s.label() in setOf("system_font", "font_file") ||
+        (s.label() in setOf("dashed_border_dash_length", "dashed_border_gap_length") && byName["enable_dashed_border"]?.let { value(it).toBoolean() } == false) ||
         (s.label() == "mono_ink_color" || s.label() == "mono_paper_color") &&
             byName["mono_preset"]?.let { value(it).trim().lowercase() } != ohi.andre.consolelauncher.managers.settings.MonoMode.CUSTOM
 
@@ -319,6 +370,10 @@ internal object SettingsPane {
 
     // ── a setting's row ───────────────────────────────────────────────────
 
+    /** A setting's name as the page writes it: lowercase words, whether it is a key (deviceName) or a label. */
+    fun displayName(context: Context, s: XMLPrefsSave): String = settingDisplayLabel(context, s)
+        .replace(Regex("([a-z])([A-Z])"), "$1 $2").replace('_', ' ').lowercase(java.util.Locale.getDefault())
+
     private fun row(act: Activity, k: HomeEditPopup.Kit, bg: Int, s: XMLPrefsSave): View {
         val name = s.label().orEmpty()
         val kind = SettingControls.kindOf(s)
@@ -326,7 +381,7 @@ internal object SettingsPane {
         val isOpen = open == name
         val col = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(act, 6), 0, dp(act, 6)); tag = name }
         val top = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; minimumHeight = dp(act, 40) }
-        val title = k.text((if (isOpen) "▾ " else "▸ ") + settingDisplayLabel(act, s).replace('_', ' '), if (isOpen) k.accent else k.ink, bold = isOpen).apply {
+        val title = k.text((if (isOpen) "▾ " else "▸ ") + displayName(act, s), if (isOpen) k.accent else k.ink, bold = isOpen).apply {
             maxLines = 2; ellipsize = TextUtils.TruncateAt.END
             setOnClickListener { open = if (isOpen) null else name; piece = -1; HomeEditMode.repaint() }
             setOnLongClickListener { change(act, mapOf(s to s.defaultValue()), "set $name ${quote(s.defaultValue().orEmpty())}"); true }
@@ -569,7 +624,7 @@ internal object SettingsPane {
         val before = values.keys.associateWith { LauncherSettings.raw(it) }
         if (apply(context, values)) {
             remember { c -> apply(c, before.mapValues { (s, v) -> v ?: s.defaultValue() }) }
-            said = command
+            said = command; changedAt = path
         }
         HomeEditMode.repaintSoon()
     }
@@ -577,7 +632,7 @@ internal object SettingsPane {
     /** A change made outside the settings files (frames), with how to put it back. */
     fun changed(command: String, restore: (Context) -> Unit) {
         remember(restore)
-        said = command
+        said = command; changedAt = path
         HomeEditMode.repaintSoon()
     }
 

@@ -44,6 +44,9 @@ object SettingsMap {
         listOf("launcher_mode", "orientation", "duo_mode", "duo_swap_top_panes", "split_duo_launcher", "fullscreen",
             "keyboard_visible_margin_override", "statusbar_light_icons", "landscape_fold_gutter_mm").forEach { put(it, "look/layout") }
         listOf("system_font", "font_file", "font_size_offset").forEach { put(it, "look/fonts") }
+        // The border and window colours every home's panels take theirs from.
+        listOf("terminal_border_color", "terminal_window_background_color", "terminal_header_background_color",
+            "terminal_header_border_color").forEach { put(it, "look/colours") }
         listOf("enable_cyberdeck_mode", "enable_crt_filter", "enable_crt_vignette").forEach { put(it, "look/effects") }
         listOf("enable_dashed_border").forEach { put(it, "look/frames") }
         listOf("wallpaper_overlay_color", "settings_wallpaper_overlay_color", "system_wallpaper", "auto_color_pick").forEach { put(it, "wall") }
@@ -149,7 +152,8 @@ object SettingsMap {
             "weather_temperature_measure", "weather_update_time"),
         "home/dot" to listOf("launcher_mode", "weather_location", "weather_temperature_measure", "weather_update_time",
             "swipe_up_apps_drawer", "swipe_down_notifications"),
-        "home/terminal" to listOf("launcher_mode", "time_text_color", "username", "deviceName", "ascii_text_color", "ascii_pane_height_rows",
+        "home/terminal" to listOf("launcher_mode", "terminal_border_color", "terminal_window_background_color",
+            "terminal_header_background_color", "terminal_header_border_color", "time_text_color", "username", "deviceName", "ascii_text_color", "ascii_pane_height_rows",
             "input_text_color", "output_text_color", "workspace_output_text_color", "workspace_output_background_color",
             "weather_location", "weather_temperature_measure", "weather_update_time"),
         // Everything the search home draws: the results (styled like suggestion chips), the clock tab and its border.
@@ -164,6 +168,12 @@ object SettingsMap {
     fun alsoAt(path: String): List<XMLPrefsSave> = ALSO[path].orEmpty().mapNotNull { byName[it] }
 
     internal val alsoNames: Collection<List<String>> get() = ALSO.values
+
+    /** Sections whose settings change nothing the home screen draws: the page shows a line there, not the preview. */
+    private val NO_HOME = setOf("apps/search", "more/sounds", "more/gestures", "more/calculator", "more/timers",
+        "more/calendar", "more/breath", "more/integrations", "more/system")
+
+    fun changesHome(path: String): Boolean = path !in NO_HOME
 
     /** The last word of a path, as the page names a section: `home/status/battery` → `battery`. */
     fun name(path: String): String = path.substringAfterLast('/')
