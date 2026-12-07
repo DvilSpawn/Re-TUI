@@ -111,6 +111,7 @@ object FrameManager {
         "1ac07ff867ef164c93e152ba09bb63806fea16f59cf730f0ff2b7e6b0b9b5383"
     private const val SPROUT_LANDS_PACK_NAME = "Sprout Lands — Art by Cup Nooble"
     private const val SPROUT_LANDS_ASSET_FOLDER = "frame_packs/sprout_lands"
+    private const val EXAMPLE_ASSET_FOLDER = "frame_packs/examples"
     private val ASSET_ID = Regex("[0-9a-f]{64}")
     private val PACK_FILE_NAME = Regex("[a-z0-9][a-z0-9_-]*\\.png")
 
@@ -192,6 +193,34 @@ object FrameManager {
         ),
         BundledFrame(setOf(FrameTarget.SLIDER_THUMB), "slider_thumb.png", "Sprout Lands slider thumb", bundledSpec(5, 6, 5, 8)),
         BundledFrame(setOf(FrameTarget.KEYBOARD), "keys.png", "Sprout Lands keyboard", bundledSpec(5, 6, 5, 8))
+    )
+
+    /** Example packs drawn for Re:TUI: one frame for every panel. Tinted ones follow the look's border colour. */
+    class Example internal constructor(val name: String, internal val file: String, internal val spec: FrameSpec)
+
+    private fun example(name: String, file: String, slicePx: Int, dp: Float, filtering: String = "nearest",
+                        edges: String = "stretch", tint: Boolean = true) =
+        Example(name, file, FrameSpec(slicePx, slicePx, slicePx, slicePx, dp, dp, dp, dp, edges, edges, edges, edges, "none", filtering, tint))
+
+    val EXAMPLES = listOf(
+        example("Double line", "double.png", 5, 5f),
+        example("Rounded", "rounded.png", 24, 8f, "linear"),
+        example("Corners", "corners.png", 27, 9f),
+        example("Title bar", "titlebar.png", 8, 8f),
+        example("Phosphor", "phosphor.png", 21, 7f, "linear"),
+        example("Pixel", "pixel.png", 4, 8f),
+        example("Blueprint", "blueprint.png", 18, 6f, edges = "tile"),
+        example("Bevel 95", "bevel95.png", 3, 3f, tint = false)
+    )
+
+    /** Panels and the toolbar only: controls keep their own look, and Keys and Files cannot tint a frame. */
+    private val EXAMPLE_TARGETS = setOf(
+        FrameTarget.STATUS_GROUP, FrameTarget.STATUS_RAM, FrameTarget.STATUS_DEVICE, FrameTarget.STATUS_TIME,
+        FrameTarget.STATUS_BATTERY, FrameTarget.STATUS_STORAGE, FrameTarget.STATUS_NETWORK, FrameTarget.STATUS_NOTES,
+        FrameTarget.STATUS_WEATHER, FrameTarget.STATUS_UNLOCK, FrameTarget.STATUS_ASCII, FrameTarget.OUTPUT,
+        FrameTarget.INPUT, FrameTarget.TOOLBAR, FrameTarget.SUGGESTIONS, FrameTarget.MUSIC, FrameTarget.NOTIFICATIONS, FrameTarget.MODULES,
+        FrameTarget.MODULE_DOCK, FrameTarget.APP_DRAWER, FrameTarget.WIDGET_DRAWER, FrameTarget.REMEMBER,
+        FrameTarget.OVERLAYS, FrameTarget.DIALOG
     )
 
     internal fun sproutLandsTargets(): Set<FrameTarget> =
@@ -456,6 +485,20 @@ object FrameManager {
             return installImportedPack(manifest.name, assignments)
         }
 
+        /** Applies [example], adding it to the library the first time. */
+        fun applyExample(context: Context, example: Example) {
+            val pack = packs().firstOrNull { it.name.equals(example.name, ignoreCase = true) } ?: run {
+                val png = context.assets.open("$EXAMPLE_ASSET_FOLDER/${example.file}").use {
+                    it.readLimited(MAX_PNG_BYTES, LocalizedArgumentException(R.string.manager_framemanager_bundled_frame_image_is_too_large_9e4fc))
+                }
+                val (width, height) = imageBounds(png)
+                frameSpecError(example.spec, width, height)?.let { throw it }
+                val asset = registerBundle(buildBundle(example.name, example.spec, png)).id
+                installImportedPack(example.name, EXAMPLE_TARGETS.associate { it.id to asset })
+            }
+            applyPack(pack.id)
+        }
+
         internal fun installImportedPack(name: String, assignments: Map<String, String>): FramePack {
             packNameError(name)?.let { throw it }
             require(assignments.isNotEmpty() && assignments.keys.all { isKnownRole(it) && it != "global" }) {
@@ -620,7 +663,10 @@ object FrameManager {
         val key = assignmentKey(resolvedTarget(state.applyToAll, target))
         val assetId = state.assignments[key] ?: return null
         return loadAsset(assetId)?.let {
-            NineSliceFrameDrawable(it, context.resources.displayMetrics.density, intrinsicDp)
+            NineSliceFrameDrawable(it, context.resources.displayMetrics.density, intrinsicDp).apply {
+                if (tinted) tint(ohi.andre.consolelauncher.managers.settings.ThemeColorResolver.color(
+                    ohi.andre.consolelauncher.managers.xml.options.Theme.terminal_border_color))
+            }
         }
     }
 
@@ -1310,6 +1356,7 @@ object FrameManager {
             .put("borderDp", borders)
             .put("modes", modes)
             .put("filtering", spec.filtering)
+            .apply { if (spec.tint) put("tint", true) }
             .toString(2).toByteArray(Charsets.UTF_8)
         return ByteArrayOutputStream(manifest.size + png.size + 256).also { out ->
             ZipOutputStream(out).use { zip ->
@@ -1343,7 +1390,7 @@ object FrameManager {
         require(seen == setOf("manifest.json", "frame.png")) { throw LocalizedArgumentException(R.string.validation_frame_framemanager_frame_bundle_must_contain_only_manifest_js_cb72c) }
 
         val manifest = JSONObject(String(requireNotNull(manifestBytes), Charsets.UTF_8))
-        require(manifest.stringSet() == setOf("type", "schema", "name", "image", "slicePx", "borderDp", "modes", "filtering")) {
+        require(manifest.stringSet() - "tint" == setOf("type", "schema", "name", "image", "slicePx", "borderDp", "modes", "filtering")) {
             throw LocalizedArgumentException(R.string.validation_frame_framemanager_frame_manifest_has_missing_or_unsupported_03b06)
         }
         require(manifest.getString("type") == "retui-frame") { throw LocalizedArgumentException(R.string.validation_frame_framemanager_unsupported_frame_type_3c72e) }
@@ -1386,7 +1433,8 @@ object FrameManager {
             centerMode = modes.centerMode(),
             filtering = manifest.getString("filtering").also {
                 require(it == "nearest" || it == "linear") { throw LocalizedArgumentException(R.string.validation_frame_framemanager_filtering_must_be_nearest_or_linear_43895) }
-            }
+            },
+            tint = manifest.optBoolean("tint", false)
         )
     }
 
@@ -1472,7 +1520,9 @@ data class FrameSpec(
     val bottomMode: String,
     val leftMode: String,
     val centerMode: String,
-    val filtering: String
+    val filtering: String,
+    /** Drawn in the surface's border colour: the image's own colour is ignored, its alpha kept. */
+    val tint: Boolean = false
 )
 
 class LoadedFrame(val name: String, val spec: FrameSpec, val bitmap: Bitmap) {

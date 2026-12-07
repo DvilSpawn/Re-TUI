@@ -22427,6 +22427,13 @@
     },
     "type": "plurals"
   },
+  "settings_page_frames_examples": {
+    "formatted": true,
+    "forms": {
+      "other": "Examples"
+    },
+    "type": "string"
+  },
   "settings_page_frames_save_pack": {
     "formatted": true,
     "forms": {

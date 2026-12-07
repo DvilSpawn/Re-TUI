@@ -27,9 +27,15 @@ internal object PageFrames {
     private var editing: FrameManager.EditSession? = null
     private var open: String? = null
 
-    /** The frames as they are, to read; a draft left by an older version that staged edits is dropped. */
-    private fun session(act: Activity) = editing ?: FrameManager.beginEdit(act).let {
-        if (it.hasChanges()) { it.discard(); FrameManager.beginEdit(act) } else it
+    /**
+     * The frames as they are, to read. A draft left by an older version that staged edits is dropped, and so is one
+     * the live frames moved on from (a restore or a preset changed them), or its next change would fail as stale.
+     */
+    private fun session(act: Activity) = editing?.takeUnless { it.isStale() } ?: run {
+        editing?.discard()
+        FrameManager.beginEdit(act).let {
+            if (it.hasChanges() || it.isStale()) { it.discard(); FrameManager.beginEdit(act) } else it
+        }
     }.also { editing = it }
 
     private fun toast(act: Activity, message: String?, long: Boolean = false) =
@@ -47,6 +53,23 @@ internal object PageFrames {
                 FrameManager.setEnabled(c, enabled); LauncherActivity.instance?.refreshUiInPlace()
             }
         }))
+        // Examples to try: a tap puts one on every panel at once, undo takes it back.
+        addView(k.text(act.getString(R.string.settings_page_frames_examples), k.ink, bold = true).apply { setPadding(0, SettingsPane.dp(act, 8), 0, 0) })
+        val activeName = s.packs().firstOrNull { it.id == s.activePackId() }?.name
+        FrameManager.EXAMPLES.chunked(2).forEach { pair ->
+            addView(k.line(*pair.map { example ->
+                val on = enabled && example.name.equals(activeName, ignoreCase = true)
+                SettingsPane.reverse(k.button((if (on) "● " else "○ ") + example.name) {
+                    if (on) return@button
+                    // Trying one shows it at once, so frames come on with it (and go off again on undo).
+                    val wasOff = !enabled
+                    if (wasOff) FrameManager.setEnabled(act, true)
+                    val ok = live(act, "frames example " + SettingsPane.quote(example.name), act.getString(R.string.themer_applied_56d65, example.name),
+                        R.string.themer_could_not_apply_frame_pack_abfd3, { c -> if (wasOff) FrameManager.setEnabled(c, false) }) { it.applyExample(act, example) }
+                    if (!ok && wasOff) FrameManager.setEnabled(act, false)
+                }.apply { setTextColor(if (on) bg else k.ink) }, on, k)
+            }.toTypedArray()))
+        }
         addView(k.line(toggle(k, s.applyToAll, act.getString(R.string.themer_apply_one_frame_to_all_surfaces_aa400)) {
             open = null
             live(act, "frames all " + if (s.applyToAll) "off" else "on") { it.applyToAll = !it.applyToAll }
@@ -130,7 +153,7 @@ internal object PageFrames {
      * session is saved, and undo puts the copy back. Returns false (with the reason shown) when it was refused.
      */
     private fun live(act: Activity, command: String, message: String? = null, failure: Int = R.string.themer_could_not_save_frame_settings_a3663,
-                     change: (FrameManager.EditSession) -> Unit): Boolean {
+                     onUndo: (android.content.Context) -> Unit = {}, change: (FrameManager.EditSession) -> Unit): Boolean {
         val before = try { FrameManager.snapshot(act) } catch (e: Exception) {
             toast(act, act.getString(failure, e.displayMessage(act)), long = true); return false
         }
@@ -152,6 +175,7 @@ internal object PageFrames {
             discard()
             val back = try { FrameManager.restoreSnapshot(before) } catch (_: Exception) { false }
             if (!back) toast(c as? Activity ?: act, act.getString(R.string.settings_page_frames_undo_gone), long = true)
+            onUndo(c)
             LauncherActivity.instance?.refreshUiInPlace()
         }
         return true

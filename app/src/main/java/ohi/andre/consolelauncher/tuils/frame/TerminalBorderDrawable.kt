@@ -48,6 +48,7 @@ class TerminalBorderDrawable(
     }
     private val topCutouts = ArrayList<RectF>()
     private val bottomCutouts = ArrayList<RectF>()
+    val lineColor get() = borderColor
 
     fun setCutouts(top: List<RectF>, bottom: List<RectF>) {
         topCutouts.clear()

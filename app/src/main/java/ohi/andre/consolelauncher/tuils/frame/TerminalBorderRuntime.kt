@@ -165,7 +165,7 @@ object TerminalBorderRuntime {
             previous.views.forEach { it.removeOnLayoutChangeListener(previous.listener) }
         }
         border.setTag(tag,null)
-        val drawable=(border.foreground as? TerminalBorderDrawable) ?: border.background as? TerminalBorderDrawable ?: return
+        val drawable=cutoutTarget(border) ?: return
         val views=cutoutViews.filterNotNull()
         val all=listOf(border)+views
         lateinit var listener: View.OnLayoutChangeListener
@@ -185,10 +185,10 @@ object TerminalBorderRuntime {
 
     fun bind(panel: View?, vararg cutoutViews: View?) {
         val border = panel ?: return
-        val drawable = (border.foreground as? TerminalBorderDrawable) ?: border.background as? TerminalBorderDrawable ?: return
+        val drawable = cutoutTarget(border) ?: return
         val views = cutoutViews.filterNotNull()
         if (views.isEmpty()) {
-            drawable.setCutouts(emptyList(), emptyList())
+            setCutouts(drawable, emptyList(), emptyList())
             return
         }
         val runnable = CutoutRunnable(border, drawable, views)
@@ -198,9 +198,19 @@ object TerminalBorderRuntime {
         }
     }
 
+    /** The border that leaves gaps for labels: a plain one, or one a frame pack draws over. */
+    private fun cutoutTarget(view: View): Drawable? = listOf(view.foreground, view.background)
+        .firstOrNull { it is TerminalBorderDrawable || (it as? FramedDrawable)?.border != null }
+
+    private fun setCutouts(drawable: Drawable, top: List<RectF>, bottom: List<RectF>) = when (drawable) {
+        is FramedDrawable -> drawable.setCutouts(top, bottom)
+        is TerminalBorderDrawable -> drawable.setCutouts(top, bottom)
+        else -> Unit
+    }
+
     private class CutoutRunnable(
         private val panel: View,
-        private val drawable: TerminalBorderDrawable,
+        private val drawable: Drawable,
         private val cutoutViews: List<View>
     ) : Runnable {
         override fun run() {
@@ -211,7 +221,8 @@ object TerminalBorderRuntime {
             panel.getLocationOnScreen(panelLocation)
             val gutter = Tuils.dpToPx(panel.context, 6)
             val overlapSlop = Tuils.dpToPx(panel.context, 12)
-            val cutoutHeight = max(drawable.strokeWidthPx * 4, Tuils.dpToPx(panel.context, 10)).toFloat()
+            val stroke = (drawable as? TerminalBorderDrawable ?: (drawable as FramedDrawable).border)?.strokeWidthPx ?: 0
+            val cutoutHeight = max(stroke * 4, Tuils.dpToPx(panel.context, 10)).toFloat()
             val topOut = ArrayList<RectF>()
             val bottomOut = ArrayList<RectF>()
 
@@ -247,10 +258,7 @@ object TerminalBorderRuntime {
                     )
                 }
             }
-            drawable.setCutouts(
-                topOut,
-                bottomOut
-            )
+            setCutouts(drawable, topOut, bottomOut)
         }
 
         private fun descendantBounds(panel: View, child: View): Rect? {

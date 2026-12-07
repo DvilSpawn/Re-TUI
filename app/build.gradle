@@ -327,6 +327,8 @@ def isAllowedAsset = { File assetsDir, File sourceFile ->
             || relativeAssetPath in ["module-library/index.json", "module-library/todo.lua",
                 "module-library/habits.lua", "module-library/focus.lua",
                 "module-library/bookmarks.lua", "module-library/year_progress.lua"]
+            || relativeAssetPath in ["double", "rounded", "corners", "titlebar", "phosphor", "pixel", "blueprint", "bevel95"]
+                .collect { "frame_packs/examples/${it}.png".toString() }
             || (relativeAssetPath.startsWith("frame_packs/sprout_lands/")
             && !relativeAssetPath.substring("frame_packs/sprout_lands/".length()).contains("/")
             && (relativeAssetPath.endsWith(".png") || relativeAssetPath.endsWith(".xml")))
