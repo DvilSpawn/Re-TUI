@@ -241,6 +241,7 @@ internal object HomeEditMode {
     private fun detach() {
         unscale()
         LauncherActivity.instance?.uiManager?.holdTrayForPreview(false)
+        LauncherActivity.instance?.uiManager?.holdModulesForPreview(false)
         LauncherActivity.instance?.uiManager?.holdResultsForPreview(false)
         val frame = overlay ?: return
         overlay = null
@@ -445,7 +446,9 @@ internal object HomeEditMode {
                 // Reverse video: the lit part's colours are inverted, the way a terminal marks a selection.
                 // Inverting by the accent turns the dark background into the accent and the text dark.
                 invert.color = accent or (0xFF shl 24)
-                if (android.os.Build.VERSION.SDK_INT >= 29) canvas.drawRect(inBox, invert)
+                // Not while a colour is open: inverted, the part would not show the colour being picked.
+                val colour = SettingsPane.openRow?.let { SettingsPane.setting(it) }?.type() == ohi.andre.consolelauncher.managers.xml.classes.XMLPrefsSave.COLOR
+                if (android.os.Build.VERSION.SDK_INT >= 29 && !colour) canvas.drawRect(inBox, invert)
                 // A part taller than the box is cut at its edge, outline too.
                 stroke.color = accent; canvas.drawRect(inBox, stroke)
             }
@@ -510,6 +513,7 @@ internal object HomeEditMode {
         // The output section needs the output on screen, even when it hides itself. Only Classic draws that pane;
         // the search bar homes put answers in their own tray and Mono in its panel.
         LauncherActivity.instance?.uiManager?.holdTrayForPreview(SettingsPane.path == "home/output" && mode == LauncherMode.CLASSIC)
+        LauncherActivity.instance?.uiManager?.holdModulesForPreview(SettingsPane.path == "home/dock" && mode == LauncherMode.CLASSIC)
         // Search's results only show while typing; the sections that style them hold a sample up.
         LauncherActivity.instance?.uiManager?.holdResultsForPreview(mode == LauncherMode.SEARCH && SettingsPane.path in RESULT_SECTIONS)
         selected = partFor(SettingsPane.path)?.takeIf { it.backdrop || view(it) != null }
@@ -518,8 +522,13 @@ internal object HomeEditMode {
         val title = k.line(
             k.text("┌─ ", k.dim),
             k.text(act.getString(R.string.home_edit_frame_title), k.ink, bold = true),
-            k.text(" ─ ~/" + SettingsPane.path + " ─────────────────", k.dim).apply { maxLines = 1; ellipsize = null },
-        ).apply { tag = "title"; setPadding(Tuils.dpToPx(act, 14), 0, Tuils.dpToPx(act, 96), 0) }
+            // A long path loses its start, never the section's own name; the dashes only fill what is left.
+            k.text(" ─ ~/" + SettingsPane.path, k.dim).apply { isSingleLine = true; ellipsize = android.text.TextUtils.TruncateAt.START },
+            k.text(" ─────────────────────────", k.dim).apply { isSingleLine = true; ellipsize = null },
+        ).apply {
+            tag = "title"; setPadding(Tuils.dpToPx(act, 14), 0, Tuils.dpToPx(act, 96), 0)
+            getChildAt(childCount - 1).layoutParams = android.widget.LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        }
         frame.addView(title, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         frame.addView(k.button("[d]one", act.getString(R.string.home_edit_done)) { exit() }.apply {
             tag = "done"

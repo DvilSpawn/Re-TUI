@@ -83,6 +83,9 @@ object FormatTokens {
     class Token(val code: String, val meaning: String, val sample: String)
 
     private fun t(code: String, meaning: String, sample: String) = Token(code, meaning, sample)
+
+    /** This phone's model, for the device name samples (null in unit tests). */
+    private val MODEL: String = android.os.Build.MODEL?.takeIf { it.isNotBlank() } ?: "phone"
     private val NEWLINE = t("%n", "new line", "\n")
 
     /** `%(a/b)`: the first text when the condition holds, the second when it doesn't. */
@@ -99,14 +102,14 @@ object FormatTokens {
             t("%ip6", "IPv6 address", "fe80::1"), t("%(/)", "text when on WiFi / not", ""), NEWLINE),
         "unlock_counter_format" to listOf(t("%c", "unlocks today", "12"), t("%a10/", "progress bar, 10 wide", "██░░░░░░░░"),
             t("%i", "unlock number (in a %t(…) list)", "1"), t("%w", "unlock time (in a %t(…) list)", "09:41"), NEWLINE),
-        "device_format" to listOf(t("%d", "device name", "vivo"), t("%u", "user name", "user")),
+        "device_format" to listOf(t("%d", "device name", MODEL), t("%u", "user name", "user")),
         "weather_format" to listOf(t("%name", "place", "London"), t("%main", "conditions", "Clouds"), t("%description", "conditions, longer", "broken clouds"),
             t("%temp", "temperature", "11"), t("%temp_min", "low, next 24 h", "7"), t("%temp_max", "high, next 24 h", "13"),
             t("%rain", "rain, next hour", "0"), t("%humidity", "humidity", "81"), t("%speed", "wind", "4.1"), t("%deg", "wind direction", "220"),
             t("%pressure", "pressure", "1012"), t("%clouds", "cloud cover", "75")),
         "notes_header" to listOf(t("%c", "number of notes", "8"), t("%(/)", "text when there are notes / none", ""), NEWLINE),
         "notes_footer" to listOf(t("%(/)", "text when there are notes / none", ""), NEWLINE),
-        "session_info_format" to listOf(t("%u", "user", "user"), t("%d", "device", "vivo"), t("%p", "folder", "~")),
+        "session_info_format" to listOf(t("%u", "user", "user"), t("%d", "device", MODEL), t("%p", "folder", "~")),
         "input_format" to listOf(t("%t", "time", "11:41"), t("%p", "folder", "~"), t("%i", "what you typed", "ls")),
         "output_format" to listOf(t("%o", "the output", "done")),
         "app_launch_format" to listOf(t("%a", "app name", "Camera")),

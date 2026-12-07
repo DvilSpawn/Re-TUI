@@ -285,7 +285,22 @@ class UIManager(
 ) : OnTouchListener {
     /** The visible status line showing this label (Classic status lines only), or null. */
     fun statusLineView(label: Label): View? {
-        if (unifiedStatusActive) return null
+        if (unifiedStatusActive) {
+            // The unified pane draws some lines as its own pieces: the value with its meter, or the time with its date.
+            val id = when (label) {
+                Label.time -> R.id.unified_status_time
+                Label.battery -> R.id.unified_status_battery
+                Label.ram -> R.id.unified_status_ram
+                Label.storage -> R.id.unified_status_storage_internal
+                Label.network -> R.id.unified_status_network
+                Label.unlock -> R.id.unified_status_unlock
+                Label.weather -> R.id.unified_status_weather
+                else -> return null
+            }
+            val v = mRootView?.findViewById<View>(id)?.takeIf { it.isShown && it.width > 0 } ?: return null
+            val group = v.parent as? View
+            return if (label in setOf(Label.time, Label.battery, Label.ram, Label.storage) && group?.id != R.id.unified_status_container) group else v
+        }
         val row = labelIndexes[label.ordinal].toInt()
         return labelViews.getOrNull(row)?.takeIf { it.isShown }
     }
@@ -451,6 +466,21 @@ class UIManager(
      * Holds the output tray open for the settings page's preview, so an auto-hiding or collapsed tray still shows
      * what is being styled; an empty output shows a sample line as a hint. Letting go puts the tray back as it was.
      */
+    /** The settings page's dock section: the modules open in the preview while it shows, then as they were. */
+    internal fun holdModulesForPreview(hold: Boolean) {
+        if (!unifiedStatusActive || hold == (modulesBeforePreview != null)) return
+        if (hold) {
+            modulesBeforePreview = unifiedModulesVisible
+            if (!unifiedModulesVisible) setUnifiedModulesVisible(true, false)
+        } else {
+            val before = modulesBeforePreview ?: return
+            modulesBeforePreview = null
+            if (before != unifiedModulesVisible) setUnifiedModulesVisible(before, false)
+        }
+    }
+
+    private var modulesBeforePreview: Boolean? = null
+
     internal fun holdTrayForPreview(hold: Boolean) {
         if (hold == trayHeldForPreview || terminalContainer == null) return
         trayHeldForPreview = hold
@@ -665,7 +695,9 @@ class UIManager(
         renderUnifiedStatus()
         root.post {
             attachUnifiedBottomConsoleIfReady()
-            setUnifiedModulesVisible(true, true)
+            // The settings page rebuilds the home on each change: keep the modules as they were, without the timed fold.
+            val editing = ohi.andre.consolelauncher.presentation.HomeEditMode.isOn()
+            setUnifiedModulesVisible(if (editing) modulesShownLast else true, !editing)
         }
     }
 
@@ -1524,6 +1556,7 @@ class UIManager(
         val enabled = getBoolean(Behavior.show_module_dock)
         // The dock setting hides the dock strip only; a module opened with module -show still appears.
         unifiedModulesVisible = visible
+        modulesShownLast = visible
         unifiedDockHost?.visibility = if (unifiedModulesVisible && enabled) View.VISIBLE else View.GONE
         unifiedModulesToggle?.apply {
             visibility = if (enabled) View.VISIBLE else View.GONE
@@ -8011,6 +8044,8 @@ class UIManager(
     }
 
     companion object {
+        /** Whether the unified pane's modules were last open, kept across rebuilds of the home. */
+        private var modulesShownLast = true
         const val NEXT_UNLOCK_CYCLE_RESTART: String = "nextUnlockRestart"
         const val UNLOCK_KEY: String = "unlockTimes"
         const val PREFS_NAME: String = "ui"
