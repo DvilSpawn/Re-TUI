@@ -215,6 +215,7 @@ internal object HomeEditMode {
 
     fun exit() {
         HomeEditPopup.dismiss()
+        manual = Float.NaN
         detach()
         selected = null
         SettingsPane.reset()
@@ -331,6 +332,7 @@ internal object HomeEditMode {
     /** Shows the settings at [path]; on the home tab the matching part lights up in the preview. */
     fun go(path: String, openRow: String? = null) {
         SettingsPane.go(path, openRow)
+        manual = Float.NaN
         selected = partFor(path)
         refresh()
     }
@@ -403,6 +405,10 @@ internal object HomeEditMode {
     private class Frame(context: Context) : FrameLayout(context) {
         val hole = RectF()
         var lit: RectF? = null
+        /** The slider beside the box: how much of the home the box shows (0 hides it) and where, 0 top to 1 bottom. */
+        var seen = 0f
+        var at = 0f
+        var sliding = false
         var bg = 0xFF000000.toInt()
         var line = 0xFF3A3452.toInt()
         private val fill = Paint()
@@ -433,14 +439,33 @@ internal object HomeEditMode {
             if (l != null) around(canvas, hole, RectF(l).apply { if (!intersect(hole)) setEmpty() }, dim)
             stroke.color = line
             canvas.drawRect(hole, stroke)
-            if (l != null) {
+            // Only the part of it inside the box; none when it has slid out.
+            val inBox = l?.let { RectF(it) }?.takeIf { it.intersect(hole) }
+            if (inBox != null) {
                 // Reverse video: the lit part's colours are inverted, the way a terminal marks a selection.
                 // Inverting by the accent turns the dark background into the accent and the text dark.
                 invert.color = accent or (0xFF shl 24)
-                if (android.os.Build.VERSION.SDK_INT >= 29) canvas.drawRect(RectF(l).apply { intersect(hole) }, invert)
+                if (android.os.Build.VERSION.SDK_INT >= 29) canvas.drawRect(inBox, invert)
                 // A part taller than the box is cut at its edge, outline too.
-                stroke.color = accent; canvas.drawRect(RectF(l).apply { intersect(hole) }, stroke)
+                stroke.color = accent; canvas.drawRect(inBox, stroke)
             }
+            if (seen > 0f) {
+                val x = hole.right + Tuils.dpToPx(context, 7)
+                fill.color = line
+                canvas.drawRect(x - 1f, hole.top, x + 1f, hole.bottom, fill)
+                val h = (hole.height() * seen).coerceAtLeast(Tuils.dpToPx(context, 24).toFloat())
+                val y = hole.top + (hole.height() - h) * at
+                fill.color = accent
+                canvas.drawRect(x - Tuils.dpToPx(context, 3), y, x + Tuils.dpToPx(context, 3), y + h, fill)
+            }
+        }
+
+        /** Moves the slider's thumb to [y] (its centre), and the home with it. */
+        private fun slideTo(y: Float) {
+            val h = (hole.height() * seen).coerceAtLeast(Tuils.dpToPx(context, 24).toFloat())
+            val room = hole.height() - h
+            manual = if (room > 0f) ((y - hole.top - h / 2) / room).coerceIn(0f, 1f) else 0f
+            place()
         }
 
         private val invert = Paint().apply {
@@ -452,6 +477,16 @@ internal object HomeEditMode {
 
         @android.annotation.SuppressLint("ClickableViewAccessibility")
         override fun onTouchEvent(e: android.view.MotionEvent): Boolean {
+            when (e.actionMasked) {
+                android.view.MotionEvent.ACTION_DOWN ->
+                    sliding = seen > 0f && e.x > hole.right && e.y >= hole.top - 24 && e.y <= hole.bottom + 24
+                android.view.MotionEvent.ACTION_CANCEL -> sliding = false
+            }
+            if (sliding) {
+                slideTo(e.y)
+                if (e.actionMasked == android.view.MotionEvent.ACTION_UP) sliding = false
+                return true
+            }
             if (e.actionMasked == android.view.MotionEvent.ACTION_UP && hole.contains(e.x, e.y)) {
                 partAt(e.x, e.y)?.let { select(it) }
             }
@@ -531,7 +566,8 @@ internal object HomeEditMode {
                 }
             }
         }
-        frame.hole.set(margin, (top + titleH).toFloat(), frame.width - margin, (usable - paneH).toFloat() - margin / 2)
+        val gutter = Tuils.dpToPx(frame.context, 14).toFloat()
+        frame.hole.set(margin, (top + titleH).toFloat(), frame.width - margin - gutter, (usable - paneH).toFloat() - margin / 2)
         // The home fills the box's width; it is taller than the box, so it slides to keep the chosen part in view
         // (the frame covers what falls outside the box).
         val scale = frame.hole.width() / root.width
@@ -545,7 +581,11 @@ internal object HomeEditMode {
         val beside = homeViews().drop(1)
         scaledBeside.filter { it !in beside }.forEach { it.apply { scaleX = 1f; scaleY = 1f; translationX = 0f; translationY = 0f } }
         scaledBeside = beside
-        val ty = previewOffset(root, scale, frame.hole)
+        val shown = root.height * scale
+        val range = shown - frame.hole.height()
+        val ty = if (range > 0f && !manual.isNaN()) frame.hole.top - manual * range else previewOffset(root, scale, frame.hole)
+        frame.seen = if (range > 0f) frame.hole.height() / shown else 0f
+        frame.at = if (range > 0f) ((frame.hole.top - ty) / range).coerceIn(0f, 1f) else 0f
         for (v in beside) {
             v.pivotX = 0f; v.pivotY = 0f; v.scaleX = scale; v.scaleY = scale
             v.translationX = frame.hole.left + (v.left - root.left) * scale - v.left
@@ -555,7 +595,7 @@ internal object HomeEditMode {
             val first = target.isNaN()
             target = ty
             root.animate().cancel()
-            if (first) root.translationY = ty
+            if (first || frame.sliding) root.translationY = ty
             else root.animate().translationY(ty).setDuration(180)
                 .setUpdateListener { overlay?.let { f -> f.lit = selected?.let { rectOf(it) }; f.invalidate() } }.start()
         }
@@ -581,6 +621,9 @@ internal object HomeEditMode {
         val centre = if (box.isEmpty) 0f else box.exactCenterY() * scale
         return (hole.centerY() - centre).coerceIn(hole.bottom - shown, hole.top)
     }
+
+    /** Where the slider beside the box put the home, 0 (top) to 1 (bottom); NaN while the page centres the chosen part. */
+    private var manual = Float.NaN
 
     /** The offset the home is sliding to; NaN until the first placement, which jumps instead of sliding. */
     private var target = Float.NaN
