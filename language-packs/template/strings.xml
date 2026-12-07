@@ -5878,6 +5878,8 @@ Disabling this option hides Re:TUI access; it does not lock Private Space. Save 
     <string name="settings_page_frames_size">%1$s • %2$d × %3$d px</string>
     <string name="settings_page_frames_undo_gone">Those frames could not be put back: their saved copy is gone.</string>
     <string name="settings_page_live_wallpaper">live wallpapers</string>
+    <string name="settings_page_opacity">opacity</string>
+    <string name="settings_page_opacity_value">Opacity %1$d percent</string>
     <string name="settings_page_other_modes">%1$d more in other modes</string>
     <string name="settings_page_output_sample">$ ls
 Download Music Pictures

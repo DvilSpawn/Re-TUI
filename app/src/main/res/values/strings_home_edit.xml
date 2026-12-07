@@ -107,6 +107,8 @@ edit done        leave edit mode"</string>
     <string name="settings_page_frames_undo_gone">Those frames could not be put back: their saved copy is gone.</string>
     <string name="settings_page_card">%1$s style</string>
     <string name="settings_page_default">default: %1$s</string>
+    <string name="settings_page_opacity">opacity</string>
+    <string name="settings_page_opacity_value">Opacity %1$d percent</string>
     <string name="settings_page_clock_add">Add to the clock (tap the name above to reset):</string>
     <string name="settings_page_system_wallpaper">system wallpaper</string>
     <string name="settings_page_live_wallpaper">live wallpapers</string>

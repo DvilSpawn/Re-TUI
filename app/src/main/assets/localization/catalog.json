@@ -22455,6 +22455,20 @@
     },
     "type": "string"
   },
+  "settings_page_opacity": {
+    "formatted": true,
+    "forms": {
+      "other": "opacity"
+    },
+    "type": "string"
+  },
+  "settings_page_opacity_value": {
+    "formatted": true,
+    "forms": {
+      "other": "Opacity %1$d percent"
+    },
+    "type": "string"
+  },
   "settings_page_other_modes": {
     "formatted": true,
     "forms": {

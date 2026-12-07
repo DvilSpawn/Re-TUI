@@ -380,12 +380,15 @@ internal object SettingsPane {
         val col = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(act, 12), dp(act, 4), 0, 0) }
         when (kind) {
             SettingControls.Kind.COLOUR -> {
-                val current = LauncherSettings.getColor(s) or (0xFF shl 24)
+                val fill = isFill(name)
+                // A background keeps its see-through; a text colour is always solid.
+                val current = LauncherSettings.getColor(s).let { if (fill) it else it or (0xFF shl 24) }
                 val flow = FlowLayout(act, dp(act, 6))
-                palette(k).forEach { c ->
+                (if (fill) fills(k, s) else palette(k)).forEach { c ->
                     flow.addView(swatch(act, k, c, c == current) { change(act, mapOf(s to hex(c)), "set $name ${hex(c)}") })
                 }
                 col.addView(flow)
+                if (fill) col.addView(opacity(act, k, bg, s, current))
             }
             SettingControls.Kind.CHOICE -> if (SettingControls.CHOICES[name].orEmpty().size > 4) col.addView(choices(act, k, bg, s))
             SettingControls.Kind.FORMAT -> col.addView(FormatEditor.build(act, k, bg, s, value))
@@ -609,12 +612,53 @@ internal object SettingsPane {
         val size = dp(context, 28)
         layoutParams = LinearLayout.LayoutParams(size, size)
         minimumWidth = size; minimumHeight = size
-        background = GradientDrawable().apply { setColor(colour); setStroke(dp(context, if (on) 3 else 1), if (on) k.ink else k.dim) }
+        val face = GradientDrawable().apply { setColor(colour); setStroke(dp(context, if (on) 3 else 1), if (on) k.ink else k.dim) }
+        // A see-through colour over a checkerboard, so 50% black and clear do not look alike.
+        background = if (colour ushr 24 == 0xFF) face else android.graphics.drawable.LayerDrawable(arrayOf(checker(context, k), face))
         contentDescription = hex(colour)
         setOnClickListener { onTap() }
     }
 
     private fun hex(c: Int) = String.format("#%08X", c)
+
+    private fun checker(context: Context, k: HomeEditPopup.Kit): android.graphics.drawable.Drawable {
+        val cell = dp(context, 5)
+        val bmp = android.graphics.Bitmap.createBitmap(cell * 2, cell * 2, android.graphics.Bitmap.Config.ARGB_8888)
+        val c = android.graphics.Canvas(bmp); val p = android.graphics.Paint()
+        p.color = 0xFFBDBDBD.toInt(); c.drawRect(0f, 0f, cell * 2f, cell * 2f, p)
+        p.color = 0xFF6E6E6E.toInt(); c.drawRect(0f, 0f, cell.toFloat(), cell.toFloat(), p); c.drawRect(cell.toFloat(), cell.toFloat(), cell * 2f, cell * 2f, p)
+        return android.graphics.drawable.BitmapDrawable(context.resources, bmp).apply {
+            setTileModeXY(android.graphics.Shader.TileMode.REPEAT, android.graphics.Shader.TileMode.REPEAT)
+        }
+    }
+
+    /** Settings that paint behind something (a pane, a line, a scrim), as against text and icons. */
+    private fun isFill(name: String) = name.contains("background") || name.contains("scrim") || name.contains("overlay")
+
+    /** For a background: the look's own backgrounds as they are (see-through included), then its colours, then plain ones. */
+    private fun fills(k: HomeEditPopup.Kit, own: XMLPrefsSave): List<Int> {
+        val backs = listOf(Theme.background_color, Theme.output_background_color, Theme.input_background_color,
+            Theme.unified_status_background_color, Theme.time_status_background_color, Theme.suggestions_background_color,
+            Theme.toolbar_background_color, Theme.module_panel_background_color, Theme.terminal_window_background_color)
+        val plain = listOf(0xFF000000, 0xCC000000, 0x80000000, 0x00000000).map { it.toInt() }
+        // Not the setting's own value: the swatches would move as it changes.
+        return (backs.filter { it != own }.map { k.appearance.color(it) } + palette(k)).plus(plain).distinct().take(28)
+    }
+
+    /** How see-through a background is: the colour kept, its alpha stepped. */
+    private fun opacity(act: Activity, k: HomeEditPopup.Kit, bg: Int, s: XMLPrefsSave, current: Int): View {
+        val row = k.line(k.text(act.getString(R.string.settings_page_opacity), k.dim))
+        val alpha = (current ushr 24) * 100 / 255
+        for (pct in listOf(100, 80, 60, 40, 0)) {
+            val c = (current and 0x00FFFFFF) or ((pct * 255 / 100) shl 24)
+            val on = kotlin.math.abs(alpha - pct) <= 2
+            row.addView(reverse(k.text(" $pct ", if (on) bg else k.ink, bold = on), on, k).apply {
+                contentDescription = act.getString(R.string.settings_page_opacity_value, pct)
+                setOnClickListener { change(act, mapOf(s to hex(c)), "set ${s.label()} ${hex(c)}") }
+            })
+        }
+        return row
+    }
 
     /** The look's own colours first, then a few plain ones. */
     private fun palette(k: HomeEditPopup.Kit): List<Int> {
