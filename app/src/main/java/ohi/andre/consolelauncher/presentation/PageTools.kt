@@ -63,9 +63,9 @@ internal object PageTools {
     // ── presets ───────────────────────────────────────────────────────────
 
     private fun presets(act: Activity, k: HomeEditPopup.Kit) = col(act).apply {
-        addView(k.line(
-            k.button("+ " + act.getString(R.string.hub_save_current_as_preset)) { savePreset(act) },
-            k.button("▴ " + act.getString(R.string.hub_create_shareable_configuration)) { share(act) }))
+        // One per row: side by side, the second is squeezed until its words break in half.
+        addView(k.line(k.button("+ " + act.getString(R.string.hub_save_current_as_preset)) { savePreset(act) }))
+        addView(k.line(k.button("▴ " + act.getString(R.string.hub_create_shareable_configuration)) { share(act) }))
         addView(k.line(
             k.button("▾ " + act.getString(R.string.portable_preset_import)) {
                 HomeEditMode.startTool(act, Intent(act, ohi.andre.consolelauncher.commands.tuixt.PresetImportActivity::class.java).setAction(Intent.ACTION_MAIN))

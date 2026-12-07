@@ -463,7 +463,10 @@ internal object HomeEditMode {
                 invert.color = accent or (0xFF shl 24)
                 // Not while a colour is open: inverted, the part would not show the colour being picked.
                 val colour = SettingsPane.openRow?.let { SettingsPane.setting(it) }?.type() == ohi.andre.consolelauncher.managers.xml.classes.XMLPrefsSave.COLOR
-                if (android.os.Build.VERSION.SDK_INT >= 29 && !colour) canvas.drawRect(inBox, invert)
+                // Nor on a part that fills most of the box (Terminal's fetch): the whole preview would turn to the
+                // accent. The outline and the dim around it mark it instead.
+                val big = inBox.width() * inBox.height() > 0.4f * hole.width() * hole.height()
+                if (android.os.Build.VERSION.SDK_INT >= 29 && !colour && !big) canvas.drawRect(inBox, invert)
                 // A part taller than the box is cut at its edge, outline too.
                 stroke.color = accent; canvas.drawRect(inBox, stroke)
             }
