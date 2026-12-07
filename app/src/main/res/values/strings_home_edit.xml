@@ -108,6 +108,11 @@ edit done        leave edit mode"</string>
     <string name="settings_page_card">%1$s style</string>
     <string name="settings_page_default">default: %1$s</string>
     <string name="settings_page_opacity">opacity</string>
+    <plurals name="settings_page_unified_unused">
+        <item quantity="one">%1$d more setting shapes this line on its own. The unified status pane is on and draws its own rows, so it is set aside.</item>
+        <item quantity="other">%1$d more settings shape this line on its own. The unified status pane is on and draws its own rows, so they are set aside.</item>
+    </plurals>
+    <string name="settings_page_unified_off">Turn the unified pane off</string>
     <string name="settings_page_opacity_value">Opacity %1$d percent</string>
     <string name="settings_page_clock_add">Add to the clock (tap the name above to reset):</string>
     <string name="settings_page_system_wallpaper">system wallpaper</string>

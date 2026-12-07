@@ -113,6 +113,7 @@ object ThemeColorResolver {
 
         return when (role) {
             Theme.accent_color -> c(Theme.terminal_border_color)
+            Theme.unified_status_background_color -> c(Theme.time_status_background_color)
             // Follows the home overlay, with a light black veil on top so the terminal reads over the wallpaper.
             Theme.terminal_overlay_color -> c(Theme.wallpaper_overlay_color).let {
                 val a = alpha(it) / 255f

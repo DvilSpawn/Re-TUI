@@ -24,6 +24,7 @@ import ohi.andre.consolelauncher.managers.settings.LauncherMode
 import ohi.andre.consolelauncher.managers.settings.LauncherSettings
 import ohi.andre.consolelauncher.managers.settings.SettingControls
 import ohi.andre.consolelauncher.managers.settings.SettingModes
+import ohi.andre.consolelauncher.managers.settings.UnifiedStatusSettings
 import ohi.andre.consolelauncher.managers.settings.SettingsMap
 import ohi.andre.consolelauncher.managers.settings.SettingsTools
 import ohi.andre.consolelauncher.managers.settings.StatusRowResolver
@@ -227,7 +228,9 @@ internal object SettingsPane {
     private fun section(act: Activity, k: HomeEditPopup.Kit, bg: Int, body: LinearLayout) {
         val mode = LauncherMode.current()
         val settings = SettingsMap.at(path)
-        val shown = settings.filter { SettingModes.appliesTo(it, mode) && !hiddenByChoice(it) }
+        // While the unified status pane is on, a status line's own look and format do nothing: set aside, with a way out.
+        val unused = if (mode == LauncherMode.CLASSIC) settings.filter { SettingModes.appliesTo(it, mode) && UnifiedStatusSettings.ignores(it) } else emptyList()
+        val shown = settings.filter { SettingModes.appliesTo(it, mode) && !hiddenByChoice(it) && it !in unused }
         val name = sectionName(path)
         body.addView(k.text("# $name · " + act.resources.getQuantityString(R.plurals.settings_page_count, shown.size, shown.size) +
             settings.count { !SettingModes.appliesTo(it, mode) }.let { n -> if (n > 0) " · " + act.getString(R.string.settings_page_other_modes, n) else "" }, k.dim)
@@ -235,7 +238,7 @@ internal object SettingsPane {
 
         // Cards only where this home draws what they change (a status line's cards do nothing outside Classic).
         val cards = StyleCards.of(name)
-        if (cards.isNotEmpty() && cards.first().values.keys.any { n -> byName[n]?.let { SettingModes.appliesTo(it, mode) } == true })
+        if (cards.isNotEmpty() && cards.first().values.keys.any { n -> byName[n]?.let { SettingModes.appliesTo(it, mode) && it !in unused } == true })
             body.addView(cardsRow(act, k, bg, name))
 
         // The art itself is a file; Terminal's fetch and Classic's ASCII line both show it.
@@ -249,6 +252,13 @@ internal object SettingsPane {
         if (path == "home/status" && LauncherMode.current() == LauncherMode.CLASSIC) body.addView(HomeEditMode.statusOrder(act, k))
 
         for (s in shown) body.addView(row(act, k, bg, s))
+        if (unused.isNotEmpty()) {
+            body.addView(note(act, k, act.resources.getQuantityString(R.plurals.settings_page_unified_unused, unused.size, unused.size)))
+            body.addView(k.line(k.button("▸ " + act.getString(R.string.settings_page_unified_off)) {
+                change(act, mapOf(ohi.andre.consolelauncher.managers.xml.options.SurfaceBorderOption.unified_status_border to "false"),
+                    "set unified_status_border false")
+            }))
+        }
 
         // Settings from other sections that also shape this mode's home.
         val also = SettingsMap.alsoAt(path).filter { it !in shown && SettingModes.appliesTo(it, mode) }

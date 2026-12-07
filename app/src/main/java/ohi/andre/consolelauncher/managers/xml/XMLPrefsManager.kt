@@ -637,6 +637,7 @@ object XMLPrefsManager {
     }
 
     private fun themeSection(label: String): String = when {
+        label == "unified_status_background_color" -> "Status Lines"
         Theme.entries.firstOrNull { it.label() == label }?.advanced == true -> when {
             label.startsWith("ansi_") -> "Advanced — ANSI Palette"
             label.startsWith("app_drawer_") -> "Advanced — App Drawer"

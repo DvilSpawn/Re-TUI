@@ -178,7 +178,15 @@ internal object HomeEditPopup {
         val appearance = HomeAppearance.saved()
         val ink = appearance.color(Theme.output_text_color)
         val dim = (ink and 0x00FFFFFF) or (0x99 shl 24)
-        val accent = appearance.color(Theme.accent_color)
+        /** The page's own background: the output background, made opaque. */
+        val page = appearance.color(Theme.output_background_color) or (0xFF shl 24)
+        // The look's accent, unless it would not show on the page (a borderless look makes it clear): then the text
+        // colour, then black or white.
+        val accent = readable(appearance.color(Theme.accent_color), page) ?: readable(ink, page)
+            ?: if (androidx.core.graphics.ColorUtils.calculateContrast(0xFFFFFFFF.toInt(), page) >= 3.0) 0xFFFFFFFF.toInt() else 0xFF000000.toInt()
+
+        private fun readable(colour: Int, page: Int): Int? =
+            (colour or (0xFF shl 24)).takeIf { colour ushr 24 >= 0x80 && androidx.core.graphics.ColorUtils.calculateContrast(it, page) >= 3.0 }
         val font = appearance.font(context)
         fun panel() = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL

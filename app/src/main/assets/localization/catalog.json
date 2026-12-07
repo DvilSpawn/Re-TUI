@@ -22553,6 +22553,21 @@
     },
     "type": "string"
   },
+  "settings_page_unified_off": {
+    "formatted": true,
+    "forms": {
+      "other": "Turn the unified pane off"
+    },
+    "type": "string"
+  },
+  "settings_page_unified_unused": {
+    "formatted": true,
+    "forms": {
+      "one": "%1$d more setting shapes this line on its own. The unified status pane is on and draws its own rows, so it is set aside.",
+      "other": "%1$d more settings shape this line on its own. The unified status pane is on and draws its own rows, so they are set aside."
+    },
+    "type": "plurals"
+  },
   "settings_page_unknown_command": {
     "formatted": true,
     "forms": {

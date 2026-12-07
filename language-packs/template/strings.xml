@@ -5894,6 +5894,11 @@ Download Music Pictures
     <string name="settings_page_search_hint">search: colour, battery, notifications…</string>
     <string name="settings_page_system_wallpaper">system wallpaper</string>
     <string name="settings_page_tab">%1$s tab</string>
+    <string name="settings_page_unified_off">Turn the unified pane off</string>
+    <plurals name="settings_page_unified_unused">
+        <item quantity="one">%1$d more setting shapes this line on its own. The unified status pane is on and draws its own rows, so it is set aside.</item>
+        <item quantity="other">%1$d more settings shape this line on its own. The unified status pane is on and draws its own rows, so they are set aside.</item>
+    </plurals>
     <string name="settings_page_unknown_command">%1$s: try set, style, cd, search, undo or done</string>
     <string name="settings_page_unknown_place">no section called %1$s</string>
     <string name="settings_page_unknown_setting">no setting called %1$s</string>

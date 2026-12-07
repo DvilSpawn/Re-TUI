@@ -54,7 +54,8 @@ notes_status_background_color("#FF000000", R.string.setting_theme_notes_status_b
 weather_status_background_color("#FF000000", R.string.setting_theme_weather_status_background_color_description),
 unlock_status_background_color("#FF000000", R.string.setting_theme_unlock_status_background_color_description),
 ascii_status_background_color("#FF000000", R.string.setting_theme_ascii_status_background_color_description),
-unified_status_background_color("#FF000000", R.string.setting_theme_unified_status_background_color_description),
+// auto: the clock line's status background, which presets set for their status lines (black by default).
+unified_status_background_color(R.string.setting_theme_unified_status_background_color_description),
 
     ram_status_text_shadow_color("#00000000", R.string.setting_theme_ram_status_text_shadow_color_description),
     device_status_text_shadow_color("#00000000", R.string.setting_theme_device_status_text_shadow_color_description),

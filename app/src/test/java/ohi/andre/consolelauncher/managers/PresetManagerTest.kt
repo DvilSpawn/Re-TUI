@@ -301,8 +301,15 @@ class PresetManagerTest {
         assertEquals("false", ohi.andre.consolelauncher.managers.xml.options.SurfaceBorderOption.unified_status_border.defaultValue())
     }
 
-    @Test fun unifiedStatusPaneHasItsOwnSolidThemeColor() {
-        assertEquals("#FF000000", Theme.unified_status_background_color.defaultValue())
+    @Test fun unifiedStatusPaneFollowsTheStatusBackgroundUnlessSet() {
+        assertEquals("auto", Theme.unified_status_background_color.defaultValue())
+        val resolve = { values: Map<Theme, String> ->
+            ohi.andre.consolelauncher.managers.settings.ThemeColorResolver.resolve(Theme.unified_status_background_color, { values[it] }, emptyMap())
+        }
+        // Black on a fresh install; a preset without the key takes its status lines' background, not black.
+        assertEquals(0xFF000000.toInt(), resolve(emptyMap()))
+        assertEquals(0xFFFFF5EB.toInt(), resolve(mapOf(Theme.time_status_background_color to "#fff5eb")))
+        assertEquals(0x99000000.toInt(), resolve(mapOf(Theme.unified_status_background_color to "#99000000")))
         assertEquals("Status Lines", XMLPrefsManager.sectionFor(Theme.unified_status_background_color))
     }
 

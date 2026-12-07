@@ -807,6 +807,17 @@ class UIManager(
         val root=mRootView ?: return
         ohi.andre.consolelauncher.presentation.UnifiedStatusPresentation.bindContent(root,captureUnifiedContent(),
             statusAppearance ?: ohi.andre.consolelauncher.presentation.HomeAppearance.saved())
+        // With every line it draws turned off, the pane keeps only its modules toggle, not an empty block.
+        val look = statusAppearance ?: ohi.andre.consolelauncher.presentation.HomeAppearance.saved()
+        val any = listOf(Ui.show_time, Ui.show_battery, Ui.show_weather, Ui.show_storage_info, Ui.show_network_info,
+            Ui.show_ram, Ui.show_unlock_counter).any { look.bool(it) }
+        root.findViewById<ViewGroup>(R.id.unified_status_container)?.let { pane ->
+            for (i in 0 until pane.childCount) {
+                val row = pane.getChildAt(i)
+                if (row is ViewGroup) row.visibility = if (any) View.VISIBLE else View.GONE
+            }
+            if (!any) pane.findViewById<View>(R.id.unified_status_title)?.visibility = View.GONE
+        }
         // The title names the network only while the strip is shown, which can change with the status settings.
         unifiedTitleRefresh?.invoke()
     }
