@@ -36,8 +36,7 @@ internal object HomeChromePresentation {
             val radius=if(panel.surface==SurfaceBorder.OUTPUT) appearance.radius(Ui.output_corner_radius)
                 else appearance.number(Ui.dashed_border_corner_radius).toInt().coerceIn(0,48)
             // In the unified pane one frame goes round every section, so the sections draw no borders of their own.
-            val unified=appearance.bool(ohi.andre.consolelauncher.managers.xml.options.SurfaceBorderOption.unified_status_border) &&
-                !HomeLayoutPresentation.isSearch(appearance) && view.id!=R.id.module_suggestions_container
+            val unified=HomeLayoutPresentation.unifiedPane(appearance) && view.id!=R.id.module_suggestions_container
             HomeAppearance.surface(view.context,view,appearance.color(panel.fill),
                 SurfaceBorder.resolveColor(appearance.raw(panel.surface.color),appearance.color(Theme.terminal_border_color)),
                 Tuils.dpToPx(view.context,radius).toFloat(),appearance.bool(Ui.enable_dashed_border),panel.notch,

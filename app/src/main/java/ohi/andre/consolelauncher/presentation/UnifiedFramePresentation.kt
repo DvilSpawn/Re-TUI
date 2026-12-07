@@ -30,9 +30,9 @@ internal object UnifiedFramePresentation {
         val listener = tray.getTag(R.id.unified_frame_binding) as? View.OnLayoutChangeListener
         val status = root.findViewById<ViewGroup>(R.id.unified_status_container)
         val statusListener = status?.getTag(R.id.unified_frame_binding) as? View.OnLayoutChangeListener
-        // The unified pane is Classic's: the search homes share this layout, and framed whole, their empty results
-        // area became one black panel over the wallpaper.
-        if (!appearance.bool(SurfaceBorderOption.unified_status_border) || HomeLayoutPresentation.isSearch(appearance)) {
+        // The unified pane is Classic's: the bar homes share this layout, and framed, their empty space became one
+        // black panel over the wallpaper.
+        if (!HomeLayoutPresentation.unifiedPane(appearance)) {
             for (view in listOfNotNull(tray, status)) {
                 if (view.foreground is Frame) view.foreground = null
                 if (view.background is Frame) view.background = null

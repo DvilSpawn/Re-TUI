@@ -29,6 +29,10 @@ internal object HomeLayoutPresentation {
     fun isSearch(appearance: HomeAppearance)=LauncherMode.resolve(appearance.raw(Behavior.launcher_mode),
         appearance.bool(Behavior.search_only_mode)) in listOf(LauncherMode.SEARCH, LauncherMode.DOT)
 
+    /** Whether the unified pane is drawn: it is Classic's alone, though Search, Terminal and Dot share this layout. */
+    fun unifiedPane(appearance: HomeAppearance)=appearance.bool(SurfaceBorderOption.unified_status_border) &&
+        LauncherMode.resolve(appearance.raw(Behavior.launcher_mode),appearance.bool(Behavior.search_only_mode))==LauncherMode.CLASSIC
+
     fun inflateModulesPage(context:Context,parent:ViewGroup?,landscapeVariant:Boolean?=null):View {
         val pageContext=if(landscapeVariant==null) context else android.view.ContextThemeWrapper(
             context.createConfigurationContext(Configuration(context.resources.configuration).apply {
