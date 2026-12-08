@@ -22250,6 +22250,48 @@
     },
     "type": "string"
   },
+  "settings_page_ascii_cancel": {
+    "formatted": true,
+    "forms": {
+      "other": "cancel"
+    },
+    "type": "string"
+  },
+  "settings_page_ascii_hint": {
+    "formatted": true,
+    "forms": {
+      "other": "type text to draw as art"
+    },
+    "type": "string"
+  },
+  "settings_page_ascii_import": {
+    "formatted": true,
+    "forms": {
+      "other": "import .txt / .html"
+    },
+    "type": "string"
+  },
+  "settings_page_ascii_note": {
+    "formatted": true,
+    "forms": {
+      "other": "Done or a style puts it on the home; undo brings the old art back."
+    },
+    "type": "string"
+  },
+  "settings_page_ascii_save": {
+    "formatted": true,
+    "forms": {
+      "other": "save"
+    },
+    "type": "string"
+  },
+  "settings_page_ascii_too_big": {
+    "formatted": true,
+    "forms": {
+      "other": "ascii.txt is too big to edit here, so it opens in the editor."
+    },
+    "type": "string"
+  },
   "settings_page_card": {
     "formatted": true,
     "forms": {
@@ -22649,6 +22691,20 @@
     "formatted": true,
     "forms": {
       "other": "no style %1$s"
+    },
+    "type": "string"
+  },
+  "settings_page_wall_scenes_off": {
+    "formatted": true,
+    "forms": {
+      "other": "Re:TUI's wallpaper isn't on: a scene opens it, then Android asks to apply it."
+    },
+    "type": "string"
+  },
+  "settings_page_wall_scenes_on": {
+    "formatted": true,
+    "forms": {
+      "other": "Tap a scene to switch to it; undo switches back. Re:TUI wallpapers… tunes it."
     },
     "type": "string"
   },
@@ -27211,6 +27267,69 @@
     },
     "type": "string"
   },
+  "terminal_home_add_built_in": {
+    "formatted": true,
+    "forms": {
+      "other": "Built in · %1$d"
+    },
+    "type": "string"
+  },
+  "terminal_home_add_go": {
+    "formatted": true,
+    "forms": {
+      "other": "add"
+    },
+    "type": "string"
+  },
+  "terminal_home_add_new": {
+    "formatted": true,
+    "forms": {
+      "other": "New · full width, 4 rows"
+    },
+    "type": "string"
+  },
+  "terminal_home_add_no_termux": {
+    "formatted": true,
+    "forms": {
+      "other": "Sessions need Termux. Set it up, then come back here."
+    },
+    "type": "string"
+  },
+  "terminal_home_add_running": {
+    "formatted": true,
+    "forms": {
+      "other": "Running in Termux · %1$d"
+    },
+    "type": "string"
+  },
+  "terminal_home_add_session": {
+    "formatted": true,
+    "forms": {
+      "other": "Terminal session"
+    },
+    "type": "string"
+  },
+  "terminal_home_add_session_hint": {
+    "formatted": true,
+    "forms": {
+      "other": "tap: adds under the last tile · weather, dashboard and command open a field in place"
+    },
+    "type": "string"
+  },
+  "terminal_home_add_title": {
+    "formatted": true,
+    "forms": {
+      "other": "Add to home"
+    },
+    "type": "string"
+  },
+  "terminal_home_add_widget_hint": {
+    "formatted": true,
+    "forms": {
+      "other": "tap: drops into the first free gap · ↔ resizable · dimmed = already on home"
+    },
+    "type": "string"
+  },
   "terminal_home_arrange": {
     "formatted": true,
     "forms": {
@@ -27236,6 +27355,20 @@
     "formatted": true,
     "forms": {
       "other": "Disconnected · tap title to reconnect"
+    },
+    "type": "string"
+  },
+  "terminal_home_edit_remove": {
+    "formatted": true,
+    "forms": {
+      "other": "remove"
+    },
+    "type": "string"
+  },
+  "terminal_home_edit_settings": {
+    "formatted": true,
+    "forms": {
+      "other": "settings"
     },
     "type": "string"
   },
@@ -27274,6 +27407,13 @@
     },
     "type": "string"
   },
+  "terminal_home_library_empty": {
+    "formatted": true,
+    "forms": {
+      "other": "Lua modules and OmaLauncher widgets will be listed here."
+    },
+    "type": "string"
+  },
   "terminal_home_location": {
     "formatted": true,
     "forms": {
@@ -27309,6 +27449,55 @@
     },
     "type": "string"
   },
+  "terminal_home_row_clock": {
+    "formatted": true,
+    "forms": {
+      "other": "big terminal clock"
+    },
+    "type": "string"
+  },
+  "terminal_home_row_command": {
+    "formatted": true,
+    "forms": {
+      "other": "run anything, e.g. htop"
+    },
+    "type": "string"
+  },
+  "terminal_home_row_dashboard": {
+    "formatted": true,
+    "forms": {
+      "other": "weather + system stats"
+    },
+    "type": "string"
+  },
+  "terminal_home_row_setup": {
+    "formatted": true,
+    "forms": {
+      "other": "setup"
+    },
+    "type": "string"
+  },
+  "terminal_home_row_setup_desc": {
+    "formatted": true,
+    "forms": {
+      "other": "install / update the Termux helper"
+    },
+    "type": "string"
+  },
+  "terminal_home_row_shell": {
+    "formatted": true,
+    "forms": {
+      "other": "a fresh Termux shell"
+    },
+    "type": "string"
+  },
+  "terminal_home_row_weather": {
+    "formatted": true,
+    "forms": {
+      "other": "forecast for a place"
+    },
+    "type": "string"
+  },
   "terminal_home_search": {
     "formatted": true,
     "forms": {
@@ -27320,6 +27509,174 @@
     "formatted": true,
     "forms": {
       "other": "Settings"
+    },
+    "type": "string"
+  },
+  "terminal_home_settings_actions": {
+    "formatted": true,
+    "forms": {
+      "other": "actions"
+    },
+    "type": "string"
+  },
+  "terminal_home_settings_apply": {
+    "formatted": true,
+    "forms": {
+      "other": "apply"
+    },
+    "type": "string"
+  },
+  "terminal_home_settings_command": {
+    "formatted": true,
+    "forms": {
+      "other": "command"
+    },
+    "type": "string"
+  },
+  "terminal_home_settings_height": {
+    "formatted": true,
+    "forms": {
+      "other": "height"
+    },
+    "type": "string"
+  },
+  "terminal_home_settings_link_apps": {
+    "formatted": true,
+    "forms": {
+      "other": "app drawer"
+    },
+    "type": "string"
+  },
+  "terminal_home_settings_link_calendar": {
+    "formatted": true,
+    "forms": {
+      "other": "calendar"
+    },
+    "type": "string"
+  },
+  "terminal_home_settings_link_music": {
+    "formatted": true,
+    "forms": {
+      "other": "music"
+    },
+    "type": "string"
+  },
+  "terminal_home_settings_link_notifications": {
+    "formatted": true,
+    "forms": {
+      "other": "notifications"
+    },
+    "type": "string"
+  },
+  "terminal_home_settings_link_terminal": {
+    "formatted": true,
+    "forms": {
+      "other": "terminal home"
+    },
+    "type": "string"
+  },
+  "terminal_home_settings_link_weather": {
+    "formatted": true,
+    "forms": {
+      "other": "weather"
+    },
+    "type": "string"
+  },
+  "terminal_home_settings_location": {
+    "formatted": true,
+    "forms": {
+      "other": "location"
+    },
+    "type": "string"
+  },
+  "terminal_home_settings_name": {
+    "formatted": true,
+    "forms": {
+      "other": "name"
+    },
+    "type": "string"
+  },
+  "terminal_home_settings_remove_widget": {
+    "formatted": true,
+    "forms": {
+      "other": "take it off the home screen"
+    },
+    "type": "string"
+  },
+  "terminal_home_settings_restart": {
+    "formatted": true,
+    "forms": {
+      "other": "restart"
+    },
+    "type": "string"
+  },
+  "terminal_home_settings_restart_desc": {
+    "formatted": true,
+    "forms": {
+      "other": "stop it and run the command again"
+    },
+    "type": "string"
+  },
+  "terminal_home_settings_session": {
+    "formatted": true,
+    "forms": {
+      "other": "this session"
+    },
+    "type": "string"
+  },
+  "terminal_home_settings_shared": {
+    "formatted": true,
+    "forms": {
+      "other": "shared settings"
+    },
+    "type": "string"
+  },
+  "terminal_home_settings_shared_desc": {
+    "formatted": true,
+    "forms": {
+      "other": "these also change Mono and the other homes"
+    },
+    "type": "string"
+  },
+  "terminal_home_settings_shell": {
+    "formatted": true,
+    "forms": {
+      "other": "plain shell"
+    },
+    "type": "string"
+  },
+  "terminal_home_settings_size": {
+    "formatted": true,
+    "forms": {
+      "other": "size"
+    },
+    "type": "string"
+  },
+  "terminal_home_settings_termux": {
+    "formatted": true,
+    "forms": {
+      "other": "termux"
+    },
+    "type": "string"
+  },
+  "terminal_home_settings_termux_desc": {
+    "formatted": true,
+    "forms": {
+      "other": "open the Termux app"
+    },
+    "type": "string"
+  },
+  "terminal_home_settings_title": {
+    "formatted": true,
+    "forms": {
+      "other": "%1$s settings"
+    },
+    "type": "string"
+  },
+  "terminal_home_settings_widget": {
+    "formatted": true,
+    "forms": {
+      "other": "this widget"
     },
     "type": "string"
   },
@@ -27341,6 +27698,111 @@
     "formatted": true,
     "forms": {
       "other": "New shell"
+    },
+    "type": "string"
+  },
+  "terminal_home_tab_library": {
+    "formatted": true,
+    "forms": {
+      "other": "library"
+    },
+    "type": "string"
+  },
+  "terminal_home_tab_session": {
+    "formatted": true,
+    "forms": {
+      "other": "session"
+    },
+    "type": "string"
+  },
+  "terminal_home_tab_widget": {
+    "formatted": true,
+    "forms": {
+      "other": "widget"
+    },
+    "type": "string"
+  },
+  "terminal_home_tag_attach": {
+    "formatted": true,
+    "forms": {
+      "other": "attach"
+    },
+    "type": "string"
+  },
+  "terminal_home_tag_on_home": {
+    "formatted": true,
+    "forms": {
+      "other": "on home"
+    },
+    "type": "string"
+  },
+  "terminal_home_tag_open": {
+    "formatted": true,
+    "forms": {
+      "other": "open"
+    },
+    "type": "string"
+  },
+  "terminal_home_widget_alerts": {
+    "formatted": true,
+    "forms": {
+      "other": "notifications"
+    },
+    "type": "string"
+  },
+  "terminal_home_widget_apps": {
+    "formatted": true,
+    "forms": {
+      "other": "favourite apps"
+    },
+    "type": "string"
+  },
+  "terminal_home_widget_clock": {
+    "formatted": true,
+    "forms": {
+      "other": "time + date"
+    },
+    "type": "string"
+  },
+  "terminal_home_widget_media": {
+    "formatted": true,
+    "forms": {
+      "other": "now playing, controls"
+    },
+    "type": "string"
+  },
+  "terminal_home_widget_next": {
+    "formatted": true,
+    "forms": {
+      "other": "next calendar events"
+    },
+    "type": "string"
+  },
+  "terminal_home_widget_quick": {
+    "formatted": true,
+    "forms": {
+      "other": "quick toggles"
+    },
+    "type": "string"
+  },
+  "terminal_home_widget_read": {
+    "formatted": true,
+    "forms": {
+      "other": "current book"
+    },
+    "type": "string"
+  },
+  "terminal_home_widget_scene": {
+    "formatted": true,
+    "forms": {
+      "other": "weather scene"
+    },
+    "type": "string"
+  },
+  "terminal_home_widget_tasks": {
+    "formatted": true,
+    "forms": {
+      "other": "notes and to-dos"
     },
     "type": "string"
   },
@@ -29822,13 +30284,6 @@
     },
     "type": "string"
   },
-  "wallpaper_browse_downloads": {
-    "formatted": true,
-    "forms": {
-      "other": "Get more wallpapers"
-    },
-    "type": "string"
-  },
   "wallpaper_bz": {
     "formatted": true,
     "forms": {
@@ -29969,132 +30424,6 @@
     },
     "type": "string"
   },
-  "wallpaper_library_back": {
-    "formatted": true,
-    "forms": {
-      "other": "Back"
-    },
-    "type": "string"
-  },
-  "wallpaper_library_cancel": {
-    "formatted": true,
-    "forms": {
-      "other": "Cancel"
-    },
-    "type": "string"
-  },
-  "wallpaper_library_cancelled": {
-    "formatted": true,
-    "forms": {
-      "other": "Download cancelled. Your wallpaper hasn’t changed."
-    },
-    "type": "string"
-  },
-  "wallpaper_library_cancelling": {
-    "formatted": true,
-    "forms": {
-      "other": "Cancelling…"
-    },
-    "type": "string"
-  },
-  "wallpaper_library_confirm": {
-    "formatted": true,
-    "forms": {
-      "other": "Download and install this wallpaper? Your current wallpaper stays in place until you apply the new one."
-    },
-    "type": "string"
-  },
-  "wallpaper_library_download": {
-    "formatted": true,
-    "forms": {
-      "other": "Download"
-    },
-    "type": "string"
-  },
-  "wallpaper_library_downloading": {
-    "formatted": true,
-    "forms": {
-      "other": "Downloading and installing…"
-    },
-    "type": "string"
-  },
-  "wallpaper_library_empty": {
-    "formatted": true,
-    "forms": {
-      "other": "No wallpapers are available yet."
-    },
-    "type": "string"
-  },
-  "wallpaper_library_failed": {
-    "formatted": true,
-    "forms": {
-      "other": "Couldn’t install this wallpaper. Check your connection and try again."
-    },
-    "type": "string"
-  },
-  "wallpaper_library_installed": {
-    "formatted": true,
-    "forms": {
-      "other": "Installed. Preview and customize it before applying."
-    },
-    "type": "string"
-  },
-  "wallpaper_library_intro": {
-    "formatted": true,
-    "forms": {
-      "other": "Browse animated previews here. Download a wallpaper to customize it, then choose when to use it."
-    },
-    "type": "string"
-  },
-  "wallpaper_library_loading": {
-    "formatted": true,
-    "forms": {
-      "other": "Loading wallpapers…"
-    },
-    "type": "string"
-  },
-  "wallpaper_library_preview_description": {
-    "formatted": true,
-    "forms": {
-      "other": "Animated preview of %1$s"
-    },
-    "type": "string"
-  },
-  "wallpaper_library_preview_use": {
-    "formatted": true,
-    "forms": {
-      "other": "Preview / Use"
-    },
-    "type": "string"
-  },
-  "wallpaper_library_ready": {
-    "formatted": true,
-    "forms": {
-      "other": "Available to download"
-    },
-    "type": "string"
-  },
-  "wallpaper_library_retry": {
-    "formatted": true,
-    "forms": {
-      "other": "Try again"
-    },
-    "type": "string"
-  },
-  "wallpaper_library_title": {
-    "formatted": true,
-    "forms": {
-      "other": "Wallpaper gallery"
-    },
-    "type": "string"
-  },
-  "wallpaper_library_unavailable": {
-    "formatted": true,
-    "forms": {
-      "other": "Couldn’t load the gallery. Check your connection and try again."
-    },
-    "type": "string"
-  },
   "wallpaper_matrix_glyphs": {
     "formatted": true,
     "forms": {
@@ -30127,13 +30456,6 @@
     "formatted": true,
     "forms": {
       "other": "numeral"
-    },
-    "type": "string"
-  },
-  "wallpaper_optional_restore_description": {
-    "formatted": true,
-    "forms": {
-      "other": "This wallpaper is now a separate download. Install it to restore the preview. Your saved wallpaper settings are kept."
     },
     "type": "string"
   },
@@ -30190,13 +30512,6 @@
     "formatted": true,
     "forms": {
       "other": "Pick Pixel Dream Color"
-    },
-    "type": "string"
-  },
-  "wallpaper_restore_download": {
-    "formatted": true,
-    "forms": {
-      "other": "Preview and download"
     },
     "type": "string"
   },

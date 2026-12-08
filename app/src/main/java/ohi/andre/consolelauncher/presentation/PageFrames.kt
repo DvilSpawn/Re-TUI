@@ -77,9 +77,8 @@ internal object PageFrames {
         addView(SettingsPane.note(act, k, act.getString(if (s.applyToAll) R.string.themer_import_a_square_3_x_3_png_or_a_retui_frame_file_the_import_f8690
             else R.string.themer_import_a_square_3_x_3_png_or_a_retui_frame_file_per_surfac_67740)))
         for (target in if (s.applyToAll) listOf(null) else FrameTarget.entries) addView(target(act, k, bg, s, target))
-        addView(k.line(
-            k.button("+ " + act.getString(R.string.settings_page_frames_save_pack)) { save(act) },
-            k.button("▾ " + act.getString(R.string.themer_import_ui_package_e6f87)) { importPackage(act) }))
+        addView(k.action("+ " + act.getString(R.string.settings_page_frames_save_pack)) { save(act) })
+        addView(k.action("▾ " + act.getString(R.string.themer_import_ui_package_e6f87)) { importPackage(act) })
         val packs = s.packs()
         if (packs.isNotEmpty()) {
             addView(k.text(act.getString(R.string.themer_frame_packs_086f2), k.ink, bold = true).apply { setPadding(0, SettingsPane.dp(act, 12), 0, 0) })

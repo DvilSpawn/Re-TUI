@@ -16,11 +16,11 @@ class TerminalHomeLayout(
                 it.id != excluding && tile.x < it.x + it.width && tile.x + tile.width > it.x &&
                     tile.y < it.y + it.height && tile.y + tile.height > it.y
             }
-    fun add(id: String): Tile? {
+    fun add(id: String, width: Int = 3, height: Int = 4): Tile? {
         // A new tile can always start at the bottom edge of an existing tile.
         val rows = (listOf(0) + tiles.map { it.y + it.height }).distinct().sorted()
-        for (y in rows) for (x in 0..3) {
-            val candidate = Tile(id, x, y, 3, 4)
+        for (y in rows) for (x in 0..columns - width) {
+            val candidate = Tile(id, x, y, width, height)
             if (fits(candidate)) { tiles += candidate; return candidate }
         }
         return null
@@ -44,6 +44,21 @@ class TerminalHomeLayout(
             placed.tiles += next
         }
         return original.map { tile -> placed.tiles.first { it.id == tile.id } }
+    }
+    /**
+     * Dropping a tile on exactly one other swaps them: the other takes the dropped tile's old place (kept on the grid),
+     * everything else stays. Null when that doesn't fit, and the caller falls back to [reflow].
+     */
+    fun swap(proposed: Tile, original: List<Tile> = tiles): List<Tile>? {
+        val from = original.firstOrNull { it.id == proposed.id } ?: return null
+        val hit = original.filter { it.id != proposed.id && proposed.x < it.x + it.width && proposed.x + proposed.width > it.x &&
+            proposed.y < it.y + it.height && proposed.y + proposed.height > it.y }
+        val other = hit.singleOrNull() ?: return null
+        val moved = other.copy(x = from.x.coerceAtMost(columns - other.width), y = from.y)
+        val placement = original.map { when (it.id) { proposed.id -> proposed.copy(); other.id -> moved; else -> it.copy() } }
+        val check = TerminalHomeLayout(columns, sizeAllowed)
+        for (tile in placement) { if (!check.fits(tile)) return null; check.tiles += tile }
+        return placement
     }
     /** Settle upward without changing columns, sizes, or the vertical order of overlapping columns. */
     fun compact(placement: List<Tile> = tiles): List<Tile> {

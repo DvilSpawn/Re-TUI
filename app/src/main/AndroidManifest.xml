@@ -335,7 +335,6 @@
             android:theme="@style/Custom.SystemWP"
             android:exported="false" />
 
-        <activity android:name=".wallpaper.WallpaperGalleryActivity" android:exported="false" android:theme="@style/Custom.Solid" />
 
         <activity
             android:name=".wallpaper.RetuiWallpaperActivity"

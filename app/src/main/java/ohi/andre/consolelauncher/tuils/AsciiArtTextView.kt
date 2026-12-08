@@ -458,6 +458,7 @@ class AsciiArtTextView : AppCompatTextView {
             '\u2593' -> drawShadeCell(canvas, left, top, cellWidth, lineHeight, 205)
             '\u2592' -> drawShadeCell(canvas, left, top, cellWidth, lineHeight, 145)
             '\u2591' -> drawShadeCell(canvas, left, top, cellWidth, lineHeight, 85)
+            '\u2580' -> canvas.drawRect(left, top, left + ceil(cellWidth.toDouble()).toFloat(), top + lineHeight / 2f, asciiPaint)
             in '\u2581'..'\u2587' -> {
                 val fill = lineHeight * (ch - '\u2580') / 8f
                 canvas.drawRect(left, top + lineHeight - fill, left + ceil(cellWidth.toDouble()).toFloat(), top + lineHeight, asciiPaint)

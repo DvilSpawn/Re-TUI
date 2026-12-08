@@ -69,7 +69,7 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
     private val kit = MonoKit(context, ink, paper, face)
     private val handler = Handler(Looper.getMainLooper())
 
-    private val panelHost = MonoPanelHost(source, panelState) { text -> prefill(text) }
+    private val panelHost = MonoPanelHost(source, panelState, { text -> prefill(text) })
     private val panels = ArrayList<MonoPanel>()
     private var started = false
 

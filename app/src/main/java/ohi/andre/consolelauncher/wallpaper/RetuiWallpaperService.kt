@@ -453,7 +453,7 @@ class RetuiWallpaperService : WallpaperService() {
             get() = if (runCatching { isPreview }.getOrDefault(false)) RetuiWallpaperSettings.previewContext(this@RetuiWallpaperService) else this@RetuiWallpaperService
 
         private fun refreshView(recreate: Boolean) {
-            val selected = WallpaperLibrary.effectiveScene(settingsContext, RetuiWallpaperSettings.scene(settingsContext))
+            val selected = RetuiWallpaperSettings.scene(settingsContext)
             if (recreate || !viewMatchesScene(selected)) {
                 releaseView()
                 view = createView()
@@ -527,7 +527,7 @@ class RetuiWallpaperService : WallpaperService() {
             }
         }
 
-        private fun createView(): View = when (WallpaperLibrary.effectiveScene(settingsContext, RetuiWallpaperSettings.scene(settingsContext))) {
+        private fun createView(): View = when (RetuiWallpaperSettings.scene(settingsContext)) {
             "black hole" -> BlackHoleView(settingsContext).apply { loadPosition() }
             "solid" -> SolidColorView(settingsContext)
             CloudsView.SCENE -> CloudsView(settingsContext)

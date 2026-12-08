@@ -229,6 +229,7 @@ internal object SettingsPane {
         val words = query.orEmpty().lowercase().split(' ').filter { it.isNotBlank() }
         if (words.isEmpty()) { body.addView(note(act, k, act.getString(R.string.settings_page_search_empty))); return }
         val hits = SettingsMap.all.filter { s ->
+            if (s.label() == "auto_color_pick") return@filter false  // a legacy migration flag, not a choice to offer
             val hay = (s.label().orEmpty().replace('_', ' ') + " " + settingDisplayLabel(act, s) + " " + SettingsMap.pathOf(s) + " " +
                 runCatching { s.info(act) }.getOrDefault("") + " " +
                 // What a format can show counts too: "wifi" finds the network format.
@@ -262,12 +263,9 @@ internal object SettingsPane {
             body.addView(cardsRow(act, k, bg, name))
 
         // The art itself is a file; Terminal's fetch and Classic's ASCII line both show it.
-        if ((path == "home/terminal" && mode == LauncherMode.TERMINAL) || path == "home/status/ascii") body.addView(k.line(k.button("▸ " + act.getString(R.string.term_settings_ascii)) {
-            HomeEditMode.startTool(act, android.content.Intent(act, ohi.andre.consolelauncher.commands.tuixt.TuixtActivity::class.java)
-                .putExtra(ohi.andre.consolelauncher.commands.tuixt.TuixtActivity.MODE, ohi.andre.consolelauncher.commands.tuixt.TuixtActivity.MODE_ASCII_SETTINGS))
-        }))
+        if ((path == "home/terminal" && mode == LauncherMode.TERMINAL) || path == "home/status/ascii") PageAscii.add(act, k, bg, body)
         PageTools.addFor(path, act, k, bg, body)
-        if (path == "wall") wallActions(act, k, body)
+        if (path == "wall") wallActions(act, k, bg, body)
         if (path == "look/presets") presets(act, k, body)
         if (path == "home/status" && LauncherMode.current() == LauncherMode.CLASSIC) body.addView(HomeEditMode.statusOrder(act, k))
 
@@ -283,10 +281,10 @@ internal object SettingsPane {
         }
         if (unused.isNotEmpty()) {
             body.addView(note(act, k, act.resources.getQuantityString(R.plurals.settings_page_unified_unused, unused.size, unused.size)))
-            body.addView(k.line(k.button("▸ " + act.getString(R.string.settings_page_unified_off)) {
+            body.addView(k.action("▸ " + act.getString(R.string.settings_page_unified_off)) {
                 change(act, mapOf(ohi.andre.consolelauncher.managers.xml.options.SurfaceBorderOption.unified_status_border to "false"),
                     "set unified_status_border false")
-            }))
+            })
         }
 
         // Settings from other sections that also shape this mode's home.
@@ -323,9 +321,10 @@ internal object SettingsPane {
 
     /**
      * Settings the page leaves out of their section: Mono's own ink and paper unless its custom preset is on, the font
-     * switch and file the font picker above them sets, and the dash lengths while borders are solid.
+     * switch and file the font picker above them sets, auto colour pick (presets and colour edits switch it off), and the
+     * dash lengths while borders are solid.
      */
-    private fun hiddenByChoice(s: XMLPrefsSave): Boolean = s.label() in setOf("system_font", "font_file") ||
+    private fun hiddenByChoice(s: XMLPrefsSave): Boolean = s.label() in setOf("system_font", "font_file", "auto_color_pick") ||
         (s.label() in setOf("dashed_border_dash_length", "dashed_border_gap_length") && byName["enable_dashed_border"]?.let { value(it).toBoolean() } == false) ||
         (s.label() == "mono_ink_color" || s.label() == "mono_paper_color") &&
             byName["mono_preset"]?.let { value(it).trim().lowercase() } != ohi.andre.consolelauncher.managers.settings.MonoMode.CUSTOM
@@ -392,7 +391,11 @@ internal object SettingsPane {
             SettingControls.Kind.TOGGLE -> {
                 val on = value.toBoolean()
                 top.addView(k.button(if (on) "■ on" else "□ off") { change(act, mapOf(s to (!on).toString()), "set $name ${!on}") }
-                    .apply { setTextColor(if (on) k.accent else k.dim) })
+                    .apply {
+                        setTextColor(if (on) k.accent else k.dim)
+                        // On and off are one width, so every switch on the page lines up.
+                        minWidth = (maxOf(paint.measureText("■ on"), paint.measureText("□ off")) + paddingLeft + paddingRight).toInt() + 1
+                    })
             }
             SettingControls.Kind.COLOUR -> {
                 top.addView(k.text(value, k.dim).apply { setPadding(0, 0, dp(act, 8), 0); setOnClickListener { title.performClick() } })
@@ -504,20 +507,65 @@ internal object SettingsPane {
 
     // ── the wallpaper tab's own actions ───────────────────────────────────
 
-    private fun wallActions(act: Activity, k: HomeEditPopup.Kit, body: LinearLayout) {
-        body.addView(k.line(
-            k.button("▣ " + act.getString(R.string.home_edit_retui_wallpaper)) {
+    private fun wallActions(act: Activity, k: HomeEditPopup.Kit, bg: Int, body: LinearLayout) {
+        wallScenes(act, k, bg, body)
+        body.addView(k.action("▣ " + act.getString(R.string.home_edit_retui_wallpaper)) {
                 HomeEditMode.startTool(act, android.content.Intent(act, ohi.andre.consolelauncher.wallpaper.RetuiWallpaperActivity::class.java))
-            },
-            k.button("▤ " + act.getString(R.string.settings_page_system_wallpaper)) {
+            })
+        body.addView(k.action("▤ " + act.getString(R.string.settings_page_system_wallpaper)) {
                 HomeEditMode.startTool(act, android.content.Intent.createChooser(android.content.Intent(android.content.Intent.ACTION_SET_WALLPAPER), null))
-            }))
-        body.addView(k.line(k.button("≋ " + act.getString(R.string.settings_page_live_wallpaper)) {
+            })
+        body.addView(k.action("≋ " + act.getString(R.string.settings_page_live_wallpaper)) {
             HomeEditMode.startTool(act, android.content.Intent(android.app.WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER))
-        }))
+        })
+    }
+
+    /**
+     * Re:TUI's wallpaper scenes, switched in place while it is the running wallpaper so the preview shows each one
+     * (undo switches back). Otherwise, and for scenes that need more (a photo, Nagomi's own service), a tap opens the
+     * wallpaper screen at that scene, which goes through Android's apply page.
+     */
+    private fun wallScenes(act: Activity, k: HomeEditPopup.Kit, bg: Int, body: LinearLayout) {
+        val service = ohi.andre.consolelauncher.wallpaper.RetuiWallpaperService::class.java.name
+        val running = runCatching { android.app.WallpaperManager.getInstance(act).wallpaperInfo?.component?.className }.getOrNull() == service
+        val current = ohi.andre.consolelauncher.wallpaper.RetuiWallpaperSettings.scene(act)
+        body.addView(note(act, k, act.getString(if (running) R.string.settings_page_wall_scenes_on else R.string.settings_page_wall_scenes_off)))
+        val flow = FlowLayout(act, dp(act, 6))
+        for (scene in ohi.andre.consolelauncher.wallpaper.WallpaperLibrary.SCENES) {
+            val on = running && scene == current
+            flow.addView(reverse(k.button(scene) {
+                val inPlace = running && scene != ohi.andre.consolelauncher.wallpaper.pixel.PhotoDitherView.SCENE &&
+                    scene != ohi.andre.consolelauncher.wallpaper.nagomi.NagomiView.SCENE
+                if (!inPlace) {
+                    HomeEditMode.startTool(act, android.content.Intent(act, ohi.andre.consolelauncher.wallpaper.RetuiWallpaperActivity::class.java)
+                        .putExtra("preview_scene", scene))
+                    return@button
+                }
+                if (scene == current) return@button
+                fun show(name: String) {
+                    ohi.andre.consolelauncher.wallpaper.RetuiWallpaperSettings.saveScene(act, name)
+                    ohi.andre.consolelauncher.wallpaper.RetuiWallpaperService.applyStaged(act)
+                }
+                show(scene)
+                changed("wallpaper " + quote(scene)) { show(current) }
+            }.apply { if (on) setTextColor(bg) }, on, k))
+        }
+        body.addView(flow)
     }
 
     // ── presets ───────────────────────────────────────────────────────────
+
+    /** A preset to offer for applying when the presets section next opens (set by the import and market screens). */
+    var offer: String? = null
+
+    private fun applyPreset(act: Activity, name: String) =
+        ohi.andre.consolelauncher.commands.tuixt.PresetPartsSheet.askApply(act, name, overPage = true) { parts ->
+            val message = ohi.andre.consolelauncher.commands.main.raw.preset.Apply.applyParts(act, name, parts)
+            said = "preset -apply " + quote(name)
+            android.widget.Toast.makeText(act, message, android.widget.Toast.LENGTH_LONG).show()
+            LauncherActivity.instance?.refreshUiInPlace()
+            HomeEditMode.repaintSoon()
+        }
 
     /** Every preset, built-in and saved; tap one to pick which parts of it to take, as `preset -apply` does. */
     private fun presets(act: Activity, k: HomeEditPopup.Kit, body: LinearLayout) {
@@ -527,26 +575,20 @@ internal object SettingsPane {
         val flow = FlowLayout(act, dp(act, 6))
         for (name in names) {
             val builtIn = runCatching { manager.isBuiltInPreset(name) }.getOrDefault(false)
-            flow.addView(k.button((if (builtIn) "◇ " else "◆ ") + name) {
-                ohi.andre.consolelauncher.commands.tuixt.PresetPartsSheet.askApply(act, name) { parts ->
-                    val message = ohi.andre.consolelauncher.commands.main.raw.preset.Apply.applyParts(act, name, parts)
-                    said = "preset -apply " + quote(name)
-                    android.widget.Toast.makeText(act, message, android.widget.Toast.LENGTH_LONG).show()
-                    LauncherActivity.instance?.refreshUiInPlace()
-                    HomeEditMode.repaintSoon()
-                }
-            })
+            flow.addView(k.button((if (builtIn) "◇ " else "◆ ") + name) { applyPreset(act, name) })
         }
+        // A preset just imported or downloaded from this page comes back here to be applied in view of the preview.
+        offer?.let { name -> offer = null; body.post { applyPreset(act, name) } }
         if (names.isEmpty()) flow.addView(k.text("—", k.dim))
         body.addView(flow)
-        body.addView(k.line(k.button("↶ " + act.getString(R.string.settings_page_presets_undo)) {
+        body.addView(k.action("↶ " + act.getString(R.string.settings_page_presets_undo)) {
             val message = try { manager.undo(); act.getString(R.string.command_preset_undone) }
                 catch (e: Exception) { e.message ?: act.getString(R.string.output_error) }
             said = "preset -undo"
             android.widget.Toast.makeText(act, message, android.widget.Toast.LENGTH_LONG).show()
             LauncherActivity.instance?.refreshUiInPlace()
             HomeEditMode.repaintSoon()
-        }))
+        })
     }
 
     // ── the prompt ────────────────────────────────────────────────────────

@@ -1,51 +1,46 @@
-# Terminal widgets and faces (parked)
+# Terminal home widgets
 
-Parked 2026-12-07 to focus on the core launcher. Nothing is built yet.
+Terminal mode is one scrolling page: the fetch at the top, then a free 4-column
+grid of square cells holding terminal sessions and widgets.
 
-## Idea
+## Built
 
-Terminal mode becomes pages. The terminal pane stays the page Terminal opens on;
-faces (one full-page widget) and widget pages sit left and right of it, with an
-empty page at the edge to add a new one. Widgets come from the OmaLauncher OWL
-catalogue (omarchy-widgets, mostly MIT) instead of waiting for users to write modules.
+- Grid: sessions are full width and fixed height (move only); widgets come in the
+  sizes their kind allows. Hold a tile to move it; drop on one tile to swap, else the
+  others reflow. Tiles settle upward after every change.
+- Resize: drag a handle; the tile snaps to the nearest size the kind allows (halfway
+  is enough). Handles only show on sides that can change. While a tile is held,
+  the band around its side handles is excluded from the system back gesture.
+- Add sheet (the + on the status line): tabs session / widget / library. Session:
+  shell, clock, weather, dashboard, command (fields open in place), running Termux
+  windows to attach, setup. Widget: the built-in panels, with size and "on home".
+- Built-in widgets are Mono's panels, coloured by the Terminal theme.
 
-## What OmaLauncher does (read from its source)
+## Next
 
-- Grid: a column setting (default 6); rows make cells square (cell at most 4x
-  taller than wide); each tile is an absolute cell (x, y, w, h), no overlaps;
-  gaps in and out. A face fills its page alone.
-- Layout lives in an editable `home/layout.toml`, watched both ways; bad entries
-  are reported, unknown keys kept, tiles rescaled when the column count changes.
-- Hold a tile: select it (haptic) with an edit bar (edit, share, remove). Drag the
-  middle to move, snapping to free cells; drop on a tile to swap; hold at the screen
-  edge 600 ms to turn the page. Drag a selected tile's edges to resize, snapped to
-  grid lines, respecting the widget's min size, never overlapping.
-- Hold empty space: a menu (create with agent, browse store, theme strip).
-- Pages screen: pages left to right, drag the handle to reorder; removing a page
-  moves its files to `.removed/`.
-- Store: category tabs, search, new, installed, updates; edited widgets are held
-  back from updates.
-- A widget runs only while its page or a neighbour is on screen.
-- Rendering is Compose; the OWL language module (about 8.3k lines, plain Kotlin,
-  no deps) is separate.
+1. Widget settings: a settings button on the edit bar opens a sheet with what that
+   widget uses (location, 12/24h, player, calendars, apps). Sessions get rename,
+   command and height. Mockup first.
+2. OWL renderer: run OmaLauncher's widget catalogue (OWL files) unchanged.
+   - Vendor the OWL language module (about 8.3k lines, plain Kotlin), pinned to one
+     level; store entries carry their level.
+   - Our own View/Canvas renderer (Re:TUI has no Compose): basic nodes first, then
+     Canvas. About 218-238 of the 431 widgets need no Linux.
+   - OWL colour names map to the Terminal theme; tiles use the user's frame pack.
+   - Widgets declare their own settings; the settings sheet shows them.
+3. Library tab: browse the catalogue. Each widget shows ready, needs Termux, or
+   not available on Android.
+4. Termux bridge: the 193 widgets that need Arch packages run their shell commands
+   through the Terminal mode's Termux connection where Termux has the tools.
+5. Later: shader, terminal and browser widgets.
 
-## Plan for Re:TUI
+## Credit and licences
 
-1. Vendor the OWL language module, pinned to one level; store entries carry their
-   level.
-2. Own View/Canvas renderer and runtime (no Compose). Phases: basic nodes (86
-   widgets), then Canvas (about 200 more), then shell widgets through Termux.
-3. Theme: OWL colour names (background, foreground, accent, muted, surface,
-   border, selection, terminal colours) map to Re:TUI theme keys; the user's font
-   and text size; tile borders drawn with the user's frame pack.
-4. Fixed colours: 261 of 422 widgets and 44 of 66 faces use theme names only; ship
-   those first and label the rest "own colours" in the store. Most apps (80 of 82)
-   use fixed colours: leave apps out at first.
-5. Grid and gestures as above (phone default 4 columns); edit bar = settings,
-   remove, share, where settings opens our settings page with the widget lit.
-6. A pages section in settings with reorder and remove (removed pages go to old/).
-7. Skip: agent buttons, Linux, shader/terminal/browser widgets; skip the one
-   CC BY-ND widget.
-
-Mockups (WidgetsA/B/C/Edit boards):
-https://claude.ai/artifact/CjP6N1uh7WvLmbcMaP5MQu — to be redrawn for the pages model.
+- Each widget keeps its own author: credit per widget ("ported from OmaLauncher's
+  widget store, (c) author, MIT") with a link to the original, plus an entry in
+  THIRD_PARTY_NOTICES.md for the OWL module and renderer sources we take.
+- Apache-2.0 widgets (2): include the licence and any NOTICE file.
+- Skip the CC BY-ND sprite pack (no modified versions allowed).
+- Credit, not branding: no "OmaLauncher widgets" tab or logo that suggests
+  endorsement.
+- Updates: track the upstream version of each widget so changes can be picked up.

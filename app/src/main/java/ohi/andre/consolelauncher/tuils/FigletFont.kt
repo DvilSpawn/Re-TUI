@@ -15,7 +15,7 @@ class FigletFont private constructor(
     companion object {
         const val DEFAULT = "small"
         // Bundled under assets/figlet; the first is the default.
-        val BUNDLED = listOf("small", "standard", "slant", "mini", "shadow")
+        val BUNDLED = listOf("small", "standard", "slant", "mini", "shadow", "big", "lean", "script", "smslant")
         private const val SMUSH_EQUAL = 1
         private const val SMUSH_LOWLINE = 2
         private const val SMUSH_HIERARCHY = 4

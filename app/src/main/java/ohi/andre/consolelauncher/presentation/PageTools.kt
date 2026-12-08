@@ -47,8 +47,8 @@ internal object PageTools {
             "more/integrations" -> body.addView(PageIntegrations.integrations(act, k, bg))
             "more/music" -> body.addView(PageIntegrations.music(act, k))
             "more/system" -> body.addView(system(act, k))
-            "more/commands" -> body.addView(k.line(k.button("▸ " + act.getString(R.string.settings_page_edit_file, "alias.txt")) { editFile(act, "alias.txt") }))
-            "more/rss" -> body.addView(k.line(k.button("▸ " + act.getString(R.string.settings_page_edit_file, "rss.xml")) { editFile(act, "rss.xml") }))
+            "more/commands" -> body.addView(k.action("▸ " + act.getString(R.string.settings_page_edit_file, "alias.txt")) { editFile(act, "alias.txt") })
+            "more/rss" -> body.addView(k.action("▸ " + act.getString(R.string.settings_page_edit_file, "rss.xml")) { editFile(act, "rss.xml") })
         }
     }
 
@@ -63,26 +63,23 @@ internal object PageTools {
     // ── presets ───────────────────────────────────────────────────────────
 
     private fun presets(act: Activity, k: HomeEditPopup.Kit) = col(act).apply {
-        // One per row: side by side, the second is squeezed until its words break in half.
-        addView(k.line(k.button("+ " + act.getString(R.string.hub_save_current_as_preset)) { savePreset(act) }))
-        addView(k.line(k.button("▴ " + act.getString(R.string.hub_create_shareable_configuration)) { share(act) }))
-        addView(k.line(
-            k.button("▾ " + act.getString(R.string.portable_preset_import)) {
+        addView(k.action("+ " + act.getString(R.string.hub_save_current_as_preset)) { savePreset(act) })
+        addView(k.action("▴ " + act.getString(R.string.hub_create_shareable_configuration)) { share(act) })
+        addView(k.action("▾ " + act.getString(R.string.portable_preset_import)) {
                 HomeEditMode.startTool(act, Intent(act, ohi.andre.consolelauncher.commands.tuixt.PresetImportActivity::class.java).setAction(Intent.ACTION_MAIN))
-            },
-            k.button("◈ " + act.getString(R.string.preset_market_title)) {
+            })
+        addView(k.action("◈ " + act.getString(R.string.preset_market_title)) {
                 HomeEditMode.startTool(act, Intent(act, ohi.andre.consolelauncher.commands.tuixt.PresetMarketplaceActivity::class.java))
-            }))
-        addView(k.line(
-            k.button("↺ " + act.getString(R.string.hub_reset_preset)) {
-                PresetPartsSheet.askReset(act) { parts ->
+            })
+        addView(k.action("↺ " + act.getString(R.string.hub_reset_preset)) {
+                PresetPartsSheet.askReset(act, overPage = true) { parts ->
                     val message = try { PresetPartsSheet.summary(act, PresetManager.reset(parts)) } catch (e: Exception) { e.displayMessage(act) }
                     SettingsPane.say("preset -reset")
                     toast(act, message, long = true)
                     LauncherActivity.instance?.refreshUiInPlace()
                 }
-            },
-            k.button("✕ " + act.getString(R.string.hub_remove_preset)) { removePreset(act) }))
+            })
+        addView(k.action("✕ " + act.getString(R.string.hub_remove_preset)) { removePreset(act) })
     }
 
     private fun savePreset(act: Activity) {
@@ -194,7 +191,7 @@ internal object PageTools {
             }
         }
         addView(flow)
-        addView(k.line(k.button("+ " + act.getString(R.string.hub_import_font)) { importFont(act) }))
+        addView(k.action("+ " + act.getString(R.string.hub_import_font)) { importFont(act) })
         addView(SettingsPane.note(act, k, act.getString(R.string.settings_page_fonts_hold)))
     }
 
@@ -257,17 +254,15 @@ internal object PageTools {
     // ── system ────────────────────────────────────────────────────────────
 
     private fun system(act: Activity, k: HomeEditPopup.Kit) = col(act).apply {
-        addView(k.line(
-            k.button("▴ " + act.getString(R.string.hub_backup)) { backup(act) },
-            k.button("▾ " + act.getString(R.string.hub_restore)) { restore(act) }))
-        addView(k.line(
-            k.button("▸ " + act.getString(R.string.language_packs_title)) {
+        addView(k.action("▴ " + act.getString(R.string.hub_backup)) { backup(act) })
+        addView(k.action("▾ " + act.getString(R.string.hub_restore)) { restore(act) })
+        addView(k.action("▸ " + act.getString(R.string.language_packs_title)) {
                 HomeEditMode.startTool(act, Intent(act, ohi.andre.consolelauncher.localization.LanguagePackActivity::class.java))
-            },
-            k.button("▸ " + act.getString(R.string.hub_view_crash_log)) { crashLog(act) }))
+            })
+        addView(k.action("▸ " + act.getString(R.string.hub_view_crash_log)) { crashLog(act) })
         val credits = ohi.andre.consolelauncher.managers.RetuiCreditManager.isDystopiaEnabled(act)
-        addView(k.line(k.button((if (credits) "■ " else "□ ") + act.getString(R.string.hub_sign_up_for_retui_credits)) { credits(act, credits) }
-            .apply { setTextColor(if (credits) k.accent else k.dim) }))
+        addView(k.action((if (credits) "■ " else "□ ") + act.getString(R.string.hub_sign_up_for_retui_credits)) { credits(act, credits) }
+            .apply { setTextColor(if (credits) k.accent else k.dim) })
         addView(k.text(act.getString(R.string.settings_page_community), k.dim).apply { setPadding(0, SettingsPane.dp(act, 10), 0, 0) })
         addView(SettingsPane.FlowLayout(act, SettingsPane.dp(act, 6)).apply {
             addView(k.button("★ " + act.getString(R.string.hub_rate_the_app)) { rate(act) })

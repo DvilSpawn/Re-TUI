@@ -421,9 +421,6 @@ class PaletteReadabilityTest {
         val result = JSONArray()
         for (view in (only ?: all(activity)).distinct().filter(::visible)) {
             val bg = background(view)
-            if (view is android.webkit.WebView && activity is ohi.andre.consolelauncher.wallpaper.WallpaperGalleryActivity) {
-                result.put(JSONObject().put("id", view.contentDescription).put("kind", "animated-wallpaper-preview").put("status", "manual review required").put("reason", "Remote GIF artwork is content-authored; inspect the actual preview in the screenshot"))
-            }
             if (view is TextView) {
                 if (view.text.isNotEmpty()) {
                     val text = view.text

@@ -32,19 +32,27 @@ internal class TerminalHomeMode(private val host: HomeModeHost) : HomeMode {
         val fetch = TerminalFetchView(host.context, apps = { runCatching { host.pack.appsManager.shownApps().size }.getOrDefault(0) }, now = ::nowLines)
         this.fetch = fetch
         home.setHeader(fetch)
+        // Widgets are Mono's panels, reading the same data; text a panel offers goes on the search line.
+        home.setPanels(host.panelSource(run = { command -> host.executeSearchCommand(command) }, settingsPath = "home/terminal")) { text ->
+            host.root?.findViewById<android.widget.EditText>(R.id.input_view)?.let { input ->
+                input.setText(text); input.setSelection(input.text.length); host.activateInput()
+            }
+        }
         // Search results open above the bar and grow the tray; the pane gives up that room instead of being dimmed.
         tray.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
             if (bottom - top != oldBottom - oldTop) host.applyDisplayMargins()
         }
         // Shared layout code (theme redraws, the home snapshot, suggestion refreshes) can show the results area again;
-        // in Terminal mode it only belongs on screen while searching, or the pane keeps its room blank.
+        // in Terminal mode it only belongs on screen while searching and showing something (the list is invisible while
+        // the bar is idle, e.g. after the keyboard went down), or the pane keeps its room blank.
         host.root?.findViewById<View>(R.id.search_mode_results_scroll)?.let { results ->
             results.viewTreeObserver.addOnGlobalLayoutListener {
-                if (!searchOpen && results.visibility == View.VISIBLE) results.visibility = View.GONE
+                val wanted = if (resultsShown()) View.VISIBLE else View.GONE
+                if (results.visibility != wanted) results.visibility = wanted
             }
         }
         host.root?.findViewById<View>(R.id.terminal_home_add_tab)?.setOnClickListener {
-            setSearchOpen(false); home.showAddTerminal()
+            setSearchOpen(false); home.showAdd()
         }
         host.root?.findViewById<View>(R.id.terminal_home_settings_tab)?.setOnClickListener {
             // Like mono's soft key: the settings page, opened on this mode's section.
@@ -74,6 +82,9 @@ internal class TerminalHomeMode(private val host: HomeModeHost) : HomeMode {
         host.applyDisplayMargins()
         home.resume()
     }
+
+    private fun resultsShown() = searchOpen &&
+        host.root?.findViewById<View>(R.id.search_mode_results_group)?.visibility == View.VISIBLE
 
     private fun setSearchOpen(show: Boolean) {
         if (!show) host.closeSearchModules()
@@ -116,7 +127,7 @@ internal class TerminalHomeMode(private val host: HomeModeHost) : HomeMode {
         tray.visibility = View.VISIBLE
         // The results sit above the bar at their own height, so the tray only grows by what they need.
         host.root?.findViewById<View>(R.id.search_mode_results_scroll)?.let { results ->
-            results.visibility = if (searchOpen) View.VISIBLE else View.GONE
+            results.visibility = if (resultsShown()) View.VISIBLE else View.GONE
             (results.layoutParams as? LinearLayout.LayoutParams)?.let { params ->
                 if (params.height != ViewGroup.LayoutParams.WRAP_CONTENT || params.weight != 0f) {
                     params.height = ViewGroup.LayoutParams.WRAP_CONTENT; params.weight = 0f
@@ -172,6 +183,7 @@ internal class TerminalHomeMode(private val host: HomeModeHost) : HomeMode {
 
     override fun onDataChanged() {
         fetch?.let { view -> host.onMain { view.refreshLive() } }
+        home?.let { view -> host.onMain { view.refreshWidgets() } }
     }
 
     /** The live lines under the fetch: the time and date, the weather, what's playing, the next alarm. */

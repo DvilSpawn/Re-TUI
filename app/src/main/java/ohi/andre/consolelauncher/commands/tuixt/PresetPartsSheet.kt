@@ -117,23 +117,26 @@ object PresetPartsSheet {
         return out
     }
 
+    /** Over the settings page, the sheet takes the pane's half and leaves the preview above it in view. */
+    private const val PAGE_SHEET = 0.5f
+
     /** Asks which parts of preset [name] to apply, then [onApply] with them. */
-    fun askApply(context: Context, name: String, onApply: (Set<Part>) -> Unit) {
+    fun askApply(context: Context, name: String, overPage: Boolean = false, onApply: (Set<Part>) -> Unit) {
         val available = runCatching { PresetManager.partsFor(name) }.getOrElse { onApply(Part.entries.toSet()); return }
         val sheet = build(context, Use.APPLY, context.getString(R.string.preset_apply_note), available,
             warnings = PresetManager.warningsFor(context, name))
         TuixtDialog.showContent(context, context.getString(R.string.preset_apply_title, name.trim()), sheet.view,
             context.getString(R.string.preset_apply_button), context.getString(R.string.command_preset_cancel_77dfd),
-            TuixtDialog.ConfirmAction { onApply(sheet.chosen.toSet()) })
+            TuixtDialog.ConfirmAction { onApply(sheet.chosen.toSet()) }, overPage, if (overPage) PAGE_SHEET else null, overPage)
     }
 
     /** Asks which parts to set back to defaults; colours, look and Mono start ticked, never the wallpaper. */
-    fun askReset(context: Context, onReset: (Set<Part>) -> Unit) {
+    fun askReset(context: Context, overPage: Boolean = false, onReset: (Set<Part>) -> Unit) {
         val sheet = build(context, Use.RESET, context.getString(R.string.preset_reset_note),
             available = Part.entries.toSet() - Part.WALLPAPER, checked = setOf(Part.COLOURS, Part.LOOK, Part.MONO))
         TuixtDialog.showContent(context, context.getString(R.string.preset_reset_title), sheet.view,
             context.getString(R.string.preset_reset_button), context.getString(R.string.command_preset_cancel_77dfd),
-            TuixtDialog.ConfirmAction { if (sheet.chosen.isNotEmpty()) onReset(sheet.chosen.toSet()) })
+            TuixtDialog.ConfirmAction { if (sheet.chosen.isNotEmpty()) onReset(sheet.chosen.toSet()) }, overPage, if (overPage) PAGE_SHEET else null, overPage)
     }
 
     /** Asks which parts preset [name] keeps, then [onSave] with them. */

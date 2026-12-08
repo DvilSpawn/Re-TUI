@@ -131,4 +131,24 @@ class TerminalHomeLayoutTest {
         assertTrue(grid.tiles.all { grid.fits(it) })
         assertTrue(grid.compact(emptyList()).isEmpty())
     }
+
+    @Test fun droppingOnOneTileSwapsThem() {
+        val grid = TerminalHomeLayout(4) { true }
+        grid.tiles += TerminalHomeLayout.Tile("clock", 0, 0, 2, 2)
+        grid.tiles += TerminalHomeLayout.Tile("tasks", 2, 0, 2, 4)
+        grid.tiles += TerminalHomeLayout.Tile("media", 0, 4, 4, 2)
+        val swapped = grid.swap(TerminalHomeLayout.Tile("tasks", 0, 0, 2, 4))!!
+        assertEquals(TerminalHomeLayout.Tile("clock", 2, 0, 2, 2), swapped[0])
+        assertEquals(TerminalHomeLayout.Tile("tasks", 0, 0, 2, 4), swapped[1])
+        assertEquals(TerminalHomeLayout.Tile("media", 0, 4, 4, 2), swapped[2])
+    }
+
+    @Test fun swapRefusesWhenTheOtherTileWouldOverlap() {
+        val grid = TerminalHomeLayout(4) { true }
+        grid.tiles += TerminalHomeLayout.Tile("small", 0, 0, 2, 2)
+        grid.tiles += TerminalHomeLayout.Tile("wide", 0, 2, 4, 2)
+        grid.tiles += TerminalHomeLayout.Tile("side", 2, 0, 2, 2)
+        // Dropped on row 0, wide covers both small and side: that's no swap.
+        assertEquals(null, grid.swap(TerminalHomeLayout.Tile("wide", 0, 0, 4, 2)))
+    }
 }

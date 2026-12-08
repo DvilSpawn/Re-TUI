@@ -738,7 +738,7 @@ class LauncherActivity : ohi.andre.consolelauncher.localization.LocalizedAppComp
     }
 
     override fun onPause() {
-        ohi.andre.consolelauncher.presentation.HomeEditMode.onLauncherPaused()
+        ohi.andre.consolelauncher.presentation.HomeEditMode.onLauncherPaused(isChangingConfigurations)
         ohi.andre.consolelauncher.managers.settings.ConfigFileWatcher.setResumed(false)
         startupMenuRequested = false
         changelogRequested = false

@@ -206,6 +206,14 @@ internal object HomeEditMode {
         val listener = ViewTreeObserver.OnGlobalLayoutListener { frame.post { place() } }
         content.viewTreeObserver.addOnGlobalLayoutListener(listener)
         layoutListener = listener
+        // Scaled before the first frame is drawn, so the home never shows full size behind the page.
+        frame.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                frame.viewTreeObserver.removeOnPreDrawListener(this)
+                place()
+                return false
+            }
+        })
         // The edge sidebar takes touches along the screen edge, and the keyboard would cover the pane.
         ohi.andre.consolelauncher.sidebar.EdgeSidebarService.stop(activity)
         hideKeyboard(activity)
@@ -365,15 +373,27 @@ internal object HomeEditMode {
     }
 
     /** The launcher went to the background: the page closes, unless one of its own tools is what came in front. */
-    fun onLauncherPaused() { if (!toolInFront) exit() }
+    fun onLauncherPaused(changingConfigurations: Boolean = false) {
+        // Android is recreating the launcher (a wallpaper change can recolour the system): keep the page, its place
+        // and its undo, and open it again on the new screen.
+        if (changingConfigurations && isOn()) { detach(); pending = SettingsPane.path; rebuilding = true; return }
+        if (!toolInFront) exit()
+    }
 
     /** The launcher is back in front; opens the page if something asked for it while the launcher was behind. */
     fun onLauncherResumed(act: Activity) {
         toolInFront = false
+        // A preset was imported or downloaded from the page: back to the presets, where its apply sheet opens.
+        if (SettingsPane.offer != null && isOn() && pending == null) act.window.decorView.post { go("look/presets") }
         val want = pending ?: return
         pending = null
+        // Back from a rebuild: open now, so the new screen's first frame already has the page (no flash of the home).
+        if (rebuilding) { rebuilding = false; openSettings(act, want.ifEmpty { null }); return }
         act.window.decorView.post { openSettings(act, want.ifEmpty { null }) }
     }
+
+    /** Set while Android rebuilds the launcher with the page open. */
+    private var rebuilding = false
 
     /** A section asked for from another screen, opened when the launcher comes back. */
     private var pending: String? = null
@@ -496,19 +516,41 @@ internal object HomeEditMode {
 
         var accent = 0xFFA99BF0.toInt()
 
+        /** A drag on the preview itself scrolls it, like the slider, instead of picking a part. */
+        var dragging = false
+        private var downX = 0f
+        private var downY = 0f
+        private var downAt = 0f
+        private val slop = android.view.ViewConfiguration.get(context).scaledTouchSlop
+
         @android.annotation.SuppressLint("ClickableViewAccessibility")
         override fun onTouchEvent(e: android.view.MotionEvent): Boolean {
             when (e.actionMasked) {
-                android.view.MotionEvent.ACTION_DOWN ->
-                    sliding = seen > 0f && e.x > hole.right && e.y >= hole.top - 24 && e.y <= hole.bottom + 24
-                android.view.MotionEvent.ACTION_CANCEL -> sliding = false
+                android.view.MotionEvent.ACTION_DOWN -> {
+                    downX = e.x; downY = e.y; downAt = at; dragging = false
+                    // The slider is thin: a finger near it, even just inside the box, takes it.
+                    val reach = Tuils.dpToPx(context, 20)
+                    sliding = seen > 0f && e.x > hole.right - reach && e.y >= hole.top - reach && e.y <= hole.bottom + reach
+                }
+                android.view.MotionEvent.ACTION_MOVE ->
+                    if (!sliding && !dragging && seen > 0f && hole.contains(downX, downY) && kotlin.math.abs(e.y - downY) > slop) dragging = true
+                android.view.MotionEvent.ACTION_CANCEL -> { sliding = false; dragging = false }
             }
             if (sliding) {
                 slideTo(e.y)
                 if (e.actionMasked == android.view.MotionEvent.ACTION_UP) sliding = false
                 return true
             }
-            if (e.actionMasked == android.view.MotionEvent.ACTION_UP && hole.contains(e.x, e.y) && note == null) {
+            if (dragging) {
+                // The home follows the finger: the part of it that is out of view, spread over the drag.
+                val range = hole.height() * (1f / seen - 1f)
+                if (range > 0f) { manual = (downAt - (e.y - downY) / range).coerceIn(0f, 1f); place() }
+                if (e.actionMasked == android.view.MotionEvent.ACTION_UP) dragging = false
+                return true
+            }
+            // Only a tap picks a part: a touch that moved was meant to scroll.
+            val still = kotlin.math.abs(e.x - downX) <= slop && kotlin.math.abs(e.y - downY) <= slop
+            if (e.actionMasked == android.view.MotionEvent.ACTION_UP && still && hole.contains(e.x, e.y) && note == null) {
                 partAt(e.x, e.y)?.let { select(it) }
             }
             return true
@@ -629,7 +671,7 @@ internal object HomeEditMode {
             val first = target.isNaN()
             target = ty
             root.animate().cancel()
-            if (first || frame.sliding) root.translationY = ty
+            if (first || frame.sliding || frame.dragging) root.translationY = ty
             else root.animate().translationY(ty).setDuration(180)
                 .setUpdateListener { overlay?.let { f -> f.lit = selected?.let { rectOf(it) }; f.invalidate() } }.start()
         }

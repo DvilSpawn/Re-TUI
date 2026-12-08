@@ -691,7 +691,7 @@ class TuixtActivity : ohi.andre.consolelauncher.localization.LocalizedActivity()
 
         val preview = AsciiArtTextView(this)
         preview.setPadding(0, dp(this, 12f), 0, 0)
-        fun art(): String = FigletFont.load(this, font)?.render(input.text.toString().trim()).orEmpty()
+        fun art(): String = ohi.andre.consolelauncher.tuils.TextArt.render(this, font, input.text.toString())
         lateinit var fontChips: List<TextView>
         lateinit var effectChips: List<TextView>
         lateinit var speedChips: List<TextView>
@@ -700,11 +700,11 @@ class TuixtActivity : ohi.andre.consolelauncher.localization.LocalizedActivity()
             effectChips.forEach { styleButton(this, it, it.text == effect) }
             speedChips.forEach { styleButton(this, it, it.text == speed) }
             // Auto-fit, as in the ASCII pane: wide text shrinks to the sheet's width.
-            preview.setAsciiFrame(art().ifEmpty { FigletFont.load(this, font)?.render("Re:TUI").orEmpty() },
+            preview.setAsciiFrame(art().ifEmpty { ohi.andre.consolelauncher.tuils.TextArt.render(this, font, "Re:TUI") },
                 LauncherSettings.getColor(Theme.ascii_text_color), -1, PREVIEW_ROWS)
             if (replay) preview.playEffect(effect, speed = AsciiEffects.speed(speed))
         }
-        fontChips = chipRow(FigletFont.BUNDLED, { font }) { font = it; redraw(true) }
+        fontChips = chipRow(ohi.andre.consolelauncher.tuils.TextArt.STYLES, { font }) { font = it; redraw(true) }
         effectChips = chipRow(AsciiEffects.NAMES, { effect }) { effect = it; redraw(true) }
         speedChips = chipRow(AsciiEffects.SPEEDS, { speed }) { speed = it; redraw(true) }
         content.addView(preview, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))

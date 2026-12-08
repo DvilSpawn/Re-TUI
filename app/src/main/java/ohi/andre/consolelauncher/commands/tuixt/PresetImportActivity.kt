@@ -188,6 +188,11 @@ class PresetImportActivity : LocalizedComponentActivity() {
                 ohi.andre.consolelauncher.tuils.Tuils.init(applicationContext)
                 val saved = requireNotNull(staged).let { it.save(fileName?.takeIf { _ -> !it.hasOwnName }) }
                 runOnUiThread {
+                    // Opened from the settings page: back to it, where the new preset's apply sheet opens.
+                    if (!leaving && ohi.andre.consolelauncher.presentation.HomeEditMode.isOn()) {
+                        ohi.andre.consolelauncher.presentation.SettingsPane.offer = saved
+                        saving = false; finish(); return@runOnUiThread
+                    }
                     if (!leaving) {
                         preview.text = getString(R.string.portable_preset_saved, saved)
                         confirm.setText(R.string.portable_preset_done)

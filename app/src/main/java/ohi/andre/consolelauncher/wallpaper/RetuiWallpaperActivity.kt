@@ -75,7 +75,6 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
     private lateinit var preview: android.view.View
     private lateinit var sceneSpinner: Spinner
     private lateinit var applyButton: Button
-    private var previewAvailable = true
     private lateinit var colorSpinner: Spinner
     private lateinit var colorLabel: TextView
     private lateinit var densityLabel: TextView
@@ -287,7 +286,6 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
         val apply = row()
         applyButton = compactControl(getString(R.string.editor_retuiwallpaperactivity_use_on_phone_d908b)) { useOnPhone() }
         apply.addView(applyButton)
-        apply.addView(compactControl(getString(R.string.wallpaper_browse_downloads)) { openWallpaperDownloads() })
         panel.addView(apply)
         panelParams = FrameLayout.LayoutParams(-1, dp(318), Gravity.TOP).apply {
             leftMargin = dp(8); topMargin = dp(8); rightMargin = dp(8)
@@ -308,28 +306,10 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
     override fun onResume() {
         super.onResume()
         resumed = true
-        if (::sceneSpinner.isInitialized) {
-            val scenes = availableScenes()
-            val replacement = spinner(scenes, scenes.indexOf(scene).coerceAtLeast(0), ::switchScene)
-            (sceneSpinner.parent as ViewGroup).let { parent ->
-                val index = parent.indexOfChild(sceneSpinner)
-                parent.removeView(sceneSpinner); sceneSpinner = replacement; parent.addView(replacement, index)
-            }
-            if (!previewAvailable && WallpaperLibrary.available(this, scene)) {
-                replacePreview()
-                replacePaletteSpinner()
-                updateSceneControls()
-            }
-        }
         (preview as? NagomiView)?.setResumed(true)
     }
 
-    private fun availableScenes(): List<String> = (listOf("solid", BlossomsView.SCENE, "black hole", PhotoDitherView.SCENE, RipplesView.SCENE, DoomFireView.SCENE, ShorelineView.SCENE) +
-        WallpaperPackStore.SCENES.values.filter { WallpaperLibrary.available(this, it) } + scene).distinct()
-
-    private fun openWallpaperDownloads() {
-        startActivity(Intent(this, WallpaperGalleryActivity::class.java).putExtra("preview_scene", scene))
-    }
+    private fun availableScenes(): List<String> = (WallpaperLibrary.SCENES + scene).distinct()
 
     override fun onPause() {
         resumed = false
@@ -428,7 +408,6 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
     }
 
     private fun save() {
-        check(WallpaperLibrary.available(this, scene)) { "Download the selected wallpaper before applying it" }
         if (scene == NagomiView.SCENE) NagomiBackground.apply(this, nagomiBackground)
         // Staged, not applied: Android's apply page previews these, and they only replace the running wallpaper's
         // settings once the user applies there (see onActivityResult). Nagomi too: committing its scene early turned
@@ -538,20 +517,6 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
     }
 
     private fun createPreview(name: String): android.view.View {
-        previewAvailable = WallpaperLibrary.available(this, name)
-        if (!previewAvailable) return LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(dp(24), dp(128), dp(24), dp(24))
-            setBackgroundColor(Color.rgb(16, 18, 24))
-            addView(TextView(this@RetuiWallpaperActivity).apply {
-                setText(R.string.wallpaper_optional_restore_description)
-                setTextColor(Color.WHITE); textSize = 17f; gravity = Gravity.CENTER
-            })
-            addView(control(getString(R.string.wallpaper_restore_download)) { openWallpaperDownloads() }.apply {
-                minHeight = dp(48)
-            })
-        }
         return when (name) {
             "black hole" -> BlackHoleView(this).apply { loadPosition() }
             TopoView.SCENE -> TopoView(this).apply { setOnTouchListener { _, event -> handleTouch(event); true } }
@@ -673,8 +638,6 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
     }
 
     private fun updateSceneControls() {
-        val available = WallpaperLibrary.available(this, scene)
-        applyButton.isEnabled = available
         val clouds = scene == CloudsView.SCENE
         val nagomi = scene == NagomiView.SCENE
         val astro = scene == AstroChartView.SCENE
@@ -683,24 +646,24 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
         val pixelScene = scene == PhotoDitherView.SCENE || scene == RipplesView.SCENE || scene == TouchGrassView.SCENE || scene == DoomFireView.SCENE || scene == ShorelineView.SCENE ||
             scene == NumeralView.SCENE || scene == IronFilingsView.SCENE || scene == NightSkyView.SCENE || scene == CircuitView.SCENE || scene == FluidView.SCENE || scene == BlossomsView.SCENE || scene == TopoView.SCENE || newScene
         photoControls.visibility = if (scene == PhotoDitherView.SCENE) View.VISIBLE else View.GONE
-        bindShoreControls(available)
-        bindInkControls(available)
+        bindShoreControls()
+        bindInkControls()
         (preview as? PhotoDitherView)?.let {
             ripplesButton.text = getString(if (it.ripples) R.string.wallpaper_photo_ripples_on else R.string.wallpaper_photo_ripples_off)
         }
-        nagomiControls.visibility = if (nagomi && available) View.VISIBLE else View.GONE
+        nagomiControls.visibility = if (nagomi) View.VISIBLE else View.GONE
         grassCredit.visibility = if (scene == TouchGrassView.SCENE) View.VISIBLE else View.GONE
-        colorLabel.visibility = if (nagomi || !available) View.GONE else View.VISIBLE
-        colorSpinner.visibility = if (nagomi || !available) View.GONE else View.VISIBLE
+        colorLabel.visibility = if (nagomi) View.GONE else View.VISIBLE
+        colorSpinner.visibility = if (nagomi) View.GONE else View.VISIBLE
         colorLabel.text = getString(if (clouds) R.string.wallpaper_clouds_scene_label else if (astro) R.string.wallpaper_astro_world_label else if (matrix) R.string.wallpaper_matrix_style_label else if (pixelScene) R.string.wallpaper_pixel_look_label else R.string.editor_retuiwallpaperactivity_color_34171)
-        val visibility = if (!available || scene == "solid" || scene == PixelDreamView.SCENE || clouds || nagomi || astro || matrix || pixelScene) View.GONE else View.VISIBLE
+        val visibility = if (scene == "solid" || scene == PixelDreamView.SCENE || clouds || nagomi || astro || matrix || pixelScene) View.GONE else View.VISIBLE
         positionControls.forEach { it.visibility = visibility }
         // The photo moves up and down only: show its ↑ and ↓.
-        if (scene == PhotoDitherView.SCENE && available) positionControls.take(2).forEach { it.visibility = View.VISIBLE }
+        if (scene == PhotoDitherView.SCENE) positionControls.take(2).forEach { it.visibility = View.VISIBLE }
         // The shoreline moves the time (and its waves) every way.
-        if (scene == ShorelineView.SCENE && available) positionControls.forEach { it.visibility = View.VISIBLE }
+        if (scene == ShorelineView.SCENE) positionControls.forEach { it.visibility = View.VISIBLE }
         tuningControls.forEach { it.visibility = visibility }
-        if ((astro || matrix || scene == CircuitView.SCENE || scene == BlossomsView.SCENE || scene == TopoView.SCENE || scene == PixelDreamView.SCENE || newScene) && available) regrowRow.visibility = View.VISIBLE  // Astro: a new world; Matrix: the next glyph set
+        if ((astro || matrix || scene == CircuitView.SCENE || scene == BlossomsView.SCENE || scene == TopoView.SCENE || scene == PixelDreamView.SCENE || newScene)) regrowRow.visibility = View.VISIBLE  // Astro: a new world; Matrix: the next glyph set
         regrowButton.text = when {
             astro -> getString(R.string.wallpaper_astro_reseed)
             scene == CircuitView.SCENE -> getString(R.string.wallpaper_circuit_new_board)
@@ -713,14 +676,14 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
             matrix -> getString(R.string.wallpaper_matrix_glyphs, (preview as? MatrixRainView)?.charSet?.name ?: "")
             else -> getString(R.string.editor_retuiwallpaperactivity_regenerate_e63ad)
         }
-        pixelColorRow.visibility = if (scene == PixelDreamView.SCENE && available) View.VISIBLE else View.GONE
-        fireColorRow.visibility = if (scene == DoomFireView.SCENE && available) View.VISIBLE else View.GONE
+        pixelColorRow.visibility = if (scene == PixelDreamView.SCENE) View.VISIBLE else View.GONE
+        fireColorRow.visibility = if (scene == DoomFireView.SCENE) View.VISIBLE else View.GONE
         val zoomVisibility = View.VISIBLE
         zoomLabel.visibility = zoomVisibility
         zoomMinus.visibility = zoomVisibility
         zoomPlus.visibility = zoomVisibility
         // Nagomi and touch grass carry a credit line, so their panel grows to fit it.
-        panelParams.height = if (!available) dp(116) else if (nagomi || scene == TouchGrassView.SCENE) ViewGroup.LayoutParams.WRAP_CONTENT
+        panelParams.height = if (nagomi || scene == TouchGrassView.SCENE) ViewGroup.LayoutParams.WRAP_CONTENT
             else if (scene == PhotoDitherView.SCENE || scene == ShorelineView.SCENE || scene == DoomFireView.SCENE || scene == NumeralView.SCENE || scene == IronFilingsView.SCENE || scene == NightSkyView.SCENE || scene == FluidView.SCENE) dp(166) else if (scene == CircuitView.SCENE || scene == BlossomsView.SCENE || scene == TopoView.SCENE || newScene || astro) dp(216) else dp(if (clouds || pixelScene) 116 else if (matrix) 166 else 268)
         settingsPanel.layoutParams = panelParams
         pixelColorControls.forEachIndexed { index, button ->
@@ -736,10 +699,10 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
     }
 
     /** Numeral and iron filings: the ink, the launcher's theme by default, a preset, or a colour picked by hand. */
-    private fun bindInkControls(available: Boolean) {
+    private fun bindInkControls() {
         inkControls.removeAllViews()
         val target = preview as? InkChoice
-        inkControls.visibility = if (target != null && available) View.VISIBLE else View.GONE
+        inkControls.visibility = if (target != null) View.VISIBLE else View.GONE
         if (target == null) return
         val choice = if (target.color.startsWith("#")) PixelInks.CUSTOM else target.color
         inkControls.addView(label(getString(R.string.wallpaper_ink_color_label)))
@@ -747,7 +710,7 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
         inkControls.addView(spinner(choices, choices.indexOf(choice).coerceAtLeast(0)) { picked ->
             if (picked == choice) return@spinner
             if (picked == PixelInks.CUSTOM) pickInk(target)
-            else { target.color = picked; bindInkControls(true) }
+            else { target.color = picked; bindInkControls() }
         })
         inkControls.addView(compactControl(getString(R.string.wallpaper_ink_pick_color)) { pickInk(target) })
     }
@@ -755,15 +718,15 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
     private fun pickInk(target: InkChoice) {
         showColorPicker(target.inkColor, getString(R.string.wallpaper_ink_pick_color)) { color ->
             target.color = "#%08X".format(color)
-            bindInkControls(true)
+            bindInkControls()
         }
     }
 
     /** Shoreline: what is written on the sand (time, date or your own text) and a button to edit the text. */
-    private fun bindShoreControls(available: Boolean) {
+    private fun bindShoreControls() {
         shoreControls.removeAllViews()
         val shore = preview as? ShorelineView
-        shoreControls.visibility = if (shore != null && available) View.VISIBLE else View.GONE
+        shoreControls.visibility = if (shore != null) View.VISIBLE else View.GONE
         if (shore == null) return
         shoreControls.addView(label(getString(R.string.wallpaper_shore_text_label)))
         shoreControls.addView(spinner(ShorelineView.MODES, ShorelineView.MODES.indexOf(shore.mode)) { mode ->
@@ -782,7 +745,7 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
             if (value.isNullOrBlank()) return@showInput
             shore.customText = value.trim()
             shore.mode = ShorelineView.CUSTOM
-            bindShoreControls(true)
+            bindShoreControls()
         }
     }
 
@@ -948,7 +911,6 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
     }
 
     private fun useOnPhone() {
-        if (!WallpaperLibrary.available(this, scene)) { openWallpaperDownloads(); return }
         if (imageLoading) {
             Toast.makeText(this, R.string.nagomi_image_loading, Toast.LENGTH_SHORT).show()
             return

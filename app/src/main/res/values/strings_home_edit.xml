@@ -98,6 +98,14 @@ edit done        leave edit mode"</string>
     </plurals>
     <string name="settings_page_other_modes">%1$d more in other modes</string>
     <string name="settings_page_also">%1$s, from other sections</string>
+    <string name="settings_page_ascii_hint">type text to draw as art</string>
+    <string name="settings_page_ascii_note">Done or a style puts it on the home; undo brings the old art back.</string>
+    <string name="settings_page_ascii_import">import .txt / .html</string>
+    <string name="settings_page_ascii_save">save</string>
+    <string name="settings_page_ascii_cancel">cancel</string>
+    <string name="settings_page_ascii_too_big">ascii.txt is too big to edit here, so it opens in the editor.</string>
+    <string name="settings_page_wall_scenes_on">Tap a scene to switch to it; undo switches back. Re:TUI wallpapers… tunes it.</string>
+    <string name="settings_page_wall_scenes_off">Re:TUI\'s wallpaper isn\'t on: a scene opens it, then Android asks to apply it.</string>
     <string name="settings_page_edit_file">edit %1$s</string>
     <string name="settings_page_presets_none_saved">No saved presets to remove.</string>
     <string name="settings_page_community">community</string>

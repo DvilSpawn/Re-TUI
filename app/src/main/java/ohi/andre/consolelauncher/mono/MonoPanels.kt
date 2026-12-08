@@ -19,6 +19,7 @@ import android.os.StatFs
 import android.os.SystemClock
 import android.text.TextUtils
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -52,7 +53,19 @@ import kotlin.math.roundToInt
  * Everything a mono panel may draw with: one ink, the paper under it and the ink dimmed, in the mono face. A
  * panel gets nothing else, so whatever is placed on the mono home is mono by construction.
  */
-class MonoKit(val context: Context, val ink: Int, val paper: Int, val face: Typeface) {
+class MonoKit(
+    val context: Context, val ink: Int, val paper: Int, val face: Typeface,
+    /** Another home's look for these panels. Mono leaves it unset and draws its own. */
+    private val chrome: Chrome? = null
+) {
+    /**
+     * How another home dresses the panels: no frame or fill of their own, titles in its [pill] style, and boxes
+     * inside a panel (buttons, badges) with its [border], given their fill.
+     */
+    class Chrome(val border: (fill: Int) -> android.graphics.drawable.Drawable, val pill: (TextView) -> Unit)
+
+    /** What a panel's own ground is: the paper in Mono; clear under another home's chrome, so the home shows through. */
+    val ground: Int = if (chrome != null) android.graphics.Color.TRANSPARENT else paper
     val dim: Int = ColorUtils.blendARGB(paper, ink, 0.55f)
     /** The empty cells of a meter: ink barely there. */
     val faint: Int = ColorUtils.blendARGB(paper, ink, 0.2f)
@@ -73,7 +86,7 @@ class MonoKit(val context: Context, val ink: Int, val paper: Int, val face: Type
     /** Cyberdeck mode keeps its cut corners here too, drawn in the one ink. */
     val cyberdeck: Boolean = AppearanceSettings.cyberdeckMode()
 
-    fun box(fill: Int = paper): android.graphics.drawable.Drawable = if (cyberdeck)
+    fun box(fill: Int = paper): android.graphics.drawable.Drawable = chrome?.border?.invoke(fill) ?: if (cyberdeck)
         TerminalBorderDrawable(fill, ink, line, 0f, false, 0f, 0f, cyberdeck = true, cyberdeckNotch = false)
         else GradientDrawable().apply { setColor(fill); setStroke(line, ink) }
 
@@ -82,7 +95,7 @@ class MonoKit(val context: Context, val ink: Int, val paper: Int, val face: Type
      * them, so a child's own background cannot hide a cut corner of the frame.
      */
     fun boxOver(view: View) {
-        if (!cyberdeck) { view.background = box(); return }
+        if (chrome != null || !cyberdeck) { view.background = box(); return }
         view.setBackgroundColor(paper)
         view.foreground = TerminalBorderDrawable(paper, ink, line, 0f, false, 0f, 0f, cyberdeck = true, cyberdeckNotch = false, overlay = true)
     }
@@ -92,6 +105,7 @@ class MonoKit(val context: Context, val ink: Int, val paper: Int, val face: Type
      * that reach its edges are cut to the notched shape as well.
      */
     fun frame(view: View) {
+        if (chrome != null) { view.background = null; return }
         if (!cyberdeck) { view.background = box(); return }
         view.setBackgroundColor(paper)
         view.foreground = TerminalBorderDrawable(paper, ink, line, 0f, false, 0f, 0f, cyberdeck = true, overlay = true)
@@ -130,13 +144,22 @@ class MonoKit(val context: Context, val ink: Int, val paper: Int, val face: Type
         }
     }
 
-    /** An inverted label, like the title tab of a handheld's form. */
-    fun tab(label: String, sp: Float = BASE_SP) = text(label.uppercase(Locale.getDefault()), sp, paper).apply {
+    /** An inverted label, like the title tab of a handheld's form; under another home's chrome, its title pill. */
+    fun tab(label: String, sp: Float = BASE_SP) = if (chrome != null) text(label, sp).apply {
+        gravity = Gravity.CENTER_VERTICAL
+        maxLines = 1
+        includeFontPadding = false
+        setPadding(0, dp(2), 0, dp(2))
+        chrome.pill(this)
+    } else text(label.uppercase(Locale.getDefault()), sp, paper).apply {
         setBackgroundColor(ink)
         gravity = Gravity.CENTER_VERTICAL
         maxLines = 1
         setPadding(dp(8), 0, dp(8), 0)
     }
+
+    /** The rule under a panel's title; under another home's chrome just a little room, as under its pills. */
+    fun rule(): View = View(context).apply { if (chrome == null) setBackgroundColor(ink) }
 
     /** Whether the system asks for no animation. */
     fun reducedMotion(): Boolean = runCatching {
@@ -208,7 +231,9 @@ class MonoKit(val context: Context, val ink: Int, val paper: Int, val face: Type
 class MonoPanelHost(
     val source: MonoHomeView.Source,
     val state: MutableMap<String, String>,
-    val prefill: (String) -> Unit
+    val prefill: (String) -> Unit,
+    /** False on a home that scrolls as one page: a panel then never scrolls itself, so drags always move the page. */
+    val panelsScroll: Boolean = true
 )
 
 /** One panel of the mono home. The home builds it when shown and releases it when leaving; it never runs on its own. */
@@ -246,14 +271,20 @@ abstract class MonoPanel(protected val kit: MonoKit, protected val host: MonoPan
                 addView(View(kit.context), LinearLayout.LayoutParams(0, 0, 1f))
                 if (note != null) addView(note, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8) })
             }, LinearLayout.LayoutParams(-1, dp(24)))
-            addView(View(kit.context).apply { setBackgroundColor(kit.ink) }, LinearLayout.LayoutParams(-1, kit.line))
+            addView(kit.rule(), LinearLayout.LayoutParams(-1, kit.line))
             addView(body, LinearLayout.LayoutParams(-1, 0, 1f))
         }
         return frame to body
     }
 
     // Nested, so in scroll-mode homes a drag inside a panel scrolls the panel first and then hands on to the page.
-    protected fun scrolling(content: View) = androidx.core.widget.NestedScrollView(kit.context).apply {
+    protected fun scrolling(content: View): View = (if (host.panelsScroll) androidx.core.widget.NestedScrollView(kit.context)
+    else object : androidx.core.widget.NestedScrollView(kit.context) {
+        // Still lays the content out at full height (what does not fit is cut off), but takes no drag for itself.
+        override fun onInterceptTouchEvent(ev: MotionEvent) = false
+        @android.annotation.SuppressLint("ClickableViewAccessibility")
+        override fun onTouchEvent(ev: MotionEvent) = false
+    }.apply { isNestedScrollingEnabled = false }).apply {
         isVerticalScrollBarEnabled = false
         addView(content)
     }
@@ -277,7 +308,7 @@ abstract class MonoPanel(protected val kit: MonoKit, protected val host: MonoPan
 
 /** The dithered weather scene, square, with the weather in a corner. */
 private class ScenePanel(kit: MonoKit, host: MonoPanelHost) : MonoPanel(kit, host) {
-    private val banner = MonoBanner(kit.context, kit.ink, kit.paper)
+    private val banner = MonoBanner(kit.context, kit.ink, kit.ground)
     private val weather = kit.text("", MonoKit.SMALL_SP, kit.paper).apply {
         setBackgroundColor(kit.ink)
         setPadding(dp(6), dp(2), dp(6), dp(2))
@@ -335,7 +366,7 @@ private class ClockPanel(kit: MonoKit, host: MonoPanelHost) : MonoPanel(kit, hos
             addView(View(kit.context), LinearLayout.LayoutParams(0, 0, 1f))
             addView(week, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8) })
         }, LinearLayout.LayoutParams(-1, dp(22)))
-        addView(View(kit.context).apply { setBackgroundColor(kit.ink) }, LinearLayout.LayoutParams(-1, kit.line))
+        addView(kit.rule(), LinearLayout.LayoutParams(-1, kit.line))
         addView(object : LinearLayout(kit.context) {
             // Too short for the time and the meters together: keep just the time.
             override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -537,7 +568,7 @@ private class AppsPanel(kit: MonoKit, host: MonoPanelHost) : MonoPanel(kit, host
  */
 private class MediaPanel(kit: MonoKit, host: MonoPanelHost) : MonoPanel(kit, host) {
     private val disc = Disc()
-    private val tv = MonoTv(kit.context, kit.ink, kit.paper, kit::reducedMotion) { refresh() }.apply { visibility = View.GONE }
+    private val tv = MonoTv(kit.context, kit.ink, kit.ground, kit::reducedMotion) { refresh() }.apply { visibility = View.GONE }
     private val badge = kit.text("", MonoKit.SMALL_SP).apply { setPadding(dp(6), dp(1), dp(6), dp(1)) }
     private val label = kit.tab(kit.context.getString(R.string.mono_media_title), MonoKit.SMALL_SP).apply { setPadding(dp(8), dp(2), dp(8), dp(2)) }
     private val title = kit.text("").apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
@@ -892,7 +923,7 @@ private class MediaPanel(kit: MonoKit, host: MonoPanelHost) : MonoPanel(kit, hos
                     }
                 }
                 val threshold = (bayer[(y and 3) * 4 + (x and 3)] + 0.5f) / 16f
-                pixels[y * w + x] = if (v > threshold) kit.ink else kit.paper
+                pixels[y * w + x] = if (v > threshold) kit.ink else kit.ground
             }
             val b = bitmap ?: return
             b.setPixels(pixels, 0, w, 0, 0, w, h)

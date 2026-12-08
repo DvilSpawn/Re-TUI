@@ -329,7 +329,8 @@ object TuixtDialog {
         negative: String,
         action: ConfirmAction,
         fillHeight: Boolean = false,
-        heightFraction: Float? = null
+        heightFraction: Float? = null,
+        bottom: Boolean = false
     ) {
         Handler(Looper.getMainLooper()).post(Runnable {
             val dialog = createDialog(context)
@@ -343,7 +344,7 @@ object TuixtDialog {
 
             val buttons = buttons(context, dialog, positive, negative, action)
             dialog.setContentView(wrap(context, title, content, buttons, false, fillHeight))
-            show(dialog, heightFraction = heightFraction)
+            show(dialog, if (bottom) 0f else 0.42f, heightFraction, bottom)
         })
     }
 
@@ -372,6 +373,16 @@ object TuixtDialog {
             dialog.setContentView(wrap(context, title, content, null, true))
             show(dialog, 0.42f)
         })
+    }
+
+    /** A sheet at the foot of the screen with no buttons, so the home above stays in view; tap outside or Back closes it. */
+    fun showSheet(context: Context, title: String, factory: ContentFactory) {
+        Handler(Looper.getMainLooper()).post {
+            val dialog = createDialog(context)
+            dialog.setContentView(wrap(context, title, factory.create(dialog), null, false, fillHeight = true))
+            show(dialog, 0.25f, 0.62f, bottom = true)
+            dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        }
     }
 
     private fun createDialog(context: Context): Dialog {
@@ -529,7 +540,8 @@ object TuixtDialog {
         return row
     }
 
-    private fun show(dialog: Dialog, dimAmount: Float = 0.42f, heightFraction: Float? = null) {
+    /** [bottom]: sits at the foot of the screen, so what is above it (the settings page's preview) stays in view. */
+    private fun show(dialog: Dialog, dimAmount: Float = 0.42f, heightFraction: Float? = null, bottom: Boolean = false) {
         dialog.show()
         applyFullscreen(dialog)
         val window = dialog.getWindow()
@@ -551,6 +563,7 @@ object TuixtDialog {
             params.height = heightFraction?.let {
                 (dialog.context.resources.displayMetrics.heightPixels * it).toInt()
             } ?: WindowManager.LayoutParams.WRAP_CONTENT
+            if (bottom) params.gravity = Gravity.BOTTOM
             window.setAttributes(params)
         }
     }

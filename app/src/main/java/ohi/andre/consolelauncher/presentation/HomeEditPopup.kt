@@ -210,6 +210,12 @@ internal object HomeEditPopup {
             contentDescription = description ?: s
             setOnClickListener { onTap() }
         }
+        /** A section's action: as wide as the page with its label on the left, so a section's actions line up and match. */
+        fun action(s: CharSequence, description: CharSequence? = null, onTap: () -> Unit) = button(s, description, onTap).apply {
+            gravity = Gravity.CENTER_VERTICAL or Gravity.START
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                .apply { topMargin = Tuils.dpToPx(context, 6) }
+        }
         fun line(vararg items: View) = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL

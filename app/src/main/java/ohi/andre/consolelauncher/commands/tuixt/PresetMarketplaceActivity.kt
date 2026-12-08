@@ -169,6 +169,11 @@ class PresetMarketplaceActivity : LocalizedActivity() {
                     // Apply it here, with the same parts checklist as everywhere else, instead of sending people
                     // off to type a command.
                     card.addView(button(getString(R.string.preset_market_apply_now)) {
+                        // Opened from the settings page: apply it there, with the home in view.
+                        if (ohi.andre.consolelauncher.presentation.HomeEditMode.isOn()) {
+                            ohi.andre.consolelauncher.presentation.SettingsPane.offer = saved
+                            finish(); return@button
+                        }
                         PresetPartsSheet.askApply(this, saved) { parts ->
                             val message = ohi.andre.consolelauncher.commands.main.raw.preset.Apply.applyParts(this, saved, parts)
                             status.text = message

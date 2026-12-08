@@ -96,9 +96,10 @@ that asset does not remove it from earlier Git revisions or published binaries.
 
 ## FIGlet fonts
 
-The ASCII settings page's "Type text" sheet bundles the FIGlet fonts Small,
-Standard, Slant, Mini and Shadow (`app/src/main/assets/figlet/`) by Glenn
-Chappell and Ian Chai, with later changes by Paul Burton and John Cowan, from
+The ASCII art's "type text" styles bundle the FIGlet fonts Small, Standard,
+Slant, Mini, Shadow, Big, Lean, Script and SmSlant (`app/src/main/assets/figlet/`)
+by Glenn Chappell and Ian Chai, with later changes by Paul Burton, John Cowan
+and Bruce Jakeway, from
 the FIGlet distribution (https://github.com/cmatsuoka/figlet). Each font is
 bundled unmodified and keeps its header, which permits modification as long as
 the modifier's name is placed on a comment line. The renderer is Re:TUI's own

@@ -49,9 +49,9 @@ internal object PageIntegrations {
         val mappings = KeyboardShortcutManager.mappings(act, key)
         repeat(KeyboardShortcutManager.MAX_PER_KEY) { slot ->
             val mapping = mappings.getOrNull(slot)
-            addView(k.line(k.button(act.getString(R.string.themer_slot_13d02, slot + 1, mapping?.label ?: act.getString(R.string.themer_choose_app_8234e))) {
+            addView(k.action(act.getString(R.string.themer_slot_13d02, slot + 1, mapping?.label ?: act.getString(R.string.themer_choose_app_8234e))) {
                 pickShortcut(act, key, slot, mapping != null)
-            }.apply { if (mapping == null) setTextColor(k.dim) }))
+            }.apply { if (mapping == null) setTextColor(k.dim) })
         }
     }
 
@@ -93,19 +93,18 @@ internal object PageIntegrations {
         addView(k.line(toggle(act, k, statuses, act.getString(R.string.themer_show_task_statuses_fee80)) {
             tasker.setShowTaskStatuses(act, !statuses); HomeEditMode.repaint()
         }))
-        addView(k.line(
-            k.button("▸ " + act.getString(R.string.themer_test_integration_b2a66)) {
+        addView(k.action("▸ " + act.getString(R.string.themer_test_integration_b2a66)) {
                 val result = tasker.execute(act, TaskerIntegrationManager.Request(TaskerIntegrationManager.ACTION_TERMINAL_OUTPUT,
                     text = act.getString(R.string.themer_tasker_integration_test_ok_dbfe7)))
                 Toast.makeText(act, result.message, Toast.LENGTH_SHORT).show()
-            },
-            k.button("? " + act.getString(R.string.themer_setup_examples_7ef67)) {
+            })
+        addView(k.action("? " + act.getString(R.string.themer_setup_examples_7ef67)) {
                 TuixtDialog.showConfirm(act, act.getString(R.string.themer_tasker_setup_e7f1d),
                     act.getString(R.string.themer_setup_1_enable_tasker_integration_in_retui_2_grant_the_tas_0fc35),
                     act.getString(R.string.themer_open_full_documentation_927ce), act.getString(R.string.portable_preset_done), TuixtDialog.ConfirmAction {
                         runCatching { act.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(TASKER_HELP_URL))) }
                     })
-            }))
+            })
     }
 
     private fun toggle(act: Activity, k: HomeEditPopup.Kit, on: Boolean, label: String, flip: () -> Unit) =
@@ -114,7 +113,7 @@ internal object PageIntegrations {
     // ── music ─────────────────────────────────────────────────────────────
 
     /** Picks the music app from the installed apps rather than typing its package name. */
-    fun music(act: Activity, k: HomeEditPopup.Kit) = k.line(k.button("▸ " + act.getString(R.string.themer_preferred_music_app_1e994)) {
+    fun music(act: Activity, k: HomeEditPopup.Kit) = k.action("▸ " + act.getString(R.string.themer_preferred_music_app_1e994)) {
         val pm = act.packageManager
         val apps = pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
             .mapNotNull { it.activityInfo?.let { info -> it.loadLabel(pm).toString() to info.packageName } }
@@ -126,7 +125,7 @@ internal object PageIntegrations {
                 val pkg = if (which == 0) "" else apps.getOrNull(which - 1)?.second ?: return@ItemAction
                 SettingsPane.change(act, mapOf(Behavior.preferred_music_app to pkg), "set preferred_music_app " + SettingsPane.quote(pkg))
             })
-    })
+    }
 
     private const val TASKER_PERMISSION_REQUEST = 205
     private const val TASKER_HELP_URL = "https://github.com/DvilSpawn/Re-TUI#tasker-integration"
