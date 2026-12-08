@@ -1088,7 +1088,6 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         val cw = cellWidth(); val ch = cellHeight(); val gap = dp(8)
         // Sideways, the tiles are dealt into the two halves.
         val halves = sideways()
-        snapHeader(ch)
         val spots = if (halves) halfSpots(cw, ch)
             else layout.tiles.associate { it.id to (it.x * cw to it.y * ch) }
         var bottom = 0f
@@ -1140,16 +1139,6 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
     }
 
     private var header: View? = null
-    /** The header (the fetch) as tall as whole grid rows, so the tiles under it start on a row line. */
-    private fun snapHeader(ch: Float) {
-        val h = header ?: return
-        val width = column.width.takeIf { it > 0 } ?: return
-        h.minimumHeight = 0
-        h.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
-        val rows = kotlin.math.ceil(h.measuredHeight / ch).toInt().coerceAtLeast(1)
-        h.minimumHeight = (rows * ch).roundToInt()
-        h.requestLayout()
-    }
 
     private fun showWindow(r: TileRuntime) {
         r.window.text = r.target.orEmpty()

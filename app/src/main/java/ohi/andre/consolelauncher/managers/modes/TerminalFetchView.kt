@@ -45,7 +45,8 @@ internal class TerminalFetchView(context: Context, private val apps: () -> Int, 
 
     init {
         orientation = VERTICAL
-        setPadding(dp(4), dp(8), dp(4), dp(12))
+        // Little below: the first tiles' own half gap makes up the 8dp that parts every row of tiles.
+        setPadding(dp(4), dp(8), dp(4), dp(4))
         info.addView(details, LayoutParams(-1, -2))
         info.addView(live, LayoutParams(-1, -2).apply { topMargin = dp(12) })
         addView(art, LayoutParams(-1, -2))
