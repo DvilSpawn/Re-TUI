@@ -321,6 +321,8 @@ internal object HomeLayoutPresentation {
         if(container.getTag(R.id.float_tabs_bound)==true) return
         container.setTag(R.id.float_tabs_bound,true)
         container.addOnLayoutChangeListener { _,_,_,_,_,_,_,_,_ -> container.post { applyTabOverlap(root) } }
+        // Result cards are made again on every search; each new one gets the room too.
+        root.findViewById<View>(R.id.search_mode_results_group)?.addOnLayoutChangeListener { _,_,_,_,_,_,_,_,_ -> container.post { applyTabOverlap(root) } }
         container.post { applyTabOverlap(root) }
     }
 
@@ -348,12 +350,15 @@ internal object HomeLayoutPresentation {
             val params=container.layoutParams as? ViewGroup.MarginLayoutParams ?: return@let
             if(params.topMargin!=-h) { params.topMargin=-h; container.layoutParams=params }
         }
-        fun padBottom(id: Int) = root.findViewById<View>(id)?.let { v ->
+        // Inside the box's border, so the box still reaches the bar and only its text stops short of the row.
+        fun padInside(v: View) {
             val base=(v.getTag(R.id.float_tabs_base_padding) as? Int) ?: v.paddingBottom.also { v.setTag(R.id.float_tabs_base_padding,it) }
             if(v.paddingBottom!=base+h) v.setPadding(v.paddingLeft,v.paddingTop,v.paddingRight,base+h)
         }
-        padBottom(R.id.terminal_output_border)
-        padBottom(R.id.search_mode_results_scroll)
+        root.findViewById<View>(R.id.terminal_output_border)?.let(::padInside)
+        (root.findViewById<View>(R.id.search_mode_results_group) as? ViewGroup)?.let { group ->
+            if(group.childCount>0) padInside(group.getChildAt(group.childCount-1))
+        }
     }
 
     /** The settings page, opened on the current mode's own section. */
