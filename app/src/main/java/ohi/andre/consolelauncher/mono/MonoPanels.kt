@@ -123,7 +123,8 @@ class MonoKit(
         view.isClickable = true
         view.background = StateListDrawable().apply {
             addState(intArrayOf(android.R.attr.state_pressed), box(ink))
-            addState(intArrayOf(), if (framed) box() else GradientDrawable().apply { setColor(paper) })
+            // At rest an unframed row shows the panel's own ground: Mono's paper, or clear under Terminal's chrome.
+            addState(intArrayOf(), if (framed) box() else GradientDrawable().apply { setColor(ground) })
         }
         val colors = ColorStateList(arrayOf(intArrayOf(android.R.attr.state_pressed), intArrayOf()), intArrayOf(paper, ink))
         fun tint(v: View) {
@@ -1118,9 +1119,12 @@ private class ReadPanel(kit: MonoKit, host: MonoPanelHost) : MonoPanel(kit, host
     private val others = LinearLayout(kit.context).apply { orientation = LinearLayout.VERTICAL }
     private val go = kit.text("").apply {
         gravity = Gravity.CENTER
-        setTextColor(kit.paper)
-        setBackgroundColor(kit.ink)
-        isClickable = true
+        // Mono's inverted block; under another home's chrome, that home's framed button like the other panels'.
+        if (kit.hosted) kit.pressable(this, framed = true) else {
+            setTextColor(kit.paper)
+            setBackgroundColor(kit.ink)
+            isClickable = true
+        }
     }
     override val view: View = titled(kit.context.getString(R.string.mono_read_title)).let { (frame, body) ->
         body.addView(scrolling(LinearLayout(kit.context).apply {
