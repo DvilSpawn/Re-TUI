@@ -296,12 +296,13 @@ internal object HomeEditMode {
         val left = (at[0] - origin[0]).toFloat()
         val top = (at[1] - origin[1]).toFloat()
         val rect = RectF(left, top, left + target.width * scale, top + target.height * scale)
-        // Only what shows: a part scrolled out of its list (dragging a sideways preview) is not lit outside the list.
+        // Only what shows: a part scrolled out of its list is not outlined outside it. It is still the chosen part, so
+        // an empty rect (the whole preview dimmed, nothing outlined) rather than none (nothing dimmed).
         val seen = android.graphics.Rect()
         val frameAt = android.graphics.Rect()
-        if (!target.getGlobalVisibleRect(seen) || !frame.getGlobalVisibleRect(frameAt)) return null
+        if (!target.getGlobalVisibleRect(seen) || !frame.getGlobalVisibleRect(frameAt)) return RectF()
         seen.offset(-frameAt.left, -frameAt.top)
-        return rect.takeIf { it.intersect(RectF(seen)) }
+        return if (rect.intersect(RectF(seen))) rect else RectF()
     }
 
     /** The part under a tap in the preview: the smallest one that holds it, so a line wins over its pane. */
