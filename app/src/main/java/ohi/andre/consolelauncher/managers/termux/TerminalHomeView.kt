@@ -1222,29 +1222,89 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         override fun onTouchEvent(event: MotionEvent) = touch(event)
         override fun onDetachedFromWindow() { finishGesture(); super.onDetachedFromWindow() }
     }
-    private fun cellWidth() = (board.width.coerceAtLeast(dp(300)) / COLS.toFloat())
+    /**
+     * A phone held sideways, as Mono judges it: the pane then shows the grid as two halves side by side, each the
+     * portrait grid's 4 columns, so tiles keep their portrait size instead of doubling.
+     */
+    private fun sideways() = ohi.andre.consolelauncher.presentation.DualScreen.splitsPages(this)
+    private fun cellWidth() = (board.width.coerceAtLeast(dp(300)) / (if (sideways()) COLS * 2f else COLS.toFloat()))
     /** Square cells, as on Mono's grid, so its panels keep their shapes. */
     private fun cellHeight() = cellWidth()
     /** Every tile at its place on the grid; the pane scrolls through them. */
     private fun placeTiles() {
         val cw = cellWidth(); val ch = cellHeight(); val gap = dp(8)
-        var bottom = 0
+        // Arranging always shows the saved grid as it is (sideways, in the left half), which the editor's hit tests
+        // read; otherwise sideways, the tiles are dealt into the two halves.
+        val halves = sideways() && editing == null
+        val headerHeight = dockHeader(halves)
+        val spots = if (halves) halfSpots(cw, ch, headerHeight.toFloat())
+            else layout.tiles.associate { it.id to (it.x * cw to it.y * ch) }
+        var bottom = if (halves) headerHeight.toFloat() else 0f
         layout.tiles.forEach { tile ->
-            bottom = maxOf(bottom, tile.y + tile.height)
+            val (left, top) = spots[tile.id] ?: return@forEach
+            bottom = maxOf(bottom, top + tile.height * ch)
             val it = item(tile.id) ?: return@forEach
             if (runtimes[tile.id]?.let { r -> r === lifted } == true) return@forEach
             it.view.translationX = 0f; it.view.translationY = 0f
             it.view.layoutParams = FrameLayout.LayoutParams((tile.width * cw).roundToInt() - gap, (tile.height * ch).roundToInt() - gap).apply {
-                leftMargin = (tile.x * cw).roundToInt() + gap / 2; topMargin = (tile.y * ch).roundToInt() + gap / 2
+                leftMargin = left.roundToInt() + gap / 2; topMargin = top.roundToInt() + gap / 2
             }
             luaTiles[tile.id]?.let { l -> (tile.width to tile.height).takeIf { size -> size != l.started }?.let { size -> l.started = size; l.view.start(size.first, size.second) } }
         }
-        val boardHeight = (bottom * ch).roundToInt()
+        val boardHeight = bottom.roundToInt()
         if (board.minimumHeight != boardHeight) board.minimumHeight = boardHeight
         if (board.layoutParams?.height != boardHeight) {
             board.layoutParams = (board.layoutParams as? LinearLayout.LayoutParams ?: LinearLayout.LayoutParams(-1, boardHeight)).apply { height = boardHeight }
         }
         editor.visibility = if (editing != null) VISIBLE else GONE
+    }
+
+    /**
+     * Sideways, where each tile goes, as Mono splits a page into halves: in saved order, runs of rows no tile
+     * crosses fill the left half, then the right, about a screen at a time; the next band starts under both, so no
+     * tile is ever cut in two. The header heads the left half of the first band.
+     */
+    private fun halfSpots(cw: Float, ch: Float, headerHeight: Float): Map<String, Pair<Float, Float>> {
+        val blocks = mutableListOf<MutableList<TerminalHomeLayout.Tile>>()
+        var end = -1
+        for (t in layout.tiles.sortedWith(compareBy({ it.y }, { it.x }))) {
+            if (blocks.isEmpty() || t.y >= end) blocks += mutableListOf(t) else blocks.last() += t
+            end = maxOf(end, t.y + t.height)
+        }
+        val screen = (scroll.height.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels).toFloat().coerceAtLeast(ch)
+        var bandTop = 0f
+        val sideTop = floatArrayOf(headerHeight, 0f)
+        var side = 0
+        fun fits(s: Int, h: Float) = sideTop[s] == bandTop || sideTop[s] - bandTop + h <= screen
+        val spots = HashMap<String, Pair<Float, Float>>()
+        for (block in blocks) {
+            val first = block.minOf { it.y }
+            val h = (block.maxOf { it.y + it.height } - first) * ch
+            if (side == 0 && !fits(0, h)) side = 1
+            if (side == 1 && !fits(1, h)) { bandTop = maxOf(sideTop[0], sideTop[1]); sideTop.fill(bandTop); side = 0 }
+            block.forEach { t -> spots[t.id] = (side * COLS + t.x) * cw to sideTop[side] + (t.y - first) * ch }
+            sideTop[side] += h
+        }
+        return spots
+    }
+
+    private var header: View? = null
+    /**
+     * Sideways, the header sits at the top of the board's left half (returning its height); otherwise above the
+     * board, across the pane.
+     */
+    private fun dockHeader(inBoard: Boolean): Int {
+        val h = header ?: return 0
+        val target: ViewGroup = if (inBoard) board else column
+        if (h.parent !== target) {
+            (h.parent as? ViewGroup)?.removeView(h)
+            if (inBoard) board.addView(h, 0, FrameLayout.LayoutParams(-1, -2)) else column.addView(h, 0, LayoutParams(-1, -2))
+        }
+        if (!inBoard) return 0
+        val width = (board.width.coerceAtLeast(dp(300)) / 2) - dp(8)
+        if (h.layoutParams.width != width) h.layoutParams = FrameLayout.LayoutParams(width, -2).apply { leftMargin = dp(4) }
+        h.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
+        return h.measuredHeight + dp(8)
     }
 
     private fun showWindow(r: TileRuntime) {
@@ -1255,7 +1315,9 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
     /** The launcher's own header (its fetch) at the top of the pane, above the sessions. */
     fun setHeader(view: View) {
         (view.parent as? ViewGroup)?.removeView(view)
+        header = view
         column.addView(view, 0, LayoutParams(-1, -2))
+        board.post { placeTiles() }
     }
     private fun save() {
         val array = JSONArray()
