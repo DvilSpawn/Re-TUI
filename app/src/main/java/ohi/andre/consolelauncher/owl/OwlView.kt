@@ -54,6 +54,8 @@ class OwlView(
     private val face: Typeface?,
     /** The tile's size in OmaLauncher's six-column cells, which widgets read as `cols` and `rows`. */
     private val cells: () -> Pair<Int, Int>,
+    /** What to draw: the tile, or the widget's full screen page (its `screen { }`). */
+    private val screen: Boolean = false,
 ) : FrameLayout(context) {
     private val density = resources.displayMetrics.density
     private var kept = HashMap<String, View>()
@@ -63,13 +65,20 @@ class OwlView(
 
     init {
         addView(content, LayoutParams(-1, -1))
-        widget.onChange = { render() }
-        widget.program.onTap?.let { tap -> setOnTouchListener(Touch().also { it.tap = tap }) }
+        widget.listeners += redraw
+        if (!screen) widget.view = this
+        if (!screen) widget.program.onTap?.let { tap -> setOnTouchListener(Touch().also { it.tap = tap }) }
         render()
     }
 
+    private val redraw: () -> Unit get() = ::render
+
+    /** Stops drawing for the widget; for a screen page once it's closed. */
+    fun release() { widget.listeners -= redraw }
+
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
+        if (screen) return
         val (cols, rows) = cells()
         widget.setTile(cols, rows, (w / density).toDouble(), (h / density).toDouble())
     }
@@ -83,7 +92,7 @@ class OwlView(
         val pad = dp(widget.program.padding)
         val root = layout("root", OwlLayout.Mode.COLUMN).apply { setPadding(pad, pad, pad, pad); gap = 0 }
         val kids = Kids(OwlLayout.Mode.COLUMN)
-        build(widget.program.root, widget.root, kids, "r")
+        build(if (screen) widget.program.screen.orEmpty() else widget.program.root, widget.root, kids, "r")
         place(root, kids.views)
         if (content.getChildAt(0) !== root) { content.removeAllViews(); content.addView(root, LayoutParams(-1, -1)) }
         kept = next

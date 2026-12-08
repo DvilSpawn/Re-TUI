@@ -17,7 +17,8 @@ class BundledOwlWidgetsTest {
         for (f in files) {
             val program = Compiler.compile(f.readText())
             assertFalse("${f.name} needs Linux", program.needsLinux)
-            assertTrue("${f.name} needs ${OwlSupport.gaps(program)}", OwlSupport.gaps(program).isEmpty())
+            val gaps = OwlSupport.gaps(program, f.readText())
+            assertTrue("${f.name} needs $gaps", gaps.isEmpty())
             assertTrue("${f.name} has nothing to draw", program.root.isNotEmpty())
         }
     }
@@ -30,8 +31,9 @@ class BundledOwlWidgetsTest {
         var total = 0; var runs = 0
         root.walkTopDown().filter { it.name == "widget.owl" }.forEach { f ->
             total++
-            val missing = runCatching { OwlSupport.gaps(Compiler.compile(f.readText())) }.getOrElse { listOf("compile error") }
-            if (missing.isEmpty()) runs++ else missing.forEach { gaps[it] = (gaps[it] ?: 0) + 1 }
+            val missing = runCatching { f.readText().let { OwlSupport.gaps(Compiler.compile(it), it) } }.getOrElse { listOf("compile error") }
+            // What's missing is counted for widgets that need no Linux: the gaps worth closing next.
+            if (missing.isEmpty()) runs++ else if ("Linux packages" !in missing) missing.forEach { gaps[it] = (gaps[it] ?: 0) + 1 }
         }
         println("OWL store: $runs of $total run on Re:TUI")
         gaps.entries.sortedByDescending { it.value }.take(20).forEach { println("OWL gap ${it.value} ${it.key}") }

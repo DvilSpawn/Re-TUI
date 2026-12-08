@@ -34,7 +34,7 @@ import java.util.concurrent.Executors
 
 /**
  * One running OWL widget: its values, the sources that feed them, and its triggers. Nothing redraws on its own; a
- * change calls [onChange] once per main-thread turn, and the view builds again from the program.
+ * change calls each of [listeners] once per main-thread turn, and the view builds again from the program.
  */
 class OwlWidget(
     private val context: Context,
@@ -42,13 +42,31 @@ class OwlWidget(
     private val colors: (String) -> Int?,
     private val saved: android.content.SharedPreferences,
     private val key: String,
+    /** Whether the person let this widget contact a host; anything else is held back and listed in [blocked]. */
+    private val hostAllowed: (String) -> Boolean,
 ) : Host {
     val root: Env = Env.root(this)
     override val budget = Budget()
-    var onChange: (() -> Unit)? = null
+    /** The views drawing this widget: its tile, and its screen page while that's open. */
+    val listeners = mutableListOf<() -> Unit>()
+    /** Opens and closes the widget's screen page (`screen()` and `close()`); the home screen shows it. */
+    var onScreen: (() -> Unit)? = null
+    var onClose: (() -> Unit)? = null
+    /** For touch feedback (`haptic()`). */
+    var view: android.view.View? = null
     /** The last problem the widget ran into, for its settings sheet. */
     var problem: String? = null
         private set
+    /** Hosts the widget tried to reach without leave, for its settings sheet to offer. */
+    val blocked = linkedSetOf<String>()
+
+    /** False, with the host noted, when [url] goes somewhere the person hasn't allowed. */
+    private fun mayReach(url: String): Boolean {
+        val host = runCatching { Uri.parse(url).host?.lowercase() }.getOrNull() ?: return false
+        if (hostAllowed(host)) return true
+        if (blocked.add(host)) report("wants to reach $host, which you haven't allowed")
+        return false
+    }
 
     private val globals = program.globals
     private val values = arrayOfNulls<Value>(globals.size)
@@ -140,6 +158,26 @@ class OwlWidget(
                 runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
             }
             "refresh" -> refresh()
+            "screen" -> if (program.screen != null) onScreen?.invoke()
+            "close" -> onClose?.invoke()
+            "copy" -> args.firstOrNull()?.toString()?.let { text ->
+                (context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager)
+                    .setPrimaryClip(android.content.ClipData.newPlainText(program.name, text))
+            }
+            "share" -> args.firstOrNull()?.toString()?.let { text ->
+                runCatching {
+                    context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                }
+            }
+            "androidApp" -> args.firstOrNull()?.toString()?.let { pkg ->
+                context.packageManager.getLaunchIntentForPackage(pkg.substringBefore('/'))?.let { runCatching { context.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
+            }
+            "haptic" -> view?.performHapticFeedback(when (args.firstOrNull()?.toString()) {
+                "light" -> android.view.HapticFeedbackConstants.CLOCK_TICK
+                "strong" -> android.view.HapticFeedbackConstants.LONG_PRESS
+                else -> android.view.HapticFeedbackConstants.VIRTUAL_KEY
+            })
             else -> report("$name isn't available on Re:TUI yet")
         }
     }
@@ -210,7 +248,7 @@ class OwlWidget(
             }
             g.kind == "http" -> {
                 val url = eval(g.arg ?: return, root, g.name)
-                if (url == Null) return again(wait)
+                if (url == Null || !mayReach(url.toString())) return again(wait)
                 val headers = g.headers?.let { eval(it, root, g.name) }.textFields()
                 io.execute {
                     val result = runCatching { get(url.toString(), headers, g.timeout) }
@@ -267,7 +305,9 @@ class OwlWidget(
     /** An image by its OWL source; null until it has loaded, and the widget draws again once it has. */
     fun image(src: String): Bitmap? {
         if (images.containsKey(src)) return images[src]
-        if (src.isEmpty() || !loading.add(src)) return null
+        if (src.isEmpty() || src in loading) return null
+        if (src.startsWith("https://") && !mayReach(src)) return null
+        loading.add(src)
         try {
             io.execute {
                 val b = runCatching { decodeImage(src) }.getOrNull()
@@ -377,7 +417,7 @@ class OwlWidget(
         main.post {
             changePosted = false
             if (running) watch()
-            onChange?.invoke()
+            listeners.toList().forEach { it() }
         }
     }
 

@@ -323,6 +323,7 @@ def isAllowedAsset = { File assetsDir, File sourceFile ->
             || relativeAssetPath in ["reader/Literata-Regular.ttf", "reader/Literata-SemiBold.ttf", "reader/Literata-Italic.ttf"]
             || relativeAssetPath == "terminal-widgets/dashboard.sh"
             || relativeAssetPath ==~ /owl\/[a-z0-9-]+\.owl/
+            || relativeAssetPath == "owl/store.json"
             || relativeAssetPath ==~ /wallpaper\/(clouds_[1-8]_[1-6]|nagomi_pond_bed)\.png/
             || relativeAssetPath in ["figlet/small.flf", "figlet/standard.flf", "figlet/slant.flf", "figlet/mini.flf", "figlet/shadow.flf",
                 "figlet/big.flf", "figlet/lean.flf", "figlet/script.flf", "figlet/smslant.flf"]

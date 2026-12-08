@@ -338,7 +338,9 @@ commit 9ae330b, with two small changes so they build on Re:TUI's Kotlin version.
 The widgets in app/src/main/assets/owl are copied unchanged from the OmaLauncher
 widget store at commit 8f16486a; each file's name starts with its author:
 simonschubert (analog clock, focus, hacker news, picture of the day, year
-progress), daileng (note) and meaniegit (otter).
+progress), daileng (note) and meaniegit (otter). app/src/main/assets/owl/store.json
+lists further widgets from that store commit (names, descriptions, sizes,
+checksums); Re:TUI downloads one only when it's added.
 
 Source: https://github.com/SimonSchubert/omalauncher
 Store: https://github.com/SimonSchubert/omarchy-widgets

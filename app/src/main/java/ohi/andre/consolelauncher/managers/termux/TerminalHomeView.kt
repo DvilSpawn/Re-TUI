@@ -54,7 +54,9 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
     /** An OWL widget on the grid: the bundled file it came from, its running program and its view. */
     private inner class OwlRuntime(val tile: TerminalHomeLayout.Tile, val file: String, val widget: ohi.andre.consolelauncher.owl.OwlWidget) {
         val box = HoldFrame { arrange(tile.id) }
-        val view = ohi.andre.consolelauncher.owl.OwlView(context, widget, Tuils.getTypeface(context)) { tile.width * 6 / COLS to tile.height * 6 / COLS }
+        val view = ohi.andre.consolelauncher.owl.OwlView(context, widget, Tuils.getTypeface(context), cells = { tile.width * 6 / COLS to tile.height * 6 / COLS })
+        /** The widget's screen page while it's open. */
+        var screen: android.app.Dialog? = null
     }
     private val owls = linkedMapOf<String, OwlRuntime>()
     private val owlSizes = HashMap<String, List<Pair<Int, Int>>>()
@@ -689,17 +691,55 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             note(context.getString(R.string.terminal_home_add_session_hint))
         }
         private fun owlList() {
-            val files = ohi.andre.consolelauncher.owl.OwlLibrary.files(context)
+            val lib = ohi.andre.consolelauncher.owl.OwlLibrary
+            val files = lib.files(context)
             val onHome = owls.values.map { it.file }.toSet()
+            fun tag(file: String, size: Pair<Int, Int>) = if (file in onHome) context.getString(R.string.terminal_home_tag_on_home) else "${size.first}×${size.second}"
             heading(context.getString(R.string.terminal_home_add_library, files.size))
             files.forEach { file ->
-                val program = ohi.andre.consolelauncher.owl.OwlLibrary.program(context, file) ?: return@forEach
-                val here = file in onHome
-                val (w, h) = ohi.andre.consolelauncher.owl.OwlLibrary.sizes(program, COLS).first()
-                row(program.name, ohi.andre.consolelauncher.owl.OwlLibrary.description(program),
-                    if (here) context.getString(R.string.terminal_home_tag_on_home) else "${w}×${h}", enabled = !here) { dialog.dismiss(); addOwl(file) }
+                val program = lib.program(context, file) ?: return@forEach
+                val source = lib.source(context, file).orEmpty()
+                row(program.name, lib.description(program), tag(file, lib.sizes(program, COLS).first()), enabled = file !in onHome) {
+                    offer(program.name, file, ohi.andre.consolelauncher.owl.OwlSupport.online(program, source), ohi.andre.consolelauncher.owl.OwlSupport.hosts(source), null)
+                }
             }
-            note(context.getString(R.string.terminal_home_add_library_hint))
+            // The store, by its own categories, biggest first.
+            val store = ohi.andre.consolelauncher.owl.OwlStore.entries(context)
+            store.groupBy { it.category }.entries.sortedByDescending { it.value.size }.forEach { (category, entries) ->
+                heading(context.getString(R.string.terminal_home_add_store, category, entries.size))
+                entries.sortedBy { it.name.lowercase() }.forEach { e ->
+                    row(e.name, e.description, tag(e.file, lib.sizes(e.size, e.minSize, COLS).first()), enabled = e.file !in onHome) {
+                        offer(e.name, e.file, e.online, e.hosts, e)
+                    }
+                }
+            }
+            note(context.getString(R.string.terminal_home_add_library_hint, ohi.andre.consolelauncher.owl.OwlStore.PIN.take(8)))
+        }
+        /**
+         * Adding a widget: one that goes online first says where, and adding it allows those hosts; a store widget is
+         * downloaded before it's added.
+         */
+        private fun offer(name: String, file: String, online: Boolean, hosts: List<String>, entry: ohi.andre.consolelauncher.owl.OwlStore.Entry?) {
+            fun add() {
+                if (entry == null || ohi.andre.consolelauncher.owl.OwlStore.downloaded(context, file)) { allowHosts(file, hosts); dialog.dismiss(); addOwl(file); return }
+                list.removeAllViews()
+                note(context.getString(R.string.terminal_home_add_downloading, name))
+                ohi.andre.consolelauncher.owl.OwlStore.download(context, entry) { ok ->
+                    if (!dialog.isShowing) return@download
+                    if (ok) { allowHosts(file, hosts); dialog.dismiss(); addOwl(file); return@download }
+                    list.removeAllViews()
+                    note(context.getString(R.string.terminal_home_add_download_failed, name))
+                    row(context.getString(R.string.terminal_home_add_back), "") { show(2) }
+                }
+            }
+            if (!online) { add(); return }
+            list.removeAllViews()
+            heading(context.getString(R.string.terminal_home_add_online, name))
+            note(if (hosts.isEmpty()) context.getString(R.string.terminal_home_add_online_unknown) else context.getString(R.string.terminal_home_add_online_hosts))
+            hosts.forEach { list.addView(text(it, 12f).apply { setPadding(dp(8), dp(2), 0, dp(2)) }) }
+            note(context.getString(R.string.terminal_home_add_online_rest))
+            row(context.getString(R.string.terminal_home_add_allow), if (hosts.isEmpty()) "" else context.getString(R.string.terminal_home_add_allow_desc)) { add() }
+            row(context.getString(R.string.terminal_home_add_back), "") { show(2) }
         }
         private fun widgetList() {
             val kinds = MonoLayout.Kind.values().filter { it != MonoLayout.Kind.TERM }
@@ -793,6 +833,17 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             }
             heading(context.getString(R.string.terminal_home_settings_actions))
             row(context.getString(R.string.terminal_home_settings_refresh), context.getString(R.string.terminal_home_settings_refresh_desc)) { o.widget.refresh() }
+            val allowed = owlHosts(o.file)
+            if (allowed.isNotEmpty() || o.widget.blocked.isNotEmpty()) {
+                heading(context.getString(R.string.terminal_home_settings_internet))
+                if (allowed.isNotEmpty()) note(context.getString(R.string.terminal_home_settings_allowed, allowed.sorted().joinToString(", ")))
+                o.widget.blocked.filter { it !in allowed }.forEach { host ->
+                    lateinit var r: View
+                    r = row(context.getString(R.string.terminal_home_settings_allow_host), host) {
+                        allowHosts(o.file, listOf(host)); o.widget.blocked.remove(host); r.visibility = View.GONE; o.widget.refresh()
+                    }
+                }
+            }
             row(context.getString(R.string.terminal_home_edit_remove), context.getString(R.string.terminal_home_settings_remove_widget)) { dialog.dismiss(); removeOwl(o) }
             val author = program.meta["author"]?.toString() ?: o.file.substringBefore("--")
             note(context.getString(R.string.terminal_home_settings_owl_credit, program.name, author, program.meta["license"]?.toString() ?: "MIT"))
@@ -864,15 +915,40 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         val tile = layout.add(id, sizes[0].first, sizes[0].second) ?: run { owlSizes.remove(id); Toast.makeText(context, R.string.terminal_home_full, Toast.LENGTH_SHORT).show(); return }
         renderOwl(tile, file, program); placeTiles(); save()
     }
+    private val owlHostPrefs get() = context.getSharedPreferences("owl_hosts", Context.MODE_PRIVATE)
+    /** The hosts the person let a widget contact, kept per widget file so every tile of it shares them. */
+    private fun owlHosts(file: String): Set<String> = owlHostPrefs.getStringSet(file, null).orEmpty()
+    private fun allowHosts(file: String, hosts: List<String>) {
+        owlHostPrefs.edit().putStringSet(file, owlHosts(file) + hosts).apply()
+    }
     private fun renderOwl(tile: TerminalHomeLayout.Tile, file: String, program: dev.omalauncher.widgets.lang.Program) {
         val saved = context.getSharedPreferences("owl_widgets", Context.MODE_PRIVATE)
-        val o = OwlRuntime(tile, file, ohi.andre.consolelauncher.owl.OwlWidget(context, program, ::owlColor, saved, tile.id))
+        // Tiles added before widgets asked keep what their source names.
+        if (!owlHostPrefs.contains(file)) allowHosts(file, ohi.andre.consolelauncher.owl.OwlSupport.hosts(ohi.andre.consolelauncher.owl.OwlLibrary.source(context, file).orEmpty()))
+        val o = OwlRuntime(tile, file, ohi.andre.consolelauncher.owl.OwlWidget(context, program, ::owlColor, saved, tile.id) { host -> host in owlHosts(file) })
         owls[tile.id] = o
+        o.widget.onScreen = { showOwlScreen(o) }
+        o.widget.onClose = { o.screen?.dismiss() }
         o.box.addView(o.view, FrameLayout.LayoutParams(-1, -1))
         board.addView(o.box)
         if (running) o.widget.start()
     }
+    /** A widget's `screen { }`: its full page, for settings and detail, in a sheet over home. */
+    private fun showOwlScreen(o: OwlRuntime) {
+        if (o.screen?.isShowing == true) return
+        releaseInput()
+        val program = o.widget.program
+        val title = program.screenTitle?.let { o.widget.eval(it, o.widget.root, "screen title").toString() } ?: program.name
+        ohi.andre.consolelauncher.commands.tuixt.TuixtDialog.showSheet(context, title) { dialog ->
+            o.screen = dialog
+            val page = ohi.andre.consolelauncher.owl.OwlView(context, o.widget, Tuils.getTypeface(context), cells = { 6 to 6 }, screen = true)
+            dialog!!.setOnDismissListener { page.release(); if (o.screen === dialog) o.screen = null }
+            page.layoutParams = ViewGroup.LayoutParams(-1, (resources.displayMetrics.heightPixels * 0.55f).toInt())
+            page
+        }
+    }
     private fun removeOwl(o: OwlRuntime) {
+        o.screen?.dismiss()
         o.widget.release()
         context.getSharedPreferences("owl_widgets", Context.MODE_PRIVATE).edit().remove(o.tile.id).apply()
         owls.remove(o.tile.id); owlSizes.remove(o.tile.id); layout.tiles.remove(o.tile); board.removeView(o.box)
