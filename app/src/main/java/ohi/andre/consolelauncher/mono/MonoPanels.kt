@@ -240,6 +240,9 @@ class MonoPanelHost(
 abstract class MonoPanel(protected val kit: MonoKit, protected val host: MonoPanelHost) {
     abstract val view: View
 
+    /** The chip heading the panel (the clock's date), which a host can join its own name pill to; null when none. */
+    open val chip: TextView? get() = null
+
     /** Reads its data again. */
     open fun refresh() = Unit
 
@@ -331,6 +334,7 @@ private class ScenePanel(kit: MonoKit, host: MonoPanelHost) : MonoPanel(kit, hos
 /** A date chip and the week, the time large, then battery, storage and memory as segmented meters. */
 private class ClockPanel(kit: MonoKit, host: MonoPanelHost) : MonoPanel(kit, host) {
     private val date = kit.tab("", MonoKit.SMALL_SP)
+    override val chip: TextView get() = date
     private val week = kit.text("", MonoKit.SMALL_SP, kit.dim)
     // The time fills the room it is given, up to its full size, so a short or narrow panel still shows all of it.
     private val time = kit.text("", 64f).apply {

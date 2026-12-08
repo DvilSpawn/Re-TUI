@@ -125,7 +125,12 @@ object ThemeColorResolver {
                     (blue(it) * k).roundToInt())
             }
             Theme.terminal_pill_color -> c(Theme.input_text_color)
-            Theme.terminal_pill2_color -> c(Theme.device_text_color)
+            // A pill's second segment (a session's window, a clock's date) must read apart from its first: when the
+            // theme gives both the same colour, the second is a darker shade of it.
+            Theme.terminal_pill2_color -> c(Theme.device_text_color).let { second ->
+                val first = c(Theme.terminal_pill_color)
+                if ((second xor first) and 0xFFFFFF == 0) blendPreservingAlpha(first, 0xFF000000.toInt(), 0.4f) else second
+            }
             Theme.dot_ink_color -> ohi.andre.consolelauncher.wallpaper.pixel.PixelLook.themeInk()
             Theme.muted_text_color -> c(Theme.session_info_text_color)
             Theme.success_text_color -> parse(Theme.battery_text_high.defaultValue())!!

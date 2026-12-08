@@ -854,7 +854,16 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         w.panel?.release(); w.box.removeAllViews()
         w.panel = runCatching { MonoPanel.create(w.kind, kit, host) }.getOrNull()?.also { panel ->
             val label = pillLabel(w.kind)
-            w.box.addView(if (label != null) named(kit, label, panel.view) else panel.view, FrameLayout.LayoutParams(-1, -1))
+            val chip = panel.chip
+            val row = chip?.parent as? LinearLayout
+            if (label != null && chip != null && row != null) {
+                // A panel with its own chip (the clock's date) wears the name as the chip's first segment, as a
+                // session's pill shows its title then its window: one line, two colours.
+                row.addView(kit.tab(label), row.indexOfChild(chip), LinearLayout.LayoutParams(-2, -1))
+                PowerlinePill.style(chip, ThemeColorResolver.color(Theme.terminal_pill2_color), notched = true)
+                (chip.layoutParams as? LinearLayout.LayoutParams)?.marginStart = -dp(5)
+            }
+            w.box.addView(if (label != null && (chip == null || row == null)) named(kit, label, panel.view) else panel.view, FrameLayout.LayoutParams(-1, -1))
             runCatching { panel.refresh() }
         }
     }
