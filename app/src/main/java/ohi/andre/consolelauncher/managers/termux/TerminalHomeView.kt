@@ -61,7 +61,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
     }
     private val widgets = linkedMapOf<String, WidgetRuntime>()
     private inner class LuaRuntime(val tile: TerminalHomeLayout.Tile, val view: TerminalLuaTile) {
-        val box = HoldFrame { arrange(tile.id) }.apply { addView(view, FrameLayout.LayoutParams(-1, -1)) }
+        val box = HoldFrame { arrange(tile.id) }
         /** The size the widget was last started at; a resize starts it again at the new one. */
         var started: Pair<Int, Int>? = null
     }
@@ -837,6 +837,29 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         val l = LuaRuntime(tile, TerminalLuaTile(context, widgetId) { luaTheme() })
         luaTiles[tile.id] = l
         board.addView(l.box)
+        dressLua(l)
+    }
+    /** A Lua tile under its name pill, once the pill style is known. */
+    private fun dressLua(l: LuaRuntime) {
+        (l.view.parent as? ViewGroup)?.removeView(l.view)
+        l.box.removeAllViews()
+        l.box.addView(kit?.let { named(it, l.view.title, l.view) } ?: l.view, FrameLayout.LayoutParams(-1, -1))
+    }
+    /**
+     * [content] under a name pill, as the titled panels and the sessions wear theirs, so where one tile ends and the
+     * next begins reads at a glance.
+     */
+    private fun named(kit: MonoKit, label: String, content: View) = LinearLayout(context).apply {
+        orientation = VERTICAL
+        addView(kit.tab(label), LinearLayout.LayoutParams(-2, dp(24)))
+        addView(kit.rule(), LinearLayout.LayoutParams(-1, kit.line))
+        addView(content, LinearLayout.LayoutParams(-1, 0, 1f))
+    }
+    /** The name pill of a built-in panel that draws no title of its own (Mono shows these bare). */
+    private fun pillLabel(kind: MonoLayout.Kind): String? = when (kind) {
+        MonoLayout.Kind.SCENE -> context.getString(R.string.terminal_home_pill_scene)
+        MonoLayout.Kind.CLOCK -> context.getString(R.string.terminal_home_pill_clock)
+        else -> null
     }
     private fun removeLua(l: LuaRuntime) {
         l.view.release()
@@ -854,7 +877,8 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         val kit = kit ?: return; val host = panelHost ?: return
         w.panel?.release(); w.box.removeAllViews()
         w.panel = runCatching { MonoPanel.create(w.kind, kit, host) }.getOrNull()?.also { panel ->
-            w.box.addView(panel.view, FrameLayout.LayoutParams(-1, -1))
+            val label = pillLabel(w.kind)
+            w.box.addView(if (label != null) named(kit, label, panel.view) else panel.view, FrameLayout.LayoutParams(-1, -1))
             runCatching { panel.refresh() }
         }
     }
@@ -891,7 +915,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
                 PowerlinePill.style(pill, ThemeColorResolver.color(Theme.terminal_pill_color), notched = false)
             }))
         widgets.values.forEach(::buildPanel)
-        luaTiles.values.forEach { it.view.refreshTheme() }
+        luaTiles.values.forEach { it.view.refreshTheme(); dressLua(it) }
     }
     /** New data for the widgets (weather, music, notifications…). */
     fun refreshWidgets() = widgets.values.forEach { w -> runCatching { w.panel?.refresh() } }

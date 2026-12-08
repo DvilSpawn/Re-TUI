@@ -28,6 +28,8 @@
     <string name="terminal_home_library_empty">No Lua widgets yet. Write one in the Lua editor and it shows up here.</string>
     <string name="terminal_home_add_lua">Lua widgets · %1$d</string>
     <string name="terminal_home_add_lua_hint">tap: drops a 2×2 tile into the first free gap · drag its edges for any size up to 4×4</string>
+    <string name="terminal_home_pill_scene">Scene</string>
+    <string name="terminal_home_pill_clock">Clock</string>
     <string name="terminal_home_lua_missing">Lua widget %1$s is gone</string>
     <string name="terminal_home_lua_untrusted">%1$s needs approval: open it in the Lua editor</string>
     <string name="terminal_home_lua_settings_desc">Lua widget %1$s · edit it in the Lua editor</string>
