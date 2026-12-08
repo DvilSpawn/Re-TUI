@@ -601,8 +601,9 @@ internal object HomeEditMode {
 
         // Built at the size and place it had, so its first layout is final and the scroll comes back where it was.
         frame.addView(SettingsPane.build(act, k, frame.bg).apply {
-            if (paneHeight > 0) { translationY = paneTop; val m = Tuils.dpToPx(act, 14); setPadding(m, 0, m, 0) }
-        }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, if (paneHeight > 0) paneHeight else ViewGroup.LayoutParams.WRAP_CONTENT))
+            if (paneHeight > 0) { translationY = paneTop; translationX = paneLeft; val m = Tuils.dpToPx(act, 14); setPadding(m, 0, m, 0) }
+        }, FrameLayout.LayoutParams(if (paneWidth > 0) paneWidth else ViewGroup.LayoutParams.MATCH_PARENT,
+            if (paneHeight > 0) paneHeight else ViewGroup.LayoutParams.WRAP_CONTENT))
         frame.post { place() }
     }
 
@@ -626,7 +627,12 @@ internal object HomeEditMode {
         // Half the screen for the pane; nearly all of what is left while typing, so the field stays in view.
         // A section that does not change the home gets a short strip in place of the preview, and the room goes to the pane.
         val strip = Tuils.dpToPx(frame.context, 64)
-        val paneH = if (typing) usable - top - titleH - Tuils.dpToPx(frame.context, 72)
+        // Sideways, the preview takes the left half and the pane the right, under the title, split where the
+        // Terminal and Mono halves split.
+        val wide = DualScreen.splitsPages(frame)
+        val split = if (wide) frame.width / 2 else 0
+        val paneH = if (wide) usable - top - titleH
+            else if (typing) usable - top - titleH - Tuils.dpToPx(frame.context, 72)
             else if (frame.note != null) usable - top - titleH - strip - margin.toInt()
             else (frame.height * 0.50f).toInt() - (frame.height - usable)
         for (i in 0 until frame.childCount) {
@@ -635,15 +641,19 @@ internal object HomeEditMode {
                 "title" -> child.translationY = (top + (titleH - child.height) / 2).toFloat()
                 "done" -> { child.translationY = (top + (titleH - child.height) / 2).toFloat(); child.translationX = -margin }
                 "pane" -> {
-                    if (child.layoutParams.height != paneH) child.layoutParams = child.layoutParams.apply { height = paneH }
+                    val paneW = if (wide) frame.width - split else ViewGroup.LayoutParams.MATCH_PARENT
+                    if (child.layoutParams.height != paneH || child.layoutParams.width != paneW)
+                        child.layoutParams = child.layoutParams.apply { height = paneH; width = paneW }
                     child.translationY = (usable - paneH).toFloat()
-                    paneHeight = paneH; paneTop = child.translationY
+                    child.translationX = split.toFloat()
+                    paneHeight = paneH; paneTop = child.translationY; paneWidth = if (wide) paneW else 0; paneLeft = child.translationX
                     child.setPadding(margin.toInt(), 0, margin.toInt(), 0)
                 }
             }
         }
         val gutter = Tuils.dpToPx(frame.context, 14).toFloat()
-        frame.hole.set(margin, (top + titleH).toFloat(), frame.width - margin - gutter, (usable - paneH).toFloat() - margin / 2)
+        if (wide) frame.hole.set(margin, (top + titleH).toFloat(), split - margin / 2 - gutter, usable - margin)
+        else frame.hole.set(margin, (top + titleH).toFloat(), frame.width - margin - gutter, (usable - paneH).toFloat() - margin / 2)
         // The home fills the box's width; it is taller than the box, so it slides to keep the chosen part in view
         // (the frame covers what falls outside the box).
         val scale = frame.hole.width() / root.width
@@ -706,6 +716,8 @@ internal object HomeEditMode {
     /** The pane's last size and place, for the next rebuild. */
     private var paneHeight = 0
     private var paneTop = 0f
+    private var paneWidth = 0
+    private var paneLeft = 0f
 
     private fun set(values: Map<XMLPrefsSave, String?>) {
         val act = activity ?: return
