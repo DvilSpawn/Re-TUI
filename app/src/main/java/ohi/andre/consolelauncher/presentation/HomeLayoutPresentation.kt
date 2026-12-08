@@ -293,6 +293,27 @@ internal object HomeLayoutPresentation {
         }
     }
 
+    /**
+     * Classic's ⚙: the settings tab Terminal and Search show over their search bar, set over Classic's input line in
+     * the same place and frame (the clock beside it stays a search-bar thing).
+     */
+    fun showClassicSettingsTab(root: View,appearance: HomeAppearance) {
+        val settings=root.findViewById<android.widget.ImageButton>(R.id.terminal_home_settings_tab) ?: return
+        root.findViewById<View>(R.id.search_mode_tabs)?.visibility=View.VISIBLE
+        root.findViewById<View>(R.id.search_mode_clock_tab)?.visibility=View.GONE
+        root.findViewById<View>(R.id.terminal_home_add_tab)?.visibility=View.GONE
+        settings.visibility=View.VISIBLE
+        settings.setColorFilter(appearance.color(Theme.time_text_color))
+        settings.background=TerminalBorderRuntime.tabDrawable(root.context,appearance.color(Theme.terminal_header_background_color),
+            appearance.color(Theme.terminal_header_border_color),target=FrameTarget.INPUT,
+            style=appearance.borderStyle(),draftDashed=appearance.bool(Ui.enable_dashed_border))
+        settings.setOnClickListener { openSettings(it) }
+        TerminalBorderRuntime.bindPresentation(root.findViewById(R.id.input_group),settings)
+    }
+
+    /** The settings page, opened on the current mode's own section. */
+    fun openSettings(from: View) { HomeEditMode.openSettingsFrom(from.context,null) }
+
     fun styleSearchClock(root: View,appearance: HomeAppearance) {
         val clock=root.findViewById<TextView>(R.id.search_mode_clock_tab) ?: return
         val input=root.findViewById<View>(R.id.input_group)

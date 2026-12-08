@@ -1277,6 +1277,7 @@ class UIManager(
 
         ohi.andre.consolelauncher.presentation.HomeLayoutPresentation.suggestionsVisibility(mRootView,appearance)
 
+        if (!searchOnlyMode) ohi.andre.consolelauncher.presentation.HomeLayoutPresentation.showClassicSettingsTab(mRootView, appearance)
         if (searchOnlyMode) {
             configureSearchOnlyLayout()
             suggestionsManager?.setSearchNotifications(currentOverlayNotifications)
@@ -7512,6 +7513,8 @@ class UIManager(
                 button.background = root.findViewById<View>(R.id.search_mode_clock_tab)?.background?.constantState?.newDrawable()?.mutate()
             }
         }
+        // Classic's ⚙ has no clock tab to borrow its frame from: it draws its own.
+        if (!searchOnlyMode) ohi.andre.consolelauncher.presentation.HomeLayoutPresentation.showClassicSettingsTab(root, next)
         terminalTrayToggle?.let { TerminalTrayToggleView.styleDraft(it, root, next, old) }
         listOfNotNull(ramManager,storageManager,networkManager,tuiTimeManager,unlockManager,tuiNotesManager,weatherManager)
             .forEach { it.refreshAppearance() }

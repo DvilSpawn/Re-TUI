@@ -41,6 +41,9 @@ internal interface HomeMode {
     /** Shows the add-terminal and settings tabs beside the clock on the search bar layout. */
     val showsTerminalTabs: Boolean get() = false
 
+    /** Shows the settings tab (⚙) beside the clock on the search bar layout; Terminal's comes with [showsTerminalTabs]. */
+    val showsSettingsTab: Boolean get() = showsTerminalTabs
+
     /** Views the module carousel has to blur along with the wallpaper. */
     val viewsBehindModules: List<View> get() = emptyList()
 
