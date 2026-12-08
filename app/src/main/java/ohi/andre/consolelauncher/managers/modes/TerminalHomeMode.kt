@@ -38,7 +38,7 @@ internal class TerminalHomeMode(private val host: HomeModeHost) : HomeMode {
                 input.setText(text); input.setSelection(input.text.length); host.activateInput()
             }
         }
-        // Search results open above the bar and grow the tray; the pane gives up that room instead of being dimmed.
+        // The bar's height can change (a second line of input, the tab row hiding); the pane's clearance follows it.
         tray.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
             if (bottom - top != oldBottom - oldTop) host.applyDisplayMargins()
         }
@@ -161,12 +161,14 @@ internal class TerminalHomeMode(private val host: HomeModeHost) : HomeMode {
     }
 
     override fun onDisplayMargins(topMm: IntArray, bottomMm: IntArray, metrics: DisplayMetrics?, imeOffset: Int, searchInset: Int, systemTop: Int) {
-        // The whole tray (bar plus any results above it) is room the pane gives up.
-        // The tab row floats over the pane (it takes no height in the tray), but the pane's end stays clear of it.
-        val bottomChrome = (host.tray?.height ?: host.inputBar?.height ?: 0) +
-            (host.root?.let { ohi.andre.consolelauncher.presentation.HomeLayoutPresentation.tabOverlap(it) } ?: 0)
+        // The pane gives up room for the bar and its tab row only: search results float over the pane rather than
+        // pushing it up, so it stays still while they open, change and close.
+        val tray = host.tray
+        val bar = host.root?.findViewById<View>(R.id.persistent_input_container)
+        val bottomChrome = if (tray != null && bar != null && bar.parent === tray) (tray.height - bar.top).coerceAtLeast(0)
+            else tray?.height ?: host.inputBar?.height ?: 0
         val bottomClearance = bottomChrome + searchInset + Tuils.mmToPx(metrics, bottomMm[3])
-        home?.setSearchBarClearance(bottomClearance, bottomChrome, push = searchOpen)
+        home?.setSearchBarClearance(bottomClearance, bottomChrome, push = false)
         host.applySectionMargins(home, topMm, metrics, imeOffset, systemTop)
     }
 
