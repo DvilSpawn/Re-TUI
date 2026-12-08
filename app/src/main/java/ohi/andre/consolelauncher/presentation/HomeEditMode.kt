@@ -295,7 +295,13 @@ internal object HomeEditMode {
         val at = IntArray(2).also { target.getLocationInWindow(it) }
         val left = (at[0] - origin[0]).toFloat()
         val top = (at[1] - origin[1]).toFloat()
-        return RectF(left, top, left + target.width * scale, top + target.height * scale)
+        val rect = RectF(left, top, left + target.width * scale, top + target.height * scale)
+        // Only what shows: a part scrolled out of its list (dragging a sideways preview) is not lit outside the list.
+        val seen = android.graphics.Rect()
+        val frameAt = android.graphics.Rect()
+        if (!target.getGlobalVisibleRect(seen) || !frame.getGlobalVisibleRect(frameAt)) return null
+        seen.offset(-frameAt.left, -frameAt.top)
+        return rect.takeIf { it.intersect(RectF(seen)) }
     }
 
     /** The part under a tap in the preview: the smallest one that holds it, so a line wins over its pane. */
@@ -521,6 +527,8 @@ internal object HomeEditMode {
         private var downX = 0f
         private var downY = 0f
         private var downAt = 0f
+        private var lastY = 0f
+        private var scrolling: View? = null
         private val slop = android.view.ViewConfiguration.get(context).scaledTouchSlop
 
         @android.annotation.SuppressLint("ClickableViewAccessibility")
@@ -533,12 +541,23 @@ internal object HomeEditMode {
                     sliding = seen > 0f && e.x > hole.right - reach && e.y >= hole.top - reach && e.y <= hole.bottom + reach
                 }
                 android.view.MotionEvent.ACTION_MOVE ->
-                    if (!sliding && !dragging && seen > 0f && hole.contains(downX, downY) && kotlin.math.abs(e.y - downY) > slop) dragging = true
+                    if (!sliding && !dragging && hole.contains(downX, downY) && kotlin.math.abs(e.y - downY) > slop) {
+                        dragging = true; lastY = e.y
+                        scrolling = if (seen > 0f) null else scrollerAt(downX, downY)
+                    }
                 android.view.MotionEvent.ACTION_CANCEL -> { sliding = false; dragging = false }
             }
             if (sliding) {
                 slideTo(e.y)
                 if (e.actionMasked == android.view.MotionEvent.ACTION_UP) sliding = false
+                return true
+            }
+            if (dragging && seen <= 0f) {
+                // The whole home fits the box (sideways): the drag scrolls what scrolls under the finger, as on the home.
+                scrolling?.let { v -> scale().takeIf { it > 0f }?.let { v.scrollBy(0, ((lastY - e.y) / it).toInt()) } }
+                lastY = e.y
+                if (e.actionMasked == android.view.MotionEvent.ACTION_UP) { dragging = false; scrolling = null }
+                place()
                 return true
             }
             if (dragging) {
@@ -687,6 +706,26 @@ internal object HomeEditMode {
         }
         frame.lit = selected?.let { rectOf(it) }
         frame.invalidate()
+    }
+
+    private fun scale(): Float = scaledRoot?.scaleX ?: 0f
+
+    /** The innermost view under ([x], [y]) in the frame that can scroll up or down; null when nothing there scrolls. */
+    private fun scrollerAt(x: Float, y: Float): View? {
+        val frame = overlay ?: return null
+        val at = IntArray(2).also { frame.getLocationInWindow(it) }
+        val wx = at[0] + x; val wy = at[1] + y
+        var found: View? = null
+        fun walk(v: View) {
+            if (!v.isShown) return
+            val p = IntArray(2).also { v.getLocationInWindow(it) }
+            val s = scale().takeIf { it > 0f } ?: 1f
+            if (wx < p[0] || wy < p[1] || wx > p[0] + v.width * s || wy > p[1] + v.height * s) return
+            if (v.canScrollVertically(1) || v.canScrollVertically(-1)) found = v
+            if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
+        }
+        homeViews().forEach(::walk)
+        return found
     }
 
     /** Where the scaled home sits so the chosen part is centred in the box, without leaving empty space above or below. */
