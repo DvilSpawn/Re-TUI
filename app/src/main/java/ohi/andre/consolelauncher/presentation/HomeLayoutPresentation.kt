@@ -321,8 +321,6 @@ internal object HomeLayoutPresentation {
         if(container.getTag(R.id.float_tabs_bound)==true) return
         container.setTag(R.id.float_tabs_bound,true)
         container.addOnLayoutChangeListener { _,_,_,_,_,_,_,_,_ -> container.post { applyTabOverlap(root) } }
-        // Result cards are made again on every search; each new one gets the room too.
-        root.findViewById<View>(R.id.search_mode_results_group)?.addOnLayoutChangeListener { _,_,_,_,_,_,_,_,_ -> container.post { applyTabOverlap(root) } }
         container.post { applyTabOverlap(root) }
     }
 
@@ -344,8 +342,21 @@ internal object HomeLayoutPresentation {
         return if(above) tabs.height else 0
     }
 
+    /**
+     * Room a new search result card keeps under its text for the floating row. Cards are made again on every key, so
+     * they are built with it rather than padded after their first layout (that second pass made the pane jump).
+     */
+    var resultCardRoom=0; private set
+
+    /** Gives a new result card [resultCardRoom] inside its border. */
+    fun roomForTabs(card: View) {
+        card.setTag(R.id.float_tabs_base_padding,card.paddingBottom)
+        card.setPadding(card.paddingLeft,card.paddingTop,card.paddingRight,card.paddingBottom+resultCardRoom)
+    }
+
     private fun applyTabOverlap(root: View) {
         val h=wantedOverlap(root)
+        resultCardRoom=h
         root.findViewById<View>(R.id.persistent_input_container)?.let { container ->
             val params=container.layoutParams as? ViewGroup.MarginLayoutParams ?: return@let
             if(params.topMargin!=-h) { params.topMargin=-h; container.layoutParams=params }

@@ -139,7 +139,7 @@ class SearchModeResultRenderer(
             setOnClickListener { onClick(result) }
         }
 
-    private fun resultCard() = SearchResultPresentation.card(context,appearance)
+    private fun resultCard() = SearchResultPresentation.card(context,appearance).also { ohi.andre.consolelauncher.presentation.HomeLayoutPresentation.roomForTabs(it) }
     private fun cardLayoutParams() = SearchResultPresentation.cardLayoutParams(context)
     private fun categoryHeader(label: String,type: Int) = SearchResultPresentation.header(context,label,suggestionType(type),appearance)
 
