@@ -765,14 +765,8 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             info.addView(text(name, 13f, bold = true))
             if (description.isNotEmpty()) info.addView(text(description, 11f, 0xB0).apply { maxLines = 3; ellipsize = android.text.TextUtils.TruncateAt.END; setPadding(0, dp(2), 0, 0) })
             if (faces != null && faces.size > 1 && pick != null) {
-                val chips = faces.map { TextView(context).apply { text = it } }
-                val flow = ohi.andre.consolelauncher.presentation.SettingsPane.FlowLayout(context, dp(6))
-                chips.forEachIndexed { i, chip ->
-                    ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.styleChoice(context, chip, i == face)
-                    chip.setOnClickListener { chips.forEachIndexed { j, c -> ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.styleChoice(context, c, j == i) }; pick(i) }
-                    flow.addView(chip, ViewGroup.LayoutParams(-2, -2))
-                }
-                info.addView(flow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+                val drop = faceDropdown(faces, face, pick)
+                info.addView(drop, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(8) })
             }
             // The tag and the buttons wrap, so a narrow card never cuts one off.
             val foot = ohi.andre.consolelauncher.presentation.SettingsPane.FlowLayout(context, dp(6))
@@ -797,6 +791,33 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             card.addView(info, if (wide) LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) }
                 else LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(12) })
             list.addView(card, LinearLayout.LayoutParams(-1, -2))
+        }
+        /** The face in use, slim and outlined; a tap lists the faces under it, the current one marked. */
+        private fun faceDropdown(faces: List<String>, face: Int, pick: (Int) -> Unit): View {
+            val drop = text(faces[face] + "  ▾", 12f).apply {
+                setPadding(dp(8), dp(4), dp(8), dp(4)); minWidth = dp(96)
+                background = android.graphics.drawable.GradientDrawable().apply { setStroke(dp(1), androidx.core.graphics.ColorUtils.setAlphaComponent(ink, 0x90)) }
+                contentDescription = context.getString(R.string.terminal_home_face_pick, faces[face])
+            }
+            drop.setOnClickListener {
+                val items = LinearLayout(context).apply {
+                    orientation = VERTICAL; setPadding(0, dp(4), 0, dp(4))
+                    background = ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.rect(context,
+                        ThemeColorResolver.color(Theme.dialog_panel_background_color), ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.borderColor(), 1.25f)
+                }
+                val popup = android.widget.PopupWindow(items, maxOf(drop.width, dp(140)), ViewGroup.LayoutParams.WRAP_CONTENT, true)
+                faces.forEachIndexed { i, name ->
+                    items.addView(TextView(context).apply {
+                        text = name; textSize = 12f; typeface = Tuils.getTypeface(context)
+                        ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.styleListItem(context, this, i == face)
+                        setPadding(dp(10), dp(8), dp(10), dp(8)); minHeight = dp(36)
+                        setOnClickListener { popup.dismiss(); if (i != face) pick(i) }
+                    }, LinearLayout.LayoutParams(-1, -2))
+                }
+                popup.elevation = dp(6).toFloat()
+                popup.showAsDropDown(drop, 0, dp(2))
+            }
+            return drop
         }
         private fun widgetList() {
             val kinds = MonoLayout.Kind.values().filter { it != MonoLayout.Kind.TERM }
