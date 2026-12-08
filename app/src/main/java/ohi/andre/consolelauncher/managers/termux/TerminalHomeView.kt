@@ -43,6 +43,8 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         /** The sessions' text size before the font offset (LauncherFontScale.terminalTextSizeSp); widgets match it. */
         const val TERMINAL_TEXT_SP = 12f
         /** A Lua widget's faces that need the full width: `-- wide = "world|dashboard"`. */
+        /** How long a preview gets to draw itself live before it is pictured. */
+        const val PREVIEW_SETTLE_MS = 450L
         val WIDE_HEADER = Regex("""(?m)^--\s*wide\s*=\s*"([^"]*)"""")
         /** Rows a session may span. */
         val SESSION_ROWS = 1..12
@@ -644,26 +646,54 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         }
     }
     /**
-     * The + pane: terminal sessions as rows, and widgets as cards that show each one live at its tile's shape before it
-     * goes on home. A card's preview runs only while it is on screen.
+     * The + pane: terminal sessions as rows, and widgets as cards that show each one at its tile's shape before it goes
+     * on home. A preview is drawn once, live, when its card first shows, then kept as a still picture so scrolling stays
+     * smooth.
      */
     private inner class AddSheet(dialog: android.app.Dialog) : Sheet(dialog) {
         private val tabs = LinearLayout(context)
         private var tab = 0
-        /** A card's live preview: built when it scrolls into view, released when it leaves, the tab changes or the pane shuts. */
-        private inner class Preview(val frame: FrameLayout, val build: (Preview) -> Unit) {
+        /**
+         * A card's preview: when it first scrolls into view the widget is built live, given a moment to draw, then
+         * pictured and released. The picture is kept for the pane's life under [key], so coming back to it, or a tab laid
+         * out again for another card's face, costs nothing.
+         */
+        private inner class Preview(val key: String, val frame: FrameLayout, val build: (Preview) -> Unit) {
             var release: (() -> Unit)? = null
-            var tile: TerminalLuaTile? = null
-            fun start() { if (release == null) { release = {}; build(this) } }
-            fun stop() { release?.invoke(); release = null; tile = null; frame.removeAllViews() }
+            private var live = false
+            fun start() {
+                if (live || frame.childCount > 0 && release == null) return
+                stills[key]?.let { still(it); return }
+                live = true; release = {}
+                build(this)
+                frame.postDelayed({ freeze() }, PREVIEW_SETTLE_MS)
+            }
+            /** Pictures what the live widget drew, then lets it go. */
+            private fun freeze() {
+                if (!live) return
+                if (frame.width > 0 && frame.height > 0) runCatching {
+                    val picture = android.graphics.Bitmap.createBitmap(frame.width, frame.height, android.graphics.Bitmap.Config.ARGB_8888)
+                    frame.draw(android.graphics.Canvas(picture))
+                    stills[key] = picture
+                }
+                stop()
+                stills[key]?.let(::still)
+            }
+            private fun still(picture: android.graphics.Bitmap) {
+                frame.removeAllViews()
+                frame.addView(android.widget.ImageView(context).apply { setImageBitmap(picture) }, FrameLayout.LayoutParams(-1, -1))
+            }
+            /** Releases a live widget that has not been pictured yet (scrolled away, tab changed, pane shut). */
+            fun stop() {
+                if (!live) return
+                live = false; release?.invoke(); release = null; frame.removeAllViews()
+            }
         }
         private val previews = ArrayList<Preview>()
+        private val stills = HashMap<String, android.graphics.Bitmap>()
         private val seen = android.graphics.Rect()
         /** Each Lua widget's face picked on its card, kept across tab changes. */
         private val chosen = HashMap<String, String>()
-        private val ticker = object : Runnable {
-            override fun run() { previews.forEach { it.tile?.tick() }; list.postDelayed(this, 1000L) }
-        }
         init {
             listOf(R.string.terminal_home_tab_session, R.string.terminal_home_tab_widget, R.string.terminal_home_tab_library).forEachIndexed { i, name ->
                 tabs.addView(TextView(context).apply { setText(name); setOnClickListener { show(i) } },
@@ -677,12 +707,11 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
                 while (parent != null && parent !is android.widget.ScrollView) parent = parent.parent
                 (parent as? android.widget.ScrollView)?.setOnScrollChangeListener { _, _, _, _, _ -> sync() }
             }
-            list.post(ticker)
-            dialog.setOnDismissListener { list.removeCallbacks(ticker); stopPreviews() }
+            dialog.setOnDismissListener { stopPreviews(); stills.clear() }
             show(0)
         }
         private fun stopPreviews() { previews.forEach { it.stop() }; previews.clear() }
-        /** Previews run while any part of their card shows. */
+        /** A preview is drawn once any part of its card shows; one scrolled away before it was pictured is dropped. */
         private fun sync() = previews.forEach { p -> if (p.frame.isAttachedToWindow && p.frame.width > 0 && p.frame.getLocalVisibleRect(seen)) p.start() else p.stop() }
         private fun show(tab: Int) {
             this.tab = tab
@@ -722,7 +751,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
          * A widget's card: its live preview at [cols]×[rows] cells, then its name, what it is, its faces to pick from, and
          * what can be done with it. Narrow widgets sit beside their words, wide ones above them.
          */
-        private fun card(name: String, description: String, cols: Int, rows: Int, tag: String?, faces: List<String>?, face: Int,
+        private fun card(key: String, name: String, description: String, cols: Int, rows: Int, tag: String?, faces: List<String>?, face: Int,
                          pick: ((Int) -> Unit)?, actions: List<Pair<String, () -> Unit>>, build: (Preview) -> Unit) {
             val gap = dp(8)
             // The preview only shows: touches go to the pane, so it scrolls, and a tap on a widget does nothing.
@@ -730,7 +759,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
                 override fun onInterceptTouchEvent(ev: android.view.MotionEvent) = true
                 override fun onTouchEvent(event: android.view.MotionEvent) = false
             }
-            previews += Preview(frame, build)
+            previews += Preview("$key|${cols}x$rows", frame, build)
             val wide = cols > 2
             val info = LinearLayout(context).apply { orientation = VERTICAL }
             info.addView(text(name, 13f, bold = true))
@@ -776,7 +805,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             kinds.forEach { kind ->
                 val here = kind in onHome
                 // A built-in panel goes on home once: one already there shows, but cannot be added again.
-                card(kind.key, widgetDescription(kind), kind.columns, kind.rows,
+                card("built-in:${kind.key}", kind.key, widgetDescription(kind), kind.columns, kind.rows,
                     if (here) context.getString(R.string.terminal_home_tag_on_home) else null, null, 0, null,
                     if (here) emptyList() else listOf(context.getString(R.string.terminal_home_action_add) to { dialog.dismiss(); addWidget(kind) })) { p ->
                     val kit = kit; val host = panelHost
@@ -839,7 +868,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             val cols = if (current != null && current in wide) 4 else 2
             val options = if (current != null) mapOf("face" to current) else emptyMap()
             val here = luaTiles.values.any { it.view.widgetId == id }
-            card(name, description, cols, 2, if (here) context.getString(R.string.terminal_home_tag_on_home) else null,
+            card("lua:$id:${current.orEmpty()}:${script.hashCode()}", name, description, cols, 2, if (here) context.getString(R.string.terminal_home_tag_on_home) else null,
                 faces, faces?.indexOf(current)?.coerceAtLeast(0) ?: 0, { i ->
                     chosen[id] = faces!![i]
                     // A face of another width changes the card's shape: the tab is laid out again where it was.
@@ -852,7 +881,6 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
                 tile.options = options
                 p.frame.addView(kit?.let { named(it, name, tile) } ?: tile, FrameLayout.LayoutParams(-1, -1))
                 tile.start(cols, 2)
-                p.tile = tile
                 p.release = { tile.release() }
             }
         }
