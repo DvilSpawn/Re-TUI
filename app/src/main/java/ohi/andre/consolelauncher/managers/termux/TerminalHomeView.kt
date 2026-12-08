@@ -39,6 +39,8 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         const val COLS = 4
         /** Every pill on the pane, sessions' and widgets' alike: small, so the names mark tiles without crowding them. */
         const val PILL_SP = 12f
+        /** The sessions' text size before the font offset (LauncherFontScale.terminalTextSizeSp); widgets match it. */
+        const val TERMINAL_TEXT_SP = 12f
         /** Rows a session may span. */
         val SESSION_ROWS = 1..12
         /** Heights a session can be given in its settings or by dragging its edge. */
@@ -878,7 +880,8 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
      * follow the Terminal theme.
      */
     fun setPanels(source: MonoHomeView.Source, prefill: (String) -> Unit) {
-        panelHost = MonoPanelHost(source, panelState, prefill, panelsScroll = false)
+        // Panels scroll themselves first (the apps list runs long) and hand the rest of a drag on to the page.
+        panelHost = MonoPanelHost(source, panelState, prefill, panelsScroll = true)
         rebuildKit()
     }
     /** The Terminal theme's background made solid enough to read over the wallpaper: widgets and the edit bar sit on it. */
@@ -898,7 +901,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
                 // The same face and size as a session's title pill.
                 pill.typeface = face; pill.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, PILL_SP)
                 PowerlinePill.style(pill, ThemeColorResolver.color(Theme.terminal_pill_color), notched = false)
-            }))
+            }), textSp = TERMINAL_TEXT_SP)
         widgets.values.forEach(::buildPanel)
         luaTiles.values.forEach { it.view.refreshTheme(); dressLua(it) }
     }

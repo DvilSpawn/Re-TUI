@@ -56,7 +56,12 @@ import kotlin.math.roundToInt
 class MonoKit(
     val context: Context, val ink: Int, val paper: Int, val face: Typeface,
     /** Another home's look for these panels. Mono leaves it unset and draws its own. */
-    private val chrome: Chrome? = null
+    private val chrome: Chrome? = null,
+    /**
+     * One size for all running text, as a terminal has (before the font offset); null keeps Mono's sizes. Display text
+     * bigger than [BASE_SP] (the clock's digits) keeps its own size.
+     */
+    private val textSp: Float? = null
 ) {
     /**
      * How another home dresses the panels: no frame or fill of their own, titles in its [pill] style, and boxes
@@ -77,7 +82,7 @@ class MonoKit(
     fun text(value: CharSequence, sp: Float = BASE_SP, color: Int = ink) = TextView(context).apply {
         text = value
         typeface = face
-        LauncherFontScale.setBaseSize(this, sp, LauncherFontScale.offsetSp())
+        LauncherFontScale.setBaseSize(this, textSp?.takeIf { sp <= BASE_SP } ?: sp, LauncherFontScale.offsetSp())
         setTextColor(color)
         includeFontPadding = false
         setLineSpacing(0f, 1.05f)
