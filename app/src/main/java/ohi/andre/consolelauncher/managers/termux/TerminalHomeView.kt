@@ -45,6 +45,9 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         /** A Lua widget's faces that need the full width: `-- wide = "world|dashboard"`. */
         /** How long a preview gets to draw itself live before it is pictured. */
         const val PREVIEW_SETTLE_MS = 450L
+        /** A card's button slots, side by side under its dropdown, and the gap between them. */
+        const val CARD_SLOTS = 2
+        const val CARD_GAP_DP = 8
         val WIDE_HEADER = Regex("""(?m)^--\s*wide\s*=\s*"([^"]*)"""")
         /** Rows a session may span. */
         val SESSION_ROWS = 1..12
@@ -744,8 +747,11 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         }
         /** One home grid cell inside the pane: the pane is narrower than home, so previews keep the shape, a little smaller. */
         private fun cell() = (if (list.width > 0) list.width else context.resources.displayMetrics.widthPixels - dp(64)) / COLS
+        /** Every card button is the same size, so they line up from card to card. */
         private fun button(label: String, tap: () -> Unit) = TextView(context).apply {
-            text = label; ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.styleChoice(context, this, false); setOnClickListener { tap() }
+            text = label; ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.styleChoice(context, this, false)
+            setPadding(0, paddingTop, 0, paddingBottom); maxLines = 1
+            setOnClickListener { tap() }
         }
         /**
          * A widget's card: its live preview at [cols]×[rows] cells, then its name, what it is, its faces to pick from, and
@@ -762,23 +768,23 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             previews += Preview("$key|${cols}x$rows", frame, build)
             val wide = cols > 2
             val info = LinearLayout(context).apply { orientation = VERTICAL }
+            // The dropdown and the buttons are as wide as a narrow card's words column, on wide cards too.
+            val controls = 2 * cell() - dp(4)
             info.addView(text(name, 13f, bold = true))
             if (description.isNotEmpty()) info.addView(text(description, 11f, 0xB0).apply { maxLines = 3; ellipsize = android.text.TextUtils.TruncateAt.END; setPadding(0, dp(2), 0, 0) })
+            // The same order on every card: name, what it is, whether it is on home, its face, then its buttons.
+            if (tag != null) info.addView(text(tag, 10f, 0xA0).apply { letterSpacing = 0.08f; setPadding(0, dp(6), 0, 0) })
             if (faces != null && faces.size > 1 && pick != null) {
-                val drop = faceDropdown(faces, face, pick)
-                info.addView(drop, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(8) })
+                info.addView(faceDropdown(faces, face, pick), LinearLayout.LayoutParams(controls, -2).apply { topMargin = dp(8) })
             }
-            // The tag and the buttons wrap, so a narrow card never cuts one off.
-            val foot = ohi.andre.consolelauncher.presentation.SettingsPane.FlowLayout(context, dp(6))
-            if (tag != null) foot.addView(LinearLayout(context).apply {
-                gravity = Gravity.CENTER_VERTICAL
-                addView(text(tag, 10f, 0xC0).apply {
-                    setPadding(dp(5), dp(2), dp(5), dp(2))
-                    background = android.graphics.drawable.GradientDrawable().apply { setStroke(dp(1), androidx.core.graphics.ColorUtils.setAlphaComponent(ink, 0x80)) }
-                })
-            }, ViewGroup.LayoutParams(-2, -2))
-            actions.forEach { (label, tap) -> foot.addView(button(label, tap), ViewGroup.LayoutParams(-2, -2)) }
-            if (foot.childCount > 0) info.addView(foot, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+            // Two button slots of one size under the dropdown, add always in the first, so nothing moves between cards.
+            if (actions.isNotEmpty()) {
+                val foot = LinearLayout(context).apply { weightSum = CARD_SLOTS.toFloat() }
+                actions.take(CARD_SLOTS).forEachIndexed { i, (label, tap) ->
+                    foot.addView(button(label, tap), LinearLayout.LayoutParams(0, -2, 1f).apply { if (i > 0) marginStart = dp(CARD_GAP_DP) })
+                }
+                info.addView(foot, LinearLayout.LayoutParams(controls, -2).apply { topMargin = dp(8) })
+            }
             val card = LinearLayout(context).apply {
                 orientation = if (wide) VERTICAL else HORIZONTAL
                 background = android.graphics.drawable.InsetDrawable(android.graphics.drawable.GradientDrawable().apply {
@@ -794,9 +800,10 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         }
         /** The face in use, slim and outlined; a tap lists the faces under it, the current one marked. */
         private fun faceDropdown(faces: List<String>, face: Int, pick: (Int) -> Unit): View {
-            val drop = text(faces[face] + "  ▾", 12f).apply {
-                setPadding(dp(8), dp(4), dp(8), dp(4)); minWidth = dp(96)
-                background = android.graphics.drawable.GradientDrawable().apply { setStroke(dp(1), androidx.core.graphics.ColorUtils.setAlphaComponent(ink, 0x90)) }
+            // Framed like the buttons and the list it opens: one frame style across the card.
+            val drop = TextView(context).apply {
+                text = faces[face] + "  ▾"; maxLines = 1
+                ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.styleChoice(context, this, false)
                 contentDescription = context.getString(R.string.terminal_home_face_pick, faces[face])
             }
             drop.setOnClickListener {
@@ -897,7 +904,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
                     val y = scroll?.scrollY ?: 0
                     show(2); scroll?.post { scroll.scrollTo(0, y) }
                 },
-                extra + (context.getString(R.string.terminal_home_action_add) to { if (ready()) { dialog.dismiss(); addLua(id, options, cols, 2) } })) { p ->
+                listOf(context.getString(R.string.terminal_home_action_add) to { if (ready()) { dialog.dismiss(); addLua(id, options, cols, 2) } }) + extra) { p ->
                 val tile = TerminalLuaTile(context, id, script) { luaTheme() }
                 tile.options = options
                 p.frame.addView(kit?.let { named(it, name, tile) } ?: tile, FrameLayout.LayoutParams(-1, -1))
