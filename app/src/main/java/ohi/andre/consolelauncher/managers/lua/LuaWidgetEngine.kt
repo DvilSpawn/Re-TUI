@@ -253,6 +253,8 @@ class LuaWidgetEngine(
 
     fun dispose() {
         disposed = true
+        termuxReceiver?.let { runCatching { androidx.localbroadcastmanager.content.LocalBroadcastManager.getInstance(context.applicationContext).unregisterReceiver(it) } }
+        termuxReceiver = null
         mainHandler.removeCallbacksAndMessages(null)
         synchronized(this) {
             vm?.close()
@@ -414,6 +416,7 @@ class LuaWidgetEngine(
         globals.setGlobal("json", buildJsonTable())
         globals.setGlobal("http", buildHttpTable())
         globals.setGlobal("system", buildSystemTable())
+        globals.setGlobal("termux", buildTermuxTable())
         globals.setGlobal("launcher", buildLauncherTable())
         globals.setGlobal("apps", buildAppsTable())
         globals.setGlobal("intents", buildIntentsTable())
@@ -1642,6 +1645,94 @@ class LuaWidgetEngine(
         }
     }
 
+    /** Tells this engine's Termux results apart from other engines' (two tiles may run the same widget). */
+    private val termuxToken = java.util.UUID.randomUUID().toString().substring(0, 8)
+    private var termuxReceiver: android.content.BroadcastReceiver? = null
+
+    /**
+     * termux.run(command, callback_id) runs a shell line in Termux in the background; the answer arrives as
+     * on_termux_result_<id>(stdout, stderr, code, hint) (or on_termux_result). hint names the package to install when
+     * the command is missing. termux.status() says whether Termux is there and lets the launcher run commands.
+     */
+    private fun buildTermuxTable(): LuaTable {
+        val termux = LuaTable()
+        termux.set("status", ValueFunction(ValueAction { _: Varargs ->
+            val status = ohi.andre.consolelauncher.managers.termux.TermuxBridgeManager.status(context)
+            LuaTable().also {
+                it.set("installed", LuaValue.valueOf(status.termuxInstalled))
+                it.set("allowed", LuaValue.valueOf(status.runCommandGranted))
+            }
+        }))
+        termux.set("run", ValueFunction(ValueAction { args: Varargs ->
+            requirePermission("termux")
+            val command = stringArg(args)
+            val callbackId = stringAt(args, 2, "")
+            runInTermux(command, callbackId)
+            LuaValue.TRUE
+        }))
+        return termux
+    }
+
+    private fun runInTermux(command: String?, callbackId: String?) {
+        val bridge = ohi.andre.consolelauncher.managers.termux.TermuxBridgeManager
+        val status = bridge.status(context)
+        val problem = when {
+            command.isNullOrBlank() -> "empty command"
+            !status.termuxInstalled -> "Termux is not installed"
+            !status.runCommandGranted -> {
+                bridge.requestRunCommandPermissionIfPossible(context)
+                "allow Re:TUI to run Termux commands (Android settings > Re:TUI > permissions)"
+            }
+            else -> null
+        }
+        if (problem != null) { handleTermuxResult(callbackId, "", problem, -1); return }
+        if (termuxReceiver == null) {
+            termuxReceiver = object : android.content.BroadcastReceiver() {
+                override fun onReceive(c: Context, intent: Intent) {
+                    val path = intent.getStringExtra(ohi.andre.consolelauncher.UIManager.EXTRA_TERMUX_RESULT_PATH) ?: return
+                    val prefix = "$TERMUX_RESULT_PREFIX$termuxToken:"
+                    if (!path.startsWith(prefix)) return
+                    val error = intent.getStringExtra(ohi.andre.consolelauncher.UIManager.EXTRA_TERMUX_RESULT_ERROR)
+                    handleTermuxResult(path.removePrefix(prefix),
+                        intent.getStringExtra(ohi.andre.consolelauncher.UIManager.EXTRA_TERMUX_RESULT_STDOUT).orEmpty(),
+                        listOfNotNull(intent.getStringExtra(ohi.andre.consolelauncher.UIManager.EXTRA_TERMUX_RESULT_STDERR), error).filter { it.isNotBlank() }.joinToString("\n"),
+                        intent.getIntExtra(ohi.andre.consolelauncher.UIManager.EXTRA_TERMUX_RESULT_EXIT_CODE, -1))
+                }
+            }.also {
+                androidx.localbroadcastmanager.content.LocalBroadcastManager.getInstance(context.applicationContext)
+                    .registerReceiver(it, IntentFilter(ohi.andre.consolelauncher.UIManager.ACTION_TERMUX_RESULT))
+            }
+        }
+        runCatching {
+            bridge.startRunCommand(context, bridge.TERMUX_SH, null,
+                bridge.createResultPendingIntent(context, "$TERMUX_RESULT_PREFIX$termuxToken:${callbackId.orEmpty()}", null),
+                arrayOf("-c", command, "retui"))
+        }.onFailure { handleTermuxResult(callbackId, "", it.message ?: "could not reach Termux", -1) }
+    }
+
+    private fun handleTermuxResult(callbackId: String?, stdout: String, stderr: String, code: Int) {
+        if (disposed) return
+        val hint = if (code == 127) missingPackageHint(stderr) else ""
+        mainHandler.post(Runnable {
+            if (disposed) return@Runnable
+            val result: RenderResult?
+            synchronized(this@LuaWidgetEngine) {
+                try {
+                    ensureLoaded()
+                    newResult()
+                    val values = arrayOf<LuaValue>(LuaValue.valueOf(stdout), LuaValue.valueOf(stderr), LuaValue.valueOf(code), LuaValue.valueOf(hint))
+                    val callback = callbackName("on_termux_result", callbackId)
+                    if (!callIfPresent(callback, *values) && "on_termux_result" != callback) callIfPresent("on_termux_result", *values)
+                    persistPrefs()
+                } catch (e: Throwable) {
+                    lastResult = errorResult(e)
+                }
+                result = lastResult.copy()
+            }
+            notifyUpdate(result!!)
+        })
+    }
+
     private fun handleNetworkResult(
         callbackId: String?,
         body: String,
@@ -2501,6 +2592,16 @@ class LuaWidgetEngine(
     }
 
     companion object {
+        /** Result path of a Lua widget's termux.run; the launcher leaves these to the engine that asked. */
+        const val TERMUX_RESULT_PREFIX = "lua-run:"
+
+        /** "pkg install <name>" for the command a shell said it could not find, or "" when it named none. */
+        fun missingPackageHint(stderr: String): String {
+            val name = Regex("""([A-Za-z0-9._+-]+): (?:command )?not found""").findAll(stderr).lastOrNull()?.groupValues?.get(1)
+                ?: return ""
+            return "pkg install $name"
+        }
+
         private val ALARM_INTERVAL_MS = 30L * 60L * 1000L
         private const val EXECUTION_TIMEOUT_MS = 1500L
         private val MAX_HTTP_RESPONSE_BYTES = 256 * 1024

@@ -6889,6 +6889,7 @@ class UIManager(
             return
         }
         if (path?.startsWith("workspace-activity:") == true) return
+        if (path?.startsWith(ohi.andre.consolelauncher.managers.lua.LuaWidgetEngine.TERMUX_RESULT_PREFIX) == true) return
         if (!TextUtils.isEmpty(path) && path!!.startsWith(TERMUX_CONSOLE_RESULT_PREFIX)) {
             appendTermuxConsoleCommandResult(path, stdout, stderr, error, exitCode, debug)
             return

@@ -62,7 +62,8 @@ object LuaWidgetManager {
             "notifications",
             "apps",
             "intents",
-            "shortcuts"
+            "shortcuts",
+            "termux"
         )
     }
 
@@ -733,6 +734,7 @@ object LuaWidgetManager {
                     || code.contains("system:clipboard"), "clipboard"
         )
         addCapability(capabilities, code.contains("system:vibrate"), "vibrate")
+        addCapability(capabilities, code.contains("termux:run") || code.contains("termux.run"), "termux")
         addCapability(
             capabilities, code.contains("ui:set_tick")
                     || code.contains("ui:set_tick_interval")
