@@ -610,8 +610,8 @@ internal object SettingsPane {
             row.addView(k.text(act.getString(R.string.settings_page_undo_ask, last.first), k.accent).apply {
                 maxLines = 1; ellipsize = TextUtils.TruncateAt.START; minHeight = dp(act, 40); gravity = Gravity.CENTER_VERTICAL
             }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            row.addView(k.button("[y]es") { confirming = false; undoLast(act) })
-            row.addView(k.button("[n]o") { confirming = false; HomeEditMode.repaint() }, LinearLayout.LayoutParams(
+            row.addView(slim(act, k.button("[y]es") { confirming = false; undoLast(act) }))
+            row.addView(slim(act, k.button("[n]o") { confirming = false; HomeEditMode.repaint() }), LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(act, 6) })
             return row
         }
@@ -627,15 +627,21 @@ internal object SettingsPane {
                 setOnClickListener { typing = true; HomeEditMode.repaint() }
             }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         }
-        row.addView(k.button("[u]ndo" + if (undo.isEmpty()) "" else " ${undo.size}") { confirming = true; HomeEditMode.repaint() }.apply {
+        row.addView(slim(act, k.button("[u]ndo" + if (undo.isEmpty()) "" else " ${undo.size}") { confirming = true; HomeEditMode.repaint() }).apply {
             isEnabled = undo.isNotEmpty(); alpha = if (undo.isEmpty()) .45f else 1f
         })
         // The way out sits with the way back, at the thumb, rather than across the screen in the title.
-        row.addView(k.button("[d]one", act.getString(R.string.home_edit_done)) { HomeEditMode.exit() }.apply {
+        row.addView(slim(act, k.button("[d]one", act.getString(R.string.home_edit_done)) { HomeEditMode.exit() }).apply {
             setTextColor(bg)
             background = GradientDrawable().apply { setColor(k.accent) }
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(act, 6) })
         return row
+    }
+
+    /** A prompt-line button only as tall as the line's text, so the buttons sit in the line rather than over it. */
+    private fun slim(context: Context, b: TextView) = b.apply {
+        minHeight = 0; minimumHeight = 0
+        setPadding(dp(context, 8), dp(context, 1), dp(context, 8), dp(context, 1))
     }
 
     /** The section a word names: a path, a section's name, or a tab. */
