@@ -36,7 +36,6 @@ internal class TerminalFetchView(context: Context, private val apps: () -> Int, 
     LinearLayout(context) {
     private val art = AsciiArtTextView(context)
     private val details = LinearLayout(context).apply { orientation = VERTICAL }
-    private val swatches = LinearLayout(context).apply { orientation = VERTICAL }
     private val live = LinearLayout(context).apply { orientation = VERTICAL }
     private val tick = object : Runnable {
         override fun run() { refreshLive(); postDelayed(this, 30_000L) }
@@ -47,7 +46,6 @@ internal class TerminalFetchView(context: Context, private val apps: () -> Int, 
         setPadding(dp(4), dp(8), dp(4), dp(12))
         addView(art, LayoutParams(-1, -2))
         addView(details, LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        addView(swatches, LayoutParams(-2, -2).apply { topMargin = dp(10) })
         addView(live, LayoutParams(-1, -2).apply { topMargin = dp(12) })
         refresh()
     }
@@ -92,25 +90,28 @@ internal class TerminalFetchView(context: Context, private val apps: () -> Int, 
                     if (label == appsLabel) appsValue = row.getChildAt(1) as? TextView
                     addView(row, LayoutParams(0, -2, 1f))
                 }
-                if (pair.size == 1) addView(View(context), LayoutParams(0, 0, 1f))
+                // The odd line's free half holds the theme's colours, so they take no line of their own.
+                if (pair.size == 1) addView(android.widget.FrameLayout(context).apply {
+                    addView(swatches(), android.widget.FrameLayout.LayoutParams(-2, dp(11), Gravity.CENTER_VERTICAL))
+                }, LayoutParams(0, -1, 1f))
             })
         }
 
-        swatches.removeAllViews()
-        listOf(
-            listOf(Theme.device_text_color, Theme.battery_text_high, Theme.ascii_text_color, Theme.time_text_color,
-                Theme.storage_text_color, Theme.ram_text_color, Theme.network_info_text_color, Theme.weather_text_color),
-            listOf(Theme.input_text_color, Theme.output_text_color, Theme.cursor_color, Theme.enter_icon_color,
-                Theme.unlock_counter_text_color, Theme.battery_text_medium, Theme.battery_text_low, Theme.session_info_text_color)
-        ).forEach { roles ->
-            swatches.addView(LinearLayout(context).apply {
-                roles.forEach { role -> addView(View(context).apply { setBackgroundColor(ThemeColorResolver.color(role)) }, LayoutParams(dp(22), dp(11))) }
-            })
-        }
         refreshLive()
     }
 
     /** The live lines only: time, weather, music, the next alarm. */
+    /** The theme's colours, each shown once, in one strip; sixteen still fit half a phone's width. */
+    private fun swatches() = LinearLayout(context).apply {
+        orientation = HORIZONTAL
+        listOf(Theme.device_text_color, Theme.battery_text_high, Theme.ascii_text_color, Theme.time_text_color,
+            Theme.storage_text_color, Theme.ram_text_color, Theme.network_info_text_color, Theme.weather_text_color,
+            Theme.input_text_color, Theme.output_text_color, Theme.cursor_color, Theme.enter_icon_color,
+            Theme.unlock_counter_text_color, Theme.battery_text_medium, Theme.battery_text_low, Theme.session_info_text_color)
+            .map { ThemeColorResolver.color(it) }.distinct()
+            .forEach { color -> addView(View(context).apply { setBackgroundColor(color) }, LayoutParams(dp(12), -1)) }
+    }
+
     fun refreshLive() {
         live.removeAllViews()
         now().forEach { (label, text) -> live.addView(row(label, text, width = 6)) }
