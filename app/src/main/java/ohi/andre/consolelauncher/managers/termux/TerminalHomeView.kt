@@ -286,7 +286,9 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         }
         scroll.setOnScrollChangeListener { _, _, _, _, _ -> scheduleSync() }
         restore()
-        board.addOnLayoutChangeListener { _, l, _, r, _, oldL, _, oldR, _ -> if (r - l != oldR - oldL) placeTiles() }
+        // A new width (as on rotating) changes every cell; placed after this layout pass, since a size set during it
+        // leaves the board's scroll height at the old one and cuts off the tiles below.
+        board.addOnLayoutChangeListener { _, l, _, r, _, oldL, _, oldR, _ -> if (r - l != oldR - oldL) board.post { placeTiles() } }
     }
     private fun dp(n: Int) = (n * resources.displayMetrics.density).roundToInt()
     private fun cols(r: TileRuntime) = (r.grid.width / r.grid.characterWidth()).toInt().coerceIn(20, 240)
