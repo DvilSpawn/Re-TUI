@@ -37,6 +37,19 @@ class LuaOsDateTest {
         assertEquals(3, table.get("wday").toint())
     }
 
+    @Test fun osTimeTakesADateTableAndRollsOver() {
+        fun table(vararg kv: Pair<String, Int>) = LuaTable().also { t -> kv.forEach { (k, v) -> t.set(k, v) } }
+        val saved = java.util.TimeZone.getDefault()
+        java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("UTC"))
+        try {
+            assertEquals(1796126400.0, LuaWidgetEngine.osTimeOf(table("year" to 2026, "month" to 12, "day" to 1)), 0.0)
+            // day 0 of January 2027 is 31 December 2026, noon
+            val last = LuaWidgetEngine.osDateValue("!*t", LuaWidgetEngine.osTimeOf(table("year" to 2026, "month" to 13, "day" to 0))) as LuaTable
+            assertEquals(31, last.get("day").toint())
+            assertEquals(12, last.get("month").toint())
+        } finally { java.util.TimeZone.setDefault(saved) }
+    }
+
     @Test fun unknownConversionIsAnErrorLikeLua52() {
         try { date("%Q"); throw AssertionError("expected an error") }
         catch (e: LuaError) { assertTrue(e.message!!.contains("invalid conversion specifier")) }

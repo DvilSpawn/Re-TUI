@@ -63,7 +63,10 @@ object LuaWidgetManager {
             "apps",
             "intents",
             "shortcuts",
-            "termux"
+            "termux",
+            "calendar",
+            "media",
+            "notifications-read"
         )
     }
 
@@ -748,6 +751,9 @@ object LuaWidgetManager {
         )
         addCapability(capabilities, code.contains("system:vibrate"), "vibrate")
         addCapability(capabilities, code.contains("termux:run") || code.contains("termux.run"), "termux")
+        addCapability(capabilities, code.contains("calendar:") || code.contains("calendar."), "calendar")
+        addCapability(capabilities, code.contains("music:") || code.contains("music."), "media")
+        addCapability(capabilities, code.contains("notifications:") || code.contains("notifications."), "notifications-read")
         addCapability(
             capabilities, code.contains("ui:set_tick")
                     || code.contains("ui:set_tick_interval")

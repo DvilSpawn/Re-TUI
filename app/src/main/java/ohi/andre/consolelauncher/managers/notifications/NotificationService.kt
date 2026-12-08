@@ -1191,6 +1191,7 @@ class NotificationService : NotificationListenerService() {
     }
 
     private fun broadcastOverlayNotifications() {
+        feed = overlayNotifications.filterNotNull()
         val intent: Intent = Intent(ACTION_NOTIFICATION_FEED)
         intent.putParcelableArrayListExtra(
             EXTRA_NOTIFICATION_LIST,
@@ -1271,6 +1272,9 @@ class NotificationService : NotificationListenerService() {
 
     companion object {
         const val DESTROY: String = "destroy"
+
+        /** The launcher's latest notification list, newest first as received, for Lua widgets that read it. */
+        @Volatile @JvmStatic var feed: List<Notification> = emptyList()
         val ACTION_NOTIFICATION_FEED: String = BuildConfig.APPLICATION_ID + ".notification_feed"
         const val EXTRA_NOTIFICATION_LIST: String = "notification_list"
         val ACTION_REQUEST_NOTIFICATION_FEED: String =

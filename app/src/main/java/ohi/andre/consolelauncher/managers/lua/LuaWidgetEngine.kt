@@ -421,6 +421,9 @@ class LuaWidgetEngine(
         globals.setGlobal("http", buildHttpTable())
         globals.setGlobal("system", buildSystemTable())
         globals.setGlobal("termux", buildTermuxTable())
+        globals.setGlobal("calendar", buildCalendarTable())
+        globals.setGlobal("music", buildMusicTable())
+        globals.setGlobal("notifications", buildNotificationsTable())
         globals.setGlobal("launcher", buildLauncherTable())
         globals.setGlobal("apps", buildAppsTable())
         globals.setGlobal("intents", buildIntentsTable())
@@ -1275,7 +1278,10 @@ class LuaWidgetEngine(
         )
         date.set(
             "seconds",
-            ValueFunction(ValueAction { args: Varargs -> LuaValue.valueOf((System.currentTimeMillis() / 1000L).toDouble()) })
+            ValueFunction(ValueAction { args: Varargs ->
+                val table = args.arg1()
+                LuaValue.valueOf(if (table.istable()) osTimeOf(table) else (System.currentTimeMillis() / 1000L).toDouble())
+            })
         )
         date.set("format", ValueFunction(ValueAction { args: Varargs ->
             osDateValue(
@@ -1576,7 +1582,10 @@ class LuaWidgetEngine(
         )
         safe.set(
             "time",
-            ValueFunction(ValueAction { args: Varargs -> LuaValue.valueOf((System.currentTimeMillis() / 1000L).toDouble()) })
+            ValueFunction(ValueAction { args: Varargs ->
+                val table = args.arg1()
+                LuaValue.valueOf(if (table.istable()) osTimeOf(table) else (System.currentTimeMillis() / 1000L).toDouble())
+            })
         )
         safe.set(
             "difftime",
@@ -1653,6 +1662,171 @@ class LuaWidgetEngine(
         } catch (e: Exception) {
             handleNetworkError(callbackId, e.message)
         }
+    }
+
+    /**
+     * calendar.allowed() · calendar.events(days) → {id, title, location, begin, ["end"], all_day} sorted by start, times in
+     * epoch seconds (an all-day event starts at local midnight of its day) · calendar.reminders() → upcoming launcher
+     * reminders {title, at} · calendar.open(id) opens an event in the calendar app.
+     */
+    private fun buildCalendarTable(): LuaTable {
+        val calendar = LuaTable()
+        val allowed = { ohi.andre.consolelauncher.managers.modules.UpcomingEventsManager.hasCalendarPermission(context) }
+        calendar.set("allowed", ValueFunction(ValueAction { _: Varargs -> LuaValue.valueOf(allowed()) }))
+        calendar.set("allow", ValueFunction(ValueAction { _: Varargs ->
+            requirePermission("calendar")
+            LuaValue.valueOf(runCatching {
+                context.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    android.net.Uri.fromParts("package", context.packageName, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }.isSuccess)
+        }))
+        calendar.set("events", ValueFunction(ValueAction { args: Varargs ->
+            requirePermission("calendar")
+            val days = numberAt(args, 1, 7.0).toInt().coerceIn(1, 62)
+            val out = LuaTable()
+            if (!allowed()) return@ValueAction out
+            val now = System.currentTimeMillis()
+            val dayStart = java.util.Calendar.getInstance().apply {
+                set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0); set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0)
+            }.timeInMillis
+            val builder = android.provider.CalendarContract.Instances.CONTENT_URI.buildUpon()
+            android.content.ContentUris.appendId(builder, dayStart - 86_400_000L)
+            android.content.ContentUris.appendId(builder, now + days * 86_400_000L)
+            runCatching {
+                context.contentResolver.query(builder.build(), arrayOf(
+                    android.provider.CalendarContract.Instances.EVENT_ID, android.provider.CalendarContract.Instances.TITLE,
+                    android.provider.CalendarContract.Instances.EVENT_LOCATION, android.provider.CalendarContract.Instances.BEGIN,
+                    android.provider.CalendarContract.Instances.END, android.provider.CalendarContract.Instances.ALL_DAY),
+                    null, null, android.provider.CalendarContract.Instances.BEGIN + " ASC")?.use { c ->
+                    var n = 0
+                    while (c.moveToNext() && n < 60) {
+                        val allDay = c.getInt(5) == 1
+                        var begin = c.getLong(3); var end = c.getLong(4)
+                        if (allDay) { begin = utcDayToLocal(begin); end = utcDayToLocal(end) }
+                        if (end <= now && !(allDay && end > dayStart)) continue
+                        val e = LuaTable()
+                        e.set("id", LuaValue.valueOf(c.getLong(0).toDouble()))
+                        e.set("title", LuaValue.valueOf(c.getString(1).orEmpty()))
+                        e.set("location", LuaValue.valueOf(c.getString(2).orEmpty()))
+                        e.set("begin", LuaValue.valueOf(begin / 1000.0))
+                        e.set("end", LuaValue.valueOf(end / 1000.0))
+                        e.set("all_day", LuaValue.valueOf(allDay))
+                        out.set(++n, e)
+                    }
+                }
+            }
+            out
+        }))
+        calendar.set("reminders", ValueFunction(ValueAction { _: Varargs ->
+            requirePermission("calendar")
+            val out = LuaTable()
+            runCatching { ohi.andre.consolelauncher.managers.modules.ReminderManager.list(context) }.getOrDefault(mutableListOf())
+                .filter { it.atMillis >= System.currentTimeMillis() }.sortedBy { it.atMillis }.take(20)
+                .forEachIndexed { k, r -> out.set(k + 1, LuaTable().also { it.set("title", LuaValue.valueOf(r.title.orEmpty())); it.set("at", LuaValue.valueOf(r.atMillis / 1000.0)) }) }
+            out
+        }))
+        calendar.set("open", ValueFunction(ValueAction { args: Varargs ->
+            requirePermission("calendar")
+            val id = numberAt(args, 1, -1.0).toLong()
+            val uri = if (id >= 0) android.content.ContentUris.withAppendedId(android.provider.CalendarContract.Events.CONTENT_URI, id)
+                else android.provider.CalendarContract.CONTENT_URI.buildUpon().appendPath("time").build()
+            LuaValue.valueOf(runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess)
+        }))
+        return calendar
+    }
+
+    /** All-day events are stored at UTC midnight; this is the same calendar day at local midnight. */
+    private fun utcDayToLocal(utcMillis: Long): Long {
+        val utc = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply { timeInMillis = utcMillis }
+        return java.util.Calendar.getInstance().apply {
+            clear(); set(utc.get(java.util.Calendar.YEAR), utc.get(java.util.Calendar.MONTH), utc.get(java.util.Calendar.DAY_OF_MONTH))
+        }.timeInMillis
+    }
+
+    /**
+     * music.now() → {title, artist, app, position, duration (seconds), playing} or nil when nothing holds a session (or
+     * there is no notification access) · music.send("toggle"|"next"|"previous") · music.open() opens the player.
+     */
+    private fun buildMusicTable(): LuaTable {
+        val music = LuaTable()
+        val control = ohi.andre.consolelauncher.managers.music.ExternalMusicControl
+        music.set("now", ValueFunction(ValueAction { _: Varargs ->
+            requirePermission("media")
+            val now = runCatching { control.nowPlaying(context) }.getOrNull() ?: return@ValueAction LuaValue.NIL
+            if (now.title.isNullOrBlank()) return@ValueAction LuaValue.NIL
+            LuaTable().also {
+                it.set("title", LuaValue.valueOf(now.title))
+                it.set("artist", LuaValue.valueOf(now.artist.orEmpty()))
+                it.set("app", LuaValue.valueOf(appLabel(now.pkg)))
+                it.set("position", LuaValue.valueOf((now.position / 1000L).toInt()))
+                it.set("duration", LuaValue.valueOf((now.duration / 1000L).toInt()))
+                it.set("playing", LuaValue.valueOf(now.playing))
+            }
+        }))
+        music.set("send", ValueFunction(ValueAction { args: Varargs ->
+            requirePermission("media")
+            val action = when (stringAt(args, 1, "")) {
+                "next" -> ohi.andre.consolelauncher.managers.music.ExternalMusicControl.Action.NEXT
+                "previous", "prev" -> ohi.andre.consolelauncher.managers.music.ExternalMusicControl.Action.PREVIOUS
+                else -> ohi.andre.consolelauncher.managers.music.ExternalMusicControl.Action.PLAY_PAUSE
+            }
+            runCatching { control.send(context, action) }
+            LuaValue.TRUE
+        }))
+        music.set("allowed", ValueFunction(ValueAction { _: Varargs -> LuaValue.valueOf(listenerAllowed()) }))
+        music.set("allow", ValueFunction(ValueAction { _: Varargs -> requirePermission("media"); openListenerSettings() }))
+        music.set("open", ValueFunction(ValueAction { _: Varargs ->
+            requirePermission("media")
+            LuaValue.valueOf(runCatching { control.open(context) }.getOrDefault(false))
+        }))
+        return music
+    }
+
+    /** Notification access, which both the notification list and the music sessions depend on. */
+    private fun listenerAllowed() = androidx.core.app.NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)
+    private fun openListenerSettings() = LuaValue.valueOf(runCatching {
+        context.startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }.isSuccess)
+
+    private fun appLabel(pkg: String?): String = if (pkg.isNullOrBlank()) "" else runCatching {
+        context.packageManager.getApplicationLabel(context.packageManager.getApplicationInfo(pkg, 0)).toString()
+    }.getOrDefault(pkg)
+
+    /**
+     * notifications.list() → newest first {key, app, title, text, time (epoch s)}; empty without notification access ·
+     * notifications.open(key) · notifications.clear(key).
+     */
+    private fun buildNotificationsTable(): LuaTable {
+        val table = LuaTable()
+        val feed = { ohi.andre.consolelauncher.managers.notifications.NotificationService.feed.filter { !it.groupSummary }.sortedByDescending { it.time } }
+        table.set("list", ValueFunction(ValueAction { _: Varargs ->
+            requirePermission("notifications-read")
+            val out = LuaTable()
+            feed().forEachIndexed { k, n ->
+                out.set(k + 1, LuaTable().also {
+                    it.set("key", LuaValue.valueOf(n.key.orEmpty()))
+                    it.set("app", LuaValue.valueOf((n.appName ?: n.pkg).orEmpty()))
+                    it.set("title", LuaValue.valueOf(n.title.orEmpty()))
+                    it.set("text", LuaValue.valueOf((n.body?.takeIf { b -> b.isNotBlank() } ?: n.text).orEmpty().replace('\n', ' ')))
+                    it.set("time", LuaValue.valueOf(n.time / 1000.0))
+                })
+            }
+            out
+        }))
+        table.set("allowed", ValueFunction(ValueAction { _: Varargs -> LuaValue.valueOf(listenerAllowed()) }))
+        table.set("allow", ValueFunction(ValueAction { _: Varargs -> requirePermission("notifications-read"); openListenerSettings() }))
+        table.set("open", ValueFunction(ValueAction { args: Varargs ->
+            requirePermission("notifications-read")
+            val key = stringAt(args, 1, "")
+            val n = feed().firstOrNull { it.key == key } ?: return@ValueAction LuaValue.FALSE
+            LuaValue.valueOf(runCatching { ohi.andre.consolelauncher.tuils.Tuils.sendPendingIntent(context, n.pendingIntent) }.isSuccess)
+        }))
+        table.set("clear", ValueFunction(ValueAction { args: Varargs ->
+            requirePermission("notifications-read")
+            ohi.andre.consolelauncher.managers.notifications.NotificationService.requestDismiss(context, stringAt(args, 1, ""))
+            LuaValue.TRUE
+        }))
+        return table
     }
 
     /** Tells this engine's Termux results apart from other engines' (two tiles may run the same widget). */
@@ -2871,6 +3045,19 @@ class LuaWidgetEngine(
         }
 
         /** os.date as Lua 5.2 has it: strftime conversions, "*t" for a table, a leading "!" for UTC. */
+        /**
+         * os.time{year, month, day, hour = 12, min = 0, sec = 0} in local time, as standard Lua: fields out of range roll
+         * over (day 0 is the last day of the month before), like C's mktime.
+         */
+        internal fun osTimeOf(table: LuaValue): Double {
+            fun field(name: String, fallback: Int): Int { val v = table.get(name); return if (v.isnil()) fallback else v.toint() }
+            val cal = java.util.Calendar.getInstance()
+            cal.isLenient = true
+            cal.clear()
+            cal.set(field("year", 1970), field("month", 1) - 1, field("day", 1), field("hour", 12), field("min", 0), field("sec", 0))
+            return (cal.timeInMillis / 1000L).toDouble()
+        }
+
         internal fun osDateValue(format: String, seconds: Double): LuaValue {
             var pattern = format
             val utc = pattern.startsWith("!")

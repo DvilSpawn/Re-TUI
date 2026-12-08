@@ -69,7 +69,8 @@ object ExternalMusicControl {
     }
 
     /** What another music app is playing; positions in ms, 0 when the app gives no length. */
-    data class NowPlaying(val title: String?, val artist: String?, val position: Long, val duration: Long)
+    data class NowPlaying(val title: String?, val artist: String?, val position: Long, val duration: Long,
+        val playing: Boolean = false, val pkg: String? = null)
 
     /** The preferred app's session, else the one playing; null without notification access or a session (#36). */
     @JvmStatic
@@ -88,7 +89,9 @@ object ExternalMusicControl {
             metadata?.getString(MediaMetadata.METADATA_KEY_TITLE),
             metadata?.getString(MediaMetadata.METADATA_KEY_ARTIST) ?: metadata?.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST),
             position.coerceAtLeast(0L),
-            metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION)?.coerceAtLeast(0L) ?: 0L
+            metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION)?.coerceAtLeast(0L) ?: 0L,
+            state?.state == PlaybackState.STATE_PLAYING,
+            controller.packageName
         )
     }
 

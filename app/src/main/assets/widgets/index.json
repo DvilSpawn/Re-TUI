@@ -9,6 +9,21 @@
       "id": "retui_system",
       "name": "System",
       "description": "bars, rings, battery or dashboard"
+    },
+    {
+      "id": "retui_calendar",
+      "name": "Calendar",
+      "description": "agenda, month or next event"
+    },
+    {
+      "id": "retui_music",
+      "name": "Now playing",
+      "description": "deck with controls, or mini with equaliser"
+    },
+    {
+      "id": "retui_notifications",
+      "name": "Notifications",
+      "description": "newest-first feed, or unread per app"
     }
   ]
 }

@@ -37,9 +37,15 @@ internal class TerminalLuaTile(
     private var lastTickMs = 0L
     private var tickMs = -1L
 
+    /** Text rows in the terminal font around canvases, for a layout that holds words as well as drawing. */
+    private val mixed = android.widget.LinearLayout(context).apply { orientation = android.widget.LinearLayout.VERTICAL; visibility = GONE }
+    /** The canvases a mixed layout draws into, kept so their sprites run on across updates. */
+    private val extraCanvases = ArrayList<LuaCanvasView>()
+
     init {
         addView(canvas, LayoutParams(-1, -1, Gravity.CENTER))
         addView(text, LayoutParams(-1, -1))
+        addView(mixed, LayoutParams(-1, -1))
     }
 
     val title: String get() = LuaWidgetManager.getName(widgetId) ?: widgetId
@@ -75,7 +81,7 @@ internal class TerminalLuaTile(
 
     fun refreshTheme() { canvas.theme = theme(); canvas.invalidate(); text.setTextColor(canvas.theme.fg) }
 
-    fun release() { engine?.dispose(); engine = null; canvas.release() }
+    fun release() { engine?.dispose(); engine = null; canvas.release(); extraCanvases.forEach { it.release() } }
 
     private fun call(op: (LuaWidgetEngine) -> LuaWidgetEngine.RenderResult) {
         if (!LuaWidgetManager.exists(widgetId)) { message(context.getString(R.string.terminal_home_lua_missing, widgetId)); return }
@@ -89,18 +95,109 @@ internal class TerminalLuaTile(
     private fun show(result: LuaWidgetEngine.RenderResult) {
         tickMs = result.tickIntervalMs
         if (!TextUtils.isEmpty(result.error)) { message(result.error.orEmpty()); return }
+        nodes(result.layoutJson)?.takeIf { list -> list.any { it.optString("type") in TEXT_TYPES } }?.let { showMixed(it); return }
         val spec = canvasIn(result.layoutJson)
         if (spec == null) { message(listOf(result.title, result.body).filterNot { it.isNullOrBlank() }.joinToString("\n")); return }
         if (!spec.has("w")) spec.put("w", cols * 32)
         if (!spec.has("h")) spec.put("h", rows * 32)
+        if (canvas.parent !== this) { (canvas.parent as? android.view.ViewGroup)?.removeView(canvas); addView(canvas, 0, LayoutParams(-1, -1, Gravity.CENTER)) }
         canvas.theme = theme()
         canvas.setSpec(spec)
-        canvas.visibility = VISIBLE; text.visibility = GONE
+        canvas.visibility = VISIBLE; text.visibility = GONE; mixed.visibility = GONE
+    }
+
+    /** A column's children (or a list's items), or null when the layout is something else. */
+    private fun nodes(raw: String?): List<JSONObject>? {
+        if (raw.isNullOrBlank()) return null
+        return runCatching {
+            val t = raw.trim()
+            val list = if (t.startsWith("[")) JSONArray(t) else JSONObject(t).let { o -> if (o.optString("type") == "column") o.optJSONArray("children") else null }
+            list?.let { a -> (0 until a.length()).mapNotNull { a.optJSONObject(it) } }
+        }.getOrNull()
+    }
+
+    private fun showMixed(children: List<JSONObject>) {
+        val theme = theme()
+        mixed.removeAllViews()
+        var canvasIndex = 0
+        for (node in children) {
+            when (node.optString("type")) {
+                "canvas" -> {
+                    val view = if (canvasIndex == 0) canvas else extraCanvases.getOrElse(canvasIndex - 1) {
+                        LuaCanvasView(context).apply { onTouch = { x, y, kind -> call { it.touch(x, y, kind) } } }.also { extraCanvases += it }
+                    }
+                    canvasIndex++
+                    (view.parent as? android.view.ViewGroup)?.removeView(view)
+                    if (!node.has("w")) node.put("w", cols * 32)
+                    if (!node.has("h")) node.put("h", rows * 16)
+                    view.theme = theme; view.setSpec(node); view.visibility = VISIBLE
+                    mixed.addView(view, android.widget.LinearLayout.LayoutParams(-1, 0, node.optDouble("weight", 1.0).toFloat()))
+                }
+                "spacer" -> mixed.addView(android.view.View(context), android.widget.LinearLayout.LayoutParams(-1, 0, node.optDouble("weight", 1.0).toFloat()))
+                "row" -> {
+                    val row = android.widget.LinearLayout(context).apply { orientation = android.widget.LinearLayout.HORIZONTAL }
+                    val parts = node.optJSONArray("children")?.let { a -> (0 until a.length()).mapNotNull { a.optJSONObject(it) } }.orEmpty()
+                    parts.forEachIndexed { i, part ->
+                        val grow = part.optBoolean("grow", i == parts.lastIndex)
+                        row.addView(line(part, theme).also { actions(it, part) }, android.widget.LinearLayout.LayoutParams(if (grow) 0 else -2, -2, if (grow) 1f else 0f).apply {
+                            if (i < parts.lastIndex) marginEnd = (resources.displayMetrics.density * 8).toInt()
+                        })
+                    }
+                    actions(row, node)
+                    mixed.addView(row, android.widget.LinearLayout.LayoutParams(-1, -2))
+                }
+                "text" -> mixed.addView(line(node, theme).also { actions(it, node) }, android.widget.LinearLayout.LayoutParams(-1, -2))
+            }
+        }
+        mixed.visibility = VISIBLE; text.visibility = GONE
+        if (canvas.parent !== mixed) canvas.visibility = GONE
+    }
+
+    /** One line in the terminal font and size, cut short with an ellipsis rather than wrapped. */
+    private fun line(node: JSONObject, theme: LuaCanvasView.Theme) = TextView(context).apply {
+        text = node.optString("text"); setSingleLine(); ellipsize = TextUtils.TruncateAt.END
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, TerminalHomeView.TERMINAL_TEXT_SP)
+        typeface = ohi.andre.consolelauncher.tuils.Tuils.getTypeface(context) ?: android.graphics.Typeface.MONOSPACE
+        setTextColor(ink(node.optString("color", "fg"), theme))
+    }
+
+    private fun ink(name: String, theme: LuaCanvasView.Theme): Int = when (name) {
+        "fg", "" -> theme.fg
+        "accent" -> theme.accent
+        "soft" -> (theme.fg and 0x00FFFFFF) or 0x99000000.toInt()
+        "dim" -> ohi.andre.consolelauncher.wallpaper.pixel.PixelDither.mix(theme.bg, theme.fg, 0.4f)
+        else -> runCatching { android.graphics.Color.parseColor(name) }.getOrDefault(theme.fg)
+    }
+
+    /** A row's tap sends its action to on_action; a sideways swipe sends its swipe action. */
+    private fun actions(view: android.view.View, node: JSONObject) {
+        val tap = node.optString("action").takeIf { it.isNotEmpty() }
+        val swipe = node.optString("swipe").takeIf { it.isNotEmpty() }
+        if (tap == null && swipe == null) return
+        var downX = 0f
+        val far = resources.displayMetrics.density * 56
+        view.setOnTouchListener { v, e ->
+            when (e.actionMasked) {
+                android.view.MotionEvent.ACTION_DOWN -> { downX = e.x; v.alpha = 0.6f; true }
+                android.view.MotionEvent.ACTION_CANCEL -> { v.alpha = 1f; true }
+                android.view.MotionEvent.ACTION_UP -> {
+                    v.alpha = 1f
+                    val sent = if (kotlin.math.abs(e.x - downX) > far) swipe else tap
+                    sent?.let { value -> call { it.action(value) } }
+                    true
+                }
+                else -> true
+            }
+        }
+    }
+
+    private companion object {
+        val TEXT_TYPES = setOf("text", "row", "spacer")
     }
 
     private fun message(value: String) {
         text.setTextColor(theme().fg); text.text = value
-        text.visibility = VISIBLE; canvas.visibility = GONE
+        text.visibility = VISIBLE; canvas.visibility = GONE; mixed.visibility = GONE
     }
 
     /** The first canvas node in a layout, however deep. */

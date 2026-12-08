@@ -36,7 +36,7 @@ import kotlin.math.roundToInt
  * size; widgets are Mono's panels and come in the sizes their kind allows.
  */
 class TerminalHomeView(context: Context) : LinearLayout(context) {
-    private companion object {
+    internal companion object {
         const val COLS = 4
         /** Every pill on the pane, sessions' and widgets' alike: small, so the names mark tiles without crowding them. */
         const val PILL_SP = 12f
