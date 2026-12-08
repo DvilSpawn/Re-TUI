@@ -15,6 +15,7 @@ import ohi.andre.consolelauncher.tuils.LauncherFontScale
 import ohi.andre.consolelauncher.tuils.Tuils
 import ohi.andre.consolelauncher.tuils.frame.TerminalBorderRuntime
 import ohi.andre.consolelauncher.tuils.frame.FrameTarget
+import ohi.andre.consolelauncher.managers.lua.LuaWidgetManager
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings
 import ohi.andre.consolelauncher.managers.settings.ThemeColorResolver
 import ohi.andre.consolelauncher.managers.xml.options.Theme
@@ -42,24 +43,36 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         val SESSION_SIZES = (1..4).map { COLS to it }
         /** Saved before the grid, sessions were stacked on a 6-column board with 65dp rows. */
         const val OLD_ROW_DP = 65f
+        /** A Lua widget takes any size up to the full width and four rows; it is told its size and draws to fit. */
+        val LUA_SIZES = (1..4).flatMap { h -> (1..COLS).map { w -> w to h } }
     }
     private val prefs = context.getSharedPreferences("terminal_home", Context.MODE_PRIVATE)
     /** The widget kind of each widget tile, set before its tile is placed so the grid knows its sizes. */
     private val kinds = HashMap<String, MonoLayout.Kind>()
+    /** The Lua widget id of each Lua tile, set before its tile is placed, as [kinds] is. */
+    private val luaIds = HashMap<String, String>()
     private val layout = TerminalHomeLayout(COLS) { tile ->
-        kinds[tile.id]?.let { (tile.width to tile.height) in it.sizes } ?: (tile.width == COLS && tile.height in SESSION_ROWS)
+        kinds[tile.id]?.let { (tile.width to tile.height) in it.sizes }
+            ?: if (tile.id in luaIds) (tile.width to tile.height) in LUA_SIZES else (tile.width == COLS && tile.height in SESSION_ROWS)
     }
     private inner class WidgetRuntime(val tile: TerminalHomeLayout.Tile, val kind: MonoLayout.Kind) {
         val box = HoldFrame { arrange(tile.id) }
         var panel: MonoPanel? = null
     }
     private val widgets = linkedMapOf<String, WidgetRuntime>()
+    private inner class LuaRuntime(val tile: TerminalHomeLayout.Tile, val view: TerminalLuaTile) {
+        val box = HoldFrame { arrange(tile.id) }.apply { addView(view, FrameLayout.LayoutParams(-1, -1)) }
+        /** The size the widget was last started at; a resize starts it again at the new one. */
+        var started: Pair<Int, Int>? = null
+    }
+    private val luaTiles = linkedMapOf<String, LuaRuntime>()
     private var panelHost: MonoPanelHost? = null
     private var kit: MonoKit? = null
     private val panelState = HashMap<String, String>()
     private val tick = object : Runnable {
         override fun run() {
-            val again = widgets.values.map { runCatching { it.panel?.tick() == true }.getOrDefault(false) }.any { it }
+            val again = (widgets.values.map { runCatching { it.panel?.tick() == true }.getOrDefault(false) } +
+                luaTiles.values.map { runCatching { it.view.tick() }.getOrDefault(false) }).any { it }
             main.postDelayed(this, if (again) 1000L else 15000L)
         }
     }
@@ -71,6 +84,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
     }
     private fun item(id: String?): Item? = runtimes[id]?.let { Item(it.tile, it.panel, SESSION_SIZES, it.title) }
         ?: widgets[id]?.let { Item(it.tile, it.box, it.kind.sizes, it.kind.key) }
+        ?: luaTiles[id]?.let { Item(it.tile, it.box, LUA_SIZES, it.view.title) }
     /** Shown while a tile is held: what it is, and remove / done. */
     private val editBar = LinearLayout(context).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; visibility = GONE }
     private val editName = TextView(context)
@@ -206,7 +220,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         editRemove.setText(R.string.terminal_home_edit_remove); editDone.setText(R.string.mono_term_done)
         editSettings.setText(R.string.terminal_home_edit_settings)
         editSettings.setOnClickListener { editing?.let(::showSettings) }
-        editRemove.setOnClickListener { editing?.let { id -> runtimes[id]?.let(::remove) ?: widgets[id]?.let(::removeWidget) } }
+        editRemove.setOnClickListener { editing?.let { id -> runtimes[id]?.let(::remove) ?: widgets[id]?.let(::removeWidget) ?: luaTiles[id]?.let(::removeLua) } }
         editDone.setOnClickListener { releaseInput() }
         editBar.setPadding(0, dp(6), 0, dp(6))
         styleEditBar()
@@ -349,6 +363,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         if (running) return
         running = true
         main.removeCallbacks(tick); main.post(tick); refreshWidgets()
+        luaTiles.values.forEach { runCatching { it.view.resume() } }
         LocalBroadcastManager.getInstance(context).registerReceiver(receiver, IntentFilter(UIManager.ACTION_TERMUX_RESULT)); registered = true
         val ready = TermuxBridgeManager.status(context)
         if (!ready.termuxInstalled || !ready.runCommandDeclared || !ready.runCommandGranted) { status.setText(R.string.terminal_home_setup); return }
@@ -656,7 +671,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             when (tab) {
                 0 -> sessions()
                 1 -> widgetList()
-                else -> note(context.getString(R.string.terminal_home_library_empty))
+                else -> luaList()
             }
         }
         private fun sessions() {
@@ -687,6 +702,13 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             }
             note(context.getString(R.string.terminal_home_add_widget_hint))
         }
+        private fun luaList() {
+            val ids = LuaWidgetManager.listIds().filterNotNull().filter { LuaWidgetManager.getScriptType(it) != "app" }
+            if (ids.isEmpty()) { note(context.getString(R.string.terminal_home_library_empty)); return }
+            heading(context.getString(R.string.terminal_home_add_lua, ids.size))
+            ids.forEach { id -> row(LuaWidgetManager.getName(id) ?: id, id, "2×2 ↔") { dialog.dismiss(); addLua(id) } }
+            note(context.getString(R.string.terminal_home_add_lua_hint))
+        }
     }
     private fun widgetDescription(kind: MonoLayout.Kind) = context.getString(when (kind) {
         MonoLayout.Kind.SCENE -> R.string.terminal_home_widget_scene
@@ -702,14 +724,20 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
     })
     /** A held tile's own settings, from the edit bar: changes apply at once and the sheet stays open. */
     private fun showSettings(id: String) {
-        val title = runtimes[id]?.title ?: widgets[id]?.kind?.key ?: return
+        val title = runtimes[id]?.title ?: widgets[id]?.kind?.key ?: luaTiles[id]?.view?.title ?: return
         ohi.andre.consolelauncher.commands.tuixt.TuixtDialog.showSheet(context, context.getString(R.string.terminal_home_settings_title, title)) { dialog ->
             SettingsSheet(dialog!!, id).view
         }
     }
     private inner class SettingsSheet(dialog: android.app.Dialog, private val id: String) : Sheet(dialog) {
         init {
-            runtimes[id]?.let(::session) ?: widgets[id]?.let(::widget)
+            runtimes[id]?.let(::session) ?: widgets[id]?.let(::widget) ?: luaTiles[id]?.let(::lua)
+        }
+        private fun lua(l: LuaRuntime) {
+            heading(context.getString(R.string.terminal_home_settings_widget))
+            note(context.getString(R.string.terminal_home_lua_settings_desc, l.view.widgetId))
+            heading(context.getString(R.string.terminal_home_settings_actions))
+            row(context.getString(R.string.terminal_home_edit_remove), context.getString(R.string.terminal_home_settings_remove_widget)) { dialog.dismiss(); removeLua(l) }
         }
         private fun session(r: TileRuntime) {
             val bundled = bundledWidget(r.command)
@@ -799,6 +827,24 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         val tile = layout.add(id, kind.columns, kind.rows) ?: run { kinds.remove(id); Toast.makeText(context, R.string.terminal_home_full, Toast.LENGTH_SHORT).show(); return }
         renderWidget(WidgetRuntime(tile, kind)); placeTiles(); save()
     }
+    private fun addLua(widgetId: String) {
+        val id = UUID.randomUUID().toString()
+        luaIds[id] = widgetId
+        val tile = layout.add(id, 2, 2) ?: run { luaIds.remove(id); Toast.makeText(context, R.string.terminal_home_full, Toast.LENGTH_SHORT).show(); return }
+        renderLua(tile, widgetId); placeTiles(); save()
+    }
+    private fun renderLua(tile: TerminalHomeLayout.Tile, widgetId: String) {
+        val l = LuaRuntime(tile, TerminalLuaTile(context, widgetId) { luaTheme() })
+        luaTiles[tile.id] = l
+        board.addView(l.box)
+    }
+    private fun removeLua(l: LuaRuntime) {
+        l.view.release()
+        luaTiles.remove(l.tile.id); luaIds.remove(l.tile.id); layout.tiles.remove(l.tile); board.removeView(l.box)
+        layout.applyPlacement(layout.compact())
+        releaseInput(); save(); placeTiles()
+    }
+    private fun luaTheme() = ohi.andre.consolelauncher.managers.lua.LuaCanvasView.Theme(fg or 0xFF000000.toInt(), paper(), editAccent)
     private fun renderWidget(w: WidgetRuntime) {
         widgets[w.tile.id] = w
         board.addView(w.box)
@@ -845,6 +891,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
                 PowerlinePill.style(pill, ThemeColorResolver.color(Theme.terminal_pill_color), notched = false)
             }))
         widgets.values.forEach(::buildPanel)
+        luaTiles.values.forEach { it.view.refreshTheme() }
     }
     /** New data for the widgets (weather, music, notifications…). */
     fun refreshWidgets() = widgets.values.forEach { w -> runCatching { w.panel?.refresh() } }
@@ -970,6 +1017,12 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         override fun onTouchEvent(e: MotionEvent): Boolean {
             if (e.actionMasked == MotionEvent.ACTION_UP || e.actionMasked == MotionEvent.ACTION_CANCEL) held = false
             return held
+        }
+        // When nothing inside took the touch, the pane's scroll cancels it without asking onInterceptTouchEvent; a
+        // scroll that starts on such a widget is still not a hold.
+        override fun dispatchTouchEvent(e: MotionEvent): Boolean {
+            if (e.actionMasked == MotionEvent.ACTION_CANCEL || e.actionMasked == MotionEvent.ACTION_UP) removeCallbacks(hold)
+            return super.dispatchTouchEvent(e)
         }
         // A panel scrolling its own list is not a hold.
         override fun requestDisallowInterceptTouchEvent(disallow: Boolean) {
@@ -1159,6 +1212,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             it.view.layoutParams = FrameLayout.LayoutParams((tile.width * cw).roundToInt() - gap, (tile.height * ch).roundToInt() - gap).apply {
                 leftMargin = (tile.x * cw).roundToInt() + gap / 2; topMargin = (tile.y * ch).roundToInt() + gap / 2
             }
+            luaTiles[tile.id]?.let { l -> (tile.width to tile.height).takeIf { size -> size != l.started }?.let { size -> l.started = size; l.view.start(size.first, size.second) } }
         }
         val boardHeight = (bottom * ch).roundToInt()
         if (board.minimumHeight != boardHeight) board.minimumHeight = boardHeight
@@ -1184,6 +1238,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             val o = JSONObject().put("id", tile.id).put("x", tile.x).put("y", tile.y).put("w", tile.width).put("h", tile.height).put("g", COLS)
             runtimes[tile.id]?.let { r -> o.put("title", r.title).put("command", r.command).put("target", r.target).put("ended", r.ended) }
             widgets[tile.id]?.let { w -> o.put("widget", w.kind.key) }
+            luaTiles[tile.id]?.let { l -> o.put("lua", l.view.widgetId) }
             array.put(o)
         }
         prefs.edit().putString("tiles", array.toString()).apply()
@@ -1200,10 +1255,13 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             else TerminalHomeLayout.Tile(id, 0, stackY, COLS, (o.getInt("h") * OLD_ROW_DP / cellDp).roundToInt().coerceIn(SESSION_ROWS))
                 .also { stackY += it.height }
             val kind = o.optString("widget").takeIf { it.isNotEmpty() }?.let { key -> MonoLayout.Kind.values().firstOrNull { it.key == key } }
+            val lua = o.optString("lua").takeIf { it.isNotEmpty() }
             if (kind != null) kinds[id] = kind
-            if (id in runtimes || id in widgets || !layout.fits(tile)) { kinds.remove(id); return@runCatching }
+            if (lua != null) luaIds[id] = lua
+            if (id in runtimes || id in widgets || id in luaTiles || !layout.fits(tile)) { kinds.remove(id); luaIds.remove(id); return@runCatching }
             layout.tiles += tile
             if (kind != null) renderWidget(WidgetRuntime(tile, kind))
+            else if (lua != null) renderLua(tile, lua)
             else render(TileRuntime(tile, o.getString("title"), o.getString("command"), o.optString("target").takeIf { it.matches(Regex("@[0-9]+")) }).apply {
                 ended = o.optBoolean("ended", false)
             })

@@ -23,7 +23,8 @@ internal class LuaSurfaceAction(val label: String, val run: Runnable)
 internal class LuaLayoutRenderer(
     private val host: HomeModuleHost,
     private val actionLuaApp: (String?) -> Unit,
-    private val actionLuaWidget: (String?, String?) -> Unit
+    private val actionLuaWidget: (String?, String?) -> Unit,
+    private val touchLuaWidget: ((String?, Int, Int, String) -> Unit)? = null
 ) {
     private val context get() = host.context
 
@@ -140,6 +141,17 @@ internal class LuaLayoutRenderer(
                 parent,
                 mutableListOf(luaLayoutSurfaceAction(module, obj, appSurface))
             )
+            return
+        }
+        if ("canvas" == type) {
+            val canvas = ohi.andre.consolelauncher.managers.lua.LuaCanvasView(context)
+            val fg = ohi.andre.consolelauncher.managers.settings.AppearanceSettings.moduleNameTextColor()
+            canvas.theme = ohi.andre.consolelauncher.managers.lua.LuaCanvasView.Theme(fg,
+                ohi.andre.consolelauncher.managers.settings.AppearanceSettings.moduleButtonBackgroundColor(),
+                ohi.andre.consolelauncher.managers.settings.AppearanceSettings.moduleButtonBorderColor())
+            canvas.setSpec(obj)
+            if (!appSurface) touchLuaWidget?.let { touch -> canvas.onTouch = { x, y, kind -> touch(module, x, y, kind) } }
+            parent.addView(canvas, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             return
         }
         if ("progress" == type) {

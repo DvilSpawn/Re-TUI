@@ -130,7 +130,7 @@ abstract class PixelWallpaperView(context: Context, private val gridShortSide: F
 
     private fun ensureGrid(): Boolean {
         if (width <= 0 || height <= 0) return false
-        val c = max(1, (min(width, height) / gridShortSide).roundToInt())
+        val c = cellSize(width, height)
         val w = ceil(width / c.toFloat()).toInt()
         val h = ceil(height / c.toFloat()).toInt()
         if (w == gw && h == gh && c == cell && bitmap != null) return true
@@ -141,6 +141,12 @@ abstract class PixelWallpaperView(context: Context, private val gridShortSide: F
         onGrid(w, h)
         return true
     }
+
+    /** Screen pixels per grid cell for a view this size: [gridShortSide] cells across the short side. */
+    protected open fun cellSize(width: Int, height: Int): Int = max(1, (min(width, height) / gridShortSide).roundToInt())
+
+    /** Painted under the frame; a see-through grid shows it. */
+    protected open val backdrop: Int get() = Color.BLACK
 
     /** Where chart pixel (x, y) lands on screen. */
     protected fun screenX(x: Float) = (width - gw * cell) / 2f + x * cell
@@ -161,7 +167,7 @@ abstract class PixelWallpaperView(context: Context, private val gridShortSide: F
     }
 
     override fun onDraw(canvas: Canvas) {
-        canvas.drawColor(Color.BLACK)
+        canvas.drawColor(backdrop)
         if (!ensureGrid()) return
         val b = bitmap ?: return
         render()

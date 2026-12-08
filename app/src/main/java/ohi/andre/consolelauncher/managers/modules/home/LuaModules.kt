@@ -29,7 +29,7 @@ internal class LuaModules(
     private val luaWidgetEngines = HashMap<String?, LuaWidgetEngine?>()
     private val luaWidgetTickRunnable = Runnable { tickActiveLuaWidget() }
 
-    val layout = LuaLayoutRenderer(host, actionLuaApp, ::actionLuaWidget)
+    val layout = LuaLayoutRenderer(host, actionLuaApp, ::actionLuaWidget, ::touchLuaWidget)
 
     fun cancelTick() {
         host.handler?.removeCallbacks(luaWidgetTickRunnable)
@@ -355,6 +355,10 @@ internal class LuaModules(
         runLuaWidgetOperation(
             module,
             LuaWidgetOperation { engine: LuaWidgetEngine? -> engine!!.action(value) })
+    }
+
+    private fun touchLuaWidget(module: String?, x: Int, y: Int, kind: String) {
+        runLuaWidgetOperation(module, LuaWidgetOperation { engine: LuaWidgetEngine? -> engine!!.touch(x, y, kind) })
     }
 
     private fun dialogLuaWidget(module: String?, index: Int) {

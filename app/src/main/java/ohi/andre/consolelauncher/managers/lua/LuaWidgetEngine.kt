@@ -93,6 +93,8 @@ class LuaWidgetEngine(
     private var failedStage: String? = null
     @Volatile private var disposed = false
     private var lastResult = RenderResult()
+    private var hostCols = 0
+    private var hostRows = 0
     private val httpHeaders: MutableMap<String?, String?> = LinkedHashMap<String?, String?>()
     private val debugLines = ArrayList<String?>()
 
@@ -208,6 +210,30 @@ class LuaWidgetEngine(
             }
             return lastResult.copy()
         }
+    }
+
+    /** A tap or drag on a canvas, in its cells: calls on_touch(x, y, kind) with kind tap, drag or release. */
+    fun touch(x: Int, y: Int, kind: String): RenderResult {
+        synchronized(this) {
+            try {
+                ensureLoaded()
+                val shown = lastResult.layoutJson
+                val result = newResult()
+                if (!callIfPresent("on_touch", LuaValue.valueOf(x), LuaValue.valueOf(y), LuaValue.valueOf(kind))) {
+                    result.layoutJson = shown
+                }
+                persistPrefs()
+                lastResult = result
+            } catch (e: Throwable) {
+                lastResult = errorResult(e)
+            }
+            return lastResult.copy()
+        }
+    }
+
+    /** The tile this widget sits on, in grid cells, for ui.size(); 0 when it is not on a tile. */
+    fun setHostSize(cols: Int, rows: Int) {
+        hostCols = cols; hostRows = rows
     }
 
     fun close(): RenderResult {
@@ -505,6 +531,14 @@ class LuaWidgetEngine(
             lastResult.dialogItems.clear()
             lastResult.dialogSelected = -1
             lastResult.progress = -1.0
+        }))
+        // The tile's size in grid cells, and a canvas size of 32 cells to each.
+        ui.set("size", ValueFunction(ValueAction { _: Varargs ->
+            val size = LuaTable()
+            val cols = if (hostCols > 0) hostCols else 2
+            val rows = if (hostRows > 0) hostRows else 2
+            size.set("cols", cols); size.set("rows", rows); size.set("w", cols * 32); size.set("h", rows * 32)
+            size
         }))
         ui.set("render", UiFunction(UiAction { args: Varargs -> this.setLayout(args) }))
         ui.set("layout", UiFunction(UiAction { args: Varargs -> this.setLayout(args) }))
