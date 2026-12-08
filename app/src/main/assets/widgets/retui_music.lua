@@ -31,18 +31,19 @@ local function controls(ops, cx, y, playing)
   ops[#ops + 1] = {"fill", cx + 24, y, 1, 7, "fg"}
 end
 
-local W = 128
+-- narrow, so the canvas scales up and the controls stay easy to hit
+local W = 64
 
 local function deck(n)
   local ops = {}
-  ops[#ops + 1] = {"bar", 4, 2, W - 8, 2, n.duration > 0 and n.position / n.duration or 0, "accent", "dim"}
-  ops[#ops + 1] = {"text", 4, 7, clock(n.position), SOFT}
-  if n.duration > 0 then ops[#ops + 1] = {"text", W - 4, 7, clock(n.duration), SOFT, align = "right"} end
-  controls(ops, W // 2, 15, n.playing)
+  ops[#ops + 1] = {"bar", 2, 2, W - 4, 1, n.duration > 0 and n.position / n.duration or 0, "accent", "dim"}
+  ops[#ops + 1] = {"text", 2, 6, clock(n.position), SOFT}
+  if n.duration > 0 then ops[#ops + 1] = {"text", W - 2, 6, clock(n.duration), SOFT, align = "right"} end
+  controls(ops, W // 2, 14, n.playing)
   ui:layout({type = "column", children = {
     {type = "text", text = n.title},
     {type = "text", text = n.artist .. (n.app ~= "" and (" · " .. n.app) or ""), color = "soft"},
-    {type = "canvas", w = W, h = 24, weight = 1, draw = ops}}})
+    {type = "canvas", w = W, h = 23, weight = 1, draw = ops}}})
 end
 
 -- an equaliser as sprite frames, so it moves without the widget redrawing
@@ -71,8 +72,8 @@ local function mini(n)
     {type = "text", text = n.title},
     {type = "text", text = n.artist, color = "soft"},
     {type = "row", children = {
-      {text = n.playing and "pause" or "play", color = "accent", action = "toggle", grow = false},
-      {text = "next", color = "accent", action = "next", grow = false},
+      {text = n.playing and "pause" or "play", color = "accent", action = "toggle", grow = false, button = true},
+      {text = "next", color = "accent", action = "next", grow = false, button = true},
       {text = "", grow = true}}}}})
 end
 
@@ -98,7 +99,7 @@ function on_resume() draw() end
 function on_tick() draw() end
 
 function on_touch(x, y, kind)
-  if kind ~= "tap" or y < 12 then return end
+  if kind ~= "tap" or y < 11 then return end
   local cx = W // 2
   if x < cx - 12 then music:send("previous") elseif x > cx + 12 then music:send("next") else music:send("toggle") end
   draw()

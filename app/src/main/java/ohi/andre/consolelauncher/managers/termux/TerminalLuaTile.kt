@@ -137,10 +137,22 @@ internal class TerminalLuaTile(
                 "row" -> {
                     val row = android.widget.LinearLayout(context).apply { orientation = android.widget.LinearLayout.HORIZONTAL }
                     val parts = node.optJSONArray("children")?.let { a -> (0 until a.length()).mapNotNull { a.optJSONObject(it) } }.orEmpty()
+                    val density = resources.displayMetrics.density
                     parts.forEachIndexed { i, part ->
                         val grow = part.optBoolean("grow", i == parts.lastIndex)
-                        row.addView(line(part, theme).also { actions(it, part) }, android.widget.LinearLayout.LayoutParams(if (grow) 0 else -2, -2, if (grow) 1f else 0f).apply {
-                            if (i < parts.lastIndex) marginEnd = (resources.displayMetrics.density * 8).toInt()
+                        val button = part.optBoolean("button")
+                        val view = line(part, theme).also { actions(it, part) }
+                        // Slim outlined buttons, as the video player's controls.
+                        if (button) view.apply {
+                            gravity = android.view.Gravity.CENTER
+                            setPadding((density * 12).toInt(), (density * 4).toInt(), (density * 12).toInt(), (density * 4).toInt())
+                            background = android.graphics.drawable.GradientDrawable().apply {
+                                setStroke(maxOf(1, density.toInt()), ink(part.optString("color", "fg"), theme))
+                            }
+                        }
+                        row.addView(view, android.widget.LinearLayout.LayoutParams(if (grow) 0 else -2, -2, if (grow) 1f else 0f).apply {
+                            if (i < parts.lastIndex) marginEnd = (density * if (button) 12 else 8).toInt()
+                            if (button) topMargin = (density * 6).toInt()
                         })
                     }
                     actions(row, node)
