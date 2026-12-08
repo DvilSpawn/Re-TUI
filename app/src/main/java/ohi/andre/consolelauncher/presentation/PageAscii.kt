@@ -62,7 +62,8 @@ internal object PageAscii {
         val flow = SettingsPane.FlowLayout(act, dp(6))
         for (name in TextArt.STYLES) flow.addView(SettingsPane.reverse(k.button(name) {
             style = name
-            if (words.isNotBlank()) use(act) else HomeEditMode.repaint()
+            // A style is applied even with the box empty (the box can sit off screen): the home gets what the preview shows.
+            use(act)
         }.apply { if (name == style) setTextColor(bg) }, name == style, k))
         body.addView(flow)
         body.addView(SettingsPane.note(act, k, act.getString(R.string.settings_page_ascii_note)))
@@ -99,9 +100,10 @@ internal object PageAscii {
 
     /** Draws the typed text in the chosen style into ascii.txt. */
     private fun use(act: Activity) {
-        val art = TextArt.render(act, style, words)
+        val text = words.ifBlank { SAMPLE }
+        val art = TextArt.render(act, style, text)
         if (art.isBlank()) { HomeEditMode.repaint(); return }
-        write(act, art + "\n", "ascii " + SettingsPane.quote(words.trim()) + " -style " + SettingsPane.quote(style))
+        write(act, art + "\n", "ascii " + SettingsPane.quote(text.trim()) + " -style " + SettingsPane.quote(style))
     }
 
     private fun openEditor(act: Activity) {
