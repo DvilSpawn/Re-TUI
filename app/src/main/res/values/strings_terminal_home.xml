@@ -28,11 +28,14 @@
     <string name="terminal_home_library_empty">No Lua widgets yet. Write one in the Lua editor and it shows up here.</string>
     <string name="terminal_home_add_lua">Lua widgets · %1$d</string>
     <string name="terminal_home_add_bundled">Bundled · %1$d</string>
+    <string name="terminal_home_add_retui">Re:TUI · %1$d</string>
+    <string name="terminal_home_add_yours">Your Lua · %1$d</string>
+    <string name="terminal_home_action_add">add</string>
     <string name="terminal_home_bundled_permissions">uses %1$s</string>
     <string name="terminal_home_bundled_update">newer copy in this version</string>
     <string name="terminal_home_bundled_update_edited">updating replaces your edits</string>
     <string name="terminal_home_tag_update">update</string>
-    <string name="terminal_home_add_lua_hint">tap: drops a 2×2 tile into the first free gap · drag its edges for any size up to 4×4</string>
+    <string name="terminal_home_add_lua_hint">pick a face to see it · add drops it into the first free gap · drag its edges for any size up to 4×4</string>
     <string name="terminal_home_pill_scene">Scene</string>
     <string name="terminal_home_pill_clock">Clock</string>
     <string name="terminal_home_lua_missing">Lua widget %1$s is gone</string>
@@ -44,7 +47,7 @@
     <string name="terminal_home_add_go">add</string>
     <string name="terminal_home_add_no_termux">Sessions need Termux. Set it up, then come back here.</string>
     <string name="terminal_home_add_session_hint">tap: adds under the last tile · weather, dashboard and command open a field in place</string>
-    <string name="terminal_home_add_widget_hint">tap: drops into the first free gap · ↔ resizable · dimmed = already on home</string>
+    <string name="terminal_home_add_widget_hint">add drops it into the first free gap · a built-in goes on home once</string>
     <string name="terminal_home_row_shell">a fresh Termux shell</string>
     <string name="terminal_home_row_clock">big terminal clock</string>
     <string name="terminal_home_row_weather">forecast for a place</string>

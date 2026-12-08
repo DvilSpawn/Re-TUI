@@ -21,6 +21,8 @@ import org.json.JSONObject
 internal class TerminalLuaTile(
     context: Context,
     val widgetId: String,
+    /** When set, the tile is a preview of this script: sample data, nothing saved, no approval needed. */
+    private val previewScript: String? = null,
     private val theme: () -> LuaCanvasView.Theme
 ) : FrameLayout(context) {
     private var engine: LuaWidgetEngine? = null
@@ -60,12 +62,14 @@ internal class TerminalLuaTile(
     /** The engine, made again when the script was saved or approved since: it reads both when it starts. */
     private var engineKey = ""
     private fun freshEngine(): LuaWidgetEngine? {
-        val key = "${LuaWidgetManager.version(widgetId)}|${LuaWidgetManager.approvedPermissions(widgetId)}"
+        val key = if (previewScript != null) "preview" else "${LuaWidgetManager.version(widgetId)}|${LuaWidgetManager.approvedPermissions(widgetId)}"
         if (engine != null && key == engineKey) return engine
         engine?.dispose()
         engineKey = key
-        return LuaWidgetEngine(context, widgetId, LuaWidgetManager.readScript(widgetId), LuaWidgetManager.version(widgetId),
-            LuaWidgetEngine.UpdateListener { _, result -> post { show(result) } }).also { engine = it; it.setHostSize(cols, rows); it.setHostOptions(options) }
+        val listener = LuaWidgetEngine.UpdateListener { _, result -> post { show(result) } }
+        return (if (previewScript != null) LuaWidgetEngine(context, widgetId, previewScript, 0, listener, preview = true)
+            else LuaWidgetEngine(context, widgetId, LuaWidgetManager.readScript(widgetId), LuaWidgetManager.version(widgetId), listener))
+            .also { engine = it; it.setHostSize(cols, rows); it.setHostOptions(options) }
     }
 
     /** The pane is back on screen: the widget redraws (on_resume), and picks up an approval given meanwhile. */
@@ -84,6 +88,10 @@ internal class TerminalLuaTile(
     fun release() { engine?.dispose(); engine = null; canvas.release(); extraCanvases.forEach { it.release() } }
 
     private fun call(op: (LuaWidgetEngine) -> LuaWidgetEngine.RenderResult) {
+        if (previewScript != null) {
+            val engine = freshEngine() ?: return
+            show(runCatching { op(engine) }.getOrElse { LuaWidgetEngine.RenderResult.error(it.message) }); return
+        }
         if (!LuaWidgetManager.exists(widgetId)) { message(context.getString(R.string.terminal_home_lua_missing, widgetId)); return }
         if (!LuaWidgetManager.isEnabled(widgetId) || !LuaWidgetManager.isTrusted(widgetId)) {
             message(context.getString(R.string.terminal_home_lua_untrusted, title)); return

@@ -31,7 +31,8 @@ local function agenda()
   for _, r in ipairs(calendar:reminders()) do items[#items + 1] = {at = r.at, reminder = r} end
   table.sort(items, function(a, b)
     if day_key(a.at) ~= day_key(b.at) then return a.at < b.at end
-    local ad, bd = a.event and a.event.all_day, b.event and b.event.all_day
+    -- reminders count as timed, so the order stays consistent both ways
+    local ad, bd = (a.event and a.event.all_day) or false, (b.event and b.event.all_day) or false
     if ad ~= bd then return not ad end -- timed first, then all-day
     return a.at < b.at
   end)

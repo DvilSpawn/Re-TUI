@@ -1672,8 +1672,9 @@ class LuaWidgetEngine(
     private fun buildCalendarTable(): LuaTable {
         val calendar = LuaTable()
         val allowed = { ohi.andre.consolelauncher.managers.modules.UpcomingEventsManager.hasCalendarPermission(context) }
-        calendar.set("allowed", ValueFunction(ValueAction { _: Varargs -> LuaValue.valueOf(allowed()) }))
+        calendar.set("allowed", ValueFunction(ValueAction { _: Varargs -> LuaValue.valueOf(preview || allowed()) }))
         calendar.set("allow", ValueFunction(ValueAction { _: Varargs ->
+            if (preview) return@ValueAction LuaValue.FALSE
             requirePermission("calendar")
             LuaValue.valueOf(runCatching {
                 context.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
@@ -1681,6 +1682,7 @@ class LuaWidgetEngine(
             }.isSuccess)
         }))
         calendar.set("events", ValueFunction(ValueAction { args: Varargs ->
+            if (preview) return@ValueAction PreviewSamples.events(context)
             requirePermission("calendar")
             val days = numberAt(args, 1, 7.0).toInt().coerceIn(1, 62)
             val out = LuaTable()
@@ -1718,6 +1720,7 @@ class LuaWidgetEngine(
             out
         }))
         calendar.set("reminders", ValueFunction(ValueAction { _: Varargs ->
+            if (preview) return@ValueAction PreviewSamples.reminders(context)
             requirePermission("calendar")
             val out = LuaTable()
             runCatching { ohi.andre.consolelauncher.managers.modules.ReminderManager.list(context) }.getOrDefault(mutableListOf())
@@ -1726,6 +1729,7 @@ class LuaWidgetEngine(
             out
         }))
         calendar.set("open", ValueFunction(ValueAction { args: Varargs ->
+            if (preview) return@ValueAction LuaValue.FALSE
             requirePermission("calendar")
             val id = numberAt(args, 1, -1.0).toLong()
             val uri = if (id >= 0) android.content.ContentUris.withAppendedId(android.provider.CalendarContract.Events.CONTENT_URI, id)
@@ -1751,6 +1755,7 @@ class LuaWidgetEngine(
         val music = LuaTable()
         val control = ohi.andre.consolelauncher.managers.music.ExternalMusicControl
         music.set("now", ValueFunction(ValueAction { _: Varargs ->
+            if (preview) return@ValueAction PreviewSamples.track(context)
             requirePermission("media")
             val now = runCatching { control.nowPlaying(context) }.getOrNull() ?: return@ValueAction LuaValue.NIL
             if (now.title.isNullOrBlank()) return@ValueAction LuaValue.NIL
@@ -1764,6 +1769,7 @@ class LuaWidgetEngine(
             }
         }))
         music.set("send", ValueFunction(ValueAction { args: Varargs ->
+            if (preview) return@ValueAction LuaValue.FALSE
             requirePermission("media")
             val action = when (stringAt(args, 1, "")) {
                 "next" -> ohi.andre.consolelauncher.managers.music.ExternalMusicControl.Action.NEXT
@@ -1773,9 +1779,10 @@ class LuaWidgetEngine(
             runCatching { control.send(context, action) }
             LuaValue.TRUE
         }))
-        music.set("allowed", ValueFunction(ValueAction { _: Varargs -> LuaValue.valueOf(listenerAllowed()) }))
-        music.set("allow", ValueFunction(ValueAction { _: Varargs -> requirePermission("media"); openListenerSettings() }))
+        music.set("allowed", ValueFunction(ValueAction { _: Varargs -> LuaValue.valueOf(preview || listenerAllowed()) }))
+        music.set("allow", ValueFunction(ValueAction { _: Varargs -> if (preview) LuaValue.FALSE else { requirePermission("media"); openListenerSettings() } }))
         music.set("open", ValueFunction(ValueAction { _: Varargs ->
+            if (preview) return@ValueAction LuaValue.FALSE
             requirePermission("media")
             LuaValue.valueOf(runCatching { control.open(context) }.getOrDefault(false))
         }))
@@ -1800,6 +1807,7 @@ class LuaWidgetEngine(
         val table = LuaTable()
         val feed = { ohi.andre.consolelauncher.managers.notifications.NotificationService.feed.filter { !it.groupSummary }.sortedByDescending { it.time } }
         table.set("list", ValueFunction(ValueAction { _: Varargs ->
+            if (preview) return@ValueAction PreviewSamples.notifications(context)
             requirePermission("notifications-read")
             val out = LuaTable()
             feed().forEachIndexed { k, n ->
@@ -1813,15 +1821,17 @@ class LuaWidgetEngine(
             }
             out
         }))
-        table.set("allowed", ValueFunction(ValueAction { _: Varargs -> LuaValue.valueOf(listenerAllowed()) }))
-        table.set("allow", ValueFunction(ValueAction { _: Varargs -> requirePermission("notifications-read"); openListenerSettings() }))
+        table.set("allowed", ValueFunction(ValueAction { _: Varargs -> LuaValue.valueOf(preview || listenerAllowed()) }))
+        table.set("allow", ValueFunction(ValueAction { _: Varargs -> if (preview) LuaValue.FALSE else { requirePermission("notifications-read"); openListenerSettings() } }))
         table.set("open", ValueFunction(ValueAction { args: Varargs ->
+            if (preview) return@ValueAction LuaValue.FALSE
             requirePermission("notifications-read")
             val key = stringAt(args, 1, "")
             val n = feed().firstOrNull { it.key == key } ?: return@ValueAction LuaValue.FALSE
             LuaValue.valueOf(runCatching { ohi.andre.consolelauncher.tuils.Tuils.sendPendingIntent(context, n.pendingIntent) }.isSuccess)
         }))
         table.set("clear", ValueFunction(ValueAction { args: Varargs ->
+            if (preview) return@ValueAction LuaValue.FALSE
             requirePermission("notifications-read")
             ohi.andre.consolelauncher.managers.notifications.NotificationService.requestDismiss(context, stringAt(args, 1, ""))
             LuaValue.TRUE

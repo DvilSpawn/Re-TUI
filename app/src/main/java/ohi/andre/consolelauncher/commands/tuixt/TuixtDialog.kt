@@ -376,11 +376,12 @@ object TuixtDialog {
     }
 
     /** A sheet at the foot of the screen with no buttons, so the home above stays in view; tap outside or Back closes it. */
-    fun showSheet(context: Context, title: String, factory: ContentFactory) {
+    @JvmOverloads
+    fun showSheet(context: Context, title: String, heightFraction: Float = 0.62f, factory: ContentFactory) {
         Handler(Looper.getMainLooper()).post {
             val dialog = createDialog(context)
             dialog.setContentView(wrap(context, title, factory.create(dialog), null, false, fillHeight = true))
-            show(dialog, 0.25f, 0.62f, bottom = true)
+            show(dialog, 0.25f, heightFraction, bottom = true)
             dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         }
     }

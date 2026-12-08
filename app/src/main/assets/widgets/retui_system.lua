@@ -2,6 +2,7 @@
 -- type = "module"
 -- retui = "1"
 -- permissions = "active-tick"
+-- wide = "dashboard"
 -- option_face = "bars|rings|battery|dashboard"
 
 local LOW = "#ffe0a040"

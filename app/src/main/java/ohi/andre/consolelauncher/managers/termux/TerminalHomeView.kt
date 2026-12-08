@@ -42,6 +42,8 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         const val PILL_SP = 12f
         /** The sessions' text size before the font offset (LauncherFontScale.terminalTextSizeSp); widgets match it. */
         const val TERMINAL_TEXT_SP = 12f
+        /** A Lua widget's faces that need the full width: `-- wide = "world|dashboard"`. */
+        val WIDE_HEADER = Regex("""(?m)^--\s*wide\s*=\s*"([^"]*)"""")
         /** Rows a session may span. */
         val SESSION_ROWS = 1..12
         /** Heights a session can be given in its settings or by dragging its edge. */
@@ -547,7 +549,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
     /** The + on the status line: a sheet with a tab for terminal sessions and one for widgets. */
     fun showAdd() {
         releaseInput()
-        ohi.andre.consolelauncher.commands.tuixt.TuixtDialog.showSheet(context, context.getString(R.string.terminal_home_add_title)) { dialog -> AddSheet(dialog!!).view }
+        ohi.andre.consolelauncher.commands.tuixt.TuixtDialog.showSheet(context, context.getString(R.string.terminal_home_add_title), 1f) { dialog -> AddSheet(dialog!!).view }
     }
     /** A bottom sheet's rows: headings, notes, tappable rows and rows that open a field. */
     private open inner class Sheet(protected val dialog: android.app.Dialog) {
@@ -641,8 +643,27 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             }
         }
     }
+    /**
+     * The + pane: terminal sessions as rows, and widgets as cards that show each one live at its tile's shape before it
+     * goes on home. A card's preview runs only while it is on screen.
+     */
     private inner class AddSheet(dialog: android.app.Dialog) : Sheet(dialog) {
         private val tabs = LinearLayout(context)
+        private var tab = 0
+        /** A card's live preview: built when it scrolls into view, released when it leaves, the tab changes or the pane shuts. */
+        private inner class Preview(val frame: FrameLayout, val build: (Preview) -> Unit) {
+            var release: (() -> Unit)? = null
+            var tile: TerminalLuaTile? = null
+            fun start() { if (release == null) { release = {}; build(this) } }
+            fun stop() { release?.invoke(); release = null; tile = null; frame.removeAllViews() }
+        }
+        private val previews = ArrayList<Preview>()
+        private val seen = android.graphics.Rect()
+        /** Each Lua widget's face picked on its card, kept across tab changes. */
+        private val chosen = HashMap<String, String>()
+        private val ticker = object : Runnable {
+            override fun run() { previews.forEach { it.tile?.tick() }; list.postDelayed(this, 1000L) }
+        }
         init {
             listOf(R.string.terminal_home_tab_session, R.string.terminal_home_tab_widget, R.string.terminal_home_tab_library).forEachIndexed { i, name ->
                 tabs.addView(TextView(context).apply { setText(name); setOnClickListener { show(i) } },
@@ -650,16 +671,30 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             }
             view.addView(tabs, 0)
             (list.layoutParams as LinearLayout.LayoutParams).topMargin = dp(6)
+            list.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> sync() }
+            list.post {
+                var parent = list.parent
+                while (parent != null && parent !is android.widget.ScrollView) parent = parent.parent
+                (parent as? android.widget.ScrollView)?.setOnScrollChangeListener { _, _, _, _, _ -> sync() }
+            }
+            list.post(ticker)
+            dialog.setOnDismissListener { list.removeCallbacks(ticker); stopPreviews() }
             show(0)
         }
+        private fun stopPreviews() { previews.forEach { it.stop() }; previews.clear() }
+        /** Previews run while any part of their card shows. */
+        private fun sync() = previews.forEach { p -> if (p.frame.isAttachedToWindow && p.frame.width > 0 && p.frame.getLocalVisibleRect(seen)) p.start() else p.stop() }
         private fun show(tab: Int) {
+            this.tab = tab
             for (i in 0 until tabs.childCount) ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.styleChoice(context, tabs.getChildAt(i) as TextView, i == tab)
+            stopPreviews()
             list.removeAllViews()
             when (tab) {
                 0 -> sessions()
                 1 -> widgetList()
                 else -> luaList()
             }
+            list.post { sync() }
         }
         private fun sessions() {
             if (connection == null) {
@@ -678,52 +713,147 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             row(context.getString(R.string.terminal_home_row_setup), context.getString(R.string.terminal_home_row_setup_desc), context.getString(R.string.terminal_home_tag_open)) { dialog.dismiss(); TermuxWorkspaceActivity.open(context) }
             note(context.getString(R.string.terminal_home_add_session_hint))
         }
+        /** One home grid cell inside the pane: the pane is narrower than home, so previews keep the shape, a little smaller. */
+        private fun cell() = (if (list.width > 0) list.width else context.resources.displayMetrics.widthPixels - dp(64)) / COLS
+        private fun button(label: String, tap: () -> Unit) = TextView(context).apply {
+            text = label; ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.styleChoice(context, this, false); setOnClickListener { tap() }
+        }
+        /**
+         * A widget's card: its live preview at [cols]×[rows] cells, then its name, what it is, its faces to pick from, and
+         * what can be done with it. Narrow widgets sit beside their words, wide ones above them.
+         */
+        private fun card(name: String, description: String, cols: Int, rows: Int, tag: String?, faces: List<String>?, face: Int,
+                         pick: ((Int) -> Unit)?, actions: List<Pair<String, () -> Unit>>, build: (Preview) -> Unit) {
+            val gap = dp(8)
+            // The preview only shows: touches go to the pane, so it scrolls, and a tap on a widget does nothing.
+            val frame = object : FrameLayout(context) {
+                override fun onInterceptTouchEvent(ev: android.view.MotionEvent) = true
+                override fun onTouchEvent(event: android.view.MotionEvent) = false
+            }
+            previews += Preview(frame, build)
+            val wide = cols > 2
+            val info = LinearLayout(context).apply { orientation = VERTICAL }
+            info.addView(text(name, 13f, bold = true))
+            if (description.isNotEmpty()) info.addView(text(description, 11f, 0xB0).apply { maxLines = 3; ellipsize = android.text.TextUtils.TruncateAt.END; setPadding(0, dp(2), 0, 0) })
+            if (faces != null && faces.size > 1 && pick != null) {
+                val chips = faces.map { TextView(context).apply { text = it } }
+                val flow = ohi.andre.consolelauncher.presentation.SettingsPane.FlowLayout(context, dp(6))
+                chips.forEachIndexed { i, chip ->
+                    ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.styleChoice(context, chip, i == face)
+                    chip.setOnClickListener { chips.forEachIndexed { j, c -> ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.styleChoice(context, c, j == i) }; pick(i) }
+                    flow.addView(chip, ViewGroup.LayoutParams(-2, -2))
+                }
+                info.addView(flow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+            }
+            // The tag and the buttons wrap, so a narrow card never cuts one off.
+            val foot = ohi.andre.consolelauncher.presentation.SettingsPane.FlowLayout(context, dp(6))
+            if (tag != null) foot.addView(LinearLayout(context).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                addView(text(tag, 10f, 0xC0).apply {
+                    setPadding(dp(5), dp(2), dp(5), dp(2))
+                    background = android.graphics.drawable.GradientDrawable().apply { setStroke(dp(1), androidx.core.graphics.ColorUtils.setAlphaComponent(ink, 0x80)) }
+                })
+            }, ViewGroup.LayoutParams(-2, -2))
+            actions.forEach { (label, tap) -> foot.addView(button(label, tap), ViewGroup.LayoutParams(-2, -2)) }
+            if (foot.childCount > 0) info.addView(foot, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+            val card = LinearLayout(context).apply {
+                orientation = if (wide) VERTICAL else HORIZONTAL
+                background = android.graphics.drawable.InsetDrawable(android.graphics.drawable.GradientDrawable().apply {
+                    setStroke(dp(1), androidx.core.graphics.ColorUtils.setAlphaComponent(ink, 0x40), dp(3).toFloat(), dp(3).toFloat())
+                }, -dp(2), -dp(2), -dp(2), 0)
+                setPadding(0, dp(10), 0, dp(12)) // after the background, whose negative insets would become padding
+            }
+            val c = cell()
+            card.addView(frame, LinearLayout.LayoutParams(cols * c - gap, rows * c - gap))
+            card.addView(info, if (wide) LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) }
+                else LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(12) })
+            list.addView(card, LinearLayout.LayoutParams(-1, -2))
+        }
         private fun widgetList() {
             val kinds = MonoLayout.Kind.values().filter { it != MonoLayout.Kind.TERM }
             val onHome = widgets.values.map { it.kind }.toSet()
             heading(context.getString(R.string.terminal_home_add_built_in, kinds.size))
             kinds.forEach { kind ->
                 val here = kind in onHome
-                val tag = if (here) context.getString(R.string.terminal_home_tag_on_home) else "${kind.columns}×${kind.rows}" + if (kind.sizes.size > 1) " ↔" else ""
-                row(kind.key, widgetDescription(kind), tag, enabled = !here) { dialog.dismiss(); addWidget(kind) }
+                // A built-in panel goes on home once: one already there shows, but cannot be added again.
+                card(kind.key, widgetDescription(kind), kind.columns, kind.rows,
+                    if (here) context.getString(R.string.terminal_home_tag_on_home) else null, null, 0, null,
+                    if (here) emptyList() else listOf(context.getString(R.string.terminal_home_action_add) to { dialog.dismiss(); addWidget(kind) })) { p ->
+                    val kit = kit; val host = panelHost
+                    val panel = if (kit == null || host == null) null else runCatching { MonoPanel.create(kind, kit, host) }.getOrNull()
+                    if (kit != null && panel != null) {
+                        p.frame.addView(dressPanel(kind, panel, kit), FrameLayout.LayoutParams(-1, -1))
+                        runCatching { panel.refresh() }
+                        p.release = { panel.release() }
+                    }
+                }
             }
             note(context.getString(R.string.terminal_home_add_widget_hint))
         }
+        /** The library: the widgets that ship with Re:TUI, always listed, then your own Lua. */
         private fun luaList() {
-            bundledList()
-            val ids = LuaWidgetManager.listIds().filterNotNull().filter { LuaWidgetManager.getScriptType(it) != "app" }
-            if (ids.isEmpty()) { note(context.getString(R.string.terminal_home_library_empty)); return }
-            heading(context.getString(R.string.terminal_home_add_lua, ids.size))
-            ids.forEach { id -> row(LuaWidgetManager.getName(id) ?: id, id, "2×2 ↔") { dialog.dismiss(); addLua(id) } }
-            note(context.getString(R.string.terminal_home_add_lua_hint))
-        }
-        /**
-         * Widgets shipped with the launcher that are not installed yet, or whose shipped copy changed: tapping one installs it
-         * (approving the permissions its row lists) and drops it on home; an update replaces the copy and says so first.
-         */
-        private fun bundledList() {
-            val shown = BundledWidgets.entries(context).map { it to BundledWidgets.state(context, it) }
-                .filter { (_, state) -> state != BundledWidgets.State.INSTALLED && state != BundledWidgets.State.EDITED }
-            if (shown.isEmpty()) return
-            heading(context.getString(R.string.terminal_home_add_bundled, shown.size))
-            shown.forEach { (entry, state) ->
+            val bundled = BundledWidgets.entries(context)
+            val shipped = bundled.map { it.id }.toSet()
+            val own = LuaWidgetManager.listIds().filterNotNull().filter { it !in shipped && LuaWidgetManager.getScriptType(it) != "app" }
+            if (bundled.isEmpty() && own.isEmpty()) { note(context.getString(R.string.terminal_home_library_empty)); return }
+            if (bundled.isNotEmpty()) heading(context.getString(R.string.terminal_home_add_retui, bundled.size))
+            bundled.forEach { entry ->
+                val state = BundledWidgets.state(context, entry)
+                val installed = state != BundledWidgets.State.NOT_INSTALLED
+                val update = state == BundledWidgets.State.UPDATE || state == BundledWidgets.State.EDITED_UPDATE
                 val permissions = LuaWidgetManager.requiredPermissions(entry.script).filterNotNull()
-                // What an update does comes first: the row keeps two lines, and losing your edits must not be cut off.
+                // What an update does comes first: losing your edits must not be cut off.
                 val description = listOfNotNull(
                     when (state) {
                         BundledWidgets.State.UPDATE -> context.getString(R.string.terminal_home_bundled_update)
                         BundledWidgets.State.EDITED_UPDATE -> context.getString(R.string.terminal_home_bundled_update_edited)
                         else -> null
                     },
-                    context.getString(R.string.terminal_home_bundled_permissions, permissions.joinToString(", ")).takeIf { permissions.isNotEmpty() },
-                    entry.description).joinToString(" · ")
-                val update = state != BundledWidgets.State.NOT_INSTALLED
-                row(entry.name, description, if (update) context.getString(R.string.terminal_home_tag_update) else "2×2 ↔") {
-                    val installed = runCatching { BundledWidgets.install(context, entry) }
-                    installed.exceptionOrNull()?.let { android.widget.Toast.makeText(context, it.message, android.widget.Toast.LENGTH_LONG).show(); return@row }
-                    if (update) { luaTiles.values.filter { it.view.widgetId == entry.id }.forEach { it.view.resume() }; show(2) }
-                    else { dialog.dismiss(); addLua(entry.id) }
+                    entry.description,
+                    context.getString(R.string.terminal_home_bundled_permissions, permissions.joinToString(", ")).takeIf { !installed && permissions.isNotEmpty() }
+                ).joinToString(" · ")
+                fun install(): Boolean {
+                    val result = runCatching { BundledWidgets.install(context, entry) }
+                    result.exceptionOrNull()?.let { android.widget.Toast.makeText(context, it.message, android.widget.Toast.LENGTH_LONG).show(); return false }
+                    luaTiles.values.filter { it.view.widgetId == entry.id }.forEach { it.view.resume() }
+                    return true
                 }
+                val extra = if (update) listOf(context.getString(R.string.terminal_home_tag_update) to { if (install()) show(2) }) else emptyList()
+                luaCard(entry.id, entry.name, description, if (installed) LuaWidgetManager.readScript(entry.id).orEmpty() else entry.script, extra) {
+                    installed || install()
+                }
+            }
+            if (own.isNotEmpty()) heading(context.getString(R.string.terminal_home_add_yours, own.size))
+            own.forEach { id -> luaCard(id, LuaWidgetManager.getName(id) ?: id, id, LuaWidgetManager.readScript(id).orEmpty(), emptyList()) { true } }
+            note(context.getString(R.string.terminal_home_add_lua_hint))
+        }
+        /**
+         * A Lua widget's card: previewed with sample data, its faces as chips (a face the script marks wide previews and
+         * goes on home at 4×2), and add, which may stay on offer while one is on home: two copies can wear different faces.
+         */
+        private fun luaCard(id: String, name: String, description: String, script: String, extra: List<Pair<String, () -> Unit>>, ready: () -> Boolean) {
+            val face = LuaWidgetManager.options(script).firstOrNull { it.key == "face" && it.choices != null }
+            val faces = face?.choices
+            val current = chosen[id]?.takeIf { faces?.contains(it) == true } ?: face?.default
+            val wide = WIDE_HEADER.find(script)?.groupValues?.get(1)?.split('|')?.map { it.trim() }.orEmpty()
+            val cols = if (current != null && current in wide) 4 else 2
+            val options = if (current != null) mapOf("face" to current) else emptyMap()
+            val here = luaTiles.values.any { it.view.widgetId == id }
+            card(name, description, cols, 2, if (here) context.getString(R.string.terminal_home_tag_on_home) else null,
+                faces, faces?.indexOf(current)?.coerceAtLeast(0) ?: 0, { i ->
+                    chosen[id] = faces!![i]
+                    // A face of another width changes the card's shape: the tab is laid out again where it was.
+                    val scroll = generateSequence(list.parent) { it.parent }.firstOrNull { it is android.widget.ScrollView } as? android.widget.ScrollView
+                    val y = scroll?.scrollY ?: 0
+                    show(2); scroll?.post { scroll.scrollTo(0, y) }
+                },
+                extra + (context.getString(R.string.terminal_home_action_add) to { if (ready()) { dialog.dismiss(); addLua(id, options, cols, 2) } })) { p ->
+                val tile = TerminalLuaTile(context, id, script) { luaTheme() }
+                tile.options = options
+                p.frame.addView(kit?.let { named(it, name, tile) } ?: tile, FrameLayout.LayoutParams(-1, -1))
+                tile.start(cols, 2)
+                p.tile = tile
+                p.release = { tile.release() }
             }
         }
     }
@@ -846,14 +976,14 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         val tile = layout.add(id, kind.columns, kind.rows) ?: run { kinds.remove(id); Toast.makeText(context, R.string.terminal_home_full, Toast.LENGTH_SHORT).show(); return }
         layout.settle(); renderWidget(WidgetRuntime(tile, kind)); placeTiles(); save()
     }
-    private fun addLua(widgetId: String) {
+    private fun addLua(widgetId: String, options: Map<String, String> = emptyMap(), cols: Int = 2, rows: Int = 2) {
         val id = UUID.randomUUID().toString()
         luaIds[id] = widgetId
-        val tile = layout.add(id, 2, 2) ?: run { luaIds.remove(id); Toast.makeText(context, R.string.terminal_home_full, Toast.LENGTH_SHORT).show(); return }
-        layout.settle(); renderLua(tile, widgetId); placeTiles(); save()
+        val tile = layout.add(id, cols, rows) ?: run { luaIds.remove(id); Toast.makeText(context, R.string.terminal_home_full, Toast.LENGTH_SHORT).show(); return }
+        layout.settle(); renderLua(tile, widgetId, options); placeTiles(); save()
     }
     private fun renderLua(tile: TerminalHomeLayout.Tile, widgetId: String, options: Map<String, String> = emptyMap()) {
-        val l = LuaRuntime(tile, TerminalLuaTile(context, widgetId) { luaTheme() }.also { it.options = options })
+        val l = LuaRuntime(tile, TerminalLuaTile(context, widgetId, null) { luaTheme() }.also { it.options = options })
         luaTiles[tile.id] = l
         board.addView(l.box)
         dressLua(l)
@@ -896,19 +1026,23 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         val kit = kit ?: return; val host = panelHost ?: return
         w.panel?.release(); w.box.removeAllViews()
         w.panel = runCatching { MonoPanel.create(w.kind, kit, host) }.getOrNull()?.also { panel ->
-            val label = pillLabel(w.kind)
-            val chip = panel.chip
-            val row = chip?.parent as? LinearLayout
-            if (label != null && chip != null && row != null) {
-                // A panel with its own chip (the clock's date) wears the name as the chip's first segment, as a
-                // session's pill shows its title then its window: one line, two colours.
-                row.addView(kit.tab(label), row.indexOfChild(chip), LinearLayout.LayoutParams(-2, -1))
-                PowerlinePill.style(chip, ThemeColorResolver.color(Theme.terminal_pill2_color), notched = true)
-                (chip.layoutParams as? LinearLayout.LayoutParams)?.marginStart = -dp(5)
-            }
-            w.box.addView(if (label != null && (chip == null || row == null)) named(kit, label, panel.view) else panel.view, FrameLayout.LayoutParams(-1, -1))
+            w.box.addView(dressPanel(w.kind, panel, kit), FrameLayout.LayoutParams(-1, -1))
             runCatching { panel.refresh() }
         }
+    }
+    /** A built-in panel as home shows it: under its name pill, or with the name leading its own chip. */
+    private fun dressPanel(kind: MonoLayout.Kind, panel: MonoPanel, kit: MonoKit): View {
+        val label = pillLabel(kind)
+        val chip = panel.chip
+        val row = chip?.parent as? LinearLayout
+        if (label != null && chip != null && row != null) {
+            // A panel with its own chip (the clock's date) wears the name as the chip's first segment, as a
+            // session's pill shows its title then its window: one line, two colours.
+            row.addView(kit.tab(label), row.indexOfChild(chip), LinearLayout.LayoutParams(-2, -1))
+            PowerlinePill.style(chip, ThemeColorResolver.color(Theme.terminal_pill2_color), notched = true)
+            (chip.layoutParams as? LinearLayout.LayoutParams)?.marginStart = -dp(5)
+        }
+        return if (label != null && (chip == null || row == null)) named(kit, label, panel.view) else panel.view
     }
     private fun removeWidget(w: WidgetRuntime) {
         w.panel?.release(); w.panel = null

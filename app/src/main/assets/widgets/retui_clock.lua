@@ -2,6 +2,7 @@
 -- type = "module"
 -- retui = "1"
 -- permissions = "active-tick"
+-- wide = "world"
 -- option_face = "digits|analog|words|binary|world"
 -- option_hours = "24h|12h"
 -- option_cities = "text:America/New_York,Asia/Tokyo"
