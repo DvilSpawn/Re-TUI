@@ -4,11 +4,13 @@
 
 The pinned runtime inventory is `third_party/runtime-libraries.json`, including
 transitive components and metadata/BOM entries. Full texts and source copyright
-notices for CompareString2 1.0.9 (Francesco Andreuzzi, 2019), LuaJ 3.0.1,
+notices for CompareString2 1.0.9 (Francesco Andreuzzi, 2019), LuaJava 4.1.0
+with its bundled Lua 5.4 (gudzpoz, 2022; Lua.org, PUC-Rio, 1994-2022),
 SLF4J 2.0.17 (QOS.ch, 2004-2022), HtmlCleaner 2.29, JDOM 2.0.6.1, ASM 9.7.1
-and jsoup 1.22.1 are in the corresponding `LICENSES/` files. LuaJ, HtmlCleaner
+and jsoup 1.22.1 are in the corresponding `LICENSES/` files. HtmlCleaner
 and ASM notices retain the distinct copyright headers from their exact published
-source JARs; source filenames identify their origin.
+source JARs; source filenames identify their origin. LuaJava's loader,
+gdx-jnigen 3.1.1, uses Apache-2.0.
 
 AndroidX/Android Open Source Project, JetBrains Kotlin/coroutines/annotations,
 Google Guava/ZXing, Square OkHttp/Okio, JsonPath/json-smart and JSpecify runtime

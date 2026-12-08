@@ -3,8 +3,8 @@ package ohi.andre.consolelauncher.managers.lua
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.luaj.vm2.LuaError
-import org.luaj.vm2.LuaTable
+import ohi.andre.consolelauncher.managers.lua.vm.LuaError
+import ohi.andre.consolelauncher.managers.lua.vm.LuaTable
 import java.util.Locale
 
 class LuaOsDateTest {

@@ -44,19 +44,12 @@ import android.os.Looper
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.widget.Toast
-import org.luaj.vm2.Globals
-import org.luaj.vm2.LoadState
-import org.luaj.vm2.LuaError
-import org.luaj.vm2.LuaTable
-import org.luaj.vm2.LuaValue
-import org.luaj.vm2.Varargs
-import org.luaj.vm2.compiler.LuaC
-import org.luaj.vm2.lib.BaseLib
-import org.luaj.vm2.lib.DebugLib
-import org.luaj.vm2.lib.MathLib
-import org.luaj.vm2.lib.StringLib
-import org.luaj.vm2.lib.TableLib
-import org.luaj.vm2.lib.VarArgFunction
+import ohi.andre.consolelauncher.managers.lua.vm.LuaError
+import ohi.andre.consolelauncher.managers.lua.vm.LuaTable
+import ohi.andre.consolelauncher.managers.lua.vm.LuaValue
+import ohi.andre.consolelauncher.managers.lua.vm.LuaVm
+import ohi.andre.consolelauncher.managers.lua.vm.VarArgFunction
+import ohi.andre.consolelauncher.managers.lua.vm.Varargs
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.InputStream
@@ -89,14 +82,13 @@ class LuaWidgetEngine(
     private val mainHandler: Handler = Handler(Looper.getMainLooper())
     private val approvedPermissions: MutableSet<String?>
 
-    private var globals: Globals? = null
+    private var vm: LuaVm? = null
     private var prefsTable: LuaTable? = null
     private var loaded = false
     private var lastAlarmAt: Long = 0
     private var tickCount: Long = 0
     private var tickIntervalMs = -1L
     private var executionDeadlineMs: Long = 0
-    private var executionInstructions = 0
     private var executionStage: String? = ""
     private var failedStage: String? = null
     @Volatile private var disposed = false
@@ -237,7 +229,8 @@ class LuaWidgetEngine(
         disposed = true
         mainHandler.removeCallbacksAndMessages(null)
         synchronized(this) {
-            globals = null
+            vm?.close()
+            vm = null
             prefsTable = null
             loaded = false
             httpHeaders.clear()
@@ -378,41 +371,37 @@ class LuaWidgetEngine(
         }
 
         LuaWidgetManager.requireCompatible(script)
-        val globals = safeGlobals()
-        this.globals = globals
-        val prefsTable = loadPrefs()
+        this.vm?.close()
+        val globals = LuaVm { checkTimeout() }
+        this.vm = globals
+        globals.setGlobal("prefs", loadPrefs())
+        val prefsTable = globals.globalTable("prefs")
         this.prefsTable = prefsTable
         prefsTable.set(
             "show_dialog",
             UiFunction(UiAction { args: Varargs -> lastResult.body = prefsSummary() })
         )
-        globals.set("io", LuaValue.NIL)
-        globals.set("package", LuaValue.NIL)
-        globals.set("luajava", LuaValue.NIL)
-        globals.set("os", safeOsTable())
-        globals.set("require", RequireFunction())
-        globals.set("prefs", prefsTable)
-        globals.set("ui", buildUiTable())
-        globals.set("suggest", buildSuggestTable())
-        globals.set("files", buildFilesTable())
-        globals.set("json", buildJsonTable())
-        globals.set("http", buildHttpTable())
-        globals.set("system", buildSystemTable())
-        globals.set("launcher", buildLauncherTable())
-        globals.set("apps", buildAppsTable())
-        globals.set("intents", buildIntentsTable())
-        globals.set("shortcuts", buildShortcutsTable())
-        globals.set("reminders", buildRemindersTable())
-        globals.set("notify", globals.get("reminders"))
-        globals.set("aio", buildAioTable())
-        globals.set("debug", buildDebugTable())
-        globals.set("date", buildDateTable())
-        globals.set("fmt", buildFmtTable())
-        globals.set("clock", buildClockTable())
-        globals.set("strings", buildStringsTable())
-        globals.set("colors", buildColorsTable())
-        buildPrefsHelpers(prefsTable)
-        runGuarded("load", Runnable { globals.load(script, id).call() })
+        globals.setGlobal("os", safeOsTable())
+        globals.setGlobal("ui", buildUiTable())
+        globals.setGlobal("suggest", buildSuggestTable())
+        globals.setGlobal("files", buildFilesTable())
+        globals.setGlobal("json", buildJsonTable())
+        globals.setGlobal("http", buildHttpTable())
+        globals.setGlobal("system", buildSystemTable())
+        globals.setGlobal("launcher", buildLauncherTable())
+        globals.setGlobal("apps", buildAppsTable())
+        globals.setGlobal("intents", buildIntentsTable())
+        globals.setGlobal("shortcuts", buildShortcutsTable())
+        globals.setGlobal("reminders", buildRemindersTable())
+        globals.setGlobal("aio", buildAioTable())
+        globals.setGlobal("debug", buildDebugTable())
+        globals.setGlobal("date", buildDateTable())
+        globals.setGlobal("fmt", buildFmtTable())
+        globals.setGlobal("clock", buildClockTable())
+        globals.setGlobal("strings", buildStringsTable())
+        globals.setGlobal("colors", buildColorsTable())
+        globals.run(API_PRELUDE, "retui")
+        runGuarded("load", Runnable { globals.run(script, id) })
         loaded = true
 
         val result = newResult()
@@ -421,30 +410,9 @@ class LuaWidgetEngine(
         lastResult = result
     }
 
-    private fun safeGlobals(): Globals {
-        val safe: Globals = Globals()
-        val packageTable: LuaTable = LuaTable()
-        packageTable.set("loaded", LuaTable())
-        safe.set("package", packageTable)
-        safe.load(BaseLib())
-        safe.load(TableLib())
-        safe.load(StringLib())
-        safe.load(MathLib())
-        LoadState.install(safe)
-        LuaC.install(safe)
-        safe.load(GuardedDebugLib())
-        safe.set("package", LuaValue.NIL)
-        safe.set("dofile", LuaValue.NIL)
-        safe.set("loadfile", LuaValue.NIL)
-        safe.set("load", LuaValue.NIL)
-        safe.set("loadstring", LuaValue.NIL)
-        safe.set("collectgarbage", LuaValue.NIL)
-        return safe
-    }
-
     private fun hasFunction(name: String?): Boolean {
-        val currentGlobals = globals ?: return false
-        return currentGlobals.get(name).isfunction()
+        if (name == null) return false
+        return vm?.isFunction(name) ?: false
     }
 
     private fun shouldRunAlarm(forceAlarm: Boolean): Boolean {
@@ -462,31 +430,19 @@ class LuaWidgetEngine(
     }
 
     private fun callIfPresent(name: String?, vararg args: LuaValue?): Boolean {
-        val function: LuaValue = globals?.get(name) ?: return false
-        if (!function.isfunction()) {
+        val vm = vm ?: return false
+        if (name == null || !vm.isFunction(name)) {
             return false
         }
-        runGuarded(name, Runnable {
-            if (args.size == 0) {
-                function.call()
-            } else if (args.size == 1) {
-                function.call(args[0])
-            } else {
-                val values: Array<LuaValue?> = kotlin.arrayOfNulls<LuaValue>(args.size)
-                System.arraycopy(args, 0, values, 0, args.size)
-                function.invoke(values)
-            }
-        })
+        runGuarded(name, Runnable { vm.call(name, args) })
         return true
     }
 
     private fun runGuarded(stage: String?, runnable: Runnable) {
         val previousDeadline = executionDeadlineMs
         val previousStage = executionStage
-        val previousInstructions = executionInstructions
         executionDeadlineMs = System.currentTimeMillis() + EXECUTION_TIMEOUT_MS
         executionStage = if (stage == null) "lua" else stage
-        executionInstructions = 0
         try {
             runnable.run()
         } catch (error: Throwable) {
@@ -495,7 +451,6 @@ class LuaWidgetEngine(
         } finally {
             executionDeadlineMs = previousDeadline
             executionStage = previousStage
-            executionInstructions = previousInstructions
         }
     }
 
@@ -503,90 +458,9 @@ class LuaWidgetEngine(
         if (executionDeadlineMs <= 0L) {
             return
         }
-        executionInstructions += 1
-        if ((executionInstructions % INSTRUCTION_CHECK_INTERVAL) != 0) {
-            return
-        }
         if (System.currentTimeMillis() > executionDeadlineMs) {
             throw LuaError(context.getString(R.string.lua_runtime_luawidgetengine_lua_runtime_timeout_in_9cd2d, (if (TextUtils.isEmpty(executionStage)) "script" else executionStage)))
         }
-    }
-
-    private fun buildPrefsHelpers(prefs: LuaTable) {
-        prefs.set("get", ValueFunction(ValueAction { args: Varargs ->
-            val key: String = stringAt(args, 1, "")
-            val fallback: LuaValue = args.arg(rawIndex(args, 2))
-            val value: LuaValue = prefs.get(key)
-            if (value.isnil()) fallback else value
-        }))
-        prefs.set("set", ValueFunction(ValueAction { args: Varargs ->
-            val key: String = stringAt(args, 1, "")
-            if (TextUtils.isEmpty(key) || key.startsWith("_")) {
-                return@ValueAction LuaValue.FALSE
-            }
-            prefs.set(key, args.arg(rawIndex(args, 2)))
-            LuaValue.TRUE
-        }))
-        prefs.set(
-            "has",
-            ValueFunction(ValueAction { args: Varargs ->
-                if (prefs.get(stringAt(args, 1, "")).isnil()) LuaValue.FALSE else LuaValue.TRUE
-            })
-        )
-        prefs.set("unset", ValueFunction(ValueAction { args: Varargs ->
-            val key: String = stringAt(args, 1, "")
-            if (TextUtils.isEmpty(key) || key.startsWith("_")) {
-                return@ValueAction LuaValue.FALSE
-            }
-            prefs.set(key, LuaValue.NIL)
-            LuaValue.TRUE
-        }))
-        prefs.set("number", ValueFunction(ValueAction { args: Varargs ->
-            val value: LuaValue = prefs.get(stringAt(args, 1, ""))
-            if (value.isnumber()) {
-                return@ValueAction LuaValue.valueOf(value.todouble())
-            }
-            if (value.isstring()) {
-                try {
-                    return@ValueAction LuaValue.valueOf(value.tojstring().toDouble())
-                } catch (ignored: Exception) {
-                }
-            }
-            LuaValue.valueOf(numberAt(args, 2, 0.0))
-        }))
-        prefs.set("bool", ValueFunction(ValueAction { args: Varargs ->
-            val value: LuaValue = prefs.get(stringAt(args, 1, ""))
-            if (value.isboolean()) {
-                return@ValueAction if (value.toboolean()) LuaValue.TRUE else LuaValue.FALSE
-            }
-            if (value.isnumber()) {
-                return@ValueAction if (value.todouble() != 0.0) LuaValue.TRUE else LuaValue.FALSE
-            }
-            if (value.isstring()) {
-                val text = value.tojstring().trim { it <= ' ' }.lowercase()
-                return@ValueAction if ("true" == text || "yes" == text || "1" == text || "on" == text) LuaValue.TRUE else LuaValue.FALSE
-            }
-            if (booleanAt(args, 2, false)) LuaValue.TRUE else LuaValue.FALSE
-        }))
-        prefs.set("inc", ValueFunction(ValueAction { args: Varargs ->
-            val key: String = stringAt(args, 1, "")
-            if (TextUtils.isEmpty(key) || key.startsWith("_")) {
-                return@ValueAction LuaValue.NIL
-            }
-            val current: LuaValue = prefs.get(key)
-            var base = 0.0
-            if (current.isnumber()) {
-                base = current.todouble()
-            } else if (current.isstring()) {
-                try {
-                    base = current.tojstring().toDouble()
-                } catch (ignored: Exception) {
-                }
-            }
-            val next: Double = base + numberAt(args, 2, 1.0)
-            prefs.set(key, LuaValue.valueOf(next))
-            LuaValue.valueOf(next)
-        }))
     }
 
     private fun buildUiTable(): LuaTable {
@@ -2547,34 +2421,9 @@ class LuaWidgetEngine(
         }
     }
 
-    private inner class GuardedDebugLib : DebugLib() {
-        override fun onInstruction(pc: Int, v: Varargs?, top: Int) {
-            checkTimeout()
-            super.onInstruction(pc, v, top)
-        }
-    }
-
-    private inner class RequireFunction : VarArgFunction() {
-        override fun invoke(args: Varargs): Varargs? {
-            val name: String = stringArg(args)
-            if ("prefs" == name) {
-                return prefsTable ?: LuaValue.NIL
-            }
-            if ("json" == name) {
-                return globals?.get("json") ?: LuaValue.NIL
-            }
-            if ("date" == name || "fmt" == name || "strings" == name
-                || "colors" == name || "debug" == name || "files" == name
-                || "http" == name || "system" == name || "ui" == name
-                || "suggest" == name || "aio" == name || "clock" == name
-                || "reminders" == name || "notify" == name
-                || "launcher" == name || "apps" == name || "intents" == name
-                || "shortcuts" == name
-            ) {
-                return globals?.get(name) ?: LuaValue.NIL
-            }
-            return LuaValue.error("module not found: " + name)
-        }
+    @Suppress("unused")
+    protected fun finalize() {
+        vm?.close()
     }
 
     fun interface UpdateListener {
@@ -2584,7 +2433,6 @@ class LuaWidgetEngine(
     companion object {
         private val ALARM_INTERVAL_MS = 30L * 60L * 1000L
         private const val EXECUTION_TIMEOUT_MS = 1500L
-        private const val INSTRUCTION_CHECK_INTERVAL = 2048
         private val MAX_HTTP_RESPONSE_BYTES = 256 * 1024
         private val MAX_WIDGET_FILE_BYTES = 256L * 1024L
         private val MAX_WIDGET_FILES_TOTAL_BYTES = 1024L * 1024L
@@ -2598,6 +2446,83 @@ class LuaWidgetEngine(
         private val HTTP_CLIENT: OkHttpClient = OkHttpClient()
         private const val PREF_EXPANDABLE = "_retui_expandable"
         private const val PREF_EXPANDED = "_retui_expanded"
+
+        /** Runs after the API tables are installed: prefs helpers, require, and aliases. */
+        private val API_PRELUDE = """
+            local G, P = _G, prefs
+            local type, tostring, tonumber, select, rawequal, error = type, tostring, tonumber, select, rawequal, error
+            local function args(...)
+              if rawequal((...), P) then return select(2, ...) end
+              return ...
+            end
+            local function key(k) if k == nil then return "" end return tostring(k) end
+            local function writable(k) return k ~= "" and k:sub(1, 1) ~= "_" end
+            local function truthy(v)
+              if type(v) == "boolean" then return v end
+              local n = tonumber(v)
+              if n ~= nil then return n ~= 0 end
+              if type(v) == "string" then
+                local t = v:match("^%s*(.-)%s*$"):lower()
+                return t == "true" or t == "yes" or t == "1" or t == "on"
+              end
+              return nil
+            end
+            P.get = function(...)
+              local k, fallback = args(...)
+              local v = P[key(k)]
+              if v == nil then return fallback end
+              return v
+            end
+            P.set = function(...)
+              local k, v = args(...)
+              k = key(k)
+              if not writable(k) then return false end
+              P[k] = v
+              return true
+            end
+            P.has = function(...) local k = args(...) return P[key(k)] ~= nil end
+            P.unset = function(...)
+              local k = args(...)
+              k = key(k)
+              if not writable(k) then return false end
+              P[k] = nil
+              return true
+            end
+            P.number = function(...)
+              local k, fallback = args(...)
+              local v = tonumber(P[key(k)])
+              if v ~= nil then return v end
+              return tonumber(fallback) or 0
+            end
+            P.bool = function(...)
+              local k, fallback = args(...)
+              local v = truthy(P[key(k)])
+              if v ~= nil then return v end
+              if fallback == nil then return false end
+              local f = truthy(fallback)
+              if f == nil then return false end
+              return f
+            end
+            P.inc = function(...)
+              local k, step = args(...)
+              k = key(k)
+              if not writable(k) then return nil end
+              local value = (tonumber(P[k]) or 0) + (tonumber(step) or 1)
+              P[k] = value
+              return value
+            end
+            notify = reminders
+            local modules = {}
+            for _, name in ipairs({ "prefs", "json", "date", "fmt", "strings", "colors", "debug", "files", "http",
+                "system", "ui", "suggest", "aio", "clock", "reminders", "notify", "launcher", "apps", "intents",
+                "shortcuts" }) do
+              modules[name] = true
+            end
+            require = function(name)
+              if modules[name] then return G[name] end
+              error("module not found: " .. tostring(name), 2)
+            end
+        """.trimIndent()
 
         @Throws(IOException::class)
         private fun readLimitedResponse(responseBody: ResponseBody): String {

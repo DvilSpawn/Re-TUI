@@ -8,7 +8,6 @@
 -keep class ohi.andre.consolelauncher.tuils.libsuperuser.**
 -keep class ohi.andre.consolelauncher.managers.suggestions.HideSuggestionViewValues
 -keep public class it.andreuzzi.comparestring2.**
--keep class org.luaj.** { *; }
 -keep class ohi.andre.consolelauncher.integrations.tasker.** { *; }
 
 -dontwarn ohi.andre.consolelauncher.commands.main.raw.**
@@ -26,8 +25,13 @@
 -dontwarn org.htmlcleaner.**
 -dontwarn com.jayway.jsonpath.**
 -dontwarn org.slf4j.**
--dontwarn org.luaj.**
 
 -dontwarn org.jdom2.**
 -dontwarn org.jsoup.**
 -dontwarn com.google.re2j.**
+
+# LuaJava: the native Lua library calls these classes and the JFunction method by name.
+-keep class party.iroiro.luajava.** { *; }
+-keep class * implements party.iroiro.luajava.JFunction { *; }
+-keep class com.badlogic.gdx.jnigen.** { *; }
+-dontwarn party.iroiro.luajava.**
