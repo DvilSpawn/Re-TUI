@@ -977,6 +977,19 @@ class LuaWidgetEngine(
         }))
         system.set("battery_info", ValueFunction(ValueAction { args: Varargs -> batteryInfo() }))
         system.set("network_state", ValueFunction(ValueAction { args: Varargs -> networkState() }))
+        system.set("memory", ValueFunction(ValueAction { _: Varargs -> memoryInfo() }))
+        system.set("storage", ValueFunction(ValueAction { _: Varargs -> storageInfo() }))
+        // Everything a system widget shows, in one call: each crossing into Lua costs, so a face reads it all at once.
+        system.set("snapshot", ValueFunction(ValueAction { _: Varargs ->
+            val snapshot = LuaTable()
+            snapshot.set("battery", batteryInfo())
+            snapshot.set("memory", memoryInfo())
+            snapshot.set("storage", storageInfo())
+            snapshot.set("network", networkState())
+            snapshot.set("time", LuaValue.valueOf(System.currentTimeMillis() / 1000.0))
+            snapshot.set("uptime", LuaValue.valueOf((android.os.SystemClock.elapsedRealtime() / 1000L).toInt()))
+            snapshot
+        }))
         system.set(
             "app_version",
             ValueFunction(ValueAction { args: Varargs -> LuaValue.valueOf(BuildConfig.VERSION_NAME) })
@@ -2329,6 +2342,29 @@ class LuaWidgetEngine(
             ) LuaValue.TRUE else LuaValue.FALSE
         )
         table.set("plugged", LuaValue.valueOf(plugged))
+        return table
+    }
+
+    /** RAM in bytes (total, available, used) and the used share as a whole percent. */
+    private fun memoryInfo(): LuaTable {
+        val table = LuaTable()
+        val manager = context?.getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager ?: return table
+        val info = android.app.ActivityManager.MemoryInfo().also { manager.getMemoryInfo(it) }
+        return usage(table, info.totalMem, info.availMem).also { it.set("low", LuaValue.valueOf(info.lowMemory)) }
+    }
+
+    /** The phone's own storage (the data partition) in bytes, as [memoryInfo] does RAM. */
+    private fun storageInfo(): LuaTable {
+        val table = LuaTable()
+        val stat = runCatching { android.os.StatFs(android.os.Environment.getDataDirectory().path) }.getOrNull() ?: return table
+        return usage(table, stat.totalBytes, stat.availableBytes)
+    }
+
+    private fun usage(table: LuaTable, total: Long, free: Long): LuaTable {
+        table.set("total", LuaValue.valueOf(total.toDouble()))
+        table.set("free", LuaValue.valueOf(free.toDouble()))
+        table.set("used", LuaValue.valueOf((total - free).toDouble()))
+        table.set("percent", LuaValue.valueOf(if (total <= 0L) 0 else Math.round((total - free) * 100.0 / total).toInt()))
         return table
     }
 
