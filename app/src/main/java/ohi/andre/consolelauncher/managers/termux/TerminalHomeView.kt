@@ -37,6 +37,8 @@ import kotlin.math.roundToInt
 class TerminalHomeView(context: Context) : LinearLayout(context) {
     private companion object {
         const val COLS = 4
+        /** Every pill on the pane, sessions' and widgets' alike: small, so the names mark tiles without crowding them. */
+        const val PILL_SP = 12f
         /** Rows a session may span. */
         val SESSION_ROWS = 1..12
         /** Heights a session can be given in its settings or by dragging its edge. */
@@ -825,7 +827,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
      */
     private fun named(kit: MonoKit, label: String, content: View) = LinearLayout(context).apply {
         orientation = VERTICAL
-        addView(kit.tab(label), LinearLayout.LayoutParams(-2, dp(24)))
+        addView(kit.tab(label), LinearLayout.LayoutParams(-2, -2))
         addView(kit.rule(), LinearLayout.LayoutParams(-1, kit.line))
         addView(content, LinearLayout.LayoutParams(-1, 0, 1f))
     }
@@ -885,7 +887,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             border = { fill -> TerminalBorderRuntime.panelDrawablePx(context, fill, borderColor, 1.5f, radius, dashed, cyberdeckNotch = false) },
             pill = { pill ->
                 // The same face and size as a session's title pill.
-                pill.typeface = face; pill.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, TextView(context).textSize)
+                pill.typeface = face; pill.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, PILL_SP)
                 PowerlinePill.style(pill, ThemeColorResolver.color(Theme.terminal_pill_color), notched = false)
             }))
         widgets.values.forEach(::buildPanel)
@@ -916,7 +918,10 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         r.heading.text = r.title; r.heading.typeface = Tuils.getTypeface(context)
         r.heading.gravity = Gravity.CENTER_VERTICAL; r.heading.maxLines = 1
         // The pills hug their text: no font padding and only a sliver above and below.
-        for (pill in listOf(r.heading, r.window)) { pill.includeFontPadding = false; pill.setPadding(0, dp(2), 0, dp(2)) }
+        for (pill in listOf(r.heading, r.window)) {
+            pill.includeFontPadding = false; pill.setPadding(0, dp(2), 0, dp(2))
+            pill.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, PILL_SP)
+        }
         PowerlinePill.style(r.heading, ThemeColorResolver.color(Theme.terminal_pill_color), notched = false)
         r.window.typeface = Tuils.getTypeface(context); r.window.gravity = Gravity.CENTER_VERTICAL; r.window.maxLines = 1
         PowerlinePill.style(r.window, ThemeColorResolver.color(Theme.terminal_pill2_color), notched = true)
