@@ -45,21 +45,6 @@ class TerminalHomeLayout(
         }
         return original.map { tile -> placed.tiles.first { it.id == tile.id } }
     }
-    /**
-     * Dropping a tile on exactly one other swaps them: the other takes the dropped tile's old place (kept on the grid),
-     * everything else stays. Null when that doesn't fit, and the caller falls back to [reflow].
-     */
-    fun swap(proposed: Tile, original: List<Tile> = tiles): List<Tile>? {
-        val from = original.firstOrNull { it.id == proposed.id } ?: return null
-        val hit = original.filter { it.id != proposed.id && proposed.x < it.x + it.width && proposed.x + proposed.width > it.x &&
-            proposed.y < it.y + it.height && proposed.y + proposed.height > it.y }
-        val other = hit.singleOrNull() ?: return null
-        val moved = other.copy(x = from.x.coerceAtMost(columns - other.width), y = from.y)
-        val placement = original.map { when (it.id) { proposed.id -> proposed.copy(); other.id -> moved; else -> it.copy() } }
-        val check = TerminalHomeLayout(columns, sizeAllowed)
-        for (tile in placement) { if (!check.fits(tile)) return null; check.tiles += tile }
-        return placement
-    }
     /** Settle upward without changing columns, sizes, or the vertical order of overlapping columns. */
     fun compact(placement: List<Tile> = tiles): List<Tile> {
         val settled = mutableListOf<Tile>()
@@ -70,6 +55,51 @@ class TerminalHomeLayout(
         }
         val byId = settled.associateBy { it.id }
         return placement.map { byId.getValue(it.id) }
+    }
+    /**
+     * The tiles in their order (the list's), each at the first free spot its size fits, as Mono places its panels:
+     * no gaps are kept, and a later small tile can fill a hole an earlier wide one left.
+     */
+    fun flow(order: List<Tile> = tiles): List<Tile> {
+        val placed = TerminalHomeLayout(columns) { true }
+        return order.map { tile ->
+            var y = 0
+            var spot: Tile? = null
+            while (spot == null) {
+                spot = (0..columns - tile.width).map { tile.copy(x = it, y = y) }.firstOrNull { placed.fits(it) }
+                y++
+            }
+            placed.tiles += spot
+            spot
+        }
+    }
+    /** Lays every tile out in order again (after an add, remove or resize). */
+    fun settle() = applyPlacement(flow())
+    /** Moves a tile [by] places in the order, past any that leave it where it was; false when it can't go anywhere new. */
+    fun move(id: String, by: Int): Boolean {
+        val next = moved(id, by) ?: return false
+        tiles.clear(); tiles += next; settle(); return true
+    }
+    fun canMove(id: String, by: Int) = moved(id, by) != null
+    private fun moved(id: String, by: Int): List<Tile>? {
+        val from = tiles.indexOfFirst { it.id == id }
+        if (from < 0 || by == 0) return null
+        val before = flow()[from]
+        var target = from
+        while (true) {
+            target += if (by < 0) -1 else 1
+            if (target !in tiles.indices) return null
+            val next = tiles.toMutableList().apply { add(target, removeAt(from)) }
+            val after = flow(next)[target]
+            if (after.x != before.x || after.y != before.y) return next
+        }
+    }
+    /** Gives a tile another size, the rest flowing around it; false when the size isn't one it may take. */
+    fun resize(id: String, width: Int, height: Int): Boolean {
+        val tile = tiles.firstOrNull { it.id == id } ?: return false
+        if (width > columns || !sizeAllowed(tile.copy(x = 0, y = 0, width = width, height = height))) return false
+        tile.width = width; tile.height = height
+        settle(); return true
     }
     fun applyPlacement(placement: List<Tile>) {
         require(placement.map { it.id }.toSet() == tiles.map { it.id }.toSet())

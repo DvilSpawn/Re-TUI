@@ -132,23 +132,27 @@ class TerminalHomeLayoutTest {
         assertTrue(grid.compact(emptyList()).isEmpty())
     }
 
-    @Test fun droppingOnOneTileSwapsThem() {
-        val grid = TerminalHomeLayout(4) { true }
-        grid.tiles += TerminalHomeLayout.Tile("clock", 0, 0, 2, 2)
-        grid.tiles += TerminalHomeLayout.Tile("tasks", 2, 0, 2, 4)
-        grid.tiles += TerminalHomeLayout.Tile("media", 0, 4, 4, 2)
-        val swapped = grid.swap(TerminalHomeLayout.Tile("tasks", 0, 0, 2, 4))!!
-        assertEquals(TerminalHomeLayout.Tile("clock", 2, 0, 2, 2), swapped[0])
-        assertEquals(TerminalHomeLayout.Tile("tasks", 0, 0, 2, 4), swapped[1])
-        assertEquals(TerminalHomeLayout.Tile("media", 0, 4, 4, 2), swapped[2])
+    @Test fun flowFillsInOrderAndClosesGaps() {
+        val grid = TerminalHomeLayout(4)
+        grid.tiles += listOf(TerminalHomeLayout.Tile("wide", 0, 9, 4, 2), TerminalHomeLayout.Tile("a", 3, 20, 2, 2), TerminalHomeLayout.Tile("b", 0, 30, 2, 2))
+        grid.settle()
+        assertEquals(listOf(0 to 0, 0 to 2, 2 to 2), grid.tiles.map { it.x to it.y })
     }
-
-    @Test fun swapRefusesWhenTheOtherTileWouldOverlap() {
-        val grid = TerminalHomeLayout(4) { true }
-        grid.tiles += TerminalHomeLayout.Tile("small", 0, 0, 2, 2)
-        grid.tiles += TerminalHomeLayout.Tile("wide", 0, 2, 4, 2)
-        grid.tiles += TerminalHomeLayout.Tile("side", 2, 0, 2, 2)
-        // Dropped on row 0, wide covers both small and side: that's no swap.
-        assertEquals(null, grid.swap(TerminalHomeLayout.Tile("wide", 0, 0, 4, 2)))
+    @Test fun moveShiftsOrderUntilTheTileLandsElsewhere() {
+        val grid = TerminalHomeLayout(4)
+        grid.tiles += listOf(TerminalHomeLayout.Tile("a", 0, 0, 2, 2), TerminalHomeLayout.Tile("b", 0, 0, 2, 2), TerminalHomeLayout.Tile("c", 0, 0, 4, 2))
+        grid.settle()
+        assertFalse(grid.canMove("a", -1))
+        assertTrue(grid.move("c", -1))
+        assertEquals(listOf("c", "a", "b"), grid.tiles.map { it.id })
+        assertEquals(listOf(0 to 0, 0 to 2, 2 to 2), grid.tiles.map { it.x to it.y })
+        assertFalse(grid.move("b", 1))
+    }
+    @Test fun resizeRefusesSizesTheTileMayNotTake() {
+        val grid = TerminalHomeLayout(4) { it.width == 4 }
+        grid.tiles += TerminalHomeLayout.Tile("s", 0, 0, 4, 2)
+        assertFalse(grid.resize("s", 2, 2))
+        assertTrue(grid.resize("s", 4, 3))
+        assertEquals(3, grid.tiles[0].height)
     }
 }

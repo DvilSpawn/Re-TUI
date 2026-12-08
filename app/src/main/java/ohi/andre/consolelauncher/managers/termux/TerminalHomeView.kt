@@ -45,6 +45,8 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         const val OLD_ROW_DP = 65f
         /** A Lua widget takes any size up to the full width and four rows; it is told its size and draws to fit. */
         val LUA_SIZES = (1..4).flatMap { h -> (1..COLS).map { w -> w to h } }
+        /** The Lua sizes the hold menu offers (any other stays settable by the widget's current size). */
+        val MENU_LUA_SIZES = listOf(1 to 1, 2 to 1, 4 to 1, 2 to 2, 4 to 2, 4 to 4)
     }
     private val prefs = context.getSharedPreferences("terminal_home", Context.MODE_PRIVATE)
     /** The widget kind of each widget tile, set before its tile is placed so the grid knows its sizes. */
@@ -77,20 +79,12 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         }
     }
     /** What the grid places, sessions and widgets alike: its tile, its view, and whether it may change size. */
-    private class Item(val tile: TerminalHomeLayout.Tile, val view: View, val sizes: List<Pair<Int, Int>>, val title: String) {
-        /** Sides that can move: only those along which the kind has another size (Media is always 4 wide). */
-        val edges: Int get() = (if (sizes.any { it.first != tile.width }) 1 or 2 else 0) or (if (sizes.any { it.second != tile.height }) 4 or 8 else 0)
-        val resizable get() = edges != 0
-    }
+    private class Item(val tile: TerminalHomeLayout.Tile, val view: View, val sizes: List<Pair<Int, Int>>, val title: String)
     private fun item(id: String?): Item? = runtimes[id]?.let { Item(it.tile, it.panel, SESSION_SIZES, it.title) }
         ?: widgets[id]?.let { Item(it.tile, it.box, it.kind.sizes, it.kind.key) }
         ?: luaTiles[id]?.let { Item(it.tile, it.box, LUA_SIZES, it.view.title) }
-    /** Shown while a tile is held: what it is, and remove / done. */
-    private val editBar = LinearLayout(context).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; visibility = GONE }
-    private val editName = TextView(context)
-    private val editRemove = TextView(context)
-    private val editSettings = TextView(context)
-    private val editDone = TextView(context)
+    /** A held tile's menu, over the pane, as Mono's: tapping outside it closes it. */
+    private val chooser = FrameLayout(context).apply { visibility = GONE; isClickable = true; setOnClickListener { visibility = GONE } }
     private val main = Handler(Looper.getMainLooper())
     private val board = FrameLayout(context)
     /** One terminal pane: the header (the launcher's fetch) on top, then the sessions stacked full width. */
@@ -123,14 +117,6 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         }
         scroll.invalidate()
     }
-    /** The tile being arranged. Sideways the board lays out differently while arranging, so entering or leaving re-places it. */
-    private var editing: String? = null
-        set(value) {
-            val changed = (field == null) != (value == null)
-            field = value
-            if (changed && sideways()) board.post { placeTiles() }
-        }
-    private val editor by lazy { TileEditor().apply { visibility = GONE } }
     private var creating: String? = null
     private val reconnectAsked = mutableSetOf<String>()
     private var connection: TermuxWorkspaceSshConnection? = null
@@ -217,25 +203,11 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         status.setTextColor(fg); status.setPadding(dp(10), 0, dp(10), dp(6)); status.setText(R.string.terminal_home_hint)
         status.setOnClickListener { pause(); resume() }
         addView(status)
-        for (v in listOf(editSettings, editRemove, editDone)) { v.includeFontPadding = false; v.setPadding(0, dp(2), 0, dp(2)); v.gravity = Gravity.CENTER_VERTICAL }
-        editName.setPadding(dp(10), 0, dp(10), 0); editName.maxLines = 1; editName.ellipsize = android.text.TextUtils.TruncateAt.END
-        editBar.addView(editName, LayoutParams(0, -2, 1f))
-        editBar.addView(editSettings, LayoutParams(-2, -2).apply { marginEnd = dp(8) })
-        editBar.addView(editRemove, LayoutParams(-2, -2).apply { marginEnd = dp(8) })
-        editBar.addView(editDone, LayoutParams(-2, -2).apply { marginEnd = dp(10) })
-        editRemove.setText(R.string.terminal_home_edit_remove); editDone.setText(R.string.mono_term_done)
-        editSettings.setText(R.string.terminal_home_edit_settings)
-        editSettings.setOnClickListener { editing?.let(::showSettings) }
-        editRemove.setOnClickListener { editing?.let { id -> runtimes[id]?.let(::remove) ?: widgets[id]?.let(::removeWidget) ?: luaTiles[id]?.let(::removeLua) } }
-        editDone.setOnClickListener { releaseInput() }
-        editBar.setPadding(0, dp(6), 0, dp(6))
-        styleEditBar()
         column.addView(board, LayoutParams(-1, -2))
         scroll.addView(column)
-        // The bar lies over the top of the pane while a tile is held, so nothing moves under the finger.
         addView(FrameLayout(context).apply {
             addView(scroll, FrameLayout.LayoutParams(-1, -1))
-            addView(editBar, FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
+            addView(chooser, FrameLayout.LayoutParams(-1, -1))
         }, LayoutParams(-1, 0, 1f))
         addView(lift, LayoutParams(-1, 0, 1f))
         // The hint line is gone in the one-pane look; status only shows setup and connection problems.
@@ -247,7 +219,6 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             }
         })
         status.visibility = GONE
-        board.addView(editor, FrameLayout.LayoutParams(-1, -1))
         input.setSingleLine(true); input.imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_GO or android.view.inputmethod.EditorInfo.IME_FLAG_NO_FULLSCREEN
         input.background = null; input.hint = ""; input.alpha = 0f; input.minHeight = 1; input.setPadding(0, 0, 0, 0)
         RetuiThemeBridge.applyToKeyboardInput(input, TermuxBridgeManager.TERMUX_HOME, "termux")
@@ -319,12 +290,12 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         if (!r.ended && r.attached && connection?.write(r.channel, bytes) != true) status.setText(R.string.workspace_bridge_input_not_sent)
     }
     fun releaseInput(): Boolean {
-        val hadFocus = active != null || editing != null
+        val hadFocus = active != null || chooser.visibility == VISIBLE
         revealPending = false; cancelReveal()
-        editor.finishGesture(); editor.visibility = GONE; editBar.visibility = GONE
+        chooser.visibility = GONE
         status.setText(R.string.terminal_home_hint)
         drop()
-        active = null; editing = null; input.clearFocus(); input.visibility = GONE
+        active = null; input.clearFocus(); input.visibility = GONE
         modifiers.clear(); refreshKeys(); onTerminalFocusChanged?.invoke(false)
         scheduleSync()
         (context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(windowToken, 0)
@@ -334,7 +305,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         if (r.ended || r.target == null) return
         if (active !== r || !keyboardShown) revealPending = true
         if (active !== r) { modifiers.clear(); refreshKeys() }
-        editing = null; active = r; onTerminalFocusChanged?.invoke(true); input.visibility = VISIBLE; input.showSoftInputOnFocus = true; input.requestFocus()
+        active = r; onTerminalFocusChanged?.invoke(true); input.visibility = VISIBLE; input.showSoftInputOnFocus = true; input.requestFocus()
         RetuiThemeBridge.sendToKeyboard(context, input, "retui_home:${r.target}", "termux")
         liftUp(r)
         scheduleSync()
@@ -751,7 +722,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             val bundled = bundledWidget(r.command)
             heading(context.getString(R.string.terminal_home_settings_session))
             fieldRow(context.getString(R.string.terminal_home_settings_name), r.title, r.title, r.title, closes = false) { value ->
-                r.title = value; r.heading.text = value; editName.text = "$value · ${r.tile.width}×${r.tile.height}"; save()
+                r.title = value; r.heading.text = value; save()
                 refill()
             }
             when {
@@ -811,15 +782,10 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         val args = Regex("'((?:[^']|'\\\\'')*)'").findAll(tail).map { it.groupValues[1].replace("'\\''", "'") }.toList()
         return if (args.size == 2) args[0] to args[1] else null
     }
-    /** Gives a tile one of its sizes, moving the others out of the way; nothing changes when it cannot fit. */
+    /** Gives a tile one of its sizes, the others flowing around it in order. */
     private fun resizeTile(tile: TerminalHomeLayout.Tile, size: Pair<Int, Int>) {
-        val (w, h) = size
-        if (tile.width == w && tile.height == h) return
-        val flow = layout.reflow(tile.copy(x = tile.x.coerceIn(0, COLS - w), width = w, height = h)) ?: run {
-            Toast.makeText(context, R.string.terminal_home_full, Toast.LENGTH_SHORT).show(); return
-        }
-        layout.applyPlacement(layout.compact(flow))
-        item(tile.id)?.let { editName.text = "${it.title} · ${tile.width}×${tile.height}" }
+        if (tile.width == size.first && tile.height == size.second) return
+        if (!layout.resize(tile.id, size.first, size.second)) return
         placeTiles(); scroll.requestLayout(); save(); scheduleSync()
     }
     /** Stops what the session runs (Ctrl-C) and starts its command again, in the same tmux window. */
@@ -833,13 +799,13 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         val id = UUID.randomUUID().toString()
         kinds[id] = kind
         val tile = layout.add(id, kind.columns, kind.rows) ?: run { kinds.remove(id); Toast.makeText(context, R.string.terminal_home_full, Toast.LENGTH_SHORT).show(); return }
-        renderWidget(WidgetRuntime(tile, kind)); placeTiles(); save()
+        layout.settle(); renderWidget(WidgetRuntime(tile, kind)); placeTiles(); save()
     }
     private fun addLua(widgetId: String) {
         val id = UUID.randomUUID().toString()
         luaIds[id] = widgetId
         val tile = layout.add(id, 2, 2) ?: run { luaIds.remove(id); Toast.makeText(context, R.string.terminal_home_full, Toast.LENGTH_SHORT).show(); return }
-        renderLua(tile, widgetId); placeTiles(); save()
+        layout.settle(); renderLua(tile, widgetId); placeTiles(); save()
     }
     private fun renderLua(tile: TerminalHomeLayout.Tile, widgetId: String) {
         val l = LuaRuntime(tile, TerminalLuaTile(context, widgetId) { luaTheme() })
@@ -872,7 +838,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
     private fun removeLua(l: LuaRuntime) {
         l.view.release()
         luaTiles.remove(l.tile.id); luaIds.remove(l.tile.id); layout.tiles.remove(l.tile); board.removeView(l.box)
-        layout.applyPlacement(layout.compact())
+        layout.settle()
         releaseInput(); save(); placeTiles()
     }
     private fun luaTheme() = ohi.andre.consolelauncher.managers.lua.LuaCanvasView.Theme(fg or 0xFF000000.toInt(), paper(), editAccent)
@@ -893,7 +859,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
     private fun removeWidget(w: WidgetRuntime) {
         w.panel?.release(); w.panel = null
         widgets.remove(w.tile.id); kinds.remove(w.tile.id); layout.tiles.remove(w.tile); board.removeView(w.box)
-        layout.applyPlacement(layout.compact())
+        layout.settle()
         releaseInput(); save(); placeTiles()
     }
     /**
@@ -933,14 +899,13 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
     }
     private fun add(title: String, command: String, target: String?) {
         val tile = layout.add(UUID.randomUUID().toString(), COLS, 4) ?: run { Toast.makeText(context, R.string.terminal_home_full, Toast.LENGTH_SHORT).show(); return }
-        render(TileRuntime(tile, title, command, target)); placeTiles(); save(); connectTiles()
+        layout.settle(); render(TileRuntime(tile, title, command, target)); placeTiles(); save(); connectTiles()
     }
     fun refreshAppearance() {
         // One pane: the wallpaper and the Terminal overlay show through; only the sessions draw their own background.
         background = null
         status.setTextColor(fg)
         runtimes.values.forEach(::styleTile)
-        styleEditBar()
         if (panelHost != null) rebuildKit()
         refreshKeys()
         RetuiThemeBridge.applyToKeyboardInput(input, TermuxBridgeManager.TERMUX_HOME, "termux")
@@ -984,7 +949,6 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             })
             view.setOnTouchListener { _, event ->
                 detector.onTouchEvent(event)
-                if (editing == r.tile.id && event.actionMasked != MotionEvent.ACTION_DOWN) editor.touch(event)
                 true
             }
         }
@@ -1006,33 +970,68 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         if (active === r || lifted === r) releaseInput()
         detach(r); if (creating == r.tile.id) creating = null
         runtimes.remove(r.tile.id); layout.tiles.remove(r.tile); board.removeView(r.panel)
-        layout.applyPlacement(layout.compact())
-        editing = null; save(); placeTiles(); scheduleSync()
+        layout.settle()
+        chooser.visibility = GONE; save(); placeTiles(); scheduleSync()
     }
     private fun reconnect(r: TileRuntime) {
-        editing = null
         if (r.target !in windows.map { it.first }) { r.target = null; r.ended = false }
         // While disconnected the window list is stale; the fresh one decides in onReady whether this tile needs a new shell.
         reconnectAsked += r.tile.id
         pause(); resume()
     }
-    /** Holds a tile: the grid shows, the tile can be dragged (and resized, if its kind allows), the bar offers remove. */
+    /**
+     * A held tile's menu, as Mono's: its sizes, moving it up or down the order, its settings, and remove. Tiles
+     * flow in order, so moving and resizing never leave gaps, and the two halves sideways follow the same order.
+     */
     private fun arrange(id: String) {
         val it = item(id) ?: return
-        releaseInput(); editing = id
-        editName.text = "${it.title} · ${it.tile.width}×${it.tile.height}"
-        // A session can also be reconnected from here: tapping its title does that too.
-        editBar.visibility = VISIBLE
-        editor.visibility = VISIBLE; editor.bringToFront(); placeTiles()
+        val kit = kit ?: run { showSettings(id); return }
+        releaseInput()
         performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+        val rows = ArrayList<View>()
+        fun heading(label: String) {
+            rows += View(context).apply { setBackgroundColor(kit.dim) }.also { v -> v.tag = "rule" }
+            if (label.isNotEmpty()) rows += kit.text(label, MonoKit.SMALL_SP, kit.dim).apply { setPadding(dp(6), dp(4), dp(6), dp(2)) }
+        }
+        fun choice(label: String, current: Boolean = false, run: () -> Unit) {
+            rows += LinearLayout(context).apply {
+                orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(6), dp(5), dp(6), dp(5))
+                addView(kit.text((if (current) "> " else "  ") + label, color = if (current) kit.dim else kit.ink), LayoutParams(0, -2, 1f))
+                if (!current) { kit.pressable(this, framed = false); setOnClickListener { chooser.visibility = GONE; run() } }
+            }
+        }
+        val sizes = if (id in luaIds) (MENU_LUA_SIZES + (it.tile.width to it.tile.height)).distinct().sortedWith(compareBy({ s -> s.second }, { s -> s.first })) else it.sizes
+        if (sizes.size > 1) {
+            heading(context.getString(R.string.mono_menu_size))
+            sizes.forEach { size -> choice("${size.first}×${size.second}", it.tile.width == size.first && it.tile.height == size.second) { resizeTile(it.tile, size) } }
+        }
+        val up = layout.canMove(id, -1); val down = layout.canMove(id, 1)
+        if (up || down) {
+            heading(context.getString(R.string.mono_menu_move))
+            if (up) choice(context.getString(R.string.mono_move_up)) { moveTile(id, -1) }
+            if (down) choice(context.getString(R.string.mono_move_down)) { moveTile(id, 1) }
+        }
+        heading("")
+        choice(context.getString(R.string.terminal_home_edit_settings)) { showSettings(id) }
+        choice(context.getString(R.string.terminal_home_edit_remove)) { runtimes[id]?.let(::remove) ?: widgets[id]?.let(::removeWidget) ?: luaTiles[id]?.let(::removeLua) }
+        val list = LinearLayout(context).apply {
+            orientation = VERTICAL; background = kit.box(); isClickable = true
+            setPadding(dp(10), dp(8), dp(10), dp(8))
+            addView(kit.text("${it.title} · ${it.tile.width}×${it.tile.height}"), LayoutParams(-1, -2).apply { bottomMargin = dp(4) })
+            rows.forEach { row ->
+                if (row.tag == "rule") addView(row, LayoutParams(-1, maxOf(1, dp(1))).apply { topMargin = dp(8) })
+                else addView(row, LayoutParams(-1, -2))
+            }
+        }
+        chooser.removeAllViews()
+        chooser.addView(ScrollView(context).apply { isVerticalScrollBarEnabled = false; addView(list) },
+            FrameLayout.LayoutParams(if (sideways()) dp(360) else -1, -2, Gravity.CENTER).apply { setMargins(dp(32), dp(32), dp(32), dp(32)) })
+        chooser.visibility = VISIBLE
     }
-    private fun styleEditBar() {
-        editBar.setBackgroundColor(paper())
-        editName.setTextColor(fg); editName.typeface = Tuils.getTypeface(context)
-        for (v in listOf(editSettings, editRemove, editDone)) v.typeface = Tuils.getTypeface(context)
-        PowerlinePill.fill(editRemove, ThemeColorResolver.color(Theme.terminal_pill2_color))
-        PowerlinePill.fill(editSettings, ThemeColorResolver.color(Theme.terminal_pill2_color))
-        PowerlinePill.fill(editDone, ThemeColorResolver.color(Theme.terminal_pill_color))
+    private fun moveTile(id: String, by: Int) {
+        if (!layout.move(id, by)) return
+        placeTiles(); save(); scheduleSync()
     }
     /** A widget's frame: a long press anywhere in it starts arranging, even over the panel's own buttons. */
     private inner class HoldFrame(private val onHold: () -> Unit) : FrameLayout(context) {
@@ -1062,172 +1061,6 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         }
     }
 
-    /** Dashboard-owned editing layer keeps gestures out of terminal input. */
-    private inner class TileEditor : View(context) {
-        private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
-        private var origin: TerminalHomeLayout.Tile? = null
-        private var preview: TerminalHomeLayout.Tile? = null
-        private var original = emptyList<TerminalHomeLayout.Tile>()
-        private var flow = emptyList<TerminalHomeLayout.Tile>()
-        val previewBottom get() = flow.maxOfOrNull { it.y + it.height } ?: 0
-        fun previewTile(id: String) = if (dragging && edges == 0) flow.firstOrNull { it.id == id } else null
-        private var startX = 0f; private var startY = 0f
-        private var fingerX = 0f; private var fingerY = 0f
-        private var scrollStart = 0
-        private var edges = 0
-        private var dragging = false
-        private var held = false
-        private var edgeStep = 0
-        private val edgeScroll = object : Runnable {
-            override fun run() {
-                if (!held || edgeStep == 0) return
-                scroll.scrollBy(0, edgeStep)
-                updateGesture(); postDelayed(this, 16)
-            }
-        }
-        private fun rect(t: TerminalHomeLayout.Tile) = android.graphics.RectF(
-            t.x * cellWidth() + dp(4), t.y * cellHeight() + dp(4),
-            (t.x + t.width) * cellWidth() - dp(4), (t.y + t.height) * cellHeight() - dp(4))
-        private fun stroke(canvas: android.graphics.Canvas, r: android.graphics.RectF, color: Int, thickness: Int) {
-            paint.color = color; paint.style = android.graphics.Paint.Style.STROKE; paint.strokeWidth = dp(thickness).toFloat()
-            canvas.drawRect(r, paint)
-        }
-        override fun onDraw(canvas: android.graphics.Canvas) {
-            val selected = item(editing) ?: return
-            val cw = cellWidth(); val ch = cellHeight()
-            val phase = (android.os.SystemClock.uptimeMillis() % 1600L) / 1600.0
-            val alpha = (64 + 80 * (0.5 - 0.5 * kotlin.math.cos(phase * 2 * Math.PI))).roundToInt()
-            paint.color = (editAccent and 0x00ffffff) or (alpha shl 24)
-            paint.style = android.graphics.Paint.Style.FILL
-            val half = resources.displayMetrics.density * 1.5f
-            val firstRow = ((scroll.scrollY - board.top) / ch).toInt().coerceAtLeast(0)
-            val lastRow = ((scroll.scrollY - board.top + scroll.height) / ch).toInt() + 1
-            for (y in firstRow..lastRow) for (x in 0..COLS) {
-                val px = (x*cw).coerceIn(half, width-half)
-                val py = (y*ch).coerceIn(half, height-half)
-                canvas.drawRect(px-half, py-half, px+half, py+half, paint)
-            }
-            postInvalidateOnAnimation()
-            preview?.let {
-                val r = rect(it)
-                paint.style = android.graphics.Paint.Style.FILL; paint.color = (editAccent and 0x00ffffff) or 0x33000000
-                canvas.drawRect(r, paint); stroke(canvas, r, editAccent, 2)
-            }
-            val frame = rect(if (dragging && edges == 0) origin ?: selected.tile else selected.tile)
-            if (dragging && edges == 0) {
-                frame.offset(fingerX - startX, fingerY - startY + scroll.scrollY - scrollStart)
-                val layer = canvas.saveLayerAlpha(frame, 217)
-                canvas.translate(frame.left, frame.top)
-                canvas.scale(0.96f, 0.96f, frame.width()/2, frame.height()/2)
-                selected.view.draw(canvas)
-                canvas.restoreToCount(layer)
-            }
-            stroke(canvas, frame, editAccent, 3)
-            excludeBackGesture(if (selected.edges and 3 != 0) frame else null)
-            if (selected.resizable && (!dragging || edges != 0)) {
-                val sides = selected.edges
-                for ((x,y) in listOfNotNull((frame.centerX() to frame.top).takeIf { sides and 4 != 0 }, (frame.centerX() to frame.bottom).takeIf { sides and 8 != 0 },
-                    (frame.left to frame.centerY()).takeIf { sides and 1 != 0 }, (frame.right to frame.centerY()).takeIf { sides and 2 != 0 })) {
-                    paint.style = android.graphics.Paint.Style.FILL; paint.color = bg
-                    canvas.drawCircle(x,y,dp(9).toFloat(),paint)
-                    paint.color = editAccent; canvas.drawCircle(x,y,dp(7).toFloat(),paint)
-                }
-            }
-        }
-        private var excluded: android.graphics.RectF? = null
-        /**
-         * Tiles in the outer columns have their side handles a few dp from the screen edge, where the system back gesture
-         * would take the swipe; while a tile can be resized, Android leaves the band around those handles to us.
-         */
-        private fun excludeBackGesture(frame: android.graphics.RectF?) {
-            if (android.os.Build.VERSION.SDK_INT < 29 || frame == excluded) return
-            excluded = frame?.let { android.graphics.RectF(it) }
-            val band = dp(48); val half = dp(80)
-            systemGestureExclusionRects = frame?.let { f ->
-                val cy = f.centerY().roundToInt()
-                listOf(android.graphics.Rect(f.left.roundToInt() - band, cy - half, f.left.roundToInt() + band, cy + half),
-                    android.graphics.Rect(f.right.roundToInt() - band, cy - half, f.right.roundToInt() + band, cy + half))
-            }.orEmpty()
-        }
-        fun touch(event: MotionEvent): Boolean {
-            val r = item(editing) ?: return false
-            val location = IntArray(2); scroll.getLocationOnScreen(location)
-            fingerX = event.rawX - location[0]
-            fingerY = event.rawY - location[1]
-            when (event.actionMasked) {
-                MotionEvent.ACTION_DOWN -> {
-                    val frame = rect(r.tile)
-                    // The fetch sits above the grid in the scroll.
-                    val y = fingerY + scroll.scrollY - board.top
-                    val gx = minOf(dp(48).toFloat(), frame.width()/3)
-                    val gy = minOf(dp(32).toFloat(), frame.height()/3)
-                    val grab = dp(20)
-                    if (fingerX < frame.left-grab || fingerX > frame.right+grab || y < frame.top-grab || y > frame.bottom+grab) {
-                        releaseInput(); return true
-                    }
-                    edges = 0
-                    if (fingerX < frame.left+gx) edges = edges or 1
-                    if (fingerX > frame.right-gx) edges = edges or 2
-                    if (y < frame.top+gy) edges = edges or 4
-                    if (y > frame.bottom-gy) edges = edges or 8
-                    edges = edges and r.edges
-                    startX = fingerX; startY = fingerY; scrollStart = scroll.scrollY
-                    origin = r.tile.copy(); original = layout.tiles.map { it.copy() }; held = true; dragging = false
-                    scroll.requestDisallowInterceptTouchEvent(true)
-                }
-                MotionEvent.ACTION_MOVE -> if (held) {
-                    updateGesture()
-                    val step = if (fingerY < dp(48)) -dp(12) else if (fingerY > scroll.height-dp(48)) dp(12) else 0
-                    if (step != edgeStep) { removeCallbacks(edgeScroll); edgeStep = step; if (step != 0) post(edgeScroll) }
-                }
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    if (event.actionMasked == MotionEvent.ACTION_UP && flow.isNotEmpty()) layout.applyPlacement(layout.compact(flow))
-                    if (event.actionMasked == MotionEvent.ACTION_CANCEL && original.isNotEmpty()) layout.applyPlacement(original)
-                    finishGesture(); placeTiles(); save()
-                    item(editing)?.let { editName.text = "${it.title} · ${it.tile.width}×${it.tile.height}" }
-                }
-            }
-            invalidate(); return true
-        }
-        private fun updateGesture() {
-            val r = item(editing) ?: return
-            val from = origin ?: return
-            val dx = fingerX-startX
-            val dy = fingerY-startY+scroll.scrollY-scrollStart
-            if (!dragging && kotlin.math.hypot(dx,dy) < ViewConfiguration.get(context).scaledTouchSlop) return
-            dragging = true
-            r.view.alpha = if (edges == 0) 0f else 1f
-            val cx = (dx/cellWidth()).roundToInt(); val cy = (dy/cellHeight()).roundToInt()
-            if (edges != 0) {
-                // Where the finger would put the moving sides, then the kind's own size nearest to that; the far sides stay.
-                val wantW = from.width + (if (edges and 1 != 0) -cx else 0) + (if (edges and 2 != 0) cx else 0)
-                val wantH = from.height + (if (edges and 4 != 0) -cy else 0) + (if (edges and 8 != 0) cy else 0)
-                // Halfway to the next size is enough: a tie goes to the new size, not the one it started at.
-                val (w, h) = r.sizes.minByOrNull { (w, h) -> 2 * (kotlin.math.abs(w - wantW) + kotlin.math.abs(h - wantH)) + if (w == from.width && h == from.height) 1 else 0 } ?: return
-                val x = (if (edges and 1 != 0) from.x + from.width - w else from.x).coerceIn(0, COLS - w)
-                val y = (if (edges and 4 != 0) from.y + from.height - h else from.y).coerceAtLeast(0)
-                flow = layout.reflow(from.copy(x=x,y=y,width=w,height=h), original).orEmpty()
-                if (flow.isNotEmpty()) { layout.applyPlacement(flow); placeTiles() }
-            } else {
-                val proposed = from.copy(x=(from.x+cx).coerceIn(0,COLS-from.width),y=(from.y+cy).coerceAtLeast(0))
-                flow = (layout.swap(proposed, original) ?: layout.reflow(proposed, original)).orEmpty()
-                preview = flow.firstOrNull { it.id == r.tile.id }
-                placeTiles()
-            }
-            invalidate()
-        }
-        fun finishGesture() {
-            layout.tiles.mapNotNull { item(it.id)?.view }.forEach {
-                it.animate().cancel(); it.alpha = 1f
-                it.translationX = 0f; it.translationY = 0f
-            }
-            held = false; dragging = false; preview = null; flow = emptyList(); original = emptyList(); origin = null
-            edgeStep = 0; removeCallbacks(edgeScroll)
-            scroll.requestDisallowInterceptTouchEvent(false)
-        }
-        override fun onTouchEvent(event: MotionEvent) = touch(event)
-        override fun onDetachedFromWindow() { finishGesture(); super.onDetachedFromWindow() }
-    }
     /**
      * A phone held sideways, as Mono judges it: the pane then shows the grid as two halves side by side, each the
      * portrait grid's 4 columns, so tiles keep their portrait size instead of doubling.
@@ -1239,9 +1072,8 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
     /** Every tile at its place on the grid; the pane scrolls through them. */
     private fun placeTiles() {
         val cw = cellWidth(); val ch = cellHeight(); val gap = dp(8)
-        // Arranging always shows the saved grid as it is (sideways, in the left half), which the editor's hit tests
-        // read; otherwise sideways, the tiles are dealt into the two halves.
-        val halves = sideways() && editing == null
+        // Sideways, the tiles are dealt into the two halves.
+        val halves = sideways()
         val headerHeight = dockHeader(halves)
         val spots = if (halves) halfSpots(cw, ch, headerHeight.toFloat())
             else layout.tiles.associate { it.id to (it.x * cw to it.y * ch) }
@@ -1262,7 +1094,6 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         if (board.layoutParams?.height != boardHeight) {
             board.layoutParams = (board.layoutParams as? LinearLayout.LayoutParams ?: LinearLayout.LayoutParams(-1, boardHeight)).apply { height = boardHeight }
         }
-        editor.visibility = if (editing != null) VISIBLE else GONE
     }
 
     /**
@@ -1334,7 +1165,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             luaTiles[tile.id]?.let { l -> o.put("lua", l.view.widgetId) }
             array.put(o)
         }
-        prefs.edit().putString("tiles", array.toString()).apply()
+        prefs.edit().putString("tiles", array.toString()).putBoolean("ordered", true).apply()
     }
     private fun restore() {
         val array = runCatching { JSONArray(prefs.getString("tiles", "[]")) }.getOrDefault(JSONArray())
@@ -1342,7 +1173,9 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         // Sessions saved before the grid were stacked full width in order; they keep that order and about their height.
         val cellDp = resources.displayMetrics.widthPixels / resources.displayMetrics.density / COLS
         var stackY = 0
-        for (o in saved.sortedWith(compareBy({ it.optInt("y") }, { it.optInt("x") }))) runCatching {
+        // Saved in order since tiles flow; a layout saved by dragging is read top to bottom instead.
+        val ordered = prefs.getBoolean("ordered", false)
+        for (o in if (ordered) saved else saved.sortedWith(compareBy({ it.optInt("y") }, { it.optInt("x") }))) runCatching {
             val id = o.getString("id")
             val tile = if (o.optInt("g") == COLS) TerminalHomeLayout.Tile(id, o.getInt("x"), o.getInt("y"), o.getInt("w"), o.getInt("h"))
             else TerminalHomeLayout.Tile(id, 0, stackY, COLS, (o.getInt("h") * OLD_ROW_DP / cellDp).roundToInt().coerceIn(SESSION_ROWS))
@@ -1362,8 +1195,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
                 ended = o.optBoolean("ended", false)
             })
         }
-        // Tiles settle upward after every drop and removal; a layout saved with gaps settles the same way.
-        layout.applyPlacement(layout.compact())
+        layout.settle()
         board.post { placeTiles() }
     }
 }
