@@ -1,5 +1,14 @@
 {
   "widgets": [
-    {"id": "retui_system", "name": "System", "description": "battery, RAM and disk bars"}
+    {
+      "id": "retui_clock",
+      "name": "Clock",
+      "description": "digits, analog, words, binary or world clock"
+    },
+    {
+      "id": "retui_system",
+      "name": "System",
+      "description": "bars, rings, battery or dashboard"
+    }
   ]
 }

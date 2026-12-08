@@ -595,10 +595,13 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             row.addView(text(name, 13f, bold = true).apply { minWidth = dp(84) }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(12) })
             val chips = options.mapIndexed { i, label -> TextView(context).apply { text = label } }
             fun mark(at: Int) = chips.forEachIndexed { i, chip -> ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.styleChoice(context, chip, i == at) }
+            // Chips wrap onto more lines rather than squeezing when a list (a clock's faces) outgrows the row.
+            val flow = ohi.andre.consolelauncher.presentation.SettingsPane.FlowLayout(context, dp(6))
             chips.forEachIndexed { i, chip ->
                 chip.setOnClickListener { mark(i); pick(i) }
-                row.addView(chip, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
+                flow.addView(chip, ViewGroup.LayoutParams(-2, -2))
             }
+            row.addView(flow, LinearLayout.LayoutParams(0, -2, 1f))
             mark(selected)
             list.addView(row, LinearLayout.LayoutParams(-1, -2))
         }
@@ -750,6 +753,13 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         private fun lua(l: LuaRuntime) {
             heading(context.getString(R.string.terminal_home_settings_widget))
             note(context.getString(R.string.terminal_home_lua_settings_desc, l.view.widgetId))
+            fun set(key: String, value: String) { l.view.options = l.view.options + (key to value); save() }
+            LuaWidgetManager.options(LuaWidgetManager.readScript(l.view.widgetId)).forEach { option ->
+                val current = l.view.options[option.key] ?: option.default
+                val choices = option.choices
+                if (choices != null) choices(option.key, choices, choices.indexOf(current).coerceAtLeast(0)) { i -> set(option.key, choices[i]) }
+                else fieldRow(option.key, current, option.default, current, closes = false) { set(option.key, it) }
+            }
             heading(context.getString(R.string.terminal_home_settings_actions))
             row(context.getString(R.string.terminal_home_edit_remove), context.getString(R.string.terminal_home_settings_remove_widget)) { dialog.dismiss(); removeLua(l) }
         }
@@ -842,8 +852,8 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         val tile = layout.add(id, 2, 2) ?: run { luaIds.remove(id); Toast.makeText(context, R.string.terminal_home_full, Toast.LENGTH_SHORT).show(); return }
         layout.settle(); renderLua(tile, widgetId); placeTiles(); save()
     }
-    private fun renderLua(tile: TerminalHomeLayout.Tile, widgetId: String) {
-        val l = LuaRuntime(tile, TerminalLuaTile(context, widgetId) { luaTheme() })
+    private fun renderLua(tile: TerminalHomeLayout.Tile, widgetId: String, options: Map<String, String> = emptyMap()) {
+        val l = LuaRuntime(tile, TerminalLuaTile(context, widgetId) { luaTheme() }.also { it.options = options })
         luaTiles[tile.id] = l
         board.addView(l.box)
         dressLua(l)
@@ -1192,7 +1202,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             val o = JSONObject().put("id", tile.id).put("x", tile.x).put("y", tile.y).put("w", tile.width).put("h", tile.height).put("g", COLS)
             runtimes[tile.id]?.let { r -> o.put("title", r.title).put("command", r.command).put("target", r.target).put("ended", r.ended) }
             widgets[tile.id]?.let { w -> o.put("widget", w.kind.key) }
-            luaTiles[tile.id]?.let { l -> o.put("lua", l.view.widgetId) }
+            luaTiles[tile.id]?.let { l -> o.put("lua", l.view.widgetId); if (l.view.options.isNotEmpty()) o.put("opts", JSONObject(l.view.options)) }
             array.put(o)
         }
         prefs.edit().putString("tiles", array.toString()).putBoolean("ordered", true).apply()
@@ -1220,7 +1230,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             if (!known || id in runtimes || id in widgets || id in luaTiles || !layout.fits(tile)) { kinds.remove(id); luaIds.remove(id); return@runCatching }
             layout.tiles += tile
             if (kind != null) renderWidget(WidgetRuntime(tile, kind))
-            else if (lua != null) renderLua(tile, lua)
+            else if (lua != null) renderLua(tile, lua, o.optJSONObject("opts")?.let { j -> j.keys().asSequence().associateWith { j.optString(it) } }.orEmpty())
             else render(TileRuntime(tile, o.getString("title"), o.getString("command"), o.optString("target").takeIf { it.matches(Regex("@[0-9]+")) }).apply {
                 ended = o.optBoolean("ended", false)
             })

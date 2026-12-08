@@ -29,6 +29,9 @@ internal class TerminalLuaTile(
         gravity = Gravity.CENTER; setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
         typeface = ohi.andre.consolelauncher.tuils.Tuils.getTypeface(context) ?: android.graphics.Typeface.MONOSPACE
     }
+    /** This tile's own option values (ui:option); a change redraws the widget at once. */
+    var options: Map<String, String> = emptyMap()
+        set(value) { field = value; engine?.setHostOptions(value); if (cols > 0) call { it.render(false) } }
     private var cols = 0
     private var rows = 0
     private var lastTickMs = 0L
@@ -56,7 +59,7 @@ internal class TerminalLuaTile(
         engine?.dispose()
         engineKey = key
         return LuaWidgetEngine(context, widgetId, LuaWidgetManager.readScript(widgetId), LuaWidgetManager.version(widgetId),
-            LuaWidgetEngine.UpdateListener { _, result -> post { show(result) } }).also { engine = it; it.setHostSize(cols, rows) }
+            LuaWidgetEngine.UpdateListener { _, result -> post { show(result) } }).also { engine = it; it.setHostSize(cols, rows); it.setHostOptions(options) }
     }
 
     /** The pane is back on screen: the widget redraws (on_resume), and picks up an approval given meanwhile. */

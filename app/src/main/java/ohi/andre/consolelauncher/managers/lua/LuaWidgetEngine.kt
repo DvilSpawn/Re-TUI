@@ -236,6 +236,10 @@ class LuaWidgetEngine(
         hostCols = cols; hostRows = rows
     }
 
+    /** This tile's own choices (a clock's face), read by ui:option; the script's option_ header lines give defaults. */
+    @Volatile private var hostOptions: kotlin.collections.Map<String, String> = emptyMap()
+    fun setHostOptions(options: kotlin.collections.Map<String, String>) { hostOptions = options }
+
     fun close(): RenderResult {
         synchronized(this) {
             try {
@@ -542,6 +546,11 @@ class LuaWidgetEngine(
             val rows = if (hostRows > 0) hostRows else 2
             size.set("cols", cols); size.set("rows", rows); size.set("w", cols * 32); size.set("h", rows * 32)
             size
+        }))
+        ui.set("option", ValueFunction(ValueAction { args: Varargs ->
+            val key = stringAt(args, 1, "")
+            val value = hostOptions[key] ?: LuaWidgetManager.options(script).firstOrNull { it.key == key }?.default
+            if (value == null) LuaValue.NIL else LuaValue.valueOf(value)
         }))
         ui.set("render", UiFunction(UiAction { args: Varargs -> this.setLayout(args) }))
         ui.set("layout", UiFunction(UiAction { args: Varargs -> this.setLayout(args) }))
@@ -983,6 +992,7 @@ class LuaWidgetEngine(
         system.set("memory", ValueFunction(ValueAction { _: Varargs -> memoryInfo() }))
         system.set("storage", ValueFunction(ValueAction { _: Varargs -> storageInfo() }))
         // Everything a system widget shows, in one call: each crossing into Lua costs, so a face reads it all at once.
+        system.set("zone_time", ValueFunction(ValueAction { args: Varargs -> zoneTime(stringAt(args, 1, "")) }))
         system.set("snapshot", ValueFunction(ValueAction { _: Varargs ->
             val snapshot = LuaTable()
             snapshot.set("battery", batteryInfo())
@@ -2433,6 +2443,8 @@ class LuaWidgetEngine(
             ) LuaValue.TRUE else LuaValue.FALSE
         )
         table.set("plugged", LuaValue.valueOf(plugged))
+        table.set("temp", LuaValue.valueOf(battery.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10.0))
+        table.set("volt", LuaValue.valueOf(battery.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0) / 1000.0))
         return table
     }
 
@@ -2445,6 +2457,23 @@ class LuaWidgetEngine(
     }
 
     /** The phone's own storage (the data partition) in bytes, as [memoryInfo] does RAM. */
+    /** The wall clock in timezone [id] ("Europe/Paris"); valid is false (and the time is the phone's) for an unknown id. */
+    private fun zoneTime(id: String): LuaTable {
+        val valid = id.isNotBlank() && java.util.TimeZone.getAvailableIDs().contains(id)
+        val zone = if (valid) java.util.TimeZone.getTimeZone(id) else java.util.TimeZone.getDefault()
+        val now = java.util.Calendar.getInstance(zone)
+        return LuaTable().also {
+            it.set("valid", LuaValue.valueOf(valid))
+            it.set("hour", LuaValue.valueOf(now.get(java.util.Calendar.HOUR_OF_DAY)))
+            it.set("min", LuaValue.valueOf(now.get(java.util.Calendar.MINUTE)))
+            it.set("sec", LuaValue.valueOf(now.get(java.util.Calendar.SECOND)))
+            it.set("day", LuaValue.valueOf(now.get(java.util.Calendar.DAY_OF_MONTH)))
+            it.set("month", LuaValue.valueOf(now.get(java.util.Calendar.MONTH) + 1))
+            it.set("wday", LuaValue.valueOf(now.get(java.util.Calendar.DAY_OF_WEEK)))
+            it.set("offset", LuaValue.valueOf(zone.getOffset(now.timeInMillis) / 60000))
+        }
+    }
+
     private fun storageInfo(): LuaTable {
         val table = LuaTable()
         val stat = runCatching { android.os.StatFs(android.os.Environment.getDataDirectory().path) }.getOrNull() ?: return table

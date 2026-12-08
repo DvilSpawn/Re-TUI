@@ -684,6 +684,19 @@ object LuaWidgetManager {
             .replace("^_|_$".toRegex(), "")
     }
 
+    /**
+     * A tile option a widget declares in its header: `-- option_face = "digits|analog"` offers those choices (the first
+     * is the default); `-- option_cities = "text:Europe/Paris"` asks for typed text with that default.
+     */
+    data class Option(val key: kotlin.String, val choices: List<kotlin.String>?, val default: kotlin.String)
+
+    fun options(script: kotlin.String?): List<Option> = metadata(script).mapNotNull { (k, v) ->
+        val key = k?.removePrefix("option_")?.takeIf { k.startsWith("option_") && it.isNotEmpty() } ?: return@mapNotNull null
+        val spec = v.orEmpty()
+        if (spec.startsWith("text:")) Option(key, null, spec.removePrefix("text:"))
+        else spec.split('|').map { it.trim() }.filter { it.isNotEmpty() }.takeIf { it.isNotEmpty() }?.let { Option(key, it, it[0]) }
+    }
+
     fun metadata(script: kotlin.String?): MutableMap<kotlin.String?, kotlin.String?> {
         val meta = LinkedHashMap<kotlin.String?, kotlin.String?>()
         if (script == null) {
