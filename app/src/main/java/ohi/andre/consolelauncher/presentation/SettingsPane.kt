@@ -601,18 +601,18 @@ internal object SettingsPane {
     private fun prompt(act: Activity, k: HomeEditPopup.Kit, bg: Int): View {
         val row = LinearLayout(act).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, dp(act, 4), 0, dp(act, 4))
+            setPadding(0, dp(act, 2), 0, dp(act, 2))
         }
         row.addView(k.text("$ ", k.accent, bold = true))
         val last = undo.lastOrNull()
         if (confirming && last != null) {
             // A tap on [u]ndo could throw away a long edit: say which change goes back, and wait for a yes.
             row.addView(k.text(act.getString(R.string.settings_page_undo_ask, last.first), k.accent).apply {
-                maxLines = 1; ellipsize = TextUtils.TruncateAt.START; minHeight = dp(act, 40); gravity = Gravity.CENTER_VERTICAL
+                maxLines = 1; ellipsize = TextUtils.TruncateAt.START; gravity = Gravity.CENTER_VERTICAL
             }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             row.addView(slim(act, k.button("[y]es") { confirming = false; undoLast(act) }))
             row.addView(slim(act, k.button("[n]o") { confirming = false; HomeEditMode.repaint() }), LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(act, 6) })
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(act, 4) })
             return row
         }
         confirming = false
@@ -622,7 +622,7 @@ internal object SettingsPane {
             }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         } else {
             row.addView(k.text(said.ifEmpty { "edit " + sectionName(path) } + "▌", if (said.startsWith("!")) k.accent else k.ink).apply {
-                maxLines = 1; ellipsize = TextUtils.TruncateAt.START; minHeight = dp(act, 40); gravity = Gravity.CENTER_VERTICAL
+                maxLines = 1; ellipsize = TextUtils.TruncateAt.START; gravity = Gravity.CENTER_VERTICAL
                 contentDescription = act.getString(R.string.settings_page_prompt)
                 setOnClickListener { typing = true; HomeEditMode.repaint() }
             }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
@@ -634,14 +634,14 @@ internal object SettingsPane {
         row.addView(slim(act, k.button("[d]one", act.getString(R.string.home_edit_done)) { HomeEditMode.exit() }).apply {
             setTextColor(bg)
             background = GradientDrawable().apply { setColor(k.accent) }
-        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(act, 6) })
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(act, 4) })
         return row
     }
 
     /** A prompt-line button only as tall as the line's text, so the buttons sit in the line rather than over it. */
     private fun slim(context: Context, b: TextView) = b.apply {
         minHeight = 0; minimumHeight = 0
-        setPadding(dp(context, 8), dp(context, 1), dp(context, 8), dp(context, 1))
+        setPadding(dp(context, 6), 0, dp(context, 6), 0)
     }
 
     /** The section a word names: a path, a section's name, or a tab. */
