@@ -527,8 +527,8 @@ internal object HomeEditMode {
         private var downX = 0f
         private var downY = 0f
         private var downAt = 0f
-        private var lastY = 0f
-        private var scrolling: View? = null
+        /** The whole home fits the box: the slider scrolls the home's own list rather than sliding the home. */
+        var fits = false
         private val slop = android.view.ViewConfiguration.get(context).scaledTouchSlop
 
         @android.annotation.SuppressLint("ClickableViewAccessibility")
@@ -541,23 +541,14 @@ internal object HomeEditMode {
                     sliding = seen > 0f && e.x > hole.right - reach && e.y >= hole.top - reach && e.y <= hole.bottom + reach
                 }
                 android.view.MotionEvent.ACTION_MOVE ->
-                    if (!sliding && !dragging && hole.contains(downX, downY) && kotlin.math.abs(e.y - downY) > slop) {
-                        dragging = true; lastY = e.y
-                        scrolling = if (seen > 0f) null else scrollerAt(downX, downY)
-                    }
+                    // Not when the whole home fits (sideways): its list scrolls by the slider only, as a swipe on the
+                    // preview fights the system's back gesture.
+                    if (!sliding && !dragging && !fits && seen > 0f && hole.contains(downX, downY) && kotlin.math.abs(e.y - downY) > slop) dragging = true
                 android.view.MotionEvent.ACTION_CANCEL -> { sliding = false; dragging = false }
             }
             if (sliding) {
                 slideTo(e.y)
                 if (e.actionMasked == android.view.MotionEvent.ACTION_UP) sliding = false
-                return true
-            }
-            if (dragging && seen <= 0f) {
-                // The whole home fits the box (sideways): the drag scrolls what scrolls under the finger, as on the home.
-                scrolling?.let { v -> scale().takeIf { it > 0f }?.let { v.scrollBy(0, ((lastY - e.y) / it).toInt()) } }
-                lastY = e.y
-                if (e.actionMasked == android.view.MotionEvent.ACTION_UP) { dragging = false; scrolling = null }
-                place()
                 return true
             }
             if (dragging) {
@@ -688,9 +679,22 @@ internal object HomeEditMode {
         scaledBeside = beside
         val shown = root.height * scale
         val range = shown - frame.hole.height()
+        // Turning the phone changes what the slider moves; its old place means nothing to the other.
+        if (frame.fits != (range <= 0f)) manual = Float.NaN
+        frame.fits = range <= 0f
+        val list = if (frame.fits) homeScroller() else null
+        if (list != null) {
+            // The slider shows and moves the home's list: how much of it shows, and where.
+            val room = (list.getChildAt(0).height - list.height).coerceAtLeast(0)
+            if (frame.sliding && !manual.isNaN()) list.scrollTo(0, (manual * room).toInt())
+            frame.seen = if (room > 0) list.height / (room + list.height).toFloat() else 0f
+            frame.at = if (room > 0) list.scrollY / room.toFloat() else 0f
+        }
         val ty = if (range > 0f && !manual.isNaN()) frame.hole.top - manual * range else previewOffset(root, scale, frame.hole)
-        frame.seen = if (range > 0f) frame.hole.height() / shown else 0f
-        frame.at = if (range > 0f) ((frame.hole.top - ty) / range).coerceIn(0f, 1f) else 0f
+        if (list == null) {
+            frame.seen = if (range > 0f) frame.hole.height() / shown else 0f
+            frame.at = if (range > 0f) ((frame.hole.top - ty) / range).coerceIn(0f, 1f) else 0f
+        }
         for (v in beside) {
             v.pivotX = 0f; v.pivotY = 0f; v.scaleX = scale; v.scaleY = scale
             v.translationX = frame.hole.left + (v.left - root.left) * scale - v.left
@@ -708,24 +712,17 @@ internal object HomeEditMode {
         frame.invalidate()
     }
 
-    private fun scale(): Float = scaledRoot?.scaleX ?: 0f
-
-    /** The innermost view under ([x], [y]) in the frame that can scroll up or down; null when nothing there scrolls. */
-    private fun scrollerAt(x: Float, y: Float): View? {
-        val frame = overlay ?: return null
-        val at = IntArray(2).also { frame.getLocationInWindow(it) }
-        val wx = at[0] + x; val wy = at[1] + y
-        var found: View? = null
+    /** The home's main list: the biggest view on it that scrolls up or down (Terminal's tiles); null if none does. */
+    private fun homeScroller(): ViewGroup? {
+        var best: ViewGroup? = null
         fun walk(v: View) {
             if (!v.isShown) return
-            val p = IntArray(2).also { v.getLocationInWindow(it) }
-            val s = scale().takeIf { it > 0f } ?: 1f
-            if (wx < p[0] || wy < p[1] || wx > p[0] + v.width * s || wy > p[1] + v.height * s) return
-            if (v.canScrollVertically(1) || v.canScrollVertically(-1)) found = v
+            if ((v is android.widget.ScrollView || v is androidx.core.widget.NestedScrollView) && (v as ViewGroup).childCount > 0 &&
+                (v.canScrollVertically(1) || v.canScrollVertically(-1)) && v.width * v.height > (best?.let { it.width * it.height } ?: 0)) best = v
             if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
         }
         homeViews().forEach(::walk)
-        return found
+        return best
     }
 
     /** Where the scaled home sits so the chosen part is centred in the box, without leaving empty space above or below. */
