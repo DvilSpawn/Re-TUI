@@ -321,7 +321,8 @@ private class ScenePanel(kit: MonoKit, host: MonoPanelHost) : MonoPanel(kit, hos
     // On another home's see-through ground the scene is line work and the weather plain text, not white blocks.
     private val banner = MonoBanner(kit.context, kit.ink, kit.ground, outline = kit.hosted)
     private val weather = kit.text("", MonoKit.SMALL_SP, if (kit.hosted) kit.ink else kit.paper).apply {
-        if (!kit.hosted) setBackgroundColor(kit.ink)
+        // Hosted, it is boxed like the media tile's badge: solid paper under it, so the dots never run through it.
+        if (kit.hosted) background = kit.box(kit.paper) else setBackgroundColor(kit.ink)
         setPadding(dp(6), dp(2), dp(6), dp(2))
         maxLines = 1
         ellipsize = TextUtils.TruncateAt.END
