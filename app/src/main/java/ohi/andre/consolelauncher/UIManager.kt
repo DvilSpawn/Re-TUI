@@ -2265,6 +2265,41 @@ class UIManager(
         }
     }
 
+    /** Status lines that fold away, first to last, when the output pane has too little room under the status rows. */
+    private val statusCollapseOrder = listOf(Label.unlock, Label.weather, Label.network, Label.notes)
+
+    /**
+     * Folds the least used status rows ([statusCollapseOrder]) until the output pane under them gets [minimum], and
+     * brings them back once there is room again (the keyboard going down). A row shared with a line not in the order is
+     * never folded. [room] is measured with folded rows gone; returns it unchanged (the next layout refits).
+     */
+    private fun fitStatusRows(room: Int, minimum: Int): Int {
+        val views = labelViews
+        val rows = statusCollapseOrder.mapNotNull { label -> getLabelView(label) }.distinct().filter { row ->
+            val index = views.indexOf(row)
+            labelIndexes.indices.filter { labelIndexes[it].toInt() == index && labelTexts[it] != null }
+                .all { Label.entries[it] in statusCollapseOrder }
+        }
+        fun outer(v: View) = v.height + ((v.layoutParams as? ViewGroup.MarginLayoutParams)?.let { it.topMargin + it.bottomMargin } ?: 0)
+        fun saved(v: View) = (v.getTag(R.id.status_row_height) as? Int) ?: 0
+        val folded = rows.filter { ohi.andre.consolelauncher.presentation.StatusPresentation.collapsed(it) }.sumOf(::saved)
+        // Short of the minimum as if every row showed; only stacked portrait layouts measure a room (else -1).
+        var short = if (room < 0 || unifiedStatusActive) 0 else minimum - (room - folded)
+        for (row in rows) {
+            val wasFolded = ohi.andre.consolelauncher.presentation.StatusPresentation.collapsed(row)
+            val fold = short > 0 && !row.text.isNullOrEmpty()
+            if (fold) {
+                if (!wasFolded) row.setTag(R.id.status_row_height, outer(row))
+                short -= saved(row)
+            }
+            if (fold != wasFolded) {
+                row.setTag(R.id.status_row_collapsed, fold)
+                row.visibility = if (fold || row.text.isNullOrEmpty()) View.GONE else View.VISIBLE
+            }
+        }
+        return room
+    }
+
     private fun moveTopSectionUp(distance: Int) {
         val header = headerContainer ?: return
         val params = header.layoutParams as? ViewGroup.MarginLayoutParams ?: return
@@ -2376,8 +2411,10 @@ class UIManager(
         } else {
             requestedHeight = if (terminalTrayExpanded) expandedHeight else calculateHeaderOnlyTerminalTrayHeight()
         }
-        val room = ohi.andre.consolelauncher.presentation.TerminalTrayPresentation.roomBelowTopContent(
-            mRootView!!, rootHeight, persistentBottomChromeHeight())
+        val minimumOpen = ohi.andre.consolelauncher.presentation.TerminalTrayPresentation.minimumOpen(terminalOutputChromeHeight(),
+            max(UIUtils.dpToPx(mContext!!, 18), terminalView?.lineHeight ?: 0), !TextUtils.isEmpty(activeModule))
+        val room = fitStatusRows(ohi.andre.consolelauncher.presentation.TerminalTrayPresentation.roomBelowTopContent(
+            mRootView!!, rootHeight, persistentBottomChromeHeight()), minimumOpen)
         val maxPx = UIUtils.dpToPx(mContext!!, outputTrayMaxHeightDp())
         val fittedHeight = ohi.andre.consolelauncher.presentation.TerminalTrayPresentation.fitRoom(
             requestedHeight,
@@ -2385,8 +2422,7 @@ class UIManager(
             room,
             calculateHeaderOnlyTerminalTrayHeight(),
             !this.isOutputAutoHideEnabled && (this.isOutputTrayNativeMode || this.isOutputTrayAutoMode),
-            ohi.andre.consolelauncher.presentation.TerminalTrayPresentation.minimumOpen(terminalOutputChromeHeight(),
-                max(UIUtils.dpToPx(mContext!!, 18), terminalView?.lineHeight ?: 0), !TextUtils.isEmpty(activeModule))
+            minimumOpen
         )
         val targetHeight = constrainTerminalOutputHeight(
             fittedHeight,

@@ -123,8 +123,11 @@ ohi.andre.consolelauncher.managers.status.StatusColors.apply(
             }
         }
         ohi.andre.consolelauncher.tuils.StyledText.setIfChanged(view,TextUtils.concat(*parts.toTypedArray()))
-        view.visibility=if(view.text.isNullOrEmpty()) View.GONE else View.VISIBLE
+        view.visibility=if(view.text.isNullOrEmpty() || collapsed(view)) View.GONE else View.VISIBLE
     }
+
+    /** A row folded away to give the output pane room (UIManager.fitStatusRows); text updates keep it hidden. */
+    fun collapsed(view:View)=view.getTag(R.id.status_row_collapsed)==true
 
     fun deviceText(read:(XMLPrefsSave)->String):String {
         val name=read(Ui.deviceName).ifEmpty { android.os.Build.DEVICE }
