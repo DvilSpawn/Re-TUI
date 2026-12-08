@@ -60,7 +60,8 @@ internal class TerminalFetchView(context: Context, private val apps: () -> Int, 
             orientation = if (wide) HORIZONTAL else VERTICAL
             // The art fits its text to its width, so beside the details it takes a share of the line, not its own size.
             art.layoutParams = if (wide) LayoutParams(0, -2, 1f) else LayoutParams(-1, -2)
-            info.layoutParams = if (wide) LayoutParams(0, -2, 1.4f).apply { marginStart = dp(24) } else LayoutParams(-1, -2).apply { topMargin = dp(8) }
+            // Halves with the tiles' 8dp gap between, so the details start where the pane's right half of tiles does.
+            info.layoutParams = if (wide) LayoutParams(0, -2, 1f).apply { marginStart = dp(8) } else LayoutParams(-1, -2).apply { topMargin = dp(8) }
         }
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
