@@ -162,7 +162,9 @@ internal class TerminalHomeMode(private val host: HomeModeHost) : HomeMode {
 
     override fun onDisplayMargins(topMm: IntArray, bottomMm: IntArray, metrics: DisplayMetrics?, imeOffset: Int, searchInset: Int, systemTop: Int) {
         // The whole tray (bar plus any results above it) is room the pane gives up.
-        val bottomChrome = host.tray?.height ?: host.inputBar?.height ?: 0
+        // The tab row floats over the pane (it takes no height in the tray), but the pane's end stays clear of it.
+        val bottomChrome = (host.tray?.height ?: host.inputBar?.height ?: 0) +
+            (host.root?.let { ohi.andre.consolelauncher.presentation.HomeLayoutPresentation.tabOverlap(it) } ?: 0)
         val bottomClearance = bottomChrome + searchInset + Tuils.mmToPx(metrics, bottomMm[3])
         home?.setSearchBarClearance(bottomClearance, bottomChrome, push = searchOpen)
         host.applySectionMargins(home, topMm, metrics, imeOffset, systemTop)

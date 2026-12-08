@@ -311,6 +311,51 @@ internal object HomeLayoutPresentation {
         TerminalBorderRuntime.bindPresentation(root.findViewById(R.id.input_group),settings)
     }
 
+    /**
+     * The tab row over the input bar (clock tab, +, ⚙) takes no height in any mode: it floats over what sits above the
+     * bar, set into the bar's border, rather than opening a band between them. What it floats over keeps its last line
+     * clear of it: the output pane and the search results get that much more padding at the bottom.
+     */
+    fun floatTabs(root: View) {
+        val container=root.findViewById<View>(R.id.persistent_input_container) ?: return
+        if(container.getTag(R.id.float_tabs_bound)==true) return
+        container.setTag(R.id.float_tabs_bound,true)
+        container.addOnLayoutChangeListener { _,_,_,_,_,_,_,_,_ -> container.post { applyTabOverlap(root) } }
+        container.post { applyTabOverlap(root) }
+    }
+
+    /** How far the tab row reaches over what is above the input bar in the tray; 0 while it does not. */
+    fun tabOverlap(root: View): Int =
+        -((root.findViewById<View>(R.id.persistent_input_container)?.layoutParams as? ViewGroup.MarginLayoutParams)?.topMargin ?: 0)
+
+    /**
+     * The overlap the row should have: its height, when something in the tray sits above the bar for it to float over
+     * (Classic's output, search results). With nothing there (Terminal's pane lives outside the tray and already runs
+     * under the bar) it stays in place: pulled up out of the tray, it would be clipped away.
+     */
+    private fun wantedOverlap(root: View): Int {
+        val tabs=root.findViewById<View>(R.id.search_mode_tabs) ?: return 0
+        val container=root.findViewById<View>(R.id.persistent_input_container) ?: return 0
+        val tray=container.parent as? ViewGroup ?: return 0
+        if(tabs.visibility!=View.VISIBLE) return 0
+        val above=(0 until tray.indexOfChild(container)).any { tray.getChildAt(it).visibility==View.VISIBLE && tray.getChildAt(it).height>0 }
+        return if(above) tabs.height else 0
+    }
+
+    private fun applyTabOverlap(root: View) {
+        val h=wantedOverlap(root)
+        root.findViewById<View>(R.id.persistent_input_container)?.let { container ->
+            val params=container.layoutParams as? ViewGroup.MarginLayoutParams ?: return@let
+            if(params.topMargin!=-h) { params.topMargin=-h; container.layoutParams=params }
+        }
+        fun padBottom(id: Int) = root.findViewById<View>(id)?.let { v ->
+            val base=(v.getTag(R.id.float_tabs_base_padding) as? Int) ?: v.paddingBottom.also { v.setTag(R.id.float_tabs_base_padding,it) }
+            if(v.paddingBottom!=base+h) v.setPadding(v.paddingLeft,v.paddingTop,v.paddingRight,base+h)
+        }
+        padBottom(R.id.terminal_output_border)
+        padBottom(R.id.search_mode_results_scroll)
+    }
+
     /** The settings page, opened on the current mode's own section. */
     fun openSettings(from: View) { HomeEditMode.openSettingsFrom(from.context,null) }
 

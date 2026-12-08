@@ -1278,6 +1278,7 @@ class UIManager(
         ohi.andre.consolelauncher.presentation.HomeLayoutPresentation.suggestionsVisibility(mRootView,appearance)
 
         if (!searchOnlyMode) ohi.andre.consolelauncher.presentation.HomeLayoutPresentation.showClassicSettingsTab(mRootView, appearance)
+        ohi.andre.consolelauncher.presentation.HomeLayoutPresentation.floatTabs(mRootView)
         if (searchOnlyMode) {
             configureSearchOnlyLayout()
             suggestionsManager?.setSearchNotifications(currentOverlayNotifications)
