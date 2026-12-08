@@ -71,6 +71,8 @@ class MonoKit(
 
     /** What a panel's own ground is: the paper in Mono; clear under another home's chrome, so the home shows through. */
     val ground: Int = if (chrome != null) android.graphics.Color.TRANSPARENT else paper
+    /** Dressed by another home (Terminal) rather than drawing Mono's own frames and paper. */
+    val hosted: Boolean get() = chrome != null
     val dim: Int = ColorUtils.blendARGB(paper, ink, 0.55f)
     /** The empty cells of a meter: ink barely there. */
     val faint: Int = ColorUtils.blendARGB(paper, ink, 0.2f)
@@ -316,9 +318,10 @@ abstract class MonoPanel(protected val kit: MonoKit, protected val host: MonoPan
 
 /** The dithered weather scene, square, with the weather in a corner. */
 private class ScenePanel(kit: MonoKit, host: MonoPanelHost) : MonoPanel(kit, host) {
-    private val banner = MonoBanner(kit.context, kit.ink, kit.ground)
-    private val weather = kit.text("", MonoKit.SMALL_SP, kit.paper).apply {
-        setBackgroundColor(kit.ink)
+    // On another home's see-through ground the scene is line work and the weather plain text, not white blocks.
+    private val banner = MonoBanner(kit.context, kit.ink, kit.ground, outline = kit.hosted)
+    private val weather = kit.text("", MonoKit.SMALL_SP, if (kit.hosted) kit.ink else kit.paper).apply {
+        if (!kit.hosted) setBackgroundColor(kit.ink)
         setPadding(dp(6), dp(2), dp(6), dp(2))
         maxLines = 1
         ellipsize = TextUtils.TruncateAt.END
