@@ -1,0 +1,5 @@
+{
+  "widgets": [
+    {"id": "retui_system", "name": "System", "description": "battery, RAM and disk bars"}
+  ]
+}

@@ -27,6 +27,11 @@
     <string name="terminal_home_tab_library">library</string>
     <string name="terminal_home_library_empty">No Lua widgets yet. Write one in the Lua editor and it shows up here.</string>
     <string name="terminal_home_add_lua">Lua widgets · %1$d</string>
+    <string name="terminal_home_add_bundled">Bundled · %1$d</string>
+    <string name="terminal_home_bundled_permissions">uses %1$s</string>
+    <string name="terminal_home_bundled_update">newer copy in this version</string>
+    <string name="terminal_home_bundled_update_edited">updating replaces your edits</string>
+    <string name="terminal_home_tag_update">update</string>
     <string name="terminal_home_add_lua_hint">tap: drops a 2×2 tile into the first free gap · drag its edges for any size up to 4×4</string>
     <string name="terminal_home_pill_scene">Scene</string>
     <string name="terminal_home_pill_clock">Clock</string>

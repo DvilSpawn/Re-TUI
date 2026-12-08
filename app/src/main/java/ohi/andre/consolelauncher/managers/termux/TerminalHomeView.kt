@@ -16,6 +16,7 @@ import ohi.andre.consolelauncher.tuils.Tuils
 import ohi.andre.consolelauncher.tuils.frame.TerminalBorderRuntime
 import ohi.andre.consolelauncher.tuils.frame.FrameTarget
 import ohi.andre.consolelauncher.managers.lua.LuaWidgetManager
+import ohi.andre.consolelauncher.managers.lua.BundledWidgets
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings
 import ohi.andre.consolelauncher.managers.settings.ThemeColorResolver
 import ohi.andre.consolelauncher.managers.xml.options.Theme
@@ -686,11 +687,41 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             note(context.getString(R.string.terminal_home_add_widget_hint))
         }
         private fun luaList() {
+            bundledList()
             val ids = LuaWidgetManager.listIds().filterNotNull().filter { LuaWidgetManager.getScriptType(it) != "app" }
             if (ids.isEmpty()) { note(context.getString(R.string.terminal_home_library_empty)); return }
             heading(context.getString(R.string.terminal_home_add_lua, ids.size))
             ids.forEach { id -> row(LuaWidgetManager.getName(id) ?: id, id, "2×2 ↔") { dialog.dismiss(); addLua(id) } }
             note(context.getString(R.string.terminal_home_add_lua_hint))
+        }
+        /**
+         * Widgets shipped with the launcher that are not installed yet, or whose shipped copy changed: tapping one installs it
+         * (approving the permissions its row lists) and drops it on home; an update replaces the copy and says so first.
+         */
+        private fun bundledList() {
+            val shown = BundledWidgets.entries(context).map { it to BundledWidgets.state(context, it) }
+                .filter { (_, state) -> state != BundledWidgets.State.INSTALLED && state != BundledWidgets.State.EDITED }
+            if (shown.isEmpty()) return
+            heading(context.getString(R.string.terminal_home_add_bundled, shown.size))
+            shown.forEach { (entry, state) ->
+                val permissions = LuaWidgetManager.requiredPermissions(entry.script).filterNotNull()
+                // What an update does comes first: the row keeps two lines, and losing your edits must not be cut off.
+                val description = listOfNotNull(
+                    when (state) {
+                        BundledWidgets.State.UPDATE -> context.getString(R.string.terminal_home_bundled_update)
+                        BundledWidgets.State.EDITED_UPDATE -> context.getString(R.string.terminal_home_bundled_update_edited)
+                        else -> null
+                    },
+                    context.getString(R.string.terminal_home_bundled_permissions, permissions.joinToString(", ")).takeIf { permissions.isNotEmpty() },
+                    entry.description).joinToString(" · ")
+                val update = state != BundledWidgets.State.NOT_INSTALLED
+                row(entry.name, description, if (update) context.getString(R.string.terminal_home_tag_update) else "2×2 ↔") {
+                    val installed = runCatching { BundledWidgets.install(context, entry) }
+                    installed.exceptionOrNull()?.let { android.widget.Toast.makeText(context, it.message, android.widget.Toast.LENGTH_LONG).show(); return@row }
+                    if (update) { luaTiles.values.filter { it.view.widgetId == entry.id }.forEach { it.view.resume() }; show(2) }
+                    else { dialog.dismiss(); addLua(entry.id) }
+                }
+            }
         }
     }
     private fun widgetDescription(kind: MonoLayout.Kind) = context.getString(when (kind) {
