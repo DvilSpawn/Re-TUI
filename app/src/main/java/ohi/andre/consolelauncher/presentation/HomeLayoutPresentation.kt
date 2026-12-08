@@ -338,8 +338,11 @@ internal object HomeLayoutPresentation {
         val container=root.findViewById<View>(R.id.persistent_input_container) ?: return 0
         val tray=container.parent as? ViewGroup ?: return 0
         if(tabs.visibility!=View.VISIBLE) return 0
-        val above=(0 until tray.indexOfChild(container)).any { tray.getChildAt(it).visibility==View.VISIBLE && tray.getChildAt(it).height>0 }
-        return if(above) tabs.height else 0
+        // Never more than what is there to float over: a collapsed output pane is shorter than the row, and the tray's
+        // parent clips at the tray's top, so a full pull-up would cut the top of the ⚙ off.
+        val above=(0 until tray.indexOfChild(container)).map { tray.getChildAt(it) }
+            .filter { it.visibility==View.VISIBLE }.sumOf { it.height }
+        return minOf(tabs.height,above)
     }
 
     /**
