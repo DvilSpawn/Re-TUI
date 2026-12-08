@@ -372,8 +372,15 @@ internal object HomeLayoutPresentation {
         }
     }
 
-    /** The settings page, opened on the current mode's own section. */
-    fun openSettings(from: View) { HomeEditMode.openSettingsFrom(from.context,null) }
+    /**
+     * The settings page, opened on the current mode's own section (Classic, which has none, on its status lines).
+     * Asked for by name: left to itself the page reopens wherever it was last, which may be another mode's section.
+     */
+    fun openSettings(from: View) {
+        val mode=ohi.andre.consolelauncher.managers.settings.LauncherMode.current()
+        HomeEditMode.openSettingsFrom(from.context,
+            ohi.andre.consolelauncher.managers.settings.SettingsMap.MODE_SECTION[mode] ?: "home/status")
+    }
 
     fun styleSearchClock(root: View,appearance: HomeAppearance) {
         val clock=root.findViewById<TextView>(R.id.search_mode_clock_tab) ?: return
