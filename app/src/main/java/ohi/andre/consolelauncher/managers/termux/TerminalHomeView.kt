@@ -47,8 +47,17 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
     /** The widget kind of each widget tile, set before its tile is placed so the grid knows its sizes. */
     private val kinds = HashMap<String, MonoLayout.Kind>()
     private val layout = TerminalHomeLayout(COLS) { tile ->
-        kinds[tile.id]?.let { (tile.width to tile.height) in it.sizes } ?: (tile.width == COLS && tile.height in SESSION_ROWS)
+        kinds[tile.id]?.let { (tile.width to tile.height) in it.sizes }
+            ?: owlSizes[tile.id]?.let { (tile.width to tile.height) in it }
+            ?: (tile.width == COLS && tile.height in SESSION_ROWS)
     }
+    /** An OWL widget on the grid: the bundled file it came from, its running program and its view. */
+    private inner class OwlRuntime(val tile: TerminalHomeLayout.Tile, val file: String, val widget: ohi.andre.consolelauncher.owl.OwlWidget) {
+        val box = HoldFrame { arrange(tile.id) }
+        val view = ohi.andre.consolelauncher.owl.OwlView(context, widget, Tuils.getTypeface(context)) { tile.width * 6 / COLS to tile.height * 6 / COLS }
+    }
+    private val owls = linkedMapOf<String, OwlRuntime>()
+    private val owlSizes = HashMap<String, List<Pair<Int, Int>>>()
     private inner class WidgetRuntime(val tile: TerminalHomeLayout.Tile, val kind: MonoLayout.Kind) {
         val box = HoldFrame { arrange(tile.id) }
         var panel: MonoPanel? = null
@@ -71,6 +80,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
     }
     private fun item(id: String?): Item? = runtimes[id]?.let { Item(it.tile, it.panel, SESSION_SIZES, it.title) }
         ?: widgets[id]?.let { Item(it.tile, it.box, it.kind.sizes, it.kind.key) }
+        ?: owls[id]?.let { Item(it.tile, it.box, owlSizes[id].orEmpty(), it.widget.program.name) }
     /** Shown while a tile is held: what it is, and remove / done. */
     private val editBar = LinearLayout(context).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; visibility = GONE }
     private val editName = TextView(context)
@@ -206,7 +216,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         editRemove.setText(R.string.terminal_home_edit_remove); editDone.setText(R.string.mono_term_done)
         editSettings.setText(R.string.terminal_home_edit_settings)
         editSettings.setOnClickListener { editing?.let(::showSettings) }
-        editRemove.setOnClickListener { editing?.let { id -> runtimes[id]?.let(::remove) ?: widgets[id]?.let(::removeWidget) } }
+        editRemove.setOnClickListener { editing?.let { id -> runtimes[id]?.let(::remove) ?: widgets[id]?.let(::removeWidget) ?: owls[id]?.let(::removeOwl) } }
         editDone.setOnClickListener { releaseInput() }
         editBar.setPadding(0, dp(6), 0, dp(6))
         styleEditBar()
@@ -349,6 +359,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         if (running) return
         running = true
         main.removeCallbacks(tick); main.post(tick); refreshWidgets()
+        owls.values.forEach { it.widget.start() }
         LocalBroadcastManager.getInstance(context).registerReceiver(receiver, IntentFilter(UIManager.ACTION_TERMUX_RESULT)); registered = true
         val ready = TermuxBridgeManager.status(context)
         if (!ready.termuxInstalled || !ready.runCommandDeclared || !ready.runCommandGranted) { status.setText(R.string.terminal_home_setup); return }
@@ -369,6 +380,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         runtimes.values.forEach { detach(it) }
         if (registered) LocalBroadcastManager.getInstance(context).unregisterReceiver(receiver)
         registered = false; main.removeCallbacksAndMessages(null); save()
+        owls.values.forEach { it.widget.stop() }
     }
     private fun connectTiles() { scheduleSync() }
     private fun openSsh(info: TermuxWorkspaceSshSetup.ConnectionInfo) {
@@ -656,7 +668,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             when (tab) {
                 0 -> sessions()
                 1 -> widgetList()
-                else -> note(context.getString(R.string.terminal_home_library_empty))
+                else -> owlList()
             }
         }
         private fun sessions() {
@@ -675,6 +687,19 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             available.forEach { (target, name) -> row(name, "", context.getString(R.string.terminal_home_tag_attach)) { dialog.dismiss(); add(name, "", target) } }
             row(context.getString(R.string.terminal_home_row_setup), context.getString(R.string.terminal_home_row_setup_desc), context.getString(R.string.terminal_home_tag_open)) { dialog.dismiss(); TermuxWorkspaceActivity.open(context) }
             note(context.getString(R.string.terminal_home_add_session_hint))
+        }
+        private fun owlList() {
+            val files = ohi.andre.consolelauncher.owl.OwlLibrary.files(context)
+            val onHome = owls.values.map { it.file }.toSet()
+            heading(context.getString(R.string.terminal_home_add_library, files.size))
+            files.forEach { file ->
+                val program = ohi.andre.consolelauncher.owl.OwlLibrary.program(context, file) ?: return@forEach
+                val here = file in onHome
+                val (w, h) = ohi.andre.consolelauncher.owl.OwlLibrary.sizes(program, COLS).first()
+                row(program.name, ohi.andre.consolelauncher.owl.OwlLibrary.description(program),
+                    if (here) context.getString(R.string.terminal_home_tag_on_home) else "${w}×${h}", enabled = !here) { dialog.dismiss(); addOwl(file) }
+            }
+            note(context.getString(R.string.terminal_home_add_library_hint))
         }
         private fun widgetList() {
             val kinds = MonoLayout.Kind.values().filter { it != MonoLayout.Kind.TERM }
@@ -702,14 +727,14 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
     })
     /** A held tile's own settings, from the edit bar: changes apply at once and the sheet stays open. */
     private fun showSettings(id: String) {
-        val title = runtimes[id]?.title ?: widgets[id]?.kind?.key ?: return
+        val title = runtimes[id]?.title ?: widgets[id]?.kind?.key ?: owls[id]?.widget?.program?.name ?: return
         ohi.andre.consolelauncher.commands.tuixt.TuixtDialog.showSheet(context, context.getString(R.string.terminal_home_settings_title, title)) { dialog ->
             SettingsSheet(dialog!!, id).view
         }
     }
     private inner class SettingsSheet(dialog: android.app.Dialog, private val id: String) : Sheet(dialog) {
         init {
-            runtimes[id]?.let(::session) ?: widgets[id]?.let(::widget)
+            runtimes[id]?.let(::session) ?: widgets[id]?.let(::widget) ?: owls[id]?.let(::owl)
         }
         private fun session(r: TileRuntime) {
             val bundled = bundledWidget(r.command)
@@ -753,6 +778,25 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             }
             heading(context.getString(R.string.terminal_home_settings_actions))
             row(context.getString(R.string.terminal_home_edit_remove), context.getString(R.string.terminal_home_settings_remove_widget)) { dialog.dismiss(); removeWidget(w) }
+        }
+        private fun owl(o: OwlRuntime) {
+            val program = o.widget.program
+            heading(context.getString(R.string.terminal_home_settings_widget))
+            note(ohi.andre.consolelauncher.owl.OwlLibrary.description(program))
+            val sizes = owlSizes[o.tile.id].orEmpty()
+            val widths = sizes.map { it.first }.distinct().sorted(); val heights = sizes.map { it.second }.distinct().sorted()
+            choices(context.getString(R.string.terminal_home_settings_width), widths.map { "$it" }, widths.indexOf(o.tile.width)) { i ->
+                resizeTile(o.tile, (widths[i] to o.tile.height).takeIf { it in sizes } ?: sizes.first { it.first == widths[i] })
+            }
+            choices(context.getString(R.string.terminal_home_settings_height), heights.map { "$it" }, heights.indexOf(o.tile.height)) { i ->
+                resizeTile(o.tile, (o.tile.width to heights[i]).takeIf { it in sizes } ?: sizes.first { it.second == heights[i] })
+            }
+            heading(context.getString(R.string.terminal_home_settings_actions))
+            row(context.getString(R.string.terminal_home_settings_refresh), context.getString(R.string.terminal_home_settings_refresh_desc)) { o.widget.refresh() }
+            row(context.getString(R.string.terminal_home_edit_remove), context.getString(R.string.terminal_home_settings_remove_widget)) { dialog.dismiss(); removeOwl(o) }
+            val author = program.meta["author"]?.toString() ?: o.file.substringBefore("--")
+            note(context.getString(R.string.terminal_home_settings_owl_credit, program.name, author, program.meta["license"]?.toString() ?: "MIT"))
+            o.widget.problem?.let { note(it) }
         }
         /** Redraws the sheet so rows show what was just saved. */
         private fun refill() { list.removeAllViews(); runtimes[id]?.let(::session) }
@@ -812,6 +856,48 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             runCatching { panel.refresh() }
         }
     }
+    private fun addOwl(file: String) {
+        val program = ohi.andre.consolelauncher.owl.OwlLibrary.program(context, file) ?: return
+        val id = UUID.randomUUID().toString()
+        val sizes = ohi.andre.consolelauncher.owl.OwlLibrary.sizes(program, COLS)
+        owlSizes[id] = sizes
+        val tile = layout.add(id, sizes[0].first, sizes[0].second) ?: run { owlSizes.remove(id); Toast.makeText(context, R.string.terminal_home_full, Toast.LENGTH_SHORT).show(); return }
+        renderOwl(tile, file, program); placeTiles(); save()
+    }
+    private fun renderOwl(tile: TerminalHomeLayout.Tile, file: String, program: dev.omalauncher.widgets.lang.Program) {
+        val saved = context.getSharedPreferences("owl_widgets", Context.MODE_PRIVATE)
+        val o = OwlRuntime(tile, file, ohi.andre.consolelauncher.owl.OwlWidget(context, program, ::owlColor, saved, tile.id))
+        owls[tile.id] = o
+        o.box.addView(o.view, FrameLayout.LayoutParams(-1, -1))
+        board.addView(o.box)
+        if (running) o.widget.start()
+    }
+    private fun removeOwl(o: OwlRuntime) {
+        o.widget.release()
+        context.getSharedPreferences("owl_widgets", Context.MODE_PRIVATE).edit().remove(o.tile.id).apply()
+        owls.remove(o.tile.id); owlSizes.remove(o.tile.id); layout.tiles.remove(o.tile); board.removeView(o.box)
+        layout.applyPlacement(layout.compact())
+        releaseInput(); save(); placeTiles()
+    }
+    /** OWL's colour names in the Terminal theme: its ink, the pill colour as accent, the ANSI colours for the rest. */
+    private fun owlColor(name: String): Int? {
+        val ink = fg or 0xFF000000.toInt()
+        fun ansi(i: Int) = ThemeColorResolver.ansi(i, false)
+        return when (name) {
+            "foreground" -> ink
+            "background" -> paper()
+            "accent" -> ThemeColorResolver.color(Theme.terminal_pill_color)
+            "muted" -> androidx.core.graphics.ColorUtils.setAlphaComponent(ink, 0x99)
+            "surface" -> androidx.core.graphics.ColorUtils.setAlphaComponent(ink, 0x26)
+            "border" -> editAccent
+            "white" -> Color.WHITE
+            "black" -> Color.BLACK
+            "red" -> ansi(1); "green" -> ansi(2); "yellow" -> ansi(3); "blue" -> ansi(4)
+            "magenta", "purple", "pink" -> ansi(5); "cyan", "teal" -> ansi(6); "gray", "grey" -> ThemeColorResolver.ansi(0, true)
+            "orange" -> androidx.core.graphics.ColorUtils.blendARGB(ansi(1), ansi(3), 0.5f)
+            else -> null
+        }
+    }
     private fun removeWidget(w: WidgetRuntime) {
         w.panel?.release(); w.panel = null
         widgets.remove(w.tile.id); kinds.remove(w.tile.id); layout.tiles.remove(w.tile); board.removeView(w.box)
@@ -863,6 +949,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         runtimes.values.forEach(::styleTile)
         styleEditBar()
         if (panelHost != null) rebuildKit()
+        owls.values.forEach { it.view.render() }
         refreshKeys()
         RetuiThemeBridge.applyToKeyboardInput(input, TermuxBridgeManager.TERMUX_HOME, "termux")
         if (input.hasFocus()) RetuiThemeBridge.sendToKeyboard(context,input,TermuxBridgeManager.TERMUX_HOME,"termux")
@@ -1184,6 +1271,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             val o = JSONObject().put("id", tile.id).put("x", tile.x).put("y", tile.y).put("w", tile.width).put("h", tile.height).put("g", COLS)
             runtimes[tile.id]?.let { r -> o.put("title", r.title).put("command", r.command).put("target", r.target).put("ended", r.ended) }
             widgets[tile.id]?.let { w -> o.put("widget", w.kind.key) }
+            owls[tile.id]?.let { w -> o.put("owl", w.file) }
             array.put(o)
         }
         prefs.edit().putString("tiles", array.toString()).apply()
@@ -1201,9 +1289,14 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
                 .also { stackY += it.height }
             val kind = o.optString("widget").takeIf { it.isNotEmpty() }?.let { key -> MonoLayout.Kind.values().firstOrNull { it.key == key } }
             if (kind != null) kinds[id] = kind
-            if (id in runtimes || id in widgets || !layout.fits(tile)) { kinds.remove(id); return@runCatching }
+            val owlFile = o.optString("owl").takeIf { it.isNotEmpty() }
+            val owl = owlFile?.let { ohi.andre.consolelauncher.owl.OwlLibrary.program(context, it) }
+            if (owlFile != null && owl == null) return@runCatching
+            if (owl != null) owlSizes[id] = ohi.andre.consolelauncher.owl.OwlLibrary.sizes(owl, COLS)
+            if (id in runtimes || id in widgets || id in owls || !layout.fits(tile)) { kinds.remove(id); owlSizes.remove(id); return@runCatching }
             layout.tiles += tile
-            if (kind != null) renderWidget(WidgetRuntime(tile, kind))
+            if (owl != null) renderOwl(tile, owlFile!!, owl)
+            else if (kind != null) renderWidget(WidgetRuntime(tile, kind))
             else render(TileRuntime(tile, o.getString("title"), o.getString("command"), o.optString("target").takeIf { it.matches(Regex("@[0-9]+")) }).apply {
                 ended = o.optBoolean("ended", false)
             })

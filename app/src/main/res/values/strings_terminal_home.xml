@@ -77,4 +77,10 @@
     <string name="terminal_home_settings_link_calendar">calendar</string>
     <string name="terminal_home_settings_link_weather">weather</string>
     <string name="terminal_home_settings_link_terminal">terminal home</string>
+    <string name="terminal_home_add_library">OWL widgets · %1$d</string>
+    <string name="terminal_home_add_library_hint">OWL widgets from OmaLauncher\'s widget store, unchanged; more to come</string>
+    <string name="terminal_home_settings_width">width</string>
+    <string name="terminal_home_settings_refresh">refresh</string>
+    <string name="terminal_home_settings_refresh_desc">fetch its data again now</string>
+    <string name="terminal_home_settings_owl_credit">%1$s by %2$s · %3$s · OmaLauncher widget store</string>
 </resources>

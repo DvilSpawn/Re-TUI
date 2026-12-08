@@ -330,6 +330,42 @@ also included in the installed wallpaper page under Credits & license.
 
 See [adaptation details](docs/nagomi.md).
 
+## OWL widget language and widget store
+
+Terminal home runs OWL widgets. The OWL compiler and runtime values
+(app/src/main/java/dev/omalauncher/widgets/lang) are copied from OmaLauncher at
+commit 9ae330b, with two small changes so they build on Re:TUI's Kotlin version.
+The widgets in app/src/main/assets/owl are copied unchanged from the OmaLauncher
+widget store at commit 8f16486a; each file's name starts with its author:
+simonschubert (analog clock, focus, hacker news, picture of the day, year
+progress), daileng (note) and meaniegit (otter).
+
+Source: https://github.com/SimonSchubert/omalauncher
+Store: https://github.com/SimonSchubert/omarchy-widgets
+
+MIT License
+
+Copyright (c) 2026 Simon Schubert and contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
 ## Module catalogue references
 
 The Todo, Daily Habits, Focus Timer, Bookmarks and Year Progress Lua modules
