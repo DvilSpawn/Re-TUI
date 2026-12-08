@@ -51,7 +51,10 @@ internal object SettingsPane {
     /** The selected piece in the open format editor. */
     private var piece = -1
     /** How to put back each change, newest last. */
-    private val undo = ArrayList<(Context) -> Unit>()
+    /** Each change: the command that made it, and how to put it back. */
+    private val undo = ArrayList<Pair<String, (Context) -> Unit>>()
+    /** [u]ndo was tapped: the prompt asks before taking the last change back. */
+    private var confirming = false
     /** The command the last change amounts to, shown on the prompt. */
     private var said = ""
     private var typing = false
@@ -95,7 +98,7 @@ internal object SettingsPane {
     /** Shows [command] on the prompt as what the last action amounts to. */
     fun say(command: String) { said = command }
 
-    fun reset() { query = null; open = null; piece = -1; typing = false; scroll = 0; said = "" }
+    fun reset() { query = null; open = null; piece = -1; typing = false; scroll = 0; said = ""; confirming = false }
 
     /** Moves to [newPath], keeping it as that tab's last place. */
     fun go(newPath: String, openRow: String? = null) {
@@ -593,13 +596,26 @@ internal object SettingsPane {
 
     // ── the prompt ────────────────────────────────────────────────────────
 
-    // $ set battery_format "%v%"▌                       [u]ndo 3
+    // $ set battery_format "%v%"▌                [u]ndo 3 [d]one
+    // $ undo set battery_format "%v%"?             [y]es [n]o
     private fun prompt(act: Activity, k: HomeEditPopup.Kit, bg: Int): View {
         val row = LinearLayout(act).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
             setPadding(0, dp(act, 4), 0, dp(act, 4))
         }
         row.addView(k.text("$ ", k.accent, bold = true))
+        val last = undo.lastOrNull()
+        if (confirming && last != null) {
+            // A tap on [u]ndo could throw away a long edit: say which change goes back, and wait for a yes.
+            row.addView(k.text(act.getString(R.string.settings_page_undo_ask, last.first), k.accent).apply {
+                maxLines = 1; ellipsize = TextUtils.TruncateAt.START; minHeight = dp(act, 40); gravity = Gravity.CENTER_VERTICAL
+            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            row.addView(k.button("[y]es") { confirming = false; undoLast(act) })
+            row.addView(k.button("[n]o") { confirming = false; HomeEditMode.repaint() }, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(act, 6) })
+            return row
+        }
+        confirming = false
         if (typing) {
             row.addView(field(act, k, "", act.getString(R.string.settings_page_prompt_hint)) { text -> typing = false; run(act, text) }.apply {
                 post { requestFocus(); showKeyboard(this) }
@@ -611,9 +627,14 @@ internal object SettingsPane {
                 setOnClickListener { typing = true; HomeEditMode.repaint() }
             }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         }
-        row.addView(k.button("[u]ndo" + if (undo.isEmpty()) "" else " ${undo.size}") { undoLast(act) }.apply {
+        row.addView(k.button("[u]ndo" + if (undo.isEmpty()) "" else " ${undo.size}") { confirming = true; HomeEditMode.repaint() }.apply {
             isEnabled = undo.isNotEmpty(); alpha = if (undo.isEmpty()) .45f else 1f
         })
+        // The way out sits with the way back, at the thumb, rather than across the screen in the title.
+        row.addView(k.button("[d]one", act.getString(R.string.home_edit_done)) { HomeEditMode.exit() }.apply {
+            setTextColor(bg)
+            background = GradientDrawable().apply { setColor(k.accent) }
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(act, 6) })
         return row
     }
 
@@ -665,7 +686,7 @@ internal object SettingsPane {
         if (values.isEmpty()) return
         val before = values.keys.associateWith { LauncherSettings.raw(it) }
         if (apply(context, values)) {
-            remember { c -> apply(c, before.mapValues { (s, v) -> v ?: s.defaultValue() }) }
+            remember(command) { c -> apply(c, before.mapValues { (s, v) -> v ?: s.defaultValue() }) }
             said = command; changedAt = path
         }
         HomeEditMode.repaintSoon()
@@ -673,13 +694,13 @@ internal object SettingsPane {
 
     /** A change made outside the settings files (frames), with how to put it back. */
     fun changed(command: String, restore: (Context) -> Unit) {
-        remember(restore)
+        remember(command, restore)
         said = command; changedAt = path
         HomeEditMode.repaintSoon()
     }
 
-    private fun remember(restore: (Context) -> Unit) {
-        undo.add(restore)
+    private fun remember(command: String, restore: (Context) -> Unit) {
+        undo.add(command to restore)
         if (undo.size > 50) undo.removeAt(0)
     }
 
@@ -699,7 +720,7 @@ internal object SettingsPane {
 
     private fun undoLast(context: Context) {
         val previous = undo.removeLastOrNull() ?: return
-        previous(context)
+        previous.second(context)
         said = "undo"
         HomeEditMode.repaintSoon()
     }

@@ -600,15 +600,10 @@ internal object HomeEditMode {
             k.text(" ─ ~/" + SettingsPane.path, k.dim).apply { isSingleLine = true; ellipsize = android.text.TextUtils.TruncateAt.START },
             k.text(" ─────────────────────────", k.dim).apply { isSingleLine = true; ellipsize = null },
         ).apply {
-            tag = "title"; setPadding(Tuils.dpToPx(act, 14), 0, Tuils.dpToPx(act, 96), 0)
+            tag = "title"; setPadding(Tuils.dpToPx(act, 14), 0, Tuils.dpToPx(act, 14), 0)
             getChildAt(childCount - 1).layoutParams = android.widget.LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         }
         frame.addView(title, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        frame.addView(k.button("[d]one", act.getString(R.string.home_edit_done)) { exit() }.apply {
-            tag = "done"
-            setTextColor(frame.bg)
-            background = GradientDrawable().apply { setColor(k.accent) }
-        }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.END))
 
         // Built at the size and place it had, so its first layout is final and the scroll comes back where it was.
         frame.addView(SettingsPane.build(act, k, frame.bg).apply {
