@@ -37,6 +37,8 @@ internal class TerminalFetchView(context: Context, private val apps: () -> Int, 
     private val art = AsciiArtTextView(context)
     private val details = LinearLayout(context).apply { orientation = VERTICAL }
     private val live = LinearLayout(context).apply { orientation = VERTICAL }
+    /** The details and live lines: under the art, or beside it once the fetch is wide (a phone held sideways). */
+    private val info = LinearLayout(context).apply { orientation = VERTICAL }
     private val tick = object : Runnable {
         override fun run() { refreshLive(); postDelayed(this, 30_000L) }
     }
@@ -44,11 +46,24 @@ internal class TerminalFetchView(context: Context, private val apps: () -> Int, 
     init {
         orientation = VERTICAL
         setPadding(dp(4), dp(8), dp(4), dp(12))
+        info.addView(details, LayoutParams(-1, -2))
+        info.addView(live, LayoutParams(-1, -2).apply { topMargin = dp(12) })
         addView(art, LayoutParams(-1, -2))
-        addView(details, LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        addView(live, LayoutParams(-1, -2).apply { topMargin = dp(12) })
+        addView(info, LayoutParams(-1, -2).apply { topMargin = dp(8) })
         refresh()
     }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val wide = MeasureSpec.getSize(widthMeasureSpec) >= dp(WIDE_DP)
+        if (wide != (orientation == HORIZONTAL)) {
+            orientation = if (wide) HORIZONTAL else VERTICAL
+            // The art fits its text to its width, so beside the details it takes a share of the line, not its own size.
+            art.layoutParams = if (wide) LayoutParams(0, -2, 1f) else LayoutParams(-1, -2)
+            info.layoutParams = if (wide) LayoutParams(0, -2, 1.4f).apply { marginStart = dp(24) } else LayoutParams(-1, -2).apply { topMargin = dp(8) }
+        }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+    }
+
 
     private val key get() = ThemeColorResolver.color(Theme.input_text_color)
     private val value get() = ThemeColorResolver.color(Theme.output_text_color)
@@ -173,5 +188,9 @@ internal class TerminalFetchView(context: Context, private val apps: () -> Int, 
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).roundToInt()
 
-    private companion object { const val GIB = 1024.0 * 1024.0 * 1024.0 }
+    private companion object {
+        const val GIB = 1024.0 * 1024.0 * 1024.0
+        /** From this width the art and the details sit side by side. */
+        const val WIDE_DP = 600
+    }
 }

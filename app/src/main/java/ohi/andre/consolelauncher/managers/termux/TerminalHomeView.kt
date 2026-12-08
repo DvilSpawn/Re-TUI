@@ -1079,10 +1079,10 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         val cw = cellWidth(); val ch = cellHeight(); val gap = dp(8)
         // Sideways, the tiles are dealt into the two halves.
         val halves = sideways()
-        val headerHeight = dockHeader(halves)
-        val spots = if (halves) halfSpots(cw, ch, headerHeight.toFloat())
+        snapHeader(ch)
+        val spots = if (halves) halfSpots(cw, ch)
             else layout.tiles.associate { it.id to (it.x * cw to it.y * ch) }
-        var bottom = if (halves) headerHeight.toFloat() else 0f
+        var bottom = 0f
         layout.tiles.forEach { tile ->
             val (left, top) = spots[tile.id] ?: return@forEach
             bottom = maxOf(bottom, top + tile.height * ch)
@@ -1104,9 +1104,9 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
     /**
      * Sideways, where each tile goes, as Mono splits a page into halves: in saved order, runs of rows no tile
      * crosses fill the left half, then the right, about a screen at a time; the next band starts under both, so no
-     * tile is ever cut in two. The header heads the left half of the first band.
+     * tile is ever cut in two.
      */
-    private fun halfSpots(cw: Float, ch: Float, headerHeight: Float): Map<String, Pair<Float, Float>> {
+    private fun halfSpots(cw: Float, ch: Float): Map<String, Pair<Float, Float>> {
         val blocks = mutableListOf<MutableList<TerminalHomeLayout.Tile>>()
         var end = -1
         for (t in layout.tiles.sortedWith(compareBy({ it.y }, { it.x }))) {
@@ -1115,7 +1115,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         }
         val screen = (scroll.height.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels).toFloat().coerceAtLeast(ch)
         var bandTop = 0f
-        val sideTop = floatArrayOf(headerHeight, 0f)
+        val sideTop = floatArrayOf(0f, 0f)
         var side = 0
         fun fits(s: Int, h: Float) = sideTop[s] == bandTop || sideTop[s] - bandTop + h <= screen
         val spots = HashMap<String, Pair<Float, Float>>()
@@ -1131,22 +1131,15 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
     }
 
     private var header: View? = null
-    /**
-     * Sideways, the header sits at the top of the board's left half (returning its height); otherwise above the
-     * board, across the pane.
-     */
-    private fun dockHeader(inBoard: Boolean): Int {
-        val h = header ?: return 0
-        val target: ViewGroup = if (inBoard) board else column
-        if (h.parent !== target) {
-            (h.parent as? ViewGroup)?.removeView(h)
-            if (inBoard) board.addView(h, 0, FrameLayout.LayoutParams(-1, -2)) else column.addView(h, 0, LayoutParams(-1, -2))
-        }
-        if (!inBoard) return 0
-        val width = (board.width.coerceAtLeast(dp(300)) / 2) - dp(8)
-        if (h.layoutParams.width != width) h.layoutParams = FrameLayout.LayoutParams(width, -2).apply { leftMargin = dp(4) }
+    /** The header (the fetch) as tall as whole grid rows, so the tiles under it start on a row line. */
+    private fun snapHeader(ch: Float) {
+        val h = header ?: return
+        val width = column.width.takeIf { it > 0 } ?: return
+        h.minimumHeight = 0
         h.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
-        return h.measuredHeight + dp(8)
+        val rows = kotlin.math.ceil(h.measuredHeight / ch).toInt().coerceAtLeast(1)
+        h.minimumHeight = (rows * ch).roundToInt()
+        h.requestLayout()
     }
 
     private fun showWindow(r: TileRuntime) {
