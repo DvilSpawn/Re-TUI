@@ -1006,23 +1006,22 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
     private inner class HoldFrame(private val onHold: () -> Unit) : FrameLayout(context) {
         private var downX = 0f; private var downY = 0f; private var held = false
         private val hold = Runnable { held = true; onHold() }
-        override fun onInterceptTouchEvent(e: MotionEvent): Boolean {
+        // The hold is timed here, where every event of the gesture passes, rather than in onInterceptTouchEvent: once
+        // the pane's scroll takes a gesture over a widget that does not take touches itself, interception is never
+        // asked again, and the hold would fire mid-scroll.
+        override fun dispatchTouchEvent(e: MotionEvent): Boolean {
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> { held = false; downX = e.x; downY = e.y; postDelayed(hold, ViewConfiguration.getLongPressTimeout().toLong()) }
                 MotionEvent.ACTION_MOVE -> if (kotlin.math.hypot(e.x - downX, e.y - downY) > ViewConfiguration.get(context).scaledTouchSlop) removeCallbacks(hold)
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> removeCallbacks(hold)
             }
-            return held
+            return super.dispatchTouchEvent(e)
         }
+        override fun onInterceptTouchEvent(e: MotionEvent): Boolean = held
+        // Claims a touch nothing inside took, so its moves and cancel still come through here.
         override fun onTouchEvent(e: MotionEvent): Boolean {
             if (e.actionMasked == MotionEvent.ACTION_UP || e.actionMasked == MotionEvent.ACTION_CANCEL) held = false
-            return held
-        }
-        // When nothing inside took the touch, the pane's scroll cancels it without asking onInterceptTouchEvent; a
-        // scroll that starts on such a widget is still not a hold.
-        override fun dispatchTouchEvent(e: MotionEvent): Boolean {
-            if (e.actionMasked == MotionEvent.ACTION_CANCEL || e.actionMasked == MotionEvent.ACTION_UP) removeCallbacks(hold)
-            return super.dispatchTouchEvent(e)
+            return true
         }
         // A panel scrolling its own list is not a hold.
         override fun requestDisallowInterceptTouchEvent(disallow: Boolean) {
@@ -1258,7 +1257,10 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             val lua = o.optString("lua").takeIf { it.isNotEmpty() }
             if (kind != null) kinds[id] = kind
             if (lua != null) luaIds[id] = lua
-            if (id in runtimes || id in widgets || id in luaTiles || !layout.fits(tile)) { kinds.remove(id); luaIds.remove(id); return@runCatching }
+            // A tile this build cannot show (a kind it does not know, a session without its title) is dropped, not
+            // placed as an empty block the others cannot settle past.
+            val known = kind != null || lua != null || o.has("title")
+            if (!known || id in runtimes || id in widgets || id in luaTiles || !layout.fits(tile)) { kinds.remove(id); luaIds.remove(id); return@runCatching }
             layout.tiles += tile
             if (kind != null) renderWidget(WidgetRuntime(tile, kind))
             else if (lua != null) renderLua(tile, lua)
