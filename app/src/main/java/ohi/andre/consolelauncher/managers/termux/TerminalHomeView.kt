@@ -123,7 +123,13 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         }
         scroll.invalidate()
     }
+    /** The tile being arranged. Sideways the board lays out differently while arranging, so entering or leaving re-places it. */
     private var editing: String? = null
+        set(value) {
+            val changed = (field == null) != (value == null)
+            field = value
+            if (changed && sideways()) board.post { placeTiles() }
+        }
     private val editor by lazy { TileEditor().apply { visibility = GONE } }
     private var creating: String? = null
     private val reconnectAsked = mutableSetOf<String>()
