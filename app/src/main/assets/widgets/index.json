@@ -24,6 +24,21 @@
       "id": "retui_notifications",
       "name": "Notifications",
       "description": "newest-first feed, or unread per app"
+    },
+    {
+      "id": "retui_year",
+      "name": "Year",
+      "description": "the year as dots, or day, week, month and year bars"
+    },
+    {
+      "id": "retui_habits",
+      "name": "Habits",
+      "description": "tick habits off, see the last 7 days and your streak"
+    },
+    {
+      "id": "retui_focus",
+      "name": "Focus",
+      "description": "focus timer ring with stop and +5 min"
     }
   ]
 }

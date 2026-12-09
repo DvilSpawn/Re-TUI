@@ -2013,6 +2013,8 @@ class LuaWidgetEngine(
         if (preview && !previewReadOnly && permission != "active-tick") {
             throw LuaError("Preview blocked $permission access. Open the approved module to use this capability.")
         }
+        // A preview's ticks never fire, so asking for one is harmless even before approval.
+        if (preview && permission == "active-tick") return
         val normalized = if (permission == null) "" else permission.trim { it <= ' ' }.lowercase()
         if (!approvedPermissions.contains(normalized)) {
             throw LuaError(
