@@ -682,7 +682,8 @@ internal object SettingsPane {
             verb == "search" || verb.startsWith("/") -> { query = (verb.removePrefix("/") + " " + rest.joinToString(" ")).trim().removePrefix("search").trim(); HomeEditMode.repaint() }
             verb == "undo" -> undoLast(context)
             verb == "done" || verb == "exit" || verb == "q" -> HomeEditMode.exit()
-            else -> { said = "! " + context.getString(R.string.settings_page_unknown_command, verb); HomeEditMode.repaint() }
+            // Anything that isn't one of the page's commands is looked up instead.
+            else -> { query = line.trim(); HomeEditMode.repaint() }
         }
     }
 

@@ -39,8 +39,9 @@ object SettingsMap {
             "app_installed_format", "app_updated_format", "app_uninstalled_format", "show_restart_message",
             "show_scroll_notes_message", "input_output_size", "alias_content_format", "restart_message_text_color",
             "app_installed_text_color", "app_uninstalled_text_color").forEach { put(it, "home/output") }
-        listOf("show_module_dock", "home_default_module", "show_tmux_workspace_button", "show_android_widget_drawer_button")
-            .forEach { put(it, "home/dock") }
+        listOf("show_module_dock", "home_default_module", "show_tmux_workspace_button").forEach { put(it, "home/dock") }
+        // The Android widgets pane: its grid, and the toolbar button that opens it.
+        put("show_android_widget_drawer_button", "home/widgets")
         listOf("launcher_mode", "orientation", "duo_mode", "duo_swap_top_panes", "split_duo_launcher", "fullscreen",
             "keyboard_visible_margin_override", "statusbar_light_icons", "landscape_fold_gutter_mm").forEach { put(it, "look/layout") }
         listOf("system_font", "font_file", "font_size_offset").forEach { put(it, "look/fonts") }
@@ -68,7 +69,7 @@ object SettingsMap {
     /** Prefix rules, in order: the first that matches wins. */
     private val PREFIX: List<Pair<String, String>> = listOf(
         "input_" to "home/input", "output_" to "home/output", "suggestions_" to "home/chips", "toolbar_" to "home/toolbar",
-        "module_dock" to "home/dock", "android_widget_" to "home/dock",
+        "module_dock" to "home/dock", "android_widget_" to "home/widgets",
         "mono_" to "home/mono", "dot_" to "home/dot", "terminal_" to "home/terminal", "search_" to "home/search",
         "display_margin_" to "look/layout", "dashed_border_" to "look/frames",
         "app_drawer_" to "apps/drawer", "default_app_" to "apps/drawer",
@@ -131,7 +132,7 @@ object SettingsMap {
         Tab.LOOK to listOf("look/presets", "look/colours", "look/fonts", "look/frames", "look/effects", "look/layout", "look/panels",
             "look/controls", "look/terminal-colours"),
         Tab.HOME to listOf("home/status") + STATUS_PARTS.map { "home/status/${it.second}" } +
-            listOf("home/input", "home/output", "home/chips", "home/toolbar", "home/dock", "home/mono", "home/dot", "home/terminal", "home/search"),
+            listOf("home/input", "home/output", "home/chips", "home/toolbar", "home/dock", "home/widgets", "home/mono", "home/dot", "home/terminal", "home/search"),
         Tab.WALL to listOf("wall"),
         Tab.APPS to listOf("apps/drawer", "apps/search"),
         Tab.MORE to listOf("more/notifications", "more/rss", "more/music", "more/sounds", "more/gestures", "more/sidebar",
@@ -170,7 +171,7 @@ object SettingsMap {
     internal val alsoNames: Collection<List<String>> get() = ALSO.values
 
     /** Sections whose settings change nothing the home screen draws: the page shows a line there, not the preview. */
-    private val NO_HOME = setOf("apps/search", "more/sounds", "more/gestures", "more/calculator", "more/timers",
+    private val NO_HOME = setOf("home/widgets", "apps/search", "more/sounds", "more/gestures", "more/calculator", "more/timers",
         "more/calendar", "more/breath", "more/integrations", "more/system")
 
     fun changesHome(path: String): Boolean = path !in NO_HOME

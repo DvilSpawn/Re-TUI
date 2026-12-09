@@ -94,10 +94,8 @@ class AndroidWidgetDrawerManager(
     private val viewport: FrameLayout? = rootView.findViewById(R.id.android_widget_viewport)
     private val drawerSurface: View? = rootView.findViewById(R.id.android_widget_surface)
     private val commands: View? = rootView.findViewById(R.id.android_widget_commands)
-    private val addButton: TextView? = rootView.findViewById(R.id.android_widget_add)
-    private val removeButton: TextView? = rootView.findViewById(R.id.android_widget_remove)
-    private val editButton: TextView? = rootView.findViewById(R.id.android_widget_edit)
-    private val commandToggle: TextView? = rootView.findViewById(R.id.android_widget_command_toggle)
+    private val fab: TextView? = rootView.findViewById(R.id.android_widget_fab)
+    private val fabMenu: LinearLayout? = rootView.findViewById(R.id.android_widget_fab_menu)
     private val emptyView: View? = rootView.findViewById(R.id.android_widget_empty)
     private val emptyAdd: TextView? = rootView.findViewById(R.id.android_widget_empty_add)
     private val widgetFrames = mutableMapOf<Int, WidgetFrame>()
@@ -146,23 +144,8 @@ class AndroidWidgetDrawerManager(
             if (r - l != oldR - oldL) finishResizePreview(false)
             if (r - l != oldR - oldL || b - t != oldB - oldT) scheduleRender()
         }
-        addButton?.setOnClickListener { executeAddWidgetCommand() }
         emptyAdd?.setOnClickListener { executeAddWidgetCommand() }
-        removeButton?.setOnClickListener {
-            loadRecords().firstOrNull { it.appWidgetId == editingWidgetId }?.let(::removeWidget)
-            editingWidgetId = INVALID_WIDGET_ID
-            renderWidgets()
-        }
-        editButton?.setOnClickListener {
-            editMode = !editMode
-            if (!editMode) editingWidgetId = INVALID_WIDGET_ID
-            renderWidgets()
-        }
-        commandToggle?.setOnClickListener {
-            commandsVisible = !commandsVisible
-            if (!commandsVisible) { commandInput?.clearFocus(); hidePaneKeyboard() }
-            renderWidgets()
-        }
+        configureFab()
         drawerSurface?.setOnClickListener { }
         configureWidgetCommandInput()
         configureOutsideEditCancellation()
@@ -246,6 +229,7 @@ class AndroidWidgetDrawerManager(
         if (!isOpen && !surfaceOpen) return
         finishResizePreview(false)
         hideWidgetPicker()
+        hideFabMenu()
         editingWidgetId = INVALID_WIDGET_ID
         editMode = false
         commandsVisible = false
@@ -1364,13 +1348,13 @@ class AndroidWidgetDrawerManager(
 
         updateLabels(supportedRecords.size)
         emptyView?.visibility = if (supportedRecords.isEmpty()) View.VISIBLE else View.GONE
-        addButton?.visibility = if (supportedRecords.isEmpty()) View.GONE else View.VISIBLE
-        editButton?.visibility = if (supportedRecords.isEmpty()) View.GONE else View.VISIBLE
-        editButton?.setText(if (editMode) R.string.widget_pane_done else R.string.widget_pane_edit)
-        removeButton?.visibility = if (editingWidgetId != INVALID_WIDGET_ID) View.VISIBLE else View.GONE
+        // In edit mode the button finishes editing; otherwise it adds a widget.
+        // The font draws + small next to ✓, ✎ and the gear, so it gets a bigger size to look the same.
+        fab?.foreground = fabGlyph(if (editMode) "✓" else "+", if (editMode) FAB_GLYPH_DP else FAB_PLUS_DP,
+            ThemeColorResolver.color(Theme.widget_control_text_color))
+        fab?.contentDescription = context.getString(if (editMode) R.string.widget_pane_fab_done else R.string.widget_pane_fab_description)
         footer?.visibility = if (editMode) View.VISIBLE else View.GONE
         commands?.visibility = if (commandsVisible) View.VISIBLE else View.GONE
-        commandToggle?.isSelected = commandsVisible
         updateWidgetCommandSuggestions()
         LauncherFontScale.applyRecursively(drawerSurface)
     }
@@ -1836,7 +1820,15 @@ class AndroidWidgetDrawerManager(
             dashedBorders(),
             target = FrameTarget.WIDGET_DRAWER
         )
-        listOfNotNull(addButton, editButton, commandToggle, emptyAdd).forEach { button ->
+        fab?.let { button ->
+            button.typeface = Tuils.getTypeface(context)
+            button.setTextColor(ThemeColorResolver.color(Theme.widget_control_text_color))
+            button.background = TerminalBorderRuntime.panelDrawable(context,
+                ThemeColorResolver.color(Theme.widget_control_background_color), borderColor,
+                1f, moduleCornerRadius(), dashedBorders(), target = FrameTarget.WIDGET_DRAWER)
+            button.elevation = Tuils.dpToPx(context, 6).toFloat()
+        }
+        listOfNotNull(emptyAdd).forEach { button ->
             button.typeface = Tuils.getTypeface(context)
             button.textSize = 12f
             button.setTextColor(ThemeColorResolver.color(Theme.widget_control_text_color))
@@ -1852,6 +1844,148 @@ class AndroidWidgetDrawerManager(
         closeButton?.background = android.graphics.drawable.InsetDrawable(closeButton?.background, 0, 0, 0, Tuils.dpToPx(context, 28))
         TerminalBorderRuntime.bind(drawerContainer, header)
         updateWidgetCommandSuggestions()
+    }
+
+    /** The finger is on the button: a hold raises the menu, a tap adds a widget (or finishes editing). */
+    private var fabHeld = false
+    private var fabHover: View? = null
+    private val fabHold = Runnable {
+        fabHeld = true
+        fab?.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+        showFabMenu()
+    }
+
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    private fun configureFab() {
+        val button = fab ?: return
+        // Talkback and keyboards press it as a plain button: a click adds, a long click opens the menu.
+        button.setOnClickListener { onFabTap() }
+        button.setOnLongClickListener { showFabMenu(); true }
+        button.setOnTouchListener { _, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    fabHeld = false
+                    button.postDelayed(fabHold, ViewConfiguration.getLongPressTimeout().toLong())
+                }
+                MotionEvent.ACTION_MOVE -> if (fabHeld) hoverFabMenu(event.rawX, event.rawY)
+                MotionEvent.ACTION_UP -> {
+                    button.removeCallbacks(fabHold)
+                    if (fabHeld) {
+                        // Let go on an option: it runs. Let go on the button: the menu stays for a tap. Elsewhere: it closes.
+                        val pick = fabHover
+                        when {
+                            pick != null -> { hideFabMenu(); pick.performClick() }
+                            !isPointInsideView(button, event.rawX, event.rawY) -> hideFabMenu()
+                            else -> hoverFabMenu(-1f, -1f)
+                        }
+                    } else if (fabMenu?.visibility == View.VISIBLE) hideFabMenu() else onFabTap()
+                    fabHeld = false
+                }
+                MotionEvent.ACTION_CANCEL -> { button.removeCallbacks(fabHold); fabHeld = false; hideFabMenu() }
+            }
+            true
+        }
+    }
+
+    private fun onFabTap() {
+        if (editMode) {
+            editMode = false
+            editingWidgetId = INVALID_WIDGET_ID
+            renderWidgets()
+        } else executeAddWidgetCommand()
+    }
+
+    /** The options above the button, the nearest last: settings, then edit (or remove and done while editing). */
+    private class FabOption(val glyph: String?, val icon: Int?, val label: String, val run: () -> Unit)
+
+    private fun showFabMenu() {
+        val menu = fabMenu ?: return
+        menu.removeAllViews()
+        val options = buildList {
+            add(FabOption(null, R.drawable.remember_ic_settings, context.getString(R.string.widget_pane_settings)) {
+                hide()
+                ohi.andre.consolelauncher.presentation.HomeEditMode.openSettingsFrom(context, "home/widgets")
+            })
+            if (editMode && editingWidgetId != INVALID_WIDGET_ID) add(FabOption("✕", null, context.getString(R.string.widget_pane_remove)) {
+                loadRecords().firstOrNull { it.appWidgetId == editingWidgetId }?.let(::removeWidget)
+                editingWidgetId = INVALID_WIDGET_ID
+                renderWidgets()
+            })
+            add(FabOption(if (editMode) "✓" else "✎", null,
+                context.getString(if (editMode) R.string.widget_pane_done else R.string.widget_pane_edit)) {
+                editMode = !editMode
+                if (!editMode) editingWidgetId = INVALID_WIDGET_ID
+                renderWidgets()
+            })
+        }
+        val size = Tuils.dpToPx(context, FAB_DP)
+        for (option in options) {
+            // The same square as the + under them: an icon, its name read out by Talkback.
+            val view = android.widget.ImageView(context).apply {
+                if (option.icon != null) {
+                    setImageResource(option.icon)
+                    scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE
+                    val pad = Tuils.dpToPx(context, (FAB_DP - FAB_ICON_DP) / 2)
+                    setPadding(pad, pad, pad, pad)
+                } else {
+                    setImageDrawable(fabGlyph(option.glyph.orEmpty(), FAB_GLYPH_DP, android.graphics.Color.WHITE))
+                    scaleType = android.widget.ImageView.ScaleType.FIT_XY
+                }
+            }
+            view.contentDescription = option.label
+            view.elevation = Tuils.dpToPx(context, 6).toFloat()
+            view.setOnClickListener { hideFabMenu(); option.run() }
+            styleFabOption(view, false)
+            menu.addView(view, LinearLayout.LayoutParams(size, size).apply { bottomMargin = Tuils.dpToPx(context, 8) })
+        }
+        menu.visibility = View.VISIBLE
+        fabHover = null
+    }
+
+    /** Marks the option under the finger, so letting go there picks it. */
+    private fun hoverFabMenu(rawX: Float, rawY: Float) {
+        val menu = fabMenu ?: return
+        val over = (0 until menu.childCount).map(menu::getChildAt).firstOrNull { isPointInsideView(it, rawX, rawY) }
+        if (over === fabHover) return
+        fabHover?.let { styleFabOption(it, false) }
+        fabHover = over
+        over?.let {
+            styleFabOption(it, true)
+            it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        }
+    }
+
+    private fun styleFabOption(option: View, hovered: Boolean) {
+        val text = ThemeColorResolver.color(Theme.widget_control_text_color)
+        val fill = ThemeColorResolver.color(Theme.widget_control_background_color)
+        val ink = if (hovered) fill else text
+        (option as? android.widget.ImageView)?.setColorFilter(ink, android.graphics.PorterDuff.Mode.SRC_IN)
+        option.background = TerminalBorderRuntime.panelDrawable(context, if (hovered) text else fill,
+            ThemeColorResolver.color(Theme.widget_panel_border_color), 1f, moduleCornerRadius(), dashedBorders(),
+            target = FrameTarget.WIDGET_DRAWER)
+    }
+
+    /** A glyph in the launcher font, centred on its drawn shape rather than the font's line box, so + sits dead centre. */
+    private fun fabGlyph(glyph: String, sizeDp: Float, color: Int) = object : android.graphics.drawable.Drawable() {
+        private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = Tuils.getTypeface(context)
+            textSize = sizeDp * context.resources.displayMetrics.density
+            this.color = color
+        }
+        private val ink = android.graphics.Rect().also { paint.getTextBounds(glyph, 0, glyph.length, it) }
+        override fun draw(canvas: android.graphics.Canvas) {
+            canvas.drawText(glyph, bounds.exactCenterX() - ink.exactCenterX(), bounds.exactCenterY() - ink.exactCenterY(), paint)
+        }
+        override fun setAlpha(alpha: Int) { paint.alpha = alpha }
+        override fun setColorFilter(filter: android.graphics.ColorFilter?) { paint.colorFilter = filter; invalidateSelf() }
+        @Deprecated("Deprecated in Java")
+        override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
+    }
+
+    private fun hideFabMenu() {
+        fabMenu?.visibility = View.GONE
+        fabMenu?.removeAllViews()
+        fabHover = null
     }
 
     private fun updateLabels(recordCount: Int) {
@@ -2295,6 +2429,15 @@ class AndroidWidgetDrawerManager(
         private val appWidgetId: Int,
         private val providerInfo: AppWidgetProviderInfo
     ) : AppWidgetHostView(context) {
+        /** The widget's own app, to read its layout's sizes from: they name its resources, not the launcher's. */
+        private val providerContext: Context? by lazy {
+            runCatching { context.createPackageContext(providerInfo.provider.packageName, Context.CONTEXT_RESTRICTED) }.getOrNull()
+        }
+
+        // A widget's outer box is sized through this view, which would otherwise look its sizes up in the launcher's
+        // resources (Chrome's shortcuts bar then fails with "You must supply a layout_height attribute").
+        override fun generateLayoutParams(attrs: android.util.AttributeSet?): LayoutParams =
+            providerContext?.let { runCatching { LayoutParams(it, attrs) }.getOrNull() } ?: super.generateLayoutParams(attrs)
 
         override fun getErrorView(): View {
             val label = providerInfo.loadLabel(context.packageManager)?.toString()
@@ -2305,6 +2448,11 @@ class AndroidWidgetDrawerManager(
     }
 
     companion object {
+        // One size for the + and every option: a 44dp square, its mark ~20dp, in dp so system font scale can't split them apart.
+        private const val FAB_DP = 44
+        private const val FAB_ICON_DP = 20
+        private const val FAB_GLYPH_DP = 22f
+        private const val FAB_PLUS_DP = 32f
         const val REQUEST_BIND_WIDGET = 7303
         const val REQUEST_CONFIGURE_WIDGET = 7302
         private const val HOST_ID = 0x5744

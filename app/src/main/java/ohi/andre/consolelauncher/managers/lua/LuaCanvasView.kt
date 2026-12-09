@@ -24,7 +24,8 @@ import kotlin.math.roundToInt
  * Ops (positional, extras by name): clear(color) · pixel(x, y, color) · fill(x, y, w, h, color, dither=0..1) ·
  * rect(x, y, w, h, color) · line(x0, y0, x1, y1, color) · circle(cx, cy, r, color, fill=false) ·
  * text(x, y, text, color, size=1, align="left|center|right") · bar(x, y, w, h, value, color, bg) ·
- * sprite(x, y, frames, color, fps=4, palette={char=color}, flip=false). Colours are "#rrggbb", "#aarrggbb" or the
+ * sprite(x, y, frames, color, fps=4, palette={char=color}, flip=false) · pond(fish={c1, c2, c3}, mono=false): the koi
+ * tile's pond, which moves on its own and answers taps itself. Colours are "#rrggbb", "#aarrggbb" or the
  * theme names fg, bg, accent, dim and clear.
  */
 class LuaCanvasView(context: Context) : PixelWallpaperView(context, 32f) {
@@ -42,6 +43,8 @@ class LuaCanvasView(context: Context) : PixelWallpaperView(context, 32f) {
     private var background = Color.TRANSPARENT
     private var ops: List<Op> = emptyList()
     private var fps = 0f
+    private var pond: KoiPond? = null
+    private var pondSeen = false
 
     private fun interface Op { fun draw(now: Long) }
 
@@ -54,8 +57,10 @@ class LuaCanvasView(context: Context) : PixelWallpaperView(context, 32f) {
         drags = spec.optBoolean("drag", false)
         background = color(spec.opt("bg"), Color.TRANSPARENT)
         fps = 0f
+        pondSeen = false
         val list = spec.optJSONArray("draw") ?: JSONArray()
         ops = (0 until list.length()).mapNotNull { i -> runCatching { parse(Args(list.opt(i))) }.getOrNull() }
+        if (!pondSeen) pond = null
         if (resized) requestLayout()
         invalidate()
         wake()
@@ -121,6 +126,23 @@ class LuaCanvasView(context: Context) : PixelWallpaperView(context, 32f) {
                             plot(if (flip) x + row.length - 1 - rx else x + rx, y + ry, ink)
                         }
                     }
+                }
+            }
+            "pond" -> {
+                pondSeen = true
+                val raw = a.named("fish")
+                val list = when (raw) {
+                    is JSONArray -> (0 until raw.length()).map { raw.opt(it) }
+                    is JSONObject -> (1..raw.length()).map { raw.opt("$it") }
+                    else -> emptyList()
+                }
+                val colors = list.map { color(it) }.toIntArray()
+                val mono = a.named("mono") == true
+                val p = pond?.takeIf { it.w == cw && it.h == ch } ?: KoiPond(cw, ch).also { pond = it }
+                Op {
+                    p.render(colors, mono, theme.fg)
+                    val b = p.pixels
+                    for (i in b.indices) if (b[i] != 0) plot(i % cw, i / cw, b[i])
                 }
             }
             else -> null
@@ -216,10 +238,14 @@ class LuaCanvasView(context: Context) : PixelWallpaperView(context, 32f) {
     override fun cellSize(width: Int, height: Int): Int = max(1, min(width / cw, height / ch))
     override val backdrop: Int get() = Color.TRANSPARENT
     override fun dotPaper(): Int? = if (dots) Color.TRANSPARENT else null
-    override val animated: Boolean get() = fps > 0f
-    override fun frameDelayMs(): Long = if (fps > 0f) (1000f / fps).toLong().coerceAtLeast(33L) else 60_000L
+    override val animated: Boolean get() = fps > 0f || pond != null
+    override fun frameDelayMs(): Long = when {
+        pond != null -> POND_FRAME_MS
+        fps > 0f -> (1000f / fps).toLong().coerceAtLeast(33L)
+        else -> 60_000L
+    }
     override fun onGrid(width: Int, height: Int) {}
-    override fun step(seconds: Float) {}
+    override fun step(seconds: Float) { pond?.step(seconds) }
     override fun signatureColors(): IntArray = intArrayOf(theme.fg, theme.accent, theme.bg)
 
     override fun render() {
@@ -255,7 +281,13 @@ class LuaCanvasView(context: Context) : PixelWallpaperView(context, 32f) {
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        val listener = onTouch ?: return false
+        val pond = pond
+        if (pond != null && event.actionMasked == MotionEvent.ACTION_DOWN) {
+            val c = cellSize(width, height).toFloat()
+            pond.tap((event.x - (width - cw * c) / 2f) / c, (event.y - (height - ch * c) / 2f) / c)
+            wake()
+        }
+        val listener = onTouch ?: return pond != null
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> { downX = event.x; downY = event.y; dragging = false; return true }
             MotionEvent.ACTION_MOVE -> {
@@ -270,5 +302,10 @@ class LuaCanvasView(context: Context) : PixelWallpaperView(context, 32f) {
             MotionEvent.ACTION_CANCEL -> if (dragging) cellAt(event)?.let { (x, y) -> listener(x, y, "release") }
         }
         return true
+    }
+
+    private companion object {
+        /** The pond moves at about 12 frames a second; nothing at all while the tile is off screen. */
+        const val POND_FRAME_MS = 83L
     }
 }

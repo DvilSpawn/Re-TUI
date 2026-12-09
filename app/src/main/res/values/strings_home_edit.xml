@@ -139,7 +139,6 @@ edit done        leave edit mode"</string>
     <string name="settings_page_unknown_setting">no setting called %1$s</string>
     <string name="settings_page_unknown_style">no style %1$s</string>
     <string name="settings_page_unknown_place">no section called %1$s</string>
-    <string name="settings_page_unknown_command">%1$s: try set, style, cd, search, undo or done</string>
     <string name="settings_page_format_shows">shows</string>
     <string name="settings_page_format_pieces">pieces · tap one to change it</string>
     <string name="settings_page_format_empty">(empty)</string>

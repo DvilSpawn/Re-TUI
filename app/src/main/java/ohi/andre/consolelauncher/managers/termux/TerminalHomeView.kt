@@ -49,16 +49,23 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         const val CARD_SLOTS = 2
         const val CARD_GAP_DP = 8
         val WIDE_HEADER = Regex("""(?m)^--\s*wide\s*=\s*"([^"]*)"""")
+        /** A Lua widget that wears no name pill, so it sits bare on the pane: `-- bare = "true"`. */
+        val BARE_HEADER = Regex("""(?m)^--\s*bare\s*=\s*"true"""")
+        /** A Lua widget's size when it is added, if not 2×2: `-- size = "4x2"`. */
+        val SIZE_HEADER = Regex("""(?m)^--\s*size\s*=\s*"([1-4])x([1-4])"""")
         /** Rows a session may span. */
         val SESSION_ROWS = 1..12
         /** Heights a session can be given in its settings or by dragging its edge. */
         val SESSION_SIZES = (1..4).map { COLS to it }
         /** Saved before the grid, sessions were stacked on a 6-column board with 65dp rows. */
         const val OLD_ROW_DP = 65f
-        /** A Lua widget takes any size up to the full width and four rows; it is told its size and draws to fit. */
-        val LUA_SIZES = (1..4).flatMap { h -> (1..COLS).map { w -> w to h } }
+        /**
+         * A Lua widget takes any size up to the full width and four rows but 1×1, too small to show anything; it is
+         * told its size and draws to fit.
+         */
+        val LUA_SIZES = (1..4).flatMap { h -> (1..COLS).map { w -> w to h } } - (1 to 1)
         /** The Lua sizes the hold menu offers (any other stays settable by the widget's current size). */
-        val MENU_LUA_SIZES = listOf(1 to 1, 2 to 1, 4 to 1, 2 to 2, 4 to 2, 4 to 4)
+        val MENU_LUA_SIZES = listOf(2 to 1, 4 to 1, 2 to 2, 4 to 2, 4 to 4)
     }
     private val prefs = context.getSharedPreferences("terminal_home", Context.MODE_PRIVATE)
     /** The widget kind of each widget tile, set before its tile is placed so the grid knows its sizes. */
@@ -893,10 +900,13 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             val faces = face?.choices
             val current = chosen[id]?.takeIf { faces?.contains(it) == true } ?: face?.default
             val wide = WIDE_HEADER.find(script)?.groupValues?.get(1)?.split('|')?.map { it.trim() }.orEmpty()
-            val cols = if (current != null && current in wide) 4 else 2
+            val size = SIZE_HEADER.find(script)?.groupValues?.takeIf { it[1] != "1" || it[2] != "1" }
+            val cols = if (current != null && current in wide) 4 else size?.get(1)?.toInt() ?: 2
+            val rows = size?.get(2)?.toInt() ?: 2
+            val bare = BARE_HEADER.containsMatchIn(script)
             val options = if (current != null) mapOf("face" to current) else emptyMap()
             val here = luaTiles.values.any { it.view.widgetId == id }
-            card("lua:$id:${current.orEmpty()}:${script.hashCode()}", name, description, cols, 2, if (here) context.getString(R.string.terminal_home_tag_on_home) else null,
+            card("lua:$id:${current.orEmpty()}:${script.hashCode()}", name, description, cols, rows, if (here) context.getString(R.string.terminal_home_tag_on_home) else null,
                 faces, faces?.indexOf(current)?.coerceAtLeast(0) ?: 0, { i ->
                     chosen[id] = faces!![i]
                     // A face of another width changes the card's shape: the tab is laid out again where it was.
@@ -904,11 +914,11 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
                     val y = scroll?.scrollY ?: 0
                     show(2); scroll?.post { scroll.scrollTo(0, y) }
                 },
-                listOf(context.getString(R.string.terminal_home_action_add) to { if (ready()) { dialog.dismiss(); addLua(id, options, cols, 2) } }) + extra) { p ->
+                listOf(context.getString(R.string.terminal_home_action_add) to { if (ready()) { dialog.dismiss(); addLua(id, options, cols, rows) } }) + extra) { p ->
                 val tile = TerminalLuaTile(context, id, script) { luaTheme() }
                 tile.options = options
-                p.frame.addView(kit?.let { named(it, name, tile) } ?: tile, FrameLayout.LayoutParams(-1, -1))
-                tile.start(cols, 2)
+                p.frame.addView(kit?.takeIf { !bare }?.let { named(it, name, tile) } ?: tile, FrameLayout.LayoutParams(-1, -1))
+                tile.start(cols, rows)
                 p.release = { tile.release() }
             }
         }
@@ -1048,7 +1058,8 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
     private fun dressLua(l: LuaRuntime) {
         (l.view.parent as? ViewGroup)?.removeView(l.view)
         l.box.removeAllViews()
-        l.box.addView(kit?.let { named(it, l.view.title, l.view) } ?: l.view, FrameLayout.LayoutParams(-1, -1))
+        val bare = BARE_HEADER.containsMatchIn(LuaWidgetManager.readScript(l.view.widgetId).orEmpty())
+        l.box.addView(kit?.takeIf { !bare }?.let { named(it, l.view.title, l.view) } ?: l.view, FrameLayout.LayoutParams(-1, -1))
     }
     /**
      * [content] under a name pill, as the titled panels and the sessions wear theirs, so where one tile ends and the
@@ -1403,6 +1414,8 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         // Sessions saved before the grid were stacked full width in order; they keep that order and about their height.
         val cellDp = resources.displayMetrics.widthPixels / resources.displayMetrics.density / COLS
         var stackY = 0
+        // Lua tiles saved at 1×1, before that size was taken away: added again at 2×1 once the rest are placed.
+        val tooSmall = ArrayList<Pair<String, JSONObject>>()
         // Saved in order since tiles flow; a layout saved by dragging is read top to bottom instead.
         val ordered = prefs.getBoolean("ordered", false)
         for (o in if (ordered) saved else saved.sortedWith(compareBy({ it.optInt("y") }, { it.optInt("x") }))) runCatching {
@@ -1413,6 +1426,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             val kind = o.optString("widget").takeIf { it.isNotEmpty() }?.let { key -> MonoLayout.Kind.values().firstOrNull { it.key == key } }
             val lua = o.optString("lua").takeIf { it.isNotEmpty() }
             if (kind != null) kinds[id] = kind
+            if (lua != null && tile.width == 1 && tile.height == 1) { tooSmall += id to o; return@runCatching }
             if (lua != null) luaIds[id] = lua
             // A tile this build cannot show (a kind it does not know, a session without its title) is dropped, not
             // placed as an empty block the others cannot settle past.
@@ -1424,6 +1438,13 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             else render(TileRuntime(tile, o.getString("title"), o.getString("command"), o.optString("target").takeIf { it.matches(Regex("@[0-9]+")) }).apply {
                 ended = o.optBoolean("ended", false)
             })
+        }
+        for ((id, o) in tooSmall) {
+            if (id in luaTiles) continue
+            val lua = o.getString("lua")
+            luaIds[id] = lua
+            val tile = layout.add(id, 2, 1) ?: run { luaIds.remove(id); null } ?: continue
+            renderLua(tile, lua, o.optJSONObject("opts")?.let { j -> j.keys().asSequence().associateWith { j.optString(it) } }.orEmpty())
         }
         layout.settle()
         board.post { placeTiles() }

@@ -39,6 +39,16 @@
       "id": "retui_focus",
       "name": "Focus",
       "description": "focus timer ring with stop and +5 min"
+    },
+    {
+      "id": "retui_pet",
+      "name": "Pet",
+      "description": "a little creature that hops when tapped and naps while charging"
+    },
+    {
+      "id": "retui_koi",
+      "name": "Koi",
+      "description": "three koi among lily pads, swimming over your wallpaper"
     }
   ]
 }

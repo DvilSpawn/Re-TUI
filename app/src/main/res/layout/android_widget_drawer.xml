@@ -15,7 +15,8 @@
             android:paddingStart="8dp" android:paddingEnd="8dp">
             <ScrollView android:id="@+id/android_widget_drawer_scroll" android:layout_width="match_parent"
                 android:layout_height="0dp" android:layout_weight="1" android:clipToPadding="false"
-                android:fillViewport="true" android:overScrollMode="ifContentScrolls" android:scrollbars="vertical" android:fadeScrollbars="false">
+                android:fillViewport="true" android:overScrollMode="ifContentScrolls" android:scrollbars="vertical" android:fadeScrollbars="false"
+                android:paddingBottom="60dp">
                 <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
                     <ohi.andre.consolelauncher.managers.widgets.WidgetGridLayout android:id="@+id/android_widget_grid" android:layout_width="match_parent"
                         android:layout_height="wrap_content" android:columnCount="4" android:orientation="horizontal" />
@@ -53,19 +54,8 @@
                 </HorizontalScrollView>
             </LinearLayout>
             <TextView android:id="@+id/android_widget_drawer_footer" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:gravity="center" android:visibility="gone" style="@style/Retui.Text.Caption" />
-            <LinearLayout android:id="@+id/android_widget_actions" android:layout_width="match_parent"
-                android:layout_height="48dp" android:orientation="horizontal" android:gravity="center_vertical">
-                <TextView android:id="@+id/android_widget_add" android:layout_width="0dp" android:layout_height="match_parent"
-                    android:layout_weight="1" android:gravity="center" android:text="@string/widget_pane_add" style="@style/Retui.Text.Body" />
-                <TextView android:id="@+id/android_widget_edit" android:layout_width="0dp" android:layout_height="match_parent"
-                    android:layout_weight="1" android:gravity="center" android:text="@string/widget_pane_edit" style="@style/Retui.Text.Body" />
-                <TextView android:id="@+id/android_widget_remove" android:layout_width="0dp" android:layout_height="match_parent"
-                    android:layout_weight="1" android:gravity="center" android:visibility="gone"
-                    android:text="@string/widget_pane_remove" style="@style/Retui.Text.Body" />
-                <TextView android:id="@+id/android_widget_command_toggle" android:layout_width="0dp" android:layout_height="match_parent"
-                    android:layout_weight="1" android:gravity="center" android:text="@string/widget_pane_commands" style="@style/Retui.Text.Body" />
-            </LinearLayout>
+                android:layout_height="wrap_content" android:gravity="start|center_vertical" android:minHeight="44dp"
+                android:paddingStart="8dp" android:paddingEnd="68dp" android:visibility="gone" style="@style/Retui.Text.Caption" />
         </LinearLayout>
         <FrameLayout android:id="@+id/android_widget_header_row" android:layout_width="match_parent" android:layout_height="48dp"
             android:layout_marginStart="18dp" android:layout_marginEnd="18dp" android:layout_marginTop="8dp">
@@ -78,6 +68,14 @@
                 android:layout_gravity="top|end" android:gravity="top|center_horizontal" android:contentDescription="@string/widget_pane_close"
                 android:text="@string/ui_android_widget_drawer_x" style="@style/Retui.Text.Body" />
         </FrameLayout>
+        <!-- The pane's one button: tap to add a widget, hold for the rest (edit, settings), which rise above it. -->
+        <LinearLayout android:id="@+id/android_widget_fab_menu" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:layout_gravity="bottom|end" android:layout_marginEnd="22dp"
+            android:layout_marginBottom="64dp" android:paddingBottom="0dp" android:gravity="end" android:orientation="vertical" android:visibility="gone" />
+        <TextView android:id="@+id/android_widget_fab" android:layout_width="44dp" android:layout_height="44dp"
+            android:layout_gravity="bottom|end" android:layout_marginEnd="22dp" android:layout_marginBottom="20dp"
+            android:gravity="center" android:contentDescription="@string/widget_pane_fab_description"
+            style="@style/Retui.Text.Body" />
     </FrameLayout>
     </FrameLayout>
 </FrameLayout>
