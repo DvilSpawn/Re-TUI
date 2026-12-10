@@ -16,8 +16,9 @@ local COLORS = {
 
 local function frame()
   local s = ui:size()
+  -- The pond fills the tile edge to edge: 64 cells on its short side, as many as its shape gives on the long one.
   local w, h = 64, 64
-  if s.cols > s.rows then w = 64 * s.cols // s.rows elseif s.rows > s.cols then h = 64 * s.rows // s.cols end
+  if s.w >= s.h then w = 64 * s.w // s.h else h = 64 * s.h // s.w end
   return w, h
 end
 

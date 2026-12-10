@@ -1928,7 +1928,7 @@ class AndroidWidgetDrawerManager(
                     val pad = Tuils.dpToPx(context, (FAB_DP - FAB_ICON_DP) / 2)
                     setPadding(pad, pad, pad, pad)
                 } else {
-                    setImageDrawable(fabGlyph(option.glyph.orEmpty(), FAB_GLYPH_DP, android.graphics.Color.WHITE))
+                    setImageDrawable(fabGlyph(option.glyph.orEmpty(), FAB_GLYPH_DP, ThemeColorResolver.color(Theme.widget_control_text_color)))
                     scaleType = android.widget.ImageView.ScaleType.FIT_XY
                 }
             }

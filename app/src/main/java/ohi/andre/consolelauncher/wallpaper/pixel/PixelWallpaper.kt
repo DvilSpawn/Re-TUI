@@ -79,6 +79,8 @@ abstract class PixelWallpaperView(context: Context, private val gridShortSide: F
     companion object {
         /** Frame gap while battery saver is on: four frames a second. */
         const val POWER_SAVE_FRAME_MS = 250L
+        /** While off screen, how often the loop looks whether it is back. */
+        const val OFF_SCREEN_CHECK_MS = 500L
     }
 
     private val paint = Paint().apply { isFilterBitmap = false; isAntiAlias = false; isDither = false }
@@ -89,9 +91,15 @@ abstract class PixelWallpaperView(context: Context, private val gridShortSide: F
     private var bitmap: Bitmap? = null
     private var lastFrameMs = 0L
     private var running = false
+    private val onScreen = Rect()
+    private var hidden = false
     private val frameLoop = object : Runnable {
         override fun run() {
             if (!running) return
+            // Off screen (a Mono page swiped away, a tile scrolled past) nothing moves or draws: Android would still
+            // record the frame. It looks again now and then, and starts its clock afresh once back in view.
+            if (!getGlobalVisibleRect(onScreen)) { hidden = true; postDelayed(this, OFF_SCREEN_CHECK_MS); return }
+            if (hidden) { hidden = false; resetClock() }
             advance()
             invalidate()
             postDelayed(this, pacedFrameDelayMs())

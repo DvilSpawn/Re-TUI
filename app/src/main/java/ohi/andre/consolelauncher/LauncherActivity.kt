@@ -514,7 +514,8 @@ class LauncherActivity : ohi.andre.consolelauncher.localization.LocalizedAppComp
         startupMenuRequested = (openStartupMenu || StartupMenuManager.isFirstInstallPending(this)) &&
             StartupMenuManager.maybeOpen(this)
         if (!startupMenuRequested) {
-            if (terminalState == null || hasWindowFocus()) {
+            // Homes that keep the keyboard away until their own gesture: a reload (any setting saved) must not raise it.
+            if ((terminalState == null || hasWindowFocus()) && !ohi.andre.consolelauncher.managers.settings.LauncherMode.managesOwnKeyboard()) {
                 uiManager!!.activateTerminalInput(openKeyboardOnStart, preserveSelection = terminalState != null)
             }
             restoreGuideSessionAfterReload()
@@ -577,7 +578,8 @@ class LauncherActivity : ohi.andre.consolelauncher.localization.LocalizedAppComp
             attachLauncherUi(terminalState, openStartupMenu = false, playBootSound = false)
             // The rebuilt home has no focus yet; without this it lands on a status row and the keyboard types nowhere.
             // Under the settings page the focus stays with the page.
-            if (!ohi.andre.consolelauncher.presentation.HomeEditMode.isOn()) uiManager?.commandInput?.requestFocus()
+            if (!ohi.andre.consolelauncher.presentation.HomeEditMode.isOn() &&
+                !ohi.andre.consolelauncher.managers.settings.LauncherMode.managesOwnKeyboard()) uiManager?.commandInput?.requestFocus()
         }
     }
 

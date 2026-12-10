@@ -66,7 +66,8 @@ object LuaWidgetManager {
             "termux",
             "calendar",
             "media",
-            "notifications-read"
+            "notifications-read",
+            "location"
         )
     }
 
@@ -120,6 +121,12 @@ object LuaWidgetManager {
         if (!file.isFile()) {
             return ""
         }
+        val key = file.path; val time = file.lastModified(); val size = file.length()
+        synchronized(scriptCache) { scriptCache[key]?.takeIf { it.first == time && it.second == size }?.let { return it.third } }
+        return readScriptUncached(file).also { text -> synchronized(scriptCache) { scriptCache[key] = Triple(time, size, text) } }
+    }
+
+    private fun readScriptUncached(file: File): kotlin.String? {
         try {
             FileInputStream(file).use { `in` ->
                 return Tuils.convertStreamToString(`in`)
@@ -340,6 +347,7 @@ object LuaWidgetManager {
     }
 
     fun delete(id: kotlin.String?) {
+        forget()
         LuaDefaultUpdater.deleted(normalizeId(id))
         val dir = widgetDir(id)
         if (dir.exists()) {
@@ -557,8 +565,30 @@ object LuaWidgetManager {
         return trustStatus(id).trusted
     }
 
+    // Every tile asks these on each render, for two dozen widgets: kept until a file's time or size changes, they
+    // cost a stat instead of reading, hashing and parsing again.
+    private data class Stamp(val manifest: Long, val manifestSize: Long, val script: Long, val scriptSize: Long)
+    private val approvedCache = HashMap<kotlin.String, Pair<Stamp, List<kotlin.String?>>>()
+    private val scriptCache = HashMap<kotlin.String, Triple<Long, Long, kotlin.String?>>()
+    private val optionsCache = object : LinkedHashMap<kotlin.String, List<Option>>(32, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<kotlin.String, List<Option>>?) = size > 64
+    }
+
+    /** Drops the cached reads; anything written through here is read afresh. */
+    private fun forget() {
+        synchronized(approvedCache) { approvedCache.clear() }
+        synchronized(scriptCache) { scriptCache.clear() }
+    }
+
     fun approvedPermissions(id: kotlin.String?): MutableList<kotlin.String?> {
         val normalized = normalizeId(id)
+        val m = manifestFile(normalized); val f = scriptFile(normalized)
+        val stamp = Stamp(m.lastModified(), m.length(), f.lastModified(), f.length())
+        synchronized(approvedCache) { approvedCache[normalized]?.takeIf { it.first == stamp }?.let { return ArrayList(it.second) } }
+        return approvedPermissionsUncached(normalized).also { synchronized(approvedCache) { approvedCache[normalized] = stamp to ArrayList(it) } }
+    }
+
+    private fun approvedPermissionsUncached(normalized: kotlin.String): MutableList<kotlin.String?> {
         val manifest = readManifest(normalized)
         if (manifest == null) {
             return ArrayList<kotlin.String?>()
@@ -693,7 +723,13 @@ object LuaWidgetManager {
      */
     data class Option(val key: kotlin.String, val choices: List<kotlin.String>?, val default: kotlin.String)
 
-    fun options(script: kotlin.String?): List<Option> = metadata(script).mapNotNull { (k, v) ->
+    fun options(script: kotlin.String?): List<Option> {
+        val key = script ?: return emptyList()
+        synchronized(optionsCache) { optionsCache[key]?.let { return it } }
+        return optionsUncached(key).also { synchronized(optionsCache) { optionsCache[key] = it } }
+    }
+
+    private fun optionsUncached(script: kotlin.String?): List<Option> = metadata(script).mapNotNull { (k, v) ->
         val key = k?.removePrefix("option_")?.takeIf { k.startsWith("option_") && it.isNotEmpty() } ?: return@mapNotNull null
         val spec = v.orEmpty()
         if (spec.startsWith("text:")) Option(key, null, spec.removePrefix("text:"))
@@ -750,7 +786,9 @@ object LuaWidgetManager {
                     || code.contains("system:clipboard"), "clipboard"
         )
         addCapability(capabilities, code.contains("system:vibrate"), "vibrate")
-        addCapability(capabilities, code.contains("termux:run") || code.contains("termux.run"), "termux")
+        addCapability(capabilities, code.contains("termux:run") || code.contains("termux.run")
+                || code.contains("termux:open") || code.contains("termux.open"), "termux")
+        addCapability(capabilities, code.contains("system:location") || code.contains("system.location"), "location")
         addCapability(capabilities, code.contains("calendar:") || code.contains("calendar."), "calendar")
         addCapability(capabilities, code.contains("music:") || code.contains("music."), "media")
         addCapability(capabilities, code.contains("notifications:") || code.contains("notifications."), "notifications-read")
@@ -959,6 +997,7 @@ object LuaWidgetManager {
 
     @Throws(Exception::class)
     private fun write(file: File, text: kotlin.String?) {
+        forget()
         val parent = file.getParentFile()
         check(!(parent != null && !parent.exists() && !parent.mkdirs())) { "Unable to create Lua module folder" }
         val atomic = android.util.AtomicFile(file)

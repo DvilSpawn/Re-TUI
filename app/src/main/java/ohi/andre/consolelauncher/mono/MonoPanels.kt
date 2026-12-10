@@ -313,6 +313,7 @@ abstract class MonoPanel(protected val kit: MonoKit, protected val host: MonoPan
             MonoLayout.Kind.READ -> ReadPanel(kit, host)
             // A terminal needs its window and the shared connection; the home builds it as a MonoTermPanel.
             MonoLayout.Kind.TERM -> throw IllegalArgumentException("terminal panels are built by the home")
+            MonoLayout.Kind.LUA -> throw IllegalArgumentException("lua panels are built by the home")
         }
     }
 }
@@ -1210,6 +1211,63 @@ private class ReadPanel(kit: MonoKit, host: MonoPanelHost) : MonoPanel(kit, host
             paint.strokeWidth = kit.line.toFloat()
             canvas.drawRect(kit.line / 2f, kit.line / 2f, width - kit.line / 2f, height - kit.line / 2f, paint)
             paint.style = Paint.Style.FILL
+        }
+    }
+}
+
+/**
+ * A Lua widget as a Mono panel: the same tile Terminal hosts, drawn in Mono's one ink and font, framed under its
+ * name unless the widget asks to stand bare (the koi swim straight over the page).
+ */
+internal class LuaPanel(kit: MonoKit, host: MonoPanelHost, item: MonoLayout.Item) : MonoPanel(kit, host) {
+    private val tile = ohi.andre.consolelauncher.managers.termux.TerminalLuaTile(kit.context, item.widget.orEmpty(), null) {
+        ohi.andre.consolelauncher.managers.lua.LuaCanvasView.Theme(kit.ink, kit.paper, kit.ink, mono = true)
+    }.apply {
+        font = kit.face
+        textSp = MonoKit.SMALL_SP
+        fitCells = true
+        options = item.options
+    }
+    private val script = ohi.andre.consolelauncher.managers.lua.LuaWidgetManager.readScript(item.widget).orEmpty()
+
+    // Every Mono panel wears the frame; a widget that stands bare on Terminal (the koi) is framed as the scene is,
+    // with no name tab, so its drawing runs to the frame's edge.
+    override val view: View = if (BARE.containsMatchIn(script)) FrameLayout(kit.context).apply {
+            kit.frame(this)
+            setPadding(kit.line, kit.line, kit.line, kit.line)
+            addView(tile, FrameLayout.LayoutParams(-1, -1))
+        }
+        else titled(tile.title.lowercase(java.util.Locale.getDefault())).let { (frame, body) ->
+            body.addView(tile, LinearLayout.LayoutParams(-1, -1)); frame
+        }
+
+    init { tile.start(item.columns, item.rows) }
+
+    /** Missed a refresh while off screen; catches up when next in view. */
+    var stale = false
+    /** Reads the phone's notifications, music or calendar, so their changes redraw it. */
+    val readsData = READS_DATA.containsMatchIn(script)
+
+    override fun refresh() = tile.resume()
+    override fun tick(): Boolean = tile.tick()
+    override fun release() = tile.release()
+
+    companion object {
+        private val BARE = Regex("""(?m)^--\s*bare\s*=\s*"true"""")
+        private val READS_DATA = Regex("""\b(notifications|music|calendar)[:.]""")
+        private val SIZE = Regex("""(?m)^--\s*size\s*=\s*"([1-4])x([1-4])"""")
+
+        private val WIDE = Regex("""(?m)^--\s*wide\s*=\s*"([^"]*)"""")
+
+        /** The faces a script draws only four cells wide (the cat's room). */
+        fun wideFaces(script: String?): Set<String> =
+            WIDE.find(script.orEmpty())?.groupValues?.get(1)?.split('|')?.map { it.trim() }?.toSet().orEmpty()
+
+        /** The sizes a widget takes on Mono: none smaller than the one its script asks for. */
+        fun sizes(script: String?): List<Pair<Int, Int>> {
+            val least = SIZE.find(script.orEmpty())?.groupValues?.let { it[1].toInt() to it[2].toInt() } ?: (2 to 2)
+            return MonoLayout.Kind.LUA.sizes.filter { it.first >= least.first && it.second >= least.second }
+                .ifEmpty { listOf(MonoLayout.Kind.LUA.sizes.last()) }
         }
     }
 }

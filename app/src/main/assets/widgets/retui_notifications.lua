@@ -4,7 +4,8 @@
 -- permissions = "notifications-read, active-tick"
 -- option_face = "feed|counts"
 
-local function lines() return ui:size().rows * 5 end
+-- the lines the host says fit, or about five a grid row before it knows
+local function lines() local s = ui:size(); return s.lines or s.rows * 5 end
 
 -- app names stay short so the message keeps the room
 local function app_name(app)

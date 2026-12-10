@@ -30,9 +30,12 @@ import kotlin.math.roundToInt
  */
 class LuaCanvasView(context: Context) : PixelWallpaperView(context, 32f) {
     /** The launcher colours the theme names stand for. */
-    class Theme(val fg: Int, val bg: Int, val accent: Int)
+    /** [mono]: one ink only, as Mono draws; every colour becomes [fg], solid when it stands well off [bg], else dithered. */
+    class Theme(val fg: Int, val bg: Int, val accent: Int, val mono: Boolean = false)
 
     var theme = Theme(Color.WHITE, Color.BLACK, Color.WHITE)
+    /** Whether `image` ops may fetch pictures: only for a widget approved for the network. */
+    var allowNetwork = false
     /** Taps (and drags, when the node asks for them) in canvas cells: kind is tap, drag or release. */
     var onTouch: ((x: Int, y: Int, kind: String) -> Unit)? = null
 
@@ -102,7 +105,8 @@ class LuaCanvasView(context: Context) : PixelWallpaperView(context, 32f) {
                 val size = ((a.named("size") as? Number)?.toInt() ?: 1).coerceIn(1, 8)
                 val width = DotDigits.width(text) * size
                 val left = when (a.named("align")?.toString()) { "center", "centre" -> x - width / 2; "right" -> x - width + 1; else -> x }
-                Op { text(left, y, text, c, size) }
+                // Letters stay solid in one ink: dithered, a 3×5 letter cannot be read.
+                Op { solid = true; try { text(left, y, text, c, size) } finally { solid = false } }
             }
             "bar" -> {
                 val x = a.int(1); val y = a.int(2); val w = a.int(3); val h = a.int(4)
@@ -128,6 +132,48 @@ class LuaCanvasView(context: Context) : PixelWallpaperView(context, 32f) {
                     }
                 }
             }
+            "image" -> {
+                // A picture from the web, cropped to fill w×h: its own colours, or in Mono ink dithered by how dark
+                // each dot is against the paper. Only a widget allowed the network may show one.
+                // fill = true covers the whole view edge to edge (like the pond) instead of the canvas box, with an
+                // optional caption band along its bottom.
+                val fill = a.named("fill") == true
+                val caption = a.named("caption")?.toString()?.takeIf { it.isNotEmpty() && it != "null" }
+                val url = a.str(1); val bx = a.int(2); val by = a.int(3); val bw = a.int(4); val bh = a.int(5)
+                if (!allowNetwork || !url.startsWith("https://") || (!fill && (bw <= 0 || bh <= 0))) return null
+                var source: android.graphics.Bitmap? = null
+                var pixels = IntArray(0)
+                Op {
+                    val bitmap = LuaImages.get(context, url) { invalidate(); wake() } ?: return@Op
+                    if (bitmap !== source) {
+                        source = bitmap
+                        pixels = IntArray(bitmap.width * bitmap.height).also { bitmap.getPixels(it, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height) }
+                    }
+                    // The box in canvas cells: the given one, or the whole view grid around the canvas.
+                    val x = if (fill) -ox else bx; val y = if (fill) -oy else by
+                    val w = if (fill) gw else bw; val h = if (fill) gh else bh
+                    if (w <= 0 || h <= 0) return@Op
+                    val iw = bitmap.width; val ih = bitmap.height
+                    bleed = fill
+                    try {
+                    val scale = max(w.toFloat() / iw, h.toFloat() / ih)
+                    val left = (iw - w / scale) / 2f; val top = (ih - h / scale) / 2f
+                    val paper = luma(theme.bg)
+                    for (ty in 0 until h) for (tx in 0 until w) {
+                        val sx = (left + tx / scale).toInt().coerceIn(0, iw - 1); val sy = (top + ty / scale).toInt().coerceIn(0, ih - 1)
+                        val c = pixels[sy * iw + sx] or 0xFF000000.toInt()
+                        if (!theme.mono) { plot(x + tx, y + ty, c); continue }
+                        val gx = x + tx + ox; val gy = y + ty + oy
+                        if (abs(luma(c) - paper) > PixelDither.threshold(gx, gy)) { solid = true; plot(x + tx, y + ty, theme.fg); solid = false }
+                    }
+                    if (caption != null) {
+                        val text = caption.uppercase().take(((w - 6) / DotDigits.ADVANCE).coerceAtLeast(0))
+                        fillRect(x, y + h - 9, w, 9, theme.bg, 1f)
+                        solid = true; try { text(x + 3, y + h - 7, text, theme.fg, 1) } finally { solid = false }
+                    }
+                    } finally { bleed = false }
+                }
+            }
             "pond" -> {
                 pondSeen = true
                 val raw = a.named("fish")
@@ -137,12 +183,18 @@ class LuaCanvasView(context: Context) : PixelWallpaperView(context, 32f) {
                     else -> emptyList()
                 }
                 val colors = list.map { color(it) }.toIntArray()
-                val mono = a.named("mono") == true
-                val p = pond?.takeIf { it.w == cw && it.h == ch } ?: KoiPond(cw, ch).also { pond = it }
+                val mono = a.named("mono") == true || theme.mono
+                // The pond fills the whole view edge to edge, not just the canvas centred in it: it lives on the
+                // view's own grid, made again when that grid changes size.
                 Op {
+                    if (gw <= 0 || gh <= 0) return@Op
+                    val p = pond?.takeIf { it.w == gw && it.h == gh } ?: KoiPond(gw, gh).also { pond = it }
                     p.render(colors, mono, theme.fg)
                     val b = p.pixels
-                    for (i in b.indices) if (b[i] != 0) plot(i % cw, i / cw, b[i])
+                    for (i in b.indices) if (b[i] != 0) {
+                        val gx = i % gw; val gy = i / gw
+                        px[i] = if (theme.mono) monoInk(b[i], gx, gy) ?: continue else b[i]
+                    }
                 }
             }
             else -> null
@@ -187,15 +239,34 @@ class LuaCanvasView(context: Context) : PixelWallpaperView(context, 32f) {
     // Drawing into the canvas cells; anything outside the w×h canvas is dropped.
     private var ox = 0
     private var oy = 0
+    /** While set, drawing may spill past the canvas over the rest of the view's grid (an image with fill = true). */
+    private var bleed = false
     private fun plot(x: Int, y: Int, c: Int) {
-        if (x < 0 || y < 0 || x >= cw || y >= ch) return
+        if (!bleed && (x < 0 || y < 0 || x >= cw || y >= ch)) return
         val gx = x + ox; val gy = y + oy
         if (gx < 0 || gy < 0 || gx >= gw || gy >= gh) return
-        px[gy * gw + gx] = c
+        px[gy * gw + gx] = if (theme.mono) monoInk(c, gx, gy) ?: return else c
     }
 
+    /**
+     * Mono's one ink: paper stays paper, a colour standing well off the paper (and mostly opaque) is solid ink, and a
+     * light or faint one is ink on every other dot, so a white koi on white paper still shows.
+     */
+    private var solid = false
+
+    private fun monoInk(c: Int, gx: Int, gy: Int): Int? {
+        if (Color.alpha(c) == 0 || c == theme.bg) return c
+        if (solid) return theme.fg
+        val off = kotlin.math.abs(luma(c) - luma(theme.bg))
+        return if (off >= 0.5f && Color.alpha(c) >= 0xC0) theme.fg else if ((gx + gy) % 2 == 0) theme.fg else null
+    }
+
+    private fun luma(c: Int) = (0.299f * Color.red(c) + 0.587f * Color.green(c) + 0.114f * Color.blue(c)) / 255f
+
     private fun fillRect(x: Int, y: Int, w: Int, h: Int, c: Int, dither: Float) {
-        for (yy in max(0, y) until min(ch, y + h)) for (xx in max(0, x) until min(cw, x + w)) {
+        val top = if (bleed) -oy else 0; val left = if (bleed) -ox else 0
+        val bottom = if (bleed) gh - oy else ch; val right = if (bleed) gw - ox else cw
+        for (yy in max(top, y) until min(bottom, y + h)) for (xx in max(left, x) until min(right, x + w)) {
             if (dither >= 1f || dither > PixelDither.threshold(xx, yy)) plot(xx, yy, c)
         }
     }
@@ -238,9 +309,9 @@ class LuaCanvasView(context: Context) : PixelWallpaperView(context, 32f) {
     override fun cellSize(width: Int, height: Int): Int = max(1, min(width / cw, height / ch))
     override val backdrop: Int get() = Color.TRANSPARENT
     override fun dotPaper(): Int? = if (dots) Color.TRANSPARENT else null
-    override val animated: Boolean get() = fps > 0f || pond != null
+    override val animated: Boolean get() = fps > 0f || pond != null || pondSeen
     override fun frameDelayMs(): Long = when {
-        pond != null -> POND_FRAME_MS
+        pond != null || pondSeen -> POND_FRAME_MS
         fps > 0f -> (1000f / fps).toLong().coerceAtLeast(33L)
         else -> 60_000L
     }
@@ -284,7 +355,7 @@ class LuaCanvasView(context: Context) : PixelWallpaperView(context, 32f) {
         val pond = pond
         if (pond != null && event.actionMasked == MotionEvent.ACTION_DOWN) {
             val c = cellSize(width, height).toFloat()
-            pond.tap((event.x - (width - cw * c) / 2f) / c, (event.y - (height - ch * c) / 2f) / c)
+            pond.tap((event.x - (width - gw * c) / 2f) / c, (event.y - (height - gh * c) / 2f) / c)
             wake()
         }
         val listener = onTouch ?: return pond != null

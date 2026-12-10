@@ -22,7 +22,9 @@ object MonoLayout {
         QUICK(2 to 2, 2 to 4),
         TASKS(2 to 2, 2 to 4, 4 to 2), NEXT(2 to 2, 2 to 4, 4 to 2), ALERTS(4 to 2, 2 to 2, 2 to 4),
         READ(2 to 2, 2 to 4, 4 to 2, 4 to 4),
-        TERM(4 to 4, 4 to 2, 2 to 2);
+        TERM(4 to 4, 4 to 2, 2 to 2),
+        /** A Lua widget; which one, and its options, ride on the item. */
+        LUA(2 to 2, 4 to 2, 2 to 4, 4 to 4);
 
         val sizes: List<Pair<Int, Int>> = sizes.toList()
         val columns: Int get() = sizes[0].first
@@ -30,10 +32,16 @@ object MonoLayout {
         val key: String get() = name.lowercase(Locale.ROOT)
     }
 
-    class Item(val kind: Kind, val columns: Int = kind.columns, val rows: Int = kind.rows, val window: String? = null) {
+    class Item(
+        val kind: Kind, val columns: Int = kind.columns, val rows: Int = kind.rows, val window: String? = null,
+        /** A Lua panel's widget id and its own option values. */
+        val widget: String? = null, val options: Map<String, String> = emptyMap()
+    ) {
         fun write(): String {
-            val sized = kind == Kind.TERM || columns != kind.columns || rows != kind.rows
-            return kind.key + (if (sized) ":${columns}x$rows" else "") + (window?.let { "@" + it.removePrefix("@") } ?: "")
+            val sized = kind == Kind.TERM || kind == Kind.LUA || columns != kind.columns || rows != kind.rows
+            return kind.key + (if (sized) ":${columns}x$rows" else "") + (window?.let { "@" + it.removePrefix("@") } ?: "") +
+                (widget?.let { "#$it" } ?: "") +
+                (if (options.isEmpty()) "" else "~" + options.entries.joinToString(";") { java.net.URLEncoder.encode(it.key, "UTF-8") + "=" + java.net.URLEncoder.encode(it.value, "UTF-8") })
         }
 
         override fun equals(other: Any?) = other is Item && other.write() == write()
@@ -43,7 +51,7 @@ object MonoLayout {
 
     val DEFAULT: List<List<Item>> = listOf(listOf(Kind.SCENE, Kind.CLOCK, Kind.APPS, Kind.MEDIA, Kind.QUICK, Kind.TASKS).map { Item(it) })
 
-    private val TOKEN = Regex("([a-z]+)(?::([0-9]+)x([0-9]+))?(?:@([0-9]+))?")
+    private val TOKEN = Regex("([a-z]+)(?::([0-9]+)x([0-9]+))?(?:@([0-9]+))?(?:#([a-z0-9_.-]+))?(?:~([^,|]*))?")
 
     /**
      * The pages named in [raw]. Unknown names are skipped, and each panel other than a terminal shows once. Empty
@@ -53,7 +61,7 @@ object MonoLayout {
         val seen = HashSet<Kind>()
         val pages = raw.orEmpty().split('|').map { page ->
             page.split(',').mapNotNull { token -> item(token.trim().lowercase(Locale.ROOT)) }
-                .filter { it.kind == Kind.TERM || seen.add(it.kind) }
+                .filter { it.kind == Kind.TERM || it.kind == Kind.LUA || seen.add(it.kind) }
         }
         return if (pages.all { it.isEmpty() }) DEFAULT else pages
     }
@@ -65,7 +73,11 @@ object MonoLayout {
         val asked = match.groupValues[2].toIntOrNull()?.let { it to (match.groupValues[3].toIntOrNull() ?: 0) }
         val size = asked?.takeIf { it in kind.sizes } ?: kind.sizes[0]
         val window = if (kind == Kind.TERM) match.groupValues[4].takeIf { it.isNotEmpty() }?.let { "@$it" } else null
-        return Item(kind, size.first, size.second, window)
+        if (kind != Kind.LUA) return Item(kind, size.first, size.second, window)
+        val widget = match.groupValues[5].takeIf { it.isNotEmpty() } ?: return null
+        val options = match.groupValues[6].split(';').filter { '=' in it }
+            .associate { java.net.URLDecoder.decode(it.substringBefore('='), "UTF-8") to java.net.URLDecoder.decode(it.substringAfter('='), "UTF-8") }
+        return Item(kind, size.first, size.second, widget = widget, options = options)
     }
 
     fun write(pages: List<List<Item>>): String = pages.joinToString("|") { page -> page.joinToString(",") { it.write() } }
@@ -117,7 +129,7 @@ object MonoLayout {
     /** Panels not shown yet, which the add slot offers; terminals can always be added. */
     fun missing(pages: List<List<Item>>): List<Kind> {
         val shown = pages.flatten().map { it.kind }.toSet()
-        return Kind.entries.filter { it == Kind.TERM || it !in shown }
+        return Kind.entries.filter { it != Kind.LUA && (it == Kind.TERM || it !in shown) }
     }
 
     /**
@@ -129,7 +141,7 @@ object MonoLayout {
         if (page !in next.indices || slot !in next[page].indices) return next
         val current = next[page][slot]
         var moved: Item? = null
-        if (kind != Kind.TERM) {
+        if (kind != Kind.TERM && kind != Kind.LUA) {
             next.forEach { other ->
                 val at = other.indexOfFirst { it.kind == kind }
                 if (at >= 0) { moved = other[at]; other[at] = current }

@@ -66,7 +66,7 @@ internal class MonoHomeMode(private val host: HomeModeHost) : HomeMode {
     }
 
     override fun onDataChanged() {
-        mono?.let { view -> host.onMain { view.refresh() } }
+        mono?.let { view -> host.onMain { view.dataChanged() } }
     }
 
     private fun source() = host.panelSource(

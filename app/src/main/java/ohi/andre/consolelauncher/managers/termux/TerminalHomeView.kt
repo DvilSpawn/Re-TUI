@@ -933,7 +933,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         MonoLayout.Kind.NEXT -> R.string.terminal_home_widget_next
         MonoLayout.Kind.ALERTS -> R.string.terminal_home_widget_alerts
         MonoLayout.Kind.READ -> R.string.terminal_home_widget_read
-        MonoLayout.Kind.TERM -> R.string.terminal_home_add_session
+        MonoLayout.Kind.TERM, MonoLayout.Kind.LUA -> R.string.terminal_home_add_session
     })
     /** A held tile's own settings, from the edit bar: changes apply at once and the sheet stays open. */
     private fun showSettings(id: String) {

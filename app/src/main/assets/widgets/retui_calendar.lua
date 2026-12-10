@@ -6,7 +6,8 @@
 
 local SOFT = "#99e8e8e8"
 
-local function lines() return ui:size().rows * 5 end
+-- the lines the host says fit, or about five a grid row before it knows
+local function lines() local s = ui:size(); return s.lines or s.rows * 5 end
 
 local function day_key(t) return os.date("%Y%m%d", t) end
 

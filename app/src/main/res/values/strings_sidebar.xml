@@ -145,6 +145,9 @@
     <string name="mono_menu_shown">on home</string>
     <string name="mono_add_panel">add panel</string>
     <string name="mono_add_title">add to this page</string>
+    <string name="mono_add_widgets">widgets</string>
+    <string name="mono_no_room">No room on this page. Make a panel smaller or add a page.</string>
+    <string name="mono_no_room_note">no room</string>
     <string name="mono_add_terminal">terminal</string>
     <string name="mono_term_title">Term</string>
     <string name="mono_term_tap">tap to type</string>

@@ -166,7 +166,10 @@ class WeatherManager(
         /** The weather location's last resolved coordinates, for anything else that wants to know where the phone is. */
         fun cachedLocation(context: Context): Pair<Double, Double>? {
             val preferences = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            if (!preferences.contains(CACHE_LATITUDE) || !preferences.contains(CACHE_LONGITUDE)) return null
+            if (!preferences.contains(CACHE_LATITUDE) || !preferences.contains(CACHE_LONGITUDE)) {
+                // Following the phone's own position: only the rounded place key of the last fix is kept.
+                return preferences.getString(CURRENT_PLACE_KEY, null)?.let(WeatherResponseParser::parseCoordinates)
+            }
             return java.lang.Double.longBitsToDouble(preferences.getLong(CACHE_LATITUDE, 0)) to
                 java.lang.Double.longBitsToDouble(preferences.getLong(CACHE_LONGITUDE, 0))
         }

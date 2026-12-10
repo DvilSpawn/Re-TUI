@@ -36,6 +36,9 @@ internal class TerminalLuaTile(
         set(value) { field = value; engine?.setHostOptions(value); if (cols > 0) call { it.render(false) } }
     private var cols = 0
     private var rows = 0
+    /** Set by a host whose cells are not square (Mono): the widget is told the cells' real shape once laid out. */
+    var fitCells = false
+    private var cellAspect = 1f
     private var lastTickMs = 0L
     private var tickMs = -1L
 
@@ -55,8 +58,43 @@ internal class TerminalLuaTile(
     /** Starts (or restarts, after a resize) the widget at [cols]×[rows] cells. */
     fun start(cols: Int, rows: Int) {
         this.cols = cols; this.rows = rows
-        freshEngine()?.setHostSize(cols, rows)
+        if (fitCells) {
+            // The shape these cells had last time (the home rebuilds after every layout change), so the first
+            // drawing is already the right one; before any layout at all, wait for it rather than guess.
+            KNOWN_ASPECT["${cols}x$rows"]?.let { cellAspect = it }
+            if (width == 0 && KNOWN_ASPECT["${cols}x$rows"] == null) return
+        }
+        val (lines, chars) = textFit()
+        freshEngine()?.setHostSize(cols, rows, cellAspect, lines, chars)
         call { it.render(false) }
+    }
+
+    /** Lines of text and characters a line that fit this tile in its font and size: what a text widget lays out for. */
+    private fun textFit(): Pair<Int, Int> {
+        val w = width - paddingLeft - paddingRight; val h = height - paddingTop - paddingBottom
+        if (w <= 0 || h <= 0) return 0 to 0
+        val paint = android.text.TextPaint().apply {
+            textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, textSp, resources.displayMetrics)
+            typeface = font ?: ohi.andre.consolelauncher.tuils.Tuils.getTypeface(context) ?: android.graphics.Typeface.MONOSPACE
+        }
+        val lineHeight = paint.getFontMetricsInt(null).coerceAtLeast(1)
+        return (h / lineHeight).coerceAtLeast(1) to (w / paint.measureText("M").coerceAtLeast(1f)).toInt().coerceAtLeast(1)
+    }
+    private var fitted = 0 to 0
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        // A text widget lays out for the lines it holds: when that changes, it draws again.
+        val fit = textFit()
+        val refit = fit != fitted && cols > 0
+        if (refit) { fitted = fit; if (!fitCells) { post { start(cols, rows) }; return } }
+        if (!fitCells || w <= 0 || h <= 0 || cols <= 0 || rows <= 0) return
+        val aspect = (h.toFloat() / rows) / (w.toFloat() / cols)
+        KNOWN_ASPECT["${cols}x$rows"] = aspect
+        if (engine != null && !refit && kotlin.math.abs(aspect - cellAspect) < 0.03f) return
+        cellAspect = aspect
+        // After this layout pass: the widget draws again for the cells it really has.
+        post { start(cols, rows) }
     }
 
     /** The engine, made again when the script was saved or approved since: it reads both when it starts. */
@@ -69,7 +107,7 @@ internal class TerminalLuaTile(
         val listener = LuaWidgetEngine.UpdateListener { _, result -> post { show(result) } }
         return (if (previewScript != null) LuaWidgetEngine(context, widgetId, previewScript, 0, listener, preview = true)
             else LuaWidgetEngine(context, widgetId, LuaWidgetManager.readScript(widgetId), LuaWidgetManager.version(widgetId), listener))
-            .also { engine = it; it.setHostSize(cols, rows); it.setHostOptions(options) }
+            .also { engine = it; val (l, c) = textFit(); it.setHostSize(cols, rows, cellAspect, l, c); it.setHostOptions(options) }
     }
 
     /** The pane is back on screen: the widget redraws (on_resume), and picks up an approval given meanwhile. */
@@ -85,7 +123,8 @@ internal class TerminalLuaTile(
 
     fun refreshTheme() { canvas.theme = theme(); canvas.invalidate(); text.setTextColor(canvas.theme.fg) }
 
-    fun release() { engine?.dispose(); engine = null; canvas.release(); extraCanvases.forEach { it.release() } }
+    fun release() {
+        engine?.dispose(); engine = null; canvas.release(); extraCanvases.forEach { it.release() } }
 
     private fun call(op: (LuaWidgetEngine) -> LuaWidgetEngine.RenderResult) {
         if (previewScript != null) {
@@ -107,9 +146,10 @@ internal class TerminalLuaTile(
         val spec = canvasIn(result.layoutJson)
         if (spec == null) { message(listOf(result.title, result.body).filterNot { it.isNullOrBlank() }.joinToString("\n")); return }
         if (!spec.has("w")) spec.put("w", cols * 32)
-        if (!spec.has("h")) spec.put("h", rows * 32)
+        if (!spec.has("h")) spec.put("h", Math.round(rows * 32 * cellAspect))
         if (canvas.parent !== this) { (canvas.parent as? android.view.ViewGroup)?.removeView(canvas); addView(canvas, 0, LayoutParams(-1, -1, Gravity.CENTER)) }
         canvas.theme = theme()
+        canvas.allowNetwork = previewScript == null && "network" in LuaWidgetManager.approvedPermissions(widgetId)
         canvas.setSpec(spec)
         canvas.visibility = VISIBLE; text.visibility = GONE; mixed.visibility = GONE
     }
@@ -138,7 +178,9 @@ internal class TerminalLuaTile(
                     (view.parent as? android.view.ViewGroup)?.removeView(view)
                     if (!node.has("w")) node.put("w", cols * 32)
                     if (!node.has("h")) node.put("h", rows * 16)
-                    view.theme = theme; view.setSpec(node); view.visibility = VISIBLE
+                    view.theme = theme
+                    view.allowNetwork = previewScript == null && "network" in LuaWidgetManager.approvedPermissions(widgetId)
+                    view.setSpec(node); view.visibility = VISIBLE
                     mixed.addView(view, android.widget.LinearLayout.LayoutParams(-1, 0, node.optDouble("weight", 1.0).toFloat()))
                 }
                 "spacer" -> mixed.addView(android.view.View(context), android.widget.LinearLayout.LayoutParams(-1, 0, node.optDouble("weight", 1.0).toFloat()))
@@ -176,12 +218,20 @@ internal class TerminalLuaTile(
     /** One line in the terminal font and size, cut short with an ellipsis rather than wrapped. */
     private fun line(node: JSONObject, theme: LuaCanvasView.Theme) = TextView(context).apply {
         text = node.optString("text"); setSingleLine(); ellipsize = TextUtils.TruncateAt.END
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, TerminalHomeView.TERMINAL_TEXT_SP)
-        typeface = ohi.andre.consolelauncher.tuils.Tuils.getTypeface(context) ?: android.graphics.Typeface.MONOSPACE
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, textSp)
+        typeface = font ?: ohi.andre.consolelauncher.tuils.Tuils.getTypeface(context) ?: android.graphics.Typeface.MONOSPACE
         setTextColor(ink(node.optString("color", "fg"), theme))
     }
 
-    private fun ink(name: String, theme: LuaCanvasView.Theme): Int = when (name) {
+    /** The font text rows use; Mono hands in its own. */
+    var font: android.graphics.Typeface? = null
+    /** Text rows' size in sp; Mono hands in its own. */
+    var textSp: Float = TerminalHomeView.TERMINAL_TEXT_SP
+
+    private fun ink(name: String, theme: LuaCanvasView.Theme): Int = if (theme.mono) {
+        // One ink: dim words stay dim, everything else is the ink.
+        if (name == "dim" || name == "soft") ohi.andre.consolelauncher.wallpaper.pixel.PixelDither.mix(theme.bg, theme.fg, 0.55f) else theme.fg
+    } else when (name) {
         "fg", "" -> theme.fg
         "accent" -> theme.accent
         "soft" -> (theme.fg and 0x00FFFFFF) or 0x99000000.toInt()
@@ -212,6 +262,8 @@ internal class TerminalLuaTile(
     }
 
     private companion object {
+        /** Each Mono panel size's real cell shape (height over width per cell), kept across home rebuilds. */
+        val KNOWN_ASPECT = HashMap<String, Float>()
         val TEXT_TYPES = setOf("text", "row", "spacer")
     }
 

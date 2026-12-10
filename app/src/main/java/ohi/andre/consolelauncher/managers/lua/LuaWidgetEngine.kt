@@ -232,9 +232,14 @@ class LuaWidgetEngine(
     }
 
     /** The tile this widget sits on, in grid cells, for ui.size(); 0 when it is not on a tile. */
-    fun setHostSize(cols: Int, rows: Int) {
-        hostCols = cols; hostRows = rows
+    fun setHostSize(cols: Int, rows: Int, cellAspect: Float = 1f, lines: Int = 0, chars: Int = 0) {
+        hostCols = cols; hostRows = rows; hostAspect = cellAspect; hostLines = lines; hostChars = chars
     }
+    /** How many lines of text, and characters on a line, the tile holds in the host's font (0 when not known yet). */
+    @Volatile private var hostLines = 0
+    @Volatile private var hostChars = 0
+    /** A cell's height over its width: 1 on Terminal's square grid, taller on Mono's. */
+    @Volatile private var hostAspect = 1f
 
     /** This tile's own choices (a clock's face), read by ui:option; the script's option_ header lines give defaults. */
     @Volatile private var hostOptions: kotlin.collections.Map<String, String> = emptyMap()
@@ -542,14 +547,17 @@ class LuaWidgetEngine(
             lastResult.dialogSelected = -1
             lastResult.progress = -1.0
         }))
-        // The tile's size in grid cells, and a canvas size of 32 cells to each.
+        // The tile's size in grid cells, and a canvas size of 32 cells to a cell's width (as tall as the cell really is).
         ui.set("size", ValueFunction(ValueAction { _: Varargs ->
             val size = LuaTable()
             val cols = if (hostCols > 0) hostCols else 2
             val rows = if (hostRows > 0) hostRows else 2
-            size.set("cols", cols); size.set("rows", rows); size.set("w", cols * 32); size.set("h", rows * 32)
+            size.set("cols", cols); size.set("rows", rows); size.set("w", cols * 32); size.set("h", Math.round(rows * 32 * hostAspect))
+            if (hostLines > 0) { size.set("lines", hostLines); size.set("chars", hostChars) }
             size
         }))
+        // True in the add pane's preview: a widget that reads the network or Termux draws its sample there instead.
+        ui.set("preview", ValueFunction(ValueAction { _: Varargs -> LuaValue.valueOf(preview) }))
         ui.set("option", ValueFunction(ValueAction { args: Varargs ->
             val key = stringAt(args, 1, "")
             val value = hostOptions[key] ?: LuaWidgetManager.options(script).firstOrNull { it.key == key }?.default
@@ -996,6 +1004,18 @@ class LuaWidgetEngine(
         system.set("storage", ValueFunction(ValueAction { _: Varargs -> storageInfo() }))
         // Everything a system widget shows, in one call: each crossing into Lua costs, so a face reads it all at once.
         system.set("zone_time", ValueFunction(ValueAction { args: Varargs -> zoneTime(stringAt(args, 1, "")) }))
+        // The place the weather setting resolved (no GPS of its own): {lat, lon, place, units}, or nil before the
+        // launcher has found one.
+        system.set("location", ValueFunction(ValueAction { _: Varargs ->
+            requirePermission("location")
+            val at = ohi.andre.consolelauncher.managers.status.WeatherManager.cachedLocation(context) ?: return@ValueAction LuaValue.NIL
+            LuaTable().apply {
+                set("lat", LuaValue.valueOf(at.first)); set("lon", LuaValue.valueOf(at.second))
+                set("place", LuaValue.valueOf(ohi.andre.consolelauncher.managers.status.WeatherManager.placeName(context).orEmpty()))
+                set("units", LuaValue.valueOf(ohi.andre.consolelauncher.managers.settings.LauncherSettings
+                    .get(ohi.andre.consolelauncher.managers.xml.options.Behavior.weather_temperature_measure)?.trim().orEmpty().ifEmpty { "metric" }))
+            }
+        }))
         system.set("snapshot", ValueFunction(ValueAction { _: Varargs ->
             val snapshot = LuaTable()
             snapshot.set("battery", batteryInfo())
@@ -1620,7 +1640,8 @@ class LuaWidgetEngine(
             return
         }
         try {
-            val builder = Request.Builder().url(url!!)
+            // Some public APIs (Wikimedia's among them) refuse a bare client name, so widgets say who they are.
+            val builder = Request.Builder().url(url!!).header("User-Agent", WIDGET_USER_AGENT)
             for (header in httpHeaders.entries) {
                 builder.header(header.key!!, header.value!!)
             }
@@ -1857,6 +1878,14 @@ class LuaWidgetEngine(
                 it.set("allowed", LuaValue.valueOf(status.runCommandGranted))
             }
         }))
+        // termux.open(command) opens a Termux session in the launcher's workspace running the line, for things to read.
+        termux.set("open", ValueFunction(ValueAction { args: Varargs ->
+            requirePermission("termux")
+            val command = stringArg(args).trim()
+            if (command.isEmpty()) return@ValueAction LuaValue.FALSE
+            mainHandler.post { ohi.andre.consolelauncher.managers.termux.TermuxWorkspaceActivity.open(context, command) }
+            LuaValue.TRUE
+        }))
         termux.set("run", ValueFunction(ValueAction { args: Varargs ->
             requirePermission("termux")
             val command = stringArg(args)
@@ -1913,11 +1942,15 @@ class LuaWidgetEngine(
             synchronized(this@LuaWidgetEngine) {
                 try {
                     ensureLoaded()
+                    val before = lastResult
                     newResult()
                     val values = arrayOf<LuaValue>(LuaValue.valueOf(stdout), LuaValue.valueOf(stderr), LuaValue.valueOf(code), LuaValue.valueOf(hint))
                     val callback = callbackName("on_termux_result", callbackId)
                     if (!callIfPresent(callback, *values) && "on_termux_result" != callback) callIfPresent("on_termux_result", *values)
                     persistPrefs()
+                    // A reply that draws nothing (a failed fetch it ignores) leaves the last drawing up.
+                    if (lastResult.layoutJson.isNullOrEmpty() && lastResult.body.isNullOrEmpty() && lastResult.error.isNullOrEmpty())
+                        lastResult = before.copy().also { it.tickIntervalMs = tickIntervalMs }
                 } catch (e: Throwable) {
                     lastResult = errorResult(e)
                 }
@@ -1940,6 +1973,7 @@ class LuaWidgetEngine(
             synchronized(this@LuaWidgetEngine) {
                 try {
                     ensureLoaded()
+                    val before = lastResult
                     newResult()
                     val callback: String? = callbackName("on_network_result", callbackId)
                     val headerTable: LuaTable = headersToLua(headers)
@@ -1959,6 +1993,9 @@ class LuaWidgetEngine(
                         )
                     }
                     persistPrefs()
+                    // A reply that draws nothing (a failed fetch it ignores) leaves the last drawing up.
+                    if (lastResult.layoutJson.isNullOrEmpty() && lastResult.body.isNullOrEmpty() && lastResult.error.isNullOrEmpty())
+                        lastResult = before.copy().also { it.tickIntervalMs = tickIntervalMs }
                 } catch (e: Throwable) {
                     lastResult = errorResult(e)
                 }
@@ -1976,6 +2013,7 @@ class LuaWidgetEngine(
             synchronized(this@LuaWidgetEngine) {
                 try {
                     ensureLoaded()
+                    val before = lastResult
                     newResult()
                     val callback: String? = callbackName("on_network_error", callbackId)
                     if (!callIfPresent(
@@ -1994,6 +2032,9 @@ class LuaWidgetEngine(
                             context.getString(R.string.lua_runtime_luawidgetengine_network_error_116eb, (if (error == null) "unknown" else error))
                     }
                     persistPrefs()
+                    // A reply that draws nothing (a failed fetch it ignores) leaves the last drawing up.
+                    if (lastResult.layoutJson.isNullOrEmpty() && lastResult.body.isNullOrEmpty() && lastResult.error.isNullOrEmpty())
+                        lastResult = before.copy().also { it.tickIntervalMs = tickIntervalMs }
                 } catch (e: Throwable) {
                     lastResult = errorResult(e)
                 }
@@ -2830,6 +2871,7 @@ class LuaWidgetEngine(
         private const val PROGRESS_FULL = "\u2588"
         private val TEXT_MEDIA_TYPE: MediaType? = "text/plain; charset=utf-8".toMediaTypeOrNull()
         private val HTTP_CLIENT: OkHttpClient = OkHttpClient()
+        internal const val WIDGET_USER_AGENT = "ReTUI-Launcher (Lua widget)"
         private const val PREF_EXPANDABLE = "_retui_expandable"
         private const val PREF_EXPANDED = "_retui_expanded"
 
