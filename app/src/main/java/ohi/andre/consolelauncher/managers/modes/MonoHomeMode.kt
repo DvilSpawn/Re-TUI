@@ -36,13 +36,15 @@ internal class MonoHomeMode(private val host: HomeModeHost) : HomeMode {
     }
 
     override fun onStart() {
+        host.root?.let { coverClassic(it, true) }
         mono?.closeInput()
         mono?.start()
         host.hideKeyboard()
     }
 
     // The home owns its panels' lives: they run only while it is in front.
-    override fun onResume() { mono?.start() }
+    // Covering again too: closing the focus overlay shows the classic content it had hidden.
+    override fun onResume() { host.root?.let { coverClassic(it, true) }; mono?.start() }
     override fun onPause() { mono?.stop() }
     override fun dispose() { mono?.stop(); host.root?.let { coverClassic(it, false) } }
 

@@ -140,12 +140,15 @@ class TerminalBorderDrawable(
         path.close()
 
         if (overlay) {
-            val saved = canvas.save()
-            canvas.clipRect(b)
-            path.fillType = Path.FillType.INVERSE_WINDING
-            canvas.drawPath(path, fillPaint)
-            path.fillType = Path.FillType.WINDING
-            canvas.restoreToCount(saved)
+            // What lies outside the shape: the cut corner and the notch. Painted as just those two pieces; filling
+            // the shape inverted covered the whole panel (the whole screen, for the bezel) on every frame.
+            val corner = Path()
+            corner.moveTo(right, bottom - cornerCut)
+            corner.lineTo(right, bottom)
+            corner.lineTo(right - cornerCut, bottom)
+            corner.close()
+            canvas.drawPath(corner, fillPaint)
+            if (cyberdeckNotch) canvas.drawRect(left, notchCenter - notchHalfHeight, left + notchDepth, notchCenter + notchHalfHeight, fillPaint)
         } else {
             canvas.drawPath(path, fillPaint)
         }

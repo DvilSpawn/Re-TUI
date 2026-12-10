@@ -576,6 +576,8 @@ class UIManager(
     private val labelIndexes = FloatArray(labelViews.size)
     private val labelSizes = IntArray(labelViews.size)
     private val labelTexts = arrayOfNulls<CharSequence>(labelViews.size)
+    /** The plain text each status line was last given, before its colour tags were applied. */
+    private val labelRaw = arrayOfNulls<String>(Label.values().size)
     private var statusAppearance: ohi.andre.consolelauncher.presentation.HomeAppearance? = null
     private var unifiedStatusActive = false
     private var unifiedModulesToggle: ImageButton? = null
@@ -598,7 +600,11 @@ class UIManager(
     private val statusUpdateListener: StatusUpdateListener =
         // Status formats can colour their parts with [#RRGGBB] tags; notes and ASCII art are shown as written.
         StatusUpdateListener { l: Label?, s: CharSequence? ->
-            this.updateText(l!!, if (l == Label.notes || l == Label.ascii) s else ohi.andre.consolelauncher.managers.status.StatusColors.apply(s))
+            // Most lines are asked for again every second and come back the same: plain text that hasn't changed
+            // draws nothing new, so it is left as it is (an appearance change forgets these, to draw again).
+            if (s is String && labelRaw[l!!.ordinal] == s) return@StatusUpdateListener
+            labelRaw[l!!.ordinal] = s as? String
+            this.updateText(l, if (l == Label.notes || l == Label.ascii) s else ohi.andre.consolelauncher.managers.status.StatusColors.apply(s))
         }
 
     private fun getLabelView(l: Label): TextView? {
@@ -7554,6 +7560,7 @@ class UIManager(
         // Classic's ⚙ has no clock tab to borrow its frame from: it draws its own.
         if (!searchOnlyMode) ohi.andre.consolelauncher.presentation.HomeLayoutPresentation.showClassicSettingsTab(root, next)
         terminalTrayToggle?.let { TerminalTrayToggleView.styleDraft(it, root, next, old) }
+        labelRaw.fill(null)
         listOfNotNull(ramManager,storageManager,networkManager,tuiTimeManager,unlockManager,tuiNotesManager,weatherManager)
             .forEach { it.refreshAppearance() }
         batteryManager?.refreshAppearance()
