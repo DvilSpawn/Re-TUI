@@ -74,12 +74,16 @@ class LuaWidgetEngine(
     private val version: Long,
     private val updateListener: UpdateListener?,
     private val preview: Boolean = false,
-    private val emptyPreviewData: Boolean = false
+    private val emptyPreviewData: Boolean = false,
+    /** Where replies (network, Termux) run the script; the main thread unless the host runs widgets elsewhere. */
+    callbackLooper: Looper? = null
 ) {
     private val id: String
     private val script: String
     private val context: Context
     private val mainHandler: Handler = Handler(Looper.getMainLooper())
+    /** This engine's own handler on [callbackLooper], so dropping its messages never drops another widget's. */
+    private val workHandler: Handler = if (callbackLooper == null) mainHandler else Handler(callbackLooper)
     private val approvedPermissions: MutableSet<String?>
 
     private var vm: LuaVm? = null
@@ -265,6 +269,7 @@ class LuaWidgetEngine(
         termuxReceiver?.let { runCatching { androidx.localbroadcastmanager.content.LocalBroadcastManager.getInstance(context.applicationContext).unregisterReceiver(it) } }
         termuxReceiver = null
         mainHandler.removeCallbacksAndMessages(null)
+        workHandler.removeCallbacksAndMessages(null)
         synchronized(this) {
             vm?.close()
             vm = null
@@ -1936,7 +1941,7 @@ class LuaWidgetEngine(
     private fun handleTermuxResult(callbackId: String?, stdout: String, stderr: String, code: Int) {
         if (disposed) return
         val hint = if (code == 127) missingPackageHint(stderr) else ""
-        mainHandler.post(Runnable {
+        workHandler.post(Runnable {
             if (disposed) return@Runnable
             val result: RenderResult?
             synchronized(this@LuaWidgetEngine) {
@@ -1967,7 +1972,7 @@ class LuaWidgetEngine(
         headers: Headers?
     ) {
         if (disposed) return
-        mainHandler.post(Runnable {
+        workHandler.post(Runnable {
             if (disposed) return@Runnable
             val result: RenderResult?
             synchronized(this@LuaWidgetEngine) {
@@ -2007,7 +2012,7 @@ class LuaWidgetEngine(
 
     private fun handleNetworkError(callbackId: String?, error: String?) {
         if (disposed) return
-        mainHandler.post(Runnable {
+        workHandler.post(Runnable {
             if (disposed) return@Runnable
             val result: RenderResult?
             synchronized(this@LuaWidgetEngine) {
@@ -2578,7 +2583,8 @@ class LuaWidgetEngine(
         if (context == null || TextUtils.isEmpty(text)) {
             return
         }
-        Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
+        // Scripts may run off the main thread; a toast belongs on it.
+        mainHandler.post { Toast.makeText(context, text, Toast.LENGTH_SHORT).show() }
     }
 
     private fun openUrl(url: String?) {

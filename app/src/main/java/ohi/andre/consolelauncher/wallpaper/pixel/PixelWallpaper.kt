@@ -98,7 +98,7 @@ abstract class PixelWallpaperView(context: Context, private val gridShortSide: F
             if (!running) return
             // Off screen (a Mono page swiped away, a tile scrolled past) nothing moves or draws: Android would still
             // record the frame. It looks again now and then, and starts its clock afresh once back in view.
-            if (!getGlobalVisibleRect(onScreen)) { hidden = true; postDelayed(this, OFF_SCREEN_CHECK_MS); return }
+            if (!isShown || !getGlobalVisibleRect(onScreen)) { hidden = true; postDelayed(this, OFF_SCREEN_CHECK_MS); return }
             if (hidden) { hidden = false; resetClock() }
             advance()
             invalidate()

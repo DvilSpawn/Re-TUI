@@ -1,5 +1,6 @@
 package ohi.andre.consolelauncher.managers.modes
 
+import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -29,6 +30,7 @@ internal class MonoHomeMode(private val host: HomeModeHost) : HomeMode {
         val view = mono ?: MonoHomeView(host.context, source()).also { mono = it; wireSearch(it) }
         if (view.parent == null) root.addView(view, FrameLayout.LayoutParams(-1, -1))
         view.bringToFront()
+        coverClassic(root, true)
         view.start()
         host.hideKeyboard()
     }
@@ -42,7 +44,18 @@ internal class MonoHomeMode(private val host: HomeModeHost) : HomeMode {
     // The home owns its panels' lives: they run only while it is in front.
     override fun onResume() { mono?.start() }
     override fun onPause() { mono?.stop() }
-    override fun dispose() { mono?.stop() }
+    override fun dispose() { mono?.stop(); host.root?.let { coverClassic(it, false) } }
+
+    /**
+     * The classic home's own content sits under Mono, wholly covered: hidden, it is no longer drawn with every
+     * frame (its status lines, the terminal pager and their frames came to about 600 views). The drawers and
+     * overlays are left as they are.
+     */
+    private fun coverClassic(root: android.view.View, covered: Boolean) {
+        for (id in intArrayOf(R.id.main_container, R.id.terminal_tray_container)) {
+            root.findViewById<View?>(id)?.visibility = if (covered) View.INVISIBLE else View.VISIBLE
+        }
+    }
 
     override fun handleBack(): Boolean {
         val view = mono ?: return false

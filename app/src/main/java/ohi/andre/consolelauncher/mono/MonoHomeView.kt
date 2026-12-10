@@ -279,17 +279,23 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
     private val panelsFrame = FrameLayout(context)
 
     private val tickRect = android.graphics.Rect()
+    private var layoutWaits = 0
     private val tick = object : Runnable {
         override fun run() {
             var fast = false
+            var seen = false
             refreshStatus()
             // Only what is on screen: a page swiped away waits, and catches up when it comes back (see Pager.go).
             panels.forEach { panel ->
-                if (!panel.view.getGlobalVisibleRect(tickRect)) return@forEach
+                if (!panel.view.isShown || !panel.view.getGlobalVisibleRect(tickRect)) return@forEach
+                seen = true
                 if (panel is LuaPanel && panel.stale) catchUp(panel)
                 if (panel.tick()) fast = true
             }
-            handler.postDelayed(this, if (fast) 1_000L else 10_000L)
+            // Just built and not laid out yet: look again shortly, so the first page doesn't wait for the slow tick.
+            val waiting = !seen && panels.isNotEmpty() && layoutWaits++ < 20
+            if (seen) layoutWaits = 0
+            handler.postDelayed(this, if (waiting) 100L else if (fast) 1_000L else 10_000L)
         }
     }
 
@@ -636,6 +642,7 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
         showDots()
         if (termSlots.isNotEmpty()) terms.start()
         refresh()
+        layoutWaits = 0
         handler.removeCallbacks(tick)
         handler.post(tick)
     }
@@ -688,7 +695,7 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
             when {
                 panel !is LuaPanel -> panel.refresh()
                 !lua(panel) -> Unit
-                panel.view.getGlobalVisibleRect(tickRect) -> { panel.stale = false; panel.refresh() }
+                panel.view.isShown && panel.view.getGlobalVisibleRect(tickRect) -> { panel.stale = false; panel.refresh() }
                 else -> panel.stale = true
             }
         }
@@ -869,6 +876,42 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
             val w = r - l
             for (i in 0 until childCount) getChildAt(i).layout(i * w, 0, (i + 1) * w, b - t)
             if (animator == null && !dragging) scrollTo(page * w, 0)
+            showOnScreen()
+        }
+
+        override fun onScrollChanged(l: Int, t: Int, oldl: Int, oldt: Int) {
+            super.onScrollChanged(l, t, oldl, oldt)
+            showOnScreen()
+        }
+
+        /**
+         * Only pages with some part on screen are drawn: the rest are hidden, or Android would walk and replay every
+         * panel on every page for each frame of the one in view.
+         */
+        private fun showOnScreen() {
+            val w = width
+            if (w <= 0) return
+            for (i in 0 until childCount) {
+                val child = getChildAt(i)
+                val seen = i * w < scrollX + w && (i + 1) * w > scrollX
+                val visibility = if (seen) VISIBLE else INVISIBLE
+                if (child.visibility != visibility) child.visibility = visibility
+                layers(child, seen)
+            }
+        }
+
+        /**
+         * Each panel on a page in view is kept as a picture on the GPU: one that hasn't changed is shown again as it
+         * was, so a frame only redraws what moved (the scene, the clock) and not every frame and label. Pages out of
+         * view give theirs up, keeping GPU memory to about a screen.
+         */
+        private fun layers(view: View, on: Boolean) {
+            if (view is HoldFrame) {
+                val type = if (on) LAYER_TYPE_HARDWARE else LAYER_TYPE_NONE
+                if (view.layerType != type) view.setLayerType(type, null)
+                return
+            }
+            if (view is ViewGroup) for (i in 0 until view.childCount) layers(view.getChildAt(i), on)
         }
 
         private fun sideways(event: android.view.MotionEvent): Boolean {

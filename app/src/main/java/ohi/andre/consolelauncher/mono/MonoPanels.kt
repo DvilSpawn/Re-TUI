@@ -1241,10 +1241,11 @@ internal class LuaPanel(kit: MonoKit, host: MonoPanelHost, item: MonoLayout.Item
             body.addView(tile, LinearLayout.LayoutParams(-1, -1)); frame
         }
 
-    init { tile.start(item.columns, item.rows) }
+    // Runs once first seen (see MonoHomeView.tick), so pages never looked at cost nothing.
+    init { tile.start(item.columns, item.rows, draw = false) }
 
-    /** Missed a refresh while off screen; catches up when next in view. */
-    var stale = false
+    /** Not drawn yet, or missed a refresh while off screen; catches up when next in view. */
+    var stale = true
     /** Reads the phone's notifications, music or calendar, so their changes redraw it. */
     val readsData = READS_DATA.containsMatchIn(script)
 

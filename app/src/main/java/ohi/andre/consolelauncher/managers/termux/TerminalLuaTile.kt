@@ -11,6 +11,7 @@ import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.managers.lua.LuaCanvasView
 import ohi.andre.consolelauncher.managers.lua.LuaWidgetEngine
 import ohi.andre.consolelauncher.managers.lua.LuaWidgetManager
+import ohi.andre.consolelauncher.managers.lua.LuaWorker
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -25,7 +26,10 @@ internal class TerminalLuaTile(
     private val previewScript: String? = null,
     private val theme: () -> LuaCanvasView.Theme
 ) : FrameLayout(context) {
+    /** Only touched on [LuaWorker]'s thread, except for previews, which run where they are drawn. */
     private var engine: LuaWidgetEngine? = null
+    /** Bumped on release: work queued before it is dropped when it comes back. */
+    @Volatile private var generation = 0
     private val canvas = LuaCanvasView(context).apply { onTouch = { x, y, kind -> call { it.touch(x, y, kind) } } }
     private val text = TextView(context).apply {
         gravity = Gravity.CENTER; setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
@@ -33,7 +37,7 @@ internal class TerminalLuaTile(
     }
     /** This tile's own option values (ui:option); a change redraws the widget at once. */
     var options: Map<String, String> = emptyMap()
-        set(value) { field = value; engine?.setHostOptions(value); if (cols > 0) call { it.render(false) } }
+        set(value) { field = value; if (cols > 0) call { it.render(false) } }
     private var cols = 0
     private var rows = 0
     /** Set by a host whose cells are not square (Mono): the widget is told the cells' real shape once laid out. */
@@ -55,17 +59,19 @@ internal class TerminalLuaTile(
 
     val title: String get() = LuaWidgetManager.getName(widgetId) ?: widgetId
 
-    /** Starts (or restarts, after a resize) the widget at [cols]×[rows] cells. */
-    fun start(cols: Int, rows: Int) {
+    /**
+     * Starts (or restarts, after a resize) the widget at [cols]×[rows] cells. With [draw] false it only learns its
+     * size, and runs at the first [resume]: a host with pages starts what is off screen once it is looked at.
+     */
+    fun start(cols: Int, rows: Int, draw: Boolean = true) {
         this.cols = cols; this.rows = rows
+        if (!draw) return
         if (fitCells) {
             // The shape these cells had last time (the home rebuilds after every layout change), so the first
             // drawing is already the right one; before any layout at all, wait for it rather than guess.
             KNOWN_ASPECT["${cols}x$rows"]?.let { cellAspect = it }
             if (width == 0 && KNOWN_ASPECT["${cols}x$rows"] == null) return
         }
-        val (lines, chars) = textFit()
-        freshEngine()?.setHostSize(cols, rows, cellAspect, lines, chars)
         call { it.render(false) }
     }
 
@@ -86,28 +92,48 @@ internal class TerminalLuaTile(
         super.onSizeChanged(w, h, oldw, oldh)
         // A text widget lays out for the lines it holds: when that changes, it draws again.
         val fit = textFit()
+        if (!started) {
+            // Not running yet: remember the shape, so the first drawing is already the right one.
+            fitted = fit
+            if (fitCells && w > 0 && h > 0 && cols > 0 && rows > 0)
+                cellAspect = ((h.toFloat() / rows) / (w.toFloat() / cols)).also { KNOWN_ASPECT["${cols}x$rows"] = it }
+            return
+        }
         val refit = fit != fitted && cols > 0
         if (refit) { fitted = fit; if (!fitCells) { post { start(cols, rows) }; return } }
         if (!fitCells || w <= 0 || h <= 0 || cols <= 0 || rows <= 0) return
         val aspect = (h.toFloat() / rows) / (w.toFloat() / cols)
         KNOWN_ASPECT["${cols}x$rows"] = aspect
-        if (engine != null && !refit && kotlin.math.abs(aspect - cellAspect) < 0.03f) return
+        if (started && !refit && kotlin.math.abs(aspect - cellAspect) < 0.03f) return
         cellAspect = aspect
         // After this layout pass: the widget draws again for the cells it really has.
         post { start(cols, rows) }
     }
 
+    /** What the widget is told about where it is drawn, read on the main thread for the script's turn. */
+    private data class Host(val cols: Int, val rows: Int, val aspect: Float, val lines: Int, val chars: Int, val options: Map<String, String>)
+    private fun host(): Host { val (l, c) = textFit(); return Host(cols, rows, cellAspect, l, c, options) }
+    /** Set once a drawing was asked for, so a later size change knows the widget runs. */
+    private var started = false
+
     /** The engine, made again when the script was saved or approved since: it reads both when it starts. */
     private var engineKey = ""
-    private fun freshEngine(): LuaWidgetEngine? {
+    private fun freshEngine(host: Host): LuaWidgetEngine {
         val key = if (previewScript != null) "preview" else "${LuaWidgetManager.version(widgetId)}|${LuaWidgetManager.approvedPermissions(widgetId)}"
-        if (engine != null && key == engineKey) return engine
-        engine?.dispose()
-        engineKey = key
-        val listener = LuaWidgetEngine.UpdateListener { _, result -> post { show(result) } }
-        return (if (previewScript != null) LuaWidgetEngine(context, widgetId, previewScript, 0, listener, preview = true)
-            else LuaWidgetEngine(context, widgetId, LuaWidgetManager.readScript(widgetId), LuaWidgetManager.version(widgetId), listener))
-            .also { engine = it; val (l, c) = textFit(); it.setHostSize(cols, rows, cellAspect, l, c); it.setHostOptions(options) }
+        val current = engine
+        val made = if (current != null && key == engineKey) current else {
+            current?.dispose()
+            engineKey = key
+            val gen = generation
+            val listener = LuaWidgetEngine.UpdateListener { _, result -> post { if (gen == generation) show(result) } }
+            (if (previewScript != null) LuaWidgetEngine(context, widgetId, previewScript, 0, listener, preview = true)
+                else LuaWidgetEngine(context, widgetId, LuaWidgetManager.readScript(widgetId), LuaWidgetManager.version(widgetId), listener,
+                    callbackLooper = LuaWorker.looper))
+                .also { engine = it }
+        }
+        made.setHostSize(host.cols, host.rows, host.aspect, host.lines, host.chars)
+        made.setHostOptions(host.options)
+        return made
     }
 
     /** The pane is back on screen: the widget redraws (on_resume), and picks up an approval given meanwhile. */
@@ -124,19 +150,37 @@ internal class TerminalLuaTile(
     fun refreshTheme() { canvas.theme = theme(); canvas.invalidate(); text.setTextColor(canvas.theme.fg) }
 
     fun release() {
-        engine?.dispose(); engine = null; canvas.release(); extraCanvases.forEach { it.release() } }
+        generation++
+        started = false
+        if (previewScript != null) { engine?.dispose(); engine = null }
+        else LuaWorker.run { engine?.dispose(); engine = null; engineKey = "" }
+        canvas.release(); extraCanvases.forEach { it.release() }
+    }
 
+    /**
+     * Runs [op] on the widget: its script on [LuaWorker]'s thread, so two dozen widgets never hold up the screen,
+     * and what it drew back here. A preview stays on this thread: its still is taken right after.
+     */
     private fun call(op: (LuaWidgetEngine) -> LuaWidgetEngine.RenderResult) {
+        started = true
+        val host = host()
         if (previewScript != null) {
-            val engine = freshEngine() ?: return
-            show(runCatching { op(engine) }.getOrElse { LuaWidgetEngine.RenderResult.error(it.message) }); return
+            show(runCatching { op(freshEngine(host)) }.getOrElse { LuaWidgetEngine.RenderResult.error(it.message) }); return
         }
-        if (!LuaWidgetManager.exists(widgetId)) { message(context.getString(R.string.terminal_home_lua_missing, widgetId)); return }
-        if (!LuaWidgetManager.isEnabled(widgetId) || !LuaWidgetManager.isTrusted(widgetId)) {
-            message(context.getString(R.string.terminal_home_lua_untrusted, title)); return
+        val gen = generation
+        LuaWorker.run {
+            if (gen != generation) return@run
+            val outcome: Any = when {
+                !LuaWidgetManager.exists(widgetId) -> context.getString(R.string.terminal_home_lua_missing, widgetId)
+                !LuaWidgetManager.isEnabled(widgetId) || !LuaWidgetManager.isTrusted(widgetId) ->
+                    context.getString(R.string.terminal_home_lua_untrusted, title)
+                else -> runCatching { op(freshEngine(host)) }.getOrElse { LuaWidgetEngine.RenderResult.error(it.message) }
+            }
+            post {
+                if (gen != generation) return@post
+                if (outcome is LuaWidgetEngine.RenderResult) show(outcome) else message(outcome as String)
+            }
         }
-        val engine = freshEngine() ?: return
-        show(runCatching { op(engine) }.getOrElse { LuaWidgetEngine.RenderResult.error(it.message) })
     }
 
     private fun show(result: LuaWidgetEngine.RenderResult) {

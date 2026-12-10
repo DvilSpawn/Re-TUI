@@ -22,6 +22,20 @@ class CyberpunkBackdropDrawable(
         style = Paint.Style.FILL
         color = ThemeColorResolver.withMaxAlpha(accentColor, 70)
     }
+    private val tilePaint = Paint()
+    private var tileStep = 0
+    private var tileShader: android.graphics.BitmapShader? = null
+
+    /** A [step]-pixel square holding one grid dot in its corner, repeated across the backdrop. */
+    private fun gridShader(step: Int): android.graphics.BitmapShader {
+        tileShader?.takeIf { tileStep == step }?.let { return it }
+        val tile = android.graphics.Bitmap.createBitmap(step, step, android.graphics.Bitmap.Config.ARGB_8888)
+        Canvas(tile).drawRect(0f, 0f, 2f, 2f, gridPaint)
+        tileStep = step
+        return android.graphics.BitmapShader(tile, android.graphics.Shader.TileMode.REPEAT, android.graphics.Shader.TileMode.REPEAT)
+            .also { tileShader = it }
+    }
+
     private val railPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 1.2f
@@ -43,16 +57,12 @@ class CyberpunkBackdropDrawable(
 
         val width = b.width().toFloat()
         val height = b.height().toFloat()
-        val step = max(18f, width / 26f)
-        var y = b.top + step
-        while (y < b.bottom) {
-            var x = b.left + step
-            while (x < b.right) {
-                canvas.drawRect(x, y, x + 2f, y + 2f, gridPaint)
-                x += step
-            }
-            y += step
-        }
+        // The dot grid as one repeating tile: a single draw, where a dot at a time was some 1,400 every frame.
+        val step = max(18, Math.round(width / 26f))
+        val grid = gridShader(step)
+        grid.setLocalMatrix(android.graphics.Matrix().apply { setTranslate(b.left + step.toFloat(), b.top + step.toFloat()) })
+        tilePaint.shader = grid
+        canvas.drawRect(b.left + step.toFloat(), b.top + step.toFloat(), b.right.toFloat(), b.bottom.toFloat(), tilePaint)
 
         val leftRail = b.left + width * 0.08f
         canvas.drawLine(leftRail, b.top + height * 0.1f, leftRail, b.bottom - height * 0.12f, railPaint)
