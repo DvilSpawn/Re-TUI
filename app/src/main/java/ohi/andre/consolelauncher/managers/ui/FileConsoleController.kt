@@ -1,18 +1,16 @@
 package ohi.andre.consolelauncher.managers.ui
 
+import ohi.andre.consolelauncher.tuils.onEnter
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Looper
-import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
-import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.ScrollView
 import android.widget.TextView
-import android.widget.TextView.OnEditorActionListener
 import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.commands.main.MainPack
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.dashedBorders
@@ -98,18 +96,11 @@ class FileConsoleController(
 
         if (fileInput != null) {
             applyKeyboardTheme(fileInput, "files")
-            fileInput!!.setOnEditorActionListener(OnEditorActionListener { v: TextView?, actionId: Int, event: KeyEvent? ->
-                val enter =
-                    event != null && event.getKeyCode() == KeyEvent.KEYCODE_ENTER && event.getAction() == KeyEvent.ACTION_UP
-                if (actionId == EditorInfo.IME_ACTION_GO || enter) {
-                    val command = fileInput!!.getText().toString()
-                    fileInput!!.setText(Tuils.EMPTYSTRING)
-                    executeFileConsoleCommand(command)
-                    true
-                } else {
-                    false
-                }
-            })
+            fileInput!!.onEnter {
+                val command = fileInput!!.getText().toString()
+                fileInput!!.setText(Tuils.EMPTYSTRING)
+                executeFileConsoleCommand(command)
+            }
         }
 
         if (fileRefresh != null) {

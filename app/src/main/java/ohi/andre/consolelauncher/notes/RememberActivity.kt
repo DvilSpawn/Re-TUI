@@ -1,5 +1,6 @@
 package ohi.andre.consolelauncher.notes
 
+import ohi.andre.consolelauncher.tuils.onEnter
 import ohi.andre.consolelauncher.tuils.displayMessage
 import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.commands.tuixt.TuixtLayout
@@ -447,7 +448,7 @@ class RememberActivity : ohi.andre.consolelauncher.localization.LocalizedCompone
             imeOptions = EditorInfo.IME_ACTION_DONE
             setPadding(dp(10), 0, dp(10), 0)
             tag = "retui_input"
-            setOnEditorActionListener { _, _, _ -> confirm(text.toString()); true }
+            onEnter { confirm(text.toString()) }
         }
         input = field
         toolbar.addView(field, LinearLayout.LayoutParams(0, dp(36), 1f).apply { setMargins(dp(2), 0, dp(2), 0) })

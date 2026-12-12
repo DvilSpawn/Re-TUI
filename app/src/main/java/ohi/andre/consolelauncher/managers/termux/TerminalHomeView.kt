@@ -1,5 +1,6 @@
 package ohi.andre.consolelauncher.managers.termux
 
+import ohi.andre.consolelauncher.tuils.onEnter
 import android.content.*
 import android.graphics.Color
 import android.os.Handler
@@ -642,7 +643,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
                     submit(value)
                 }
                 go.setOnClickListener { done() }
-                input.setOnEditorActionListener { _, _, _ -> done(); true }
+                input.onEnter { done() }
                 val box = LinearLayout(context).apply {
                     tag = name; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(4), 0, dp(8))
                     addView(input, LinearLayout.LayoutParams(0, -2, 1f))

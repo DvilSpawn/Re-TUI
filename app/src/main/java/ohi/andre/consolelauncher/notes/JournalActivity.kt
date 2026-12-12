@@ -1,5 +1,6 @@
 package ohi.andre.consolelauncher.notes
 
+import ohi.andre.consolelauncher.tuils.onEnter
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
@@ -355,7 +356,7 @@ class JournalActivity : ohi.andre.consolelauncher.localization.LocalizedComponen
         val editingNote = quickNotes.firstOrNull { it.id == editingQuick }
         val field = promptField(getString(if (editingNote != null) R.string.journal_quick_edit_hint else R.string.journal_quick_hint), single = true).apply {
             if (editingNote != null) setText(editingNote.text)
-            setOnEditorActionListener { _, _, _ -> submitQuick(this); true }
+            onEnter { submitQuick(this) }
         }
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL

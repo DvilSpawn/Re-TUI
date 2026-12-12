@@ -1,5 +1,6 @@
 package ohi.andre.consolelauncher.managers.ui
 
+import ohi.andre.consolelauncher.tuils.onEnter
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
@@ -9,7 +10,6 @@ import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.AbsListView
 import android.widget.AdapterView
@@ -246,12 +246,10 @@ class AppDrawerPaneManager(
             }
         })
         // Go launches the best match, so "mus" + Enter opens the music app.
-        input.setOnEditorActionListener { _, actionId, _ ->
-            if (actionId != EditorInfo.IME_ACTION_GO && actionId != EditorInfo.IME_ACTION_DONE) return@setOnEditorActionListener false
-            val first = entries.firstOrNull { it is AppEntry } as? AppEntry ?: return@setOnEditorActionListener true
-            val appsManager = mainPackProvider()?.appsManager ?: return@setOnEditorActionListener true
+        input.onEnter {
+            val first = entries.firstOrNull { it is AppEntry } as? AppEntry ?: return@onEnter
+            val appsManager = mainPackProvider()?.appsManager ?: return@onEnter
             if (appsManager.open(context, first.app)) hide()
-            true
         }
     }
 
