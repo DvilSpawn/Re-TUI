@@ -71,10 +71,11 @@ Submit the sources in a PR with translation credits and testing notes.
    `app/src/main/assets/localization/english-template.zip` and the English example.
 5. Update the list of reviewed languages below.
 
-No GitHub releases are created automatically by the builder. A pack for newer app
-keys may require an app update: unknown/protected keys and incompatible placeholders
-are rejected. Older partial packs work with newer app versions while their keys
-and placeholder contracts remain supported; missing new messages use English.
+No GitHub releases are created automatically by the builder. The builder rejects
+unknown and protected keys, so a pack always matches the template it was made from.
+The app skips keys it does not have, so packs made for an older or newer version
+still import; missing messages use English. Incompatible placeholders are rejected.
+(Up to Build 808 the app rejected a pack with any unknown key.)
 
 ## Format and platform limits
 
