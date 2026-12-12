@@ -780,10 +780,6 @@ object XMLPrefsManager {
         return XMLPrefsManager.get(Float::class.javaPrimitiveType, prefsSave) ?: 0f
     }
 
-    fun getDouble(prefsSave: XMLPrefsSave?): Double {
-        return XMLPrefsManager.get(Double::class.javaPrimitiveType, prefsSave) ?: 0.0
-    }
-
     fun getInt(prefsSave: XMLPrefsSave?): Int {
         return XMLPrefsManager.get(Int::class.javaPrimitiveType, prefsSave) ?: 0
     }

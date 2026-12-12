@@ -53,17 +53,7 @@ class AsciiEffectsTest {
     }
 
     @Test
-    fun finishSettlesAtOnceAndNoneIsNoEffect() {
-        val art = art()
-        val effect = AsciiEffects.create("decrypt", art)!!
-        repeat(5) { effect.step() }
-        effect.finish()
-        val out = AsciiGrid(art.rows, art.cols).also(effect::compose)
-        val col = art.lines[1].indexOfFirst { !it.isWhitespace() }
-        assertEquals(art.symbol(1, col), out.symbol(1, col))
-        assertEquals(red, out.color(1, col))
-        assertNull(AsciiEffects.create(AsciiEffects.NONE, art))
-    }
+    fun noneIsNoEffect() = assertNull(AsciiEffects.create(AsciiEffects.NONE, art()))
 
     @Test
     fun highlightsKeepTheArtsHue() {

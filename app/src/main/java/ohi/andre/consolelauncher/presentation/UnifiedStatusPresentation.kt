@@ -32,23 +32,8 @@ internal object UnifiedStatusPresentation {
         R.id.unified_status_unlock to INK
     )
     private val meterIds=listOf(R.id.unified_status_battery_meter,R.id.unified_status_ram_meter,R.id.unified_status_storage_meter)
-    private val imageRoles=mapOf(
-        R.id.unified_status_weather_icon to Theme.weather_text_color,
-        R.id.unified_status_storage_internal_icon to Theme.storage_text_color,
-        R.id.unified_status_storage_external_icon to Theme.storage_text_color,
-        R.id.unified_status_ram_icon to Theme.ram_text_color
-    )
     data class Content(val texts:Map<Int,CharSequence>,val visibility:Map<Int,Int>,val batteryColor:Int?,val networkIcon:Int?,
                        val meters:Map<Int,Float> = emptyMap())
-
-    fun capture(root:View):Content {
-        val texts=textRoles.keys.mapNotNull { id -> root.findViewById<TextView>(id)?.let {
-            id to ReadOnlyStyledText.freeze(it.text,it.paint)
-        } }.toMap()
-        val visibility=(textRoles.keys+imageRoles.keys).mapNotNull { id -> root.findViewById<View>(id)?.let { id to it.visibility } }.toMap()
-        val meters=meterIds.mapNotNull { id -> root.findViewById<ohi.andre.consolelauncher.tuils.MeterView>(id)?.let { id to it.fraction } }.toMap()
-        return Content(texts,visibility,root.findViewById<TextView>(R.id.unified_status_battery)?.currentTextColor,null,meters)
-    }
 
     fun bindContent(root:View,content:Content,appearance:HomeAppearance,saved:HomeAppearance?=null) {
         // Ticks rebuild every line; only lines whose text or styling changed are set (and re-laid out).

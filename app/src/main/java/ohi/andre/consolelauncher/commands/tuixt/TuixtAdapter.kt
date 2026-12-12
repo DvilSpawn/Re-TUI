@@ -156,8 +156,6 @@ class TuixtAdapter(
 
     fun draftValue(item: XMLPrefsSave): String? = getCurrentValue(item)
 
-    fun hasDraft(item: XMLPrefsSave): Boolean = pendingChanges.containsKey(item)
-
     private fun changeDraft(item: XMLPrefsSave, value: String) {
         pendingChanges[item] = value
         onDraftChanged()

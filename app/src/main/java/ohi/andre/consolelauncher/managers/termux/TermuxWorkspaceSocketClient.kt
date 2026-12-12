@@ -92,8 +92,6 @@ class TermuxWorkspaceSocketClient(private val listener: Listener) {
     }
     fun newWindow(name: String?, command: String?, cols: Int, rows: Int) =
         sendRaw("NEW ${cleanCols(cols)} ${cleanRows(rows)} ${if (name.isNullOrBlank()) "-" else encode(name)} ${if (command.isNullOrBlank()) "-" else encode(command)}")
-    fun switchWindow(direction: String, cols: Int, rows: Int) =
-        sendRaw("SWITCH ${cleanCols(cols)} ${cleanRows(rows)} ${if (direction in listOf("prev", "previous", "left")) "prev" else "next"}")
     fun key(key: String, cols: Int, rows: Int): Boolean =
         key.isNotEmpty() && key.length <= 64 && key.all { it.code in 33..126 } &&
             sendRaw("KEY ${cleanCols(cols)} ${cleanRows(rows)} $key")

@@ -85,7 +85,6 @@ class NotesManager(var mContext: Context, noteView: TextView?,
         if (observedRevision != QuickNoteStore.revision) load(mContext, false)
     }
 
-    var colorPattern: Pattern = Pattern.compile("(\\d+|#[\\da-zA-Z]{6,8})\\(([^)]*)\\)")
     var countPattern: Pattern = Pattern.compile("%c", Pattern.CASE_INSENSITIVE)
 
     //    noteview can't be changed too much, it may be shared

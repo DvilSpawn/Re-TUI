@@ -1168,17 +1168,6 @@ class RememberActivity : ohi.andre.consolelauncher.localization.LocalizedCompone
         TreeItem.Unfiled -> library.notes.filter { it.folderId == null }
     }
 
-    private fun shareFiles(files: List<File>) {
-        val uris = ArrayList(files.map { FileProvider.getUriForFile(this, "$packageName.files", it) })
-        val intent = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
-            type = "*/*"
-            putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            clipData = ClipData.newUri(contentResolver, this@RememberActivity.getString(R.string.notes_rememberactivity_re_member_note_25d92), uris.first()).also { clip -> uris.drop(1).forEach { clip.addItem(ClipData.Item(it)) } }
-        }
-        startActivity(Intent.createChooser(intent, this@RememberActivity.getString(R.string.notes_rememberactivity_share_note_81fd7)))
-    }
-
     private fun shareZip(file: File) {
         val uri = FileProvider.getUriForFile(this, "$packageName.files", file)
         startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {

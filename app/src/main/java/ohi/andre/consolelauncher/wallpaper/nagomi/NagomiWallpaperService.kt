@@ -44,21 +44,7 @@ class NagomiWallpaperService : WallpaperService() {
         super.onDestroy()
     }
 
-    private inner class PondEngine : Engine(), ohi.andre.consolelauncher.wallpaper.WallpaperPreviewSource.Source {
-        override fun capturePreview(result: (android.graphics.Bitmap?)->Unit) = render.post { capturePreviewOnRenderThread(result) }
-
-        private fun capturePreviewOnRenderThread(result: (android.graphics.Bitmap?)->Unit) {
-            val rect=surfaceHolder.surfaceFrame
-            if (android.os.Build.VERSION.SDK_INT<24 || !surfaceHolder.surface.isValid || rect.width()<=0 || rect.height()<=0) { result(null);return }
-            val bitmap=ohi.andre.consolelauncher.wallpaper.WallpaperPreviewSource.bitmap(rect.width(),rect.height())
-            if (bitmap==null) { result(null);return }
-            try {
-                android.view.PixelCopy.request(surfaceHolder.surface,bitmap,{ status ->
-                    if (status==android.view.PixelCopy.SUCCESS) result(bitmap) else { bitmap.recycle();result(null) }
-                },handler)
-            } catch (_: Exception) { bitmap.recycle();result(null) }
-        }
-
+    private inner class PondEngine : Engine() {
         // The pond's EGL context, its scene and the fields below belong to this thread.
         private val render = WallpaperRenderThread("nagomi-wallpaper")
         private val handler = render.handler
@@ -126,7 +112,6 @@ class NagomiWallpaperService : WallpaperService() {
         }
 
         override fun onSurfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
-            if (!isPreview) ohi.andre.consolelauncher.wallpaper.WallpaperPreviewSource.register(this)
             render.post {
                 hasSurface = true
                 schedule()
@@ -149,7 +134,6 @@ class NagomiWallpaperService : WallpaperService() {
         override fun onComputeColors() = WallpaperColors(Color.valueOf(0xff345e52.toInt()), Color.valueOf(0xff91b5a6.toInt()), null)
 
         override fun onDestroy() {
-            ohi.andre.consolelauncher.wallpaper.WallpaperPreviewSource.unregister(this)
             render.await {
                 handler.removeCallbacksAndMessages(null)
                 hasSurface = false

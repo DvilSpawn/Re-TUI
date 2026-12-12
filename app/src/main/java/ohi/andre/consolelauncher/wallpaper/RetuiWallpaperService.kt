@@ -158,37 +158,7 @@ class RetuiWallpaperService : WallpaperService() {
 
     override fun onCreateEngine(): Engine = RetuiEngine()
 
-    private inner class RetuiEngine : Engine(), WallpaperPreviewSource.Source {
-        override fun capturePreview(result: (android.graphics.Bitmap?)->Unit) = render.post { capturePreviewOnRenderThread(result) }
-
-        private fun capturePreviewOnRenderThread(result: (android.graphics.Bitmap?)->Unit) {
-            if (Build.VERSION.SDK_INT>=24) {
-                val rect=surfaceHolder.surfaceFrame
-                if (!surfaceHolder.surface.isValid) { result(null);return }
-                val bitmap=WallpaperPreviewSource.bitmap(rect.width(),rect.height())
-                if (bitmap==null) { result(null);return }
-                try {
-                    android.view.PixelCopy.request(surfaceHolder.surface,bitmap,{ status ->
-                        if (status==android.view.PixelCopy.SUCCESS) result(bitmap) else { bitmap.recycle();result(null) }
-                    },handler)
-                } catch (_: Exception) { bitmap.recycle();result(null) }
-                return
-            }
-            // PixelCopy is unavailable on Android 6; draw the existing renderer without advancing it.
-            val bitmap=WallpaperPreviewSource.bitmap(view.width,view.height)
-            if (bitmap==null) { result(null);return }
-            try {
-                val canvas=android.graphics.Canvas(bitmap)
-                canvas.scale(bitmap.width.toFloat()/view.width,bitmap.height.toFloat()/view.height)
-                view.draw(canvas)
-                if (AppearanceSettings.crtFilter()) {
-                    crtOverlay.setBounds(0,0,view.width,view.height)
-                    crtOverlay.draw(canvas)
-                }
-            } catch (_: Exception) { bitmap.recycle();result(null);return }
-            result(bitmap)
-        }
-
+    private inner class RetuiEngine : Engine() {
         // Everything below the receivers is owned by this thread; main-thread callbacks only hand work to it.
         private val render = WallpaperRenderThread("retui-wallpaper")
         private val handler = render.handler
@@ -341,7 +311,6 @@ class RetuiWallpaperService : WallpaperService() {
         }
 
         override fun onSurfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
-            if (!isPreview) WallpaperPreviewSource.register(this)
             render.post { surfaceChanged(width, height) }
         }
 
@@ -389,7 +358,6 @@ class RetuiWallpaperService : WallpaperService() {
         }
 
         override fun onDestroy() {
-            WallpaperPreviewSource.unregister(this)
             render.await {
                 handler.removeCallbacksAndMessages(null)
                 hasSurface = false

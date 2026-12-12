@@ -965,15 +965,6 @@ object LuaWidgetManager {
         return if (out.length == 0) id else out.toString()
     }
 
-    private fun quoteArg(value: kotlin.String?): kotlin.String {
-        var safe = if (value == null) "" else value
-        safe = safe.replace("\\", "\\\\")
-            .replace("\"", "\\\"")
-            .replace("\r", " ")
-            .replace("\n", " ")
-        return "\"" + safe + "\""
-    }
-
     private fun appendDirective(out: StringBuilder, key: kotlin.String?, value: kotlin.String?) {
         if (out.length > 0) out.append('\n')
         out.append("::").append(key).append(' ').append(if (value == null) "" else value)

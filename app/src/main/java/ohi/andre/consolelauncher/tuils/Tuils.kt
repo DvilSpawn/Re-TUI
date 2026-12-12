@@ -636,12 +636,6 @@ object Tuils {
         LocalBroadcastManager.getInstance(context).sendBroadcast(intent)
     }
 
-    fun sendInput(context: Context, text: String?) {
-        val intent: Intent = Intent(PrivateIOReceiver.ACTION_INPUT)
-        intent.putExtra(PrivateIOReceiver.TEXT, text)
-        LocalBroadcastManager.getInstance(context).sendBroadcast(intent)
-    }
-
     const val TERA: Int = 0
     const val GIGA: Int = 1
     const val MEGA: Int = 2

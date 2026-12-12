@@ -469,7 +469,7 @@ class LauncherActivity : ohi.andre.consolelauncher.localization.LocalizedAppComp
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.MATCH_PARENT
         )
-        ohi.andre.consolelauncher.presentation.LauncherHomePresentation.inflateInto(this, mainView)
+        android.view.LayoutInflater.from(this).inflate(R.layout.base_view, mainView, true)
         setContentView(mainView)
 
         if (terminalState == null && XMLPrefsManager.getBoolean(Ui.show_restart_message)) {
@@ -960,7 +960,6 @@ class LauncherActivity : ohi.andre.consolelauncher.localization.LocalizedAppComp
         @JvmField
         var instance: LauncherActivity? = null
 
-        internal fun captureHomePreview() = instance?.let { it.uiManager?.captureHomePreview(it.resources.configuration) }
 
         @JvmStatic
         fun preview(context: Context) {

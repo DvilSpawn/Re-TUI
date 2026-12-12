@@ -11913,13 +11913,6 @@
     },
     "type": "string"
   },
-  "notes_rememberactivity_re_member_note_25d92": {
-    "formatted": false,
-    "forms": {
-      "other": "Re:Member note"
-    },
-    "type": "string"
-  },
   "notes_rememberactivity_re_redact_57217": {
     "formatted": false,
     "forms": {
@@ -12029,13 +12022,6 @@
     "formatted": false,
     "forms": {
       "other": "Share directory"
-    },
-    "type": "string"
-  },
-  "notes_rememberactivity_share_note_81fd7": {
-    "formatted": false,
-    "forms": {
-      "other": "Share note"
     },
     "type": "string"
   },

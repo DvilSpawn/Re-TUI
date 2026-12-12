@@ -96,20 +96,4 @@ class SettingsSaveReliabilityTest {
             }
         } finally { main { activity.finish() } }
     }
-    @Test fun previewUsesTheLauncherFontCalculationAtMinimumOffset() = fixture {
-        LauncherSettings.set(Ui.font_size_offset, "-8")
-        LauncherSettings.set(Ui.input_output_size, "14")
-        main {
-            val root=ohi.andre.consolelauncher.presentation.LauncherHomePresentation.inflate(c)
-            root.measure(View.MeasureSpec.makeMeasureSpec(1080,View.MeasureSpec.EXACTLY),
-                View.MeasureSpec.makeMeasureSpec(2400,View.MeasureSpec.EXACTLY))
-            root.layout(0,0,1080,2400)
-            val snapshot=checkNotNull(ohi.andre.consolelauncher.presentation.LauncherHomeSnapshot.capture(root))
-            val preview=snapshot.createDraft(c,ohi.andre.consolelauncher.presentation.HomeAppearance.saved())
-            val text=preview.findViewById<TextView>(R.id.input_view)
-            assertEquals(6f,text.textSize/c.resources.displayMetrics.scaledDensity,.01f)
-            assertEquals(-8,ohi.andre.consolelauncher.tuils.LauncherFontScale.offsetSp())
-        }
-
-    }
 }

@@ -229,8 +229,6 @@ abstract class AsciiEffect(val art: AsciiArt) {
         return more || active.isNotEmpty()
     }
 
-    fun finish() { active.clear(); chars.forEach { it.settle() } }
-
     fun compose(grid: AsciiGrid) {
         grid.clear()
         if (ordered.zipWithNext().any { (a, b) -> a.layer > b.layer }) ordered = chars.sortedBy { it.layer }

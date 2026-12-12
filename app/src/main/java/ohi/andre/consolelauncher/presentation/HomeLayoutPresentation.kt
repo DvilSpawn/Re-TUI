@@ -16,7 +16,6 @@ import ohi.andre.consolelauncher.managers.settings.LauncherMode
 import ohi.andre.consolelauncher.managers.xml.options.Behavior
 import ohi.andre.consolelauncher.managers.xml.options.Theme
 import ohi.andre.consolelauncher.managers.xml.options.Ui
-import ohi.andre.consolelauncher.managers.xml.options.Toolbar
 import ohi.andre.consolelauncher.managers.xml.options.Suggestions
 import ohi.andre.consolelauncher.managers.xml.options.SurfaceBorder
 import ohi.andre.consolelauncher.managers.xml.options.SurfaceBorderOption
@@ -26,6 +25,8 @@ import ohi.andre.consolelauncher.tuils.frame.TerminalBorderRuntime
 
 /** View layout only; Home keeps ownership of navigation, providers and command execution. */
 internal object HomeLayoutPresentation {
+    data class Insets(val left:Int=0,val top:Int=0,val right:Int=0,val bottom:Int=0)
+
     fun isSearch(appearance: HomeAppearance)=LauncherMode.resolve(appearance.raw(Behavior.launcher_mode),
         appearance.bool(Behavior.search_only_mode)) in listOf(LauncherMode.SEARCH, LauncherMode.DOT)
 
@@ -111,7 +112,7 @@ internal object HomeLayoutPresentation {
         if(side=="right") R.id.landscape_left_pane else R.id.landscape_right_pane)
 
     /** Header height is known after the first layout; apply the same section margins on both surfaces. */
-    fun finishDuoLayout(root:ViewGroup,appearance:HomeAppearance,insets:LauncherHomeSnapshot.Insets,
+    fun finishDuoLayout(root:ViewGroup,appearance:HomeAppearance,insets:Insets,
                         state:TerminalTrayPresentation.RuntimeState?) {
         if(state?.duo!=true || isSearch(appearance) || appearance.bool(SurfaceBorderOption.unified_status_border) ||
             root.findViewById<View>(R.id.landscape_split_container)?.visibility!=View.VISIBLE) return
@@ -130,18 +131,6 @@ internal object HomeLayoutPresentation {
         val trayTop=if(swapped) insets.top+ohi.andre.consolelauncher.tuils.Tuils.mmToPx(metrics,top[1])+
             (root.findViewById<View>(R.id.header_container)?.height?:0) else insets.top
         applySectionMargins(root.findViewById(R.id.terminal_tray_container),bottom,metrics,state.imeBottom,trayTop)
-    }
-
-    private fun restoreDuoSuggestions(root:ViewGroup,appearance:HomeAppearance) {
-        root.findViewById<View>(R.id.home_duo_controls)?.let(::detach)
-        val input=root.findViewById<ViewGroup>(R.id.persistent_input_container)?:return
-        val strip=root.findViewById<View>(R.id.module_suggestions_container)?:return
-        if(strip.parent!==input) {
-            detach(strip)
-            val before=root.findViewById<View>(R.id.input_group)
-            input.addView(strip,if(before?.parent===input) input.indexOfChild(before) else 0,LinearLayout.LayoutParams(-1,-2))
-            HomeChromePresentation.styleSurface(strip,appearance)
-        }
     }
 
     fun restoreClassicModules(root:ViewGroup) {
@@ -168,49 +157,6 @@ internal object HomeLayoutPresentation {
         existingModules?.let { modules ->
             move(modules,host,LinearLayout.LayoutParams(-1,-2))
         }
-    }
-
-    /** Absolute layout from explicit values: repeated draft binds never accumulate margins or moves. */
-    fun bindScene(root:ViewGroup,appearance:HomeAppearance,insets:LauncherHomeSnapshot.Insets,runtime:TerminalTrayPresentation.RuntimeState?) {
-        val main=root.findViewById<View>(R.id.main_container)?:return
-        val tray=root.findViewById<View>(R.id.terminal_tray_container)?:return
-        restoreDuoSuggestions(root,appearance)
-        attachPortrait(root,mainView=main,trayView=tray)
-        restoreClassicModules(root)
-        val search=isSearch(appearance)
-        val unified=appearance.bool(SurfaceBorderOption.unified_status_border)
-        val landscape=root.resources.configuration.orientation==Configuration.ORIENTATION_LANDSCAPE && appearance.number(Behavior.orientation).toInt()!=1
-        main.visibility=View.VISIBLE
-        root.findViewById<View>(R.id.search_mode_results_scroll)?.visibility=View.GONE
-        root.findViewById<View>(R.id.search_mode_clock_tab)?.visibility=View.GONE
-        root.findViewById<View>(R.id.terminal_container)?.visibility=View.VISIBLE
-        root.findViewById<View>(R.id.unified_bottom_console)?.visibility=View.GONE
-        root.findViewById<View>(R.id.unified_status_container)?.visibility=if(unified) View.VISIBLE else View.GONE
-        val dockVisible=if(appearance.bool(Behavior.show_module_dock)) View.VISIBLE else View.GONE
-        root.findViewById<View>(R.id.module_dock_scroll)?.visibility=dockVisible
-        root.findViewById<View>(R.id.tools_view)?.visibility=if(appearance.bool(Toolbar.show_toolbar)) View.VISIBLE else View.GONE
-        suggestionsVisibility(root,appearance)
-        if(unified && !search) for(id in intArrayOf(R.id.tv0,R.id.tv1,R.id.tv2,R.id.tv3,R.id.tv4,R.id.tv5,R.id.tv6,R.id.tv7,R.id.tv8,R.id.tv9)) root.findViewById<View>(id)?.visibility=View.GONE
-        if(search) configureSearch(root,appearance)
-        else if(unified && !landscape) {
-            attachUnified(root)
-            root.findViewById<View>(R.id.unified_dock_host)?.visibility=dockVisible
-            root.findViewById<View>(R.id.unified_modules_toggle)?.visibility=dockVisible
-            root.findViewById<View>(R.id.unified_module_scroll)?.visibility=if((root.findViewById<ViewGroup>(R.id.home_modules_container)?.childCount?:0)>0) View.VISIBLE else View.GONE
-        } else if(landscape && runtime?.duo==true) {
-            attachDuo(root,runtime.duoSide,appearance,runtime.imeBottom)
-            duoEmptyPane(root,runtime.duoSide)?.let { DuoControlsPresentation.attach(it,runtime.duoSide,appearance,runtime.imeBottom) }
-        } else if(landscape) attachLandscape(root)
-        styleStatusGroup(root,appearance)
-        root.setPadding(insets.left,0,insets.right,insets.bottom)
-        fun margins(key:Ui)=appearance.raw(key).orEmpty().replace(Regex("[\\[\\]\\s]"),"").split(',').let { values -> IntArray(4) { values.getOrNull(it)?.toIntOrNull()?:0 } }
-        val landscapeMargins=landscape && runtime?.duo!=true && appearance.raw(Ui.display_margin_landscape_mm)!=Ui.display_margin_landscape_mm.defaultValue()
-        val top=margins(if(landscapeMargins) Ui.display_margin_landscape_mm else Ui.display_margin_top_section)
-        val bottom=margins(if(runtime?.keyboardMarginsOverride==true && appearance.raw(Ui.keyboard_visible_margin_override)!=Ui.keyboard_visible_margin_override.defaultValue()) Ui.keyboard_visible_margin_override
-            else if(landscapeMargins) Ui.display_margin_landscape_mm else Ui.display_margin_bottom_section)
-        applySectionMargins(main,top,root.resources.displayMetrics,0,insets.top)
-        val edge=searchEdgeInset(root.context,search)
-        applySectionMargins(tray,bottom,root.resources.displayMetrics,(runtime?.imeBottom?:0)+edge,if(landscape) insets.top else 0,edge)
     }
 
     fun suggestionsVisibility(root:View,appearance:HomeAppearance) {

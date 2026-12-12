@@ -23,7 +23,6 @@ internal class HomeAppearance(private val values: Map<XMLPrefsSave, String?>) {
     fun number(key: XMLPrefsSave, fallback: Float = 0f) = effective(key)?.toFloatOrNull()?.takeIf { it.isFinite() } ?: fallback
     fun rawColor(key: XMLPrefsSave): Int = runCatching { Color.parseColor(raw(key)) }.getOrDefault(Color.WHITE)
     fun color(role: Theme):Int = colors.getOrPut(role) { ThemeColorResolver.resolve(role, { raw(it) }, emptyMap()) }
-    fun differs(saved: HomeAppearance) = values.any { (key,_) -> changed(key,saved) }
     fun changed(key: XMLPrefsSave, saved: HomeAppearance) = raw(key) != saved.raw(key)
     fun radius(key: Ui): Int = (if (raw(key) != key.defaultValue()) number(key) else number(Ui.dashed_border_corner_radius)).toInt().coerceIn(0,48)
     fun font(context: Context): Typeface {

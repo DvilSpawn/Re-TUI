@@ -2497,7 +2497,6 @@ Unable to read Android Calendar.</string>
     <string name="notes_rememberactivity_numbered_list_8294e">Numbered list</string>
     <string name="notes_rememberactivity_pin_note_db7ee">Pin note</string>
     <string name="notes_rememberactivity_quote_30902">Quote</string>
-    <string name="notes_rememberactivity_re_member_note_25d92">Re:Member note</string>
     <string name="notes_rememberactivity_re_redact_57217">Re-redact</string>
     <string name="notes_rememberactivity_redact_91089">REDACT</string>
     <string name="notes_rememberactivity_redact_selected_text_bb190">Redact selected text</string>
@@ -2514,7 +2513,6 @@ Unable to read Android Calendar.</string>
     <string name="notes_rememberactivity_settings_c7f73">Settings</string>
     <string name="notes_rememberactivity_share_09ca5">Share</string>
     <string name="notes_rememberactivity_share_directory_c7dac">Share directory</string>
-    <string name="notes_rememberactivity_share_note_81fd7">Share note</string>
     <string name="notes_rememberactivity_show_markdown_syntax_70e59">Show Markdown syntax</string>
     <string name="notes_rememberactivity_smart_redact_4a9cf">Smart redact?</string>
     <string name="notes_rememberactivity_smart_redact_72687">Smart redact</string>

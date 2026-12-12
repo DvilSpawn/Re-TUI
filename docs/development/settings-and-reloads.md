@@ -22,8 +22,6 @@ Python and Android SDK tools; no online account or assistant is required.
   layout/behavior effects reconstruct Home; explicit `restart` restarts it.
 - Restyling must not replace controllers, actions, views, SSH connections or Lua
   sessions. Preserve input, selection, focus, keyboard state and scroll offsets.
-  Detached settings previews reuse presentation functions; never copy a passive
-  preview back into the live hierarchy.
 
 ## Required regression coverage
 

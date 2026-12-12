@@ -554,7 +554,6 @@ class UIManager(
     private var lastWeatherUpdateMillis: Long = 0
 
     //    you need to use labelIndexes[i]
-    internal fun captureHomePreview(configuration:Configuration) = (mRootView as? ViewGroup)?.let { ohi.andre.consolelauncher.presentation.LauncherHomeSnapshot.capture(it, ohi.andre.consolelauncher.presentation.StatusPresentation.capture(labelTexts),captureUnifiedContent(),captureTrayPresentationState(),ohi.andre.consolelauncher.presentation.LauncherHomeSnapshot.Insets(systemInsetLeft,systemInsetTop,systemInsetRight,systemInsetBottom),configuration) }
 
     internal fun captureTrayPresentationState() = ohi.andre.consolelauncher.presentation.TerminalTrayPresentation.RuntimeState(
         keyboardVisible,imeBottomOffset,systemInsetBottom,imeInsetVisible,terminalTrayExpanded,landscapeLayoutActive,duoLayoutActive,!TextUtils.isEmpty(activeModule),
@@ -2018,7 +2017,7 @@ class UIManager(
         )
         if(duoLayoutActive) ohi.andre.consolelauncher.presentation.HomeLayoutPresentation.finishDuoLayout(mRootView as ViewGroup,
             ohi.andre.consolelauncher.presentation.HomeAppearance.saved(),
-            ohi.andre.consolelauncher.presentation.LauncherHomeSnapshot.Insets(systemInsetLeft,systemInsetTop,systemInsetRight,systemInsetBottom),captureTrayPresentationState())
+            ohi.andre.consolelauncher.presentation.HomeLayoutPresentation.Insets(systemInsetLeft,systemInsetTop,systemInsetRight,systemInsetBottom),captureTrayPresentationState())
         homeModes.active.onDisplayMargins(topMargins, bottomMargins, metrics, imeBottomOffset, searchInset, systemInsetTop)
         applyTerminalOverlayDisplayMargins(topMargins, bottomMargins, metrics)
     }

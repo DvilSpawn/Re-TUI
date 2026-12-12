@@ -761,7 +761,6 @@ class HTMLExtractManager(context: Context, client: OkHttpClient) {
         var attributeName: Pattern = Pattern.compile("%an", Pattern.CASE_INSENSITIVE)
         var attributeValue: Pattern = Pattern.compile("%av", Pattern.CASE_INSENSITIVE)
 
-        val linkColor: Int get() = XMLPrefsManager.getColor(Theme.link_text_color)
         val outputColor: Int get() = XMLPrefsManager.getColor(Theme.output_text_color)
 
         fun removeDelimiter(original: CharSequence): CharSequence {

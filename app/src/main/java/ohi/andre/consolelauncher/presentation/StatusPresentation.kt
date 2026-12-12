@@ -5,14 +5,10 @@ import android.graphics.Typeface
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.TextUtils
-import android.text.method.ScrollingMovementMethod
 import android.text.style.AbsoluteSizeSpan
 import android.text.style.ForegroundColorSpan
 import android.view.Gravity
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
-import android.widget.LinearLayout
 import android.widget.TextView
 import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.managers.settings.StatusRowResolver
@@ -46,7 +42,6 @@ internal object StatusPresentation {
         Descriptor(Ui.show_unlock_counter,Ui.unlock_index,Theme.unlock_counter_text_color,Ui.unlock_size,Theme.unlock_status_background_color,Theme.unlock_status_text_shadow_color,Ui.unlock_status_alignment),
         Descriptor(Ui.show_ascii,Ui.ascii_index,Theme.ascii_text_color,Ui.ascii_size,Theme.ascii_status_background_color,Theme.ascii_status_text_shadow_color,Ui.ascii_status_alignment)
     )
-    private val rowIds=intArrayOf(R.id.tv0,R.id.tv1,R.id.tv2,R.id.tv3,R.id.tv4,R.id.tv5,R.id.tv6,R.id.tv7,R.id.tv8,R.id.tv9)
     class Content internal constructor(internal val texts:List<CharSequence?>,internal val asciiColor:Int?,internal val asciiColors:IntArray?)
     fun capture(texts:Array<CharSequence?>):Content {
         val frame=texts.getOrNull(9) as? AsciiAnimationManager.AsciiFrameText
@@ -86,11 +81,6 @@ internal object StatusPresentation {
     fun bindLiveContent(view:TextView,members:List<Int>,texts:Array<CharSequence?>,appearance:HomeAppearance) {
         val frame=texts.getOrNull(9) as? AsciiAnimationManager.AsciiFrameText
         bindContent(view,members,Content(texts.asList(),frame?.color(),frame?.colors()),appearance)
-    }
-
-    fun notesView(root:View,appearance:HomeAppearance,saved:HomeAppearance?=null):TextView? {
-        val row=rows(appearance,saved).indexOfFirst { it.contains(6) }
-        return rowIds.getOrNull(row)?.let { root.findViewById(it) }
     }
 
     fun bindContent(view:TextView,members:List<Int>,content:Content,appearance:HomeAppearance,saved:HomeAppearance?=null) {
@@ -208,33 +198,5 @@ ohi.andre.consolelauncher.managers.status.StatusColors.apply(
             if(spans.isEmpty()) text.setSpan(AbsoluteSizeSpan(pixels),0,text.length,Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
         return text
-    }
-
-    /** Rebuilds only presentation rows, using the same XML and binder, with no status managers or actions. */
-    fun renderRows(root:View,content:Content,appearance:HomeAppearance,saved:HomeAppearance) {
-        if(appearance.bool(SurfaceBorderOption.unified_status_border)) return
-        val header=root.findViewById<ViewGroup>(R.id.header_container)?:return
-        val parent=(root.findViewById<View>(R.id.unified_status_container)?.parent as? ViewGroup)
-            ?: (header.getChildAt(0) as? ViewGroup)?:return
-        val oldRows=(0 until parent.childCount).map { parent.getChildAt(it) }.filter { it.id in rowIds }
-        val insertion=oldRows.minOfOrNull { parent.indexOfChild(it) }?:parent.childCount
-        oldRows.forEach(parent::removeView)
-        val template=LayoutInflater.from(root.context).inflate(R.layout.about_device_view,null,false) as ViewGroup
-        rows(appearance,saved).forEachIndexed { row,members ->
-            val original=template.findViewById<TextView>(rowIds[row])
-            val view=if(members==listOf(9)) AsciiArtTextView(root.context) else original.also { (it.parent as? ViewGroup)?.removeView(it) }
-            view.id=rowIds[row]
-            view.layoutParams=LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT)
-            view.isClickable=false;view.isFocusable=false;view.isFocusableInTouchMode=false
-            view.isVerticalScrollBarEnabled=members.contains(6)
-            if(members.contains(6)) view.movementMethod=ScrollingMovementMethod()
-            if(view !is AsciiArtTextView) ohi.andre.consolelauncher.tuils.LauncherFontScale.setBaseSize(view,
-                ohi.andre.consolelauncher.tuils.LauncherFontScale.pixelsToSp(original),appearance.number(Ui.font_size_offset).toInt())
-            bindStyle(view,members[0],appearance)
-            bindContent(view,members,content,appearance,saved)
-            view.isClickable=false;view.isLongClickable=false;view.isFocusable=false;view.isFocusableInTouchMode=false
-            parent.addView(view,(insertion+row).coerceAtMost(parent.childCount))
-        }
-        root.findViewById<View>(R.id.unified_status_container)?.visibility=View.GONE
     }
 }

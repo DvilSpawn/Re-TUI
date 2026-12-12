@@ -111,9 +111,6 @@ internal object TerminalTrayPresentation {
         applyContentInsets(root,appearance)
     }
 
-    fun prepare(root:View,appearance:HomeAppearance) = applyEdgeInsets(root,
-        root.resources.configuration.orientation==Configuration.ORIENTATION_LANDSCAPE && appearance.number(Behavior.orientation).toInt()!=1,appearance)
-
     fun applyContentInsets(root:View,appearance:HomeAppearance) {
         val border=root.findViewById<View>(R.id.terminal_output_border)?:return
         val margins=appearance.raw(Ui.output_field_margins).orEmpty().replace(Regex("[\\[\\]\\s]"),"").split(',').map { it.trim().toIntOrNull()?:0 }

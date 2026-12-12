@@ -66,9 +66,9 @@ internal object SettingsPreviewFixture {
                 var ready=false
                 while(!ready && android.os.SystemClock.uptimeMillis()<deadline) {
                     settle()
-                    instrumentation.runOnMainSync { ready=LauncherActivity.captureHomePreview()!=null }
+                    instrumentation.runOnMainSync { ready=(LauncherActivity.instance?.findViewById<View>(ohi.andre.consolelauncher.R.id.mainview)?.width ?: 0)>0 }
                 }
-                assertTrue("Home must draw before opening a preview",ready)
+                assertTrue("Home must draw first",ready)
                 run()
             }
         } finally { instrumentation.runOnMainSync { original.forEach { (key, value) -> LauncherSettings.set(key, value) } } }

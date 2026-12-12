@@ -21,7 +21,6 @@ class LiveThemeIntegrationTest {
         try {
             keys.forEach { LauncherSettings.set(it, "#FF445566") }
             assertEquals(0xff445566.toInt(), ohi.andre.consolelauncher.managers.net.HTMLExtractManager.outputColor)
-            assertEquals(0xff445566.toInt(), ohi.andre.consolelauncher.managers.net.HTMLExtractManager.linkColor)
         } finally { original.forEach { (key, value) -> LauncherSettings.set(key, value) } }
     }
     @Test fun gridPaletteRefreshRetainsFrameStylesAndTruecolor() {

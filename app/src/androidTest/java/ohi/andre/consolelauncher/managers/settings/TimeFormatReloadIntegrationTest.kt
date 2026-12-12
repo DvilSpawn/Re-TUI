@@ -35,8 +35,6 @@ class TimeFormatReloadIntegrationTest {
                     val clock = TimeManager.instance!!.getCharSequence(context, 20, "%t").toString()
                     assertTrue(clock, clock.startsWith("STATUS_RELOADED "))
                     assertTrue("Multiline status formatting must survive reload", clock.contains('\n'))
-                    val rendered = LauncherActivity.captureHomePreview()?.statuses?.texts?.getOrNull(2).toString()
-                    assertEquals("Actual Home clock must use the saved status format", clock, rendered)
                     val timestamp = TimeManager.instance!!.replace(SpannableStringBuilder("%t")).toString()
                     assertTrue(timestamp, timestamp.startsWith("OUTPUT_RELOADED\n"))
                     assertFalse(timestamp.contains("STATUS_RELOADED"))

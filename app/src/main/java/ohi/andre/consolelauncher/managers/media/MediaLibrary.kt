@@ -184,6 +184,4 @@ object MediaLibrary {
             file.failWrite(out)
         }
     }
-
-    fun clearCache() { cached = null }
 }
