@@ -131,7 +131,10 @@ internal class DotHomeMode(private val host: HomeModeHost) : HomeMode {
         view.notified = { host.notifications.mapNotNull { it.pkg }.distinct().size }
         view.music = { host.music?.let { DotHomeView.Playing(it.title, it.artist, it.playing, it.progress()) } }
         // Quietly: the music command's answer must not pull the dot behind the output tray.
-        view.onPlayPause = { quiet = true; try { host.executeSearchCommand("music -play") } finally { quiet = false } }
+        fun music(option: String) { quiet = true; try { host.executeSearchCommand("music -$option") } finally { quiet = false } }
+        view.onPlayPause = { music("play") }
+        view.onPrevious = { music("previous") }
+        view.onNext = { music("next") }
         // The home swipes work here as on the classic home, when they are turned on.
         view.onSwipe = { up ->
             val setting = if (up) ohi.andre.consolelauncher.managers.xml.options.Behavior.swipe_up_apps_drawer
