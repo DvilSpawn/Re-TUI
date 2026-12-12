@@ -216,9 +216,9 @@ class MusicManager2(var mContext: Context, private val loadLocalLibrary: Boolean
         }
 
         if (stopped) {
-            musicSrv!!.playSong()
-            playbackPaused = false
-            stopped = false
+            // With nothing to play it stays stopped, so a play after songs are added starts one.
+            stopped = musicSrv!!.playSong() == null
+            playbackPaused = stopped
         } else if (musicSrv!!.isPlaying) {
             // Media keys and the notification can change this without going through here.
             playbackPaused = false

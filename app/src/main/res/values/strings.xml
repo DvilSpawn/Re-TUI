@@ -132,7 +132,6 @@
     <!-- music -->
     <string name="output_playing">Playing:</string>
     <string name="output_songnotfound">Song not found</string>
-    <string name="output_musicdisabled">enable_music is false</string>
     <string name="no_songs">0 songs found</string>
     <string name="music_songs_folder_hint">0 songs found in songs_folder. If it holds music, add the folder with media -add instead; it works without storage permission.</string>
     <string name="preset_wallpaper_ask_title">Preset wallpaper</string>

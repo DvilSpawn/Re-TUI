@@ -70,6 +70,13 @@ internal class PlaybackEngine(
                 onChanged()
             }
 
+            /** Some files give their length only once they are under way. */
+            override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) {
+                if (currentDuration() == cachedDuration) return
+                refreshState()
+                onChanged()
+            }
+
             override fun onPlayerError(error: PlaybackException) {
                 Tuils.log(error)
                 preparing = false

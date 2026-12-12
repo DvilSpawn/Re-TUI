@@ -71,7 +71,7 @@ class music : ParamCommand() {
         },
         ls {
             override fun exec(pack: ExecutePack): String? {
-                if ((pack as MainPack).player == null) return pack.context.getString(R.string.output_musicdisabled)
+                if ((pack as MainPack).player == null) return pack.context.getString(R.string.player_music_off)
 
                 return pack.player!!.lsSongs()
             }
@@ -107,7 +107,7 @@ class music : ParamCommand() {
             }
 
             override fun exec(pack: ExecutePack): String? {
-                if ((pack as MainPack).player == null) return pack.context.getString(R.string.output_musicdisabled)
+                if ((pack as MainPack).player == null) return pack.context.getString(R.string.player_music_off)
 
                 val s = pack.getString()
                 pack.player!!.useLocalSongs()
@@ -127,7 +127,7 @@ class music : ParamCommand() {
                 if (m == null || song == null) {
                     // The built-in player is off or idle: report the other music app instead (#36).
                     val other = ExternalMusicControl.nowPlaying(context)
-                        ?: return context.getString(if (m == null) R.string.output_musicdisabled else R.string.output_songnotfound)
+                        ?: return context.getString(if (m == null) R.string.player_music_off else R.string.output_songnotfound)
                     val builder = StringBuilder(context.getString(R.string.command_music_name_b3f69)).append(other.title ?: "-")
                     other.artist?.let { builder.append(Tuils.NEWLINE).append(it) }
                     builder.append(Tuils.NEWLINE).append(Tuils.NEWLINE).append(progress(context, other.position.toInt(), other.duration.toInt()))
@@ -149,7 +149,7 @@ class music : ParamCommand() {
             }
 
             override fun exec(pack: ExecutePack): String? {
-                if ((pack as MainPack).player == null) return pack.context.getString(R.string.output_musicdisabled)
+                if ((pack as MainPack).player == null) return pack.context.getString(R.string.player_music_off)
 
                 pack.player!!.seekTo(pack.getInt() * 1000)
                 return null
@@ -233,7 +233,10 @@ class music : ParamCommand() {
                     ExternalMusicControl.Action.PREVIOUS -> pack.podcastManager.previous()
                     else -> pack.podcastManager.toggle()
                 }
-                ohi.andre.consolelauncher.managers.music.MusicService.SOURCE_EXTERNAL -> if (pack.player != null) ExternalMusicControl.send(pack.context, action) else return false
+                ohi.andre.consolelauncher.managers.music.MusicService.SOURCE_EXTERNAL ->
+                    // The widget can still name the other app after it has gone.
+                    if (pack.player != null && ExternalMusicControl.nowPlaying(pack.context) != null) ExternalMusicControl.send(pack.context, action)
+                    else return false
                 else -> return false
             }
             return true
