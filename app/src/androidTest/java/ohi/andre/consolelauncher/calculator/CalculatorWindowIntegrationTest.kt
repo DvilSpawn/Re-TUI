@@ -278,8 +278,8 @@ class CalculatorWindowIntegrationTest {
             if (view is android.view.ViewGroup) (0 until view.childCount).flatMap { texts(view.getChildAt(it)) } else emptyList()
         instrumentation.runOnMainSync {
             val item = android.view.inspector.WindowInspector.getGlobalWindowViews().filter { it !== activity.window.decorView }.flatMap(::texts)
-                .last { it.text.toString().equals(activity.getString(R.string.optional_calculator_help_title), ignoreCase = true) }
-            generateSequence(item as View) { it.parent as? View }.first { it.hasOnClickListeners() }.performClick()
+                .first { it.hasOnClickListeners() && it.text.toString().equals(activity.getString(R.string.optional_calculator_help_title), ignoreCase = true) }
+            item.performClick()
         }
     }
 }

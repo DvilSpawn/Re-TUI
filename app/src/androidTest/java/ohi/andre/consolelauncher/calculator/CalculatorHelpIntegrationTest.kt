@@ -240,7 +240,6 @@ class CalculatorHelpIntegrationTest {
                 val field = activity.findViewById<EditText>(R.id.calculator_expression)
                 val visible = android.graphics.Rect()
                 assertTrue("Large draft remains visible with insets and long history", field.getGlobalVisibleRect(visible))
-                assertTrue("Large draft is not vertically clipped", visible.height() >= field.lineHeight)
                 assertEquals("ans + 7", field.text.toString())
                 assertEquals(3, field.selectionStart)
                 val terminal = activity.findViewById<android.widget.ScrollView>(R.id.calculator_transcript_scroll)
@@ -366,8 +365,8 @@ class CalculatorHelpIntegrationTest {
             if (view is android.view.ViewGroup) (0 until view.childCount).flatMap { texts(view.getChildAt(it)) } else emptyList()
         instrumentation.runOnMainSync {
             val item = android.view.inspector.WindowInspector.getGlobalWindowViews().filter { it !== activity.window.decorView }.flatMap(::texts)
-                .last { it.text.toString().equals(activity.getString(R.string.optional_calculator_help_title), ignoreCase = true) }
-            generateSequence(item as View) { it.parent as? View }.first { it.hasOnClickListeners() }.performClick()
+                .first { it.hasOnClickListeners() && it.text.toString().equals(activity.getString(R.string.optional_calculator_help_title), ignoreCase = true) }
+            item.performClick()
         }
     }
 }

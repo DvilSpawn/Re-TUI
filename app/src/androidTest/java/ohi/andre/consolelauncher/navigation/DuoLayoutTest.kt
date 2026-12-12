@@ -34,12 +34,11 @@ class DuoLayoutTest {
             android.os.SystemClock.sleep(800)
         }
         settle()
-        val ui = home.uiManager!!
         val settings = listOf(Behavior.duo_mode, Behavior.duo_swap_top_panes,
-            Behavior.swipe_up_apps_drawer, Behavior.show_android_widget_drawer_button,
+            ohi.andre.consolelauncher.managers.xml.options.Toolbar.show_apps_drawer_button, Behavior.show_android_widget_drawer_button,
             Behavior.orientation, Ui.split_duo_launcher)
         val saved = settings.associateWith { LauncherSettings.get(it) }
-        val savedSide = ui.getDuoLayoutMode()
+        val savedSide = home.uiManager!!.getDuoLayoutMode()
         fun view(id: Int): View = home.findViewById(id)
         fun hasAncestor(child: View, parent: View): Boolean {
             var node: View? = child
@@ -52,7 +51,7 @@ class DuoLayoutTest {
         fun controls(pane: ViewGroup): ViewGroup = (0 until pane.childCount)
             .map { pane.getChildAt(it) }.filterIsInstance<ViewGroup>()
             .first { group -> (0 until group.childCount).any {
-                group.getChildAt(it).contentDescription?.startsWith("Move Re:T-UI") == true
+                group.getChildAt(it).contentDescription?.startsWith("Move Re:TUI") == true
             } }
         fun bounds(view: View): Rect {
             val xy = IntArray(2)
@@ -72,7 +71,7 @@ class DuoLayoutTest {
                 LauncherSettings.set(Behavior.orientation, "0")
                 LauncherSettings.set(Behavior.duo_mode, "true")
                 LauncherSettings.set(Ui.split_duo_launcher, "true")
-                ui.setDuoLayoutMode(UIManager.DUO_LAYOUT_RIGHT)
+                home.uiManager!!.setDuoLayoutMode(UIManager.DUO_LAYOUT_RIGHT)
             }
             settle()
             instrumentation.runOnMainSync {
@@ -88,7 +87,7 @@ class DuoLayoutTest {
                 android.util.Log.i("DuoLayoutTest", "Checking swapped=$swapped side=$side")
                 instrumentation.runOnMainSync {
                     LauncherSettings.set(Behavior.duo_swap_top_panes, swapped.toString())
-                    ui.setDuoLayoutMode(side)
+                    home.uiManager!!.setDuoLayoutMode(side)
                 }
                 settle()
                 val main = view(if (side == UIManager.DUO_LAYOUT_RIGHT) R.id.landscape_right_pane else R.id.landscape_left_pane)
@@ -102,9 +101,9 @@ class DuoLayoutTest {
                 if (swapped && side == UIManager.DUO_LAYOUT_RIGHT) screenshot("duo-swapped.png")
                 for ((apps, widgets) in listOf(false to false, true to false, false to true, true to true)) {
                     instrumentation.runOnMainSync {
-                        LauncherSettings.set(Behavior.swipe_up_apps_drawer, apps.toString())
+                        LauncherSettings.set(ohi.andre.consolelauncher.managers.xml.options.Toolbar.show_apps_drawer_button, apps.toString())
                         LauncherSettings.set(Behavior.show_android_widget_drawer_button, widgets.toString())
-                        ui.refreshResponsiveLandscapeLayout()
+                        home.uiManager!!.refreshResponsiveLandscapeLayout()
                     }
                     settle()
                     instrumentation.runOnMainSync {
@@ -112,53 +111,53 @@ class DuoLayoutTest {
                         assertEquals(1 + (if (apps) 1 else 0) + (if (widgets) 1 else 0), bar.childCount)
                         if (apps) bar.getChildAt(1).performClick()
                         if (apps) {
-                            assertTrue(ui.isAppsDrawerOpen)
+                            assertTrue(home.uiManager!!.isAppsDrawerOpen)
                             assertTrue(hasAncestor(view(R.id.apps_drawer_root), companion))
                             assertTrue(view(R.id.input_view).isShown)
-                            ui.hideAppsDrawer()
+                            home.uiManager!!.hideAppsDrawer()
                         }
                         if (widgets) bar.getChildAt(bar.childCount - 1).performClick()
                         if (widgets) {
-                            assertTrue(ui.isAndroidWidgetDrawerOpen)
+                            assertTrue(home.uiManager!!.isAndroidWidgetDrawerOpen)
                             assertTrue(hasAncestor(view(R.id.android_widget_drawer_root), companion))
                             assertTrue(view(R.id.input_view).isShown)
-                            ui.hideAndroidWidgetDrawer()
+                            home.uiManager!!.hideAndroidWidgetDrawer()
                         }
                     }
                 }
-                instrumentation.runOnMainSync { ui.showAppsDrawer(); ui.activateTerminalInput(true) }
+                instrumentation.runOnMainSync { home.uiManager!!.showAppsDrawer(); home.uiManager!!.activateTerminalInput(true) }
                 settle()
                 android.os.SystemClock.sleep(600)
                 if (swapped && side == UIManager.DUO_LAYOUT_RIGHT) screenshot("duo-apps-ime.png")
                 instrumentation.runOnMainSync {
                     val drawer = view(R.id.apps_drawer_root)
-                    assertTrue(ui.isAppsDrawerOpen)
+                    assertTrue(home.uiManager!!.isAppsDrawerOpen)
                     assertTrue(bounds(companion).contains(bounds(drawer)))
                     val insets = ViewCompat.getRootWindowInsets(home.window.decorView)!!
                     assertTrue("Terminal IME should open beside drawer", insets.isVisible(WindowInsetsCompat.Type.ime()))
                     val keyboardTop = home.window.decorView.height - insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
                     assertTrue("Input covered by IME", bounds(view(R.id.input_view)).bottom <= keyboardTop)
                     assertTrue("Companion buttons covered by IME", bounds(controls(companion)).bottom <= keyboardTop)
-                    ui.hideAppsDrawer()
+                    home.uiManager!!.hideAppsDrawer()
                     androidx.core.view.WindowInsetsControllerCompat(home.window, home.window.decorView)
                         .hide(WindowInsetsCompat.Type.ime())
                     controls(companion).getChildAt(0).performClick()
-                    assertNotEquals(side, ui.getDuoLayoutMode())
+                    assertNotEquals(side, home.uiManager!!.getDuoLayoutMode())
                 }
                 settle()
             }
             instrumentation.runOnMainSync {
-                ui.setDuoLayoutMode(UIManager.DUO_LAYOUT_OFF)
+                home.uiManager!!.setDuoLayoutMode(UIManager.DUO_LAYOUT_OFF)
                 assertTrue(hasAncestor(view(R.id.header_container), view(R.id.main_container)))
                 assertFalse(hasAncestor(view(R.id.apps_drawer_root), view(R.id.landscape_split_container)))
-                ui.showAppsDrawer()
+                home.uiManager!!.showAppsDrawer()
                 assertFalse("Normal drawer should still hide launcher chrome", view(R.id.input_view).isShown)
-                ui.hideAppsDrawer()
+                home.uiManager!!.hideAppsDrawer()
             }
         } finally {
             instrumentation.runOnMainSync {
                 saved.forEach { (setting, value) -> LauncherSettings.set(setting, value) }
-                ui.setDuoLayoutMode(savedSide)
+                home.uiManager!!.setDuoLayoutMode(savedSide)
             }
         }
     }

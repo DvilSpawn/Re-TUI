@@ -91,7 +91,7 @@ class TerminalPaneStyleIntegrationTest {
                 assertTrue(title.text.isNotBlank())
                 val border = activity.findViewById<View>(R.id.calculator_window_border)
                 assertEquals(Tuils.dpToPx(activity, 8), (border.parent as View).paddingLeft)
-                assertEquals(0, activity.findViewById<View>(R.id.calculator_main_pane).paddingLeft)
+                assertEquals(Tuils.dpToPx(activity, 8), activity.findViewById<View>(R.id.calculator_main_pane).paddingLeft)
                 assertEquals(0, title.minWidth)
                 val titlePosition = IntArray(2); val borderPosition = IntArray(2)
                 title.getLocationOnScreen(titlePosition); border.getLocationOnScreen(borderPosition)

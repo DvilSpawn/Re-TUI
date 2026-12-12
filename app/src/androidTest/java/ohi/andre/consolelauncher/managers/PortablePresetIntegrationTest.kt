@@ -126,7 +126,7 @@ class PortablePresetIntegrationTest {
         try {
             await(activity, "Unable to import preset")
             instrumentation.runOnMainSync {
-                val header = texts(activity.window.decorView).first { it.text == "Import RetUI Preset" }
+                val header = texts(activity.window.decorView).first { it.text == "Import Re:TUI Preset" }
                 val error = texts(activity.window.decorView).first { it.text.startsWith("Unable to import preset") }
                 assertEquals(ohi.andre.consolelauncher.tuils.Tuils.getTypeface(context), error.typeface)
                 val insets = androidx.core.view.ViewCompat.getRootWindowInsets(header)!!

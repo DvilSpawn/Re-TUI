@@ -52,7 +52,7 @@ class PresetMarketplaceUiTest {
             waitFor("import completion", { it.text.contains("Imported", true) || it.text.contains("Saved preset", true) })
             assertEquals(1, (PresetManager.listPresets().toSet() - before).size)
             active.forEach { (file, bytes) -> assertArrayEquals("Marketplace applied ${file.name}", bytes, file.readBytes()) }
-            waitFor("copy apply command", { it is Button && it.text.contains("Copy", true) })
+            waitFor("apply button", { it is Button && it.text.toString() == context.getString(ohi.andre.consolelauncher.R.string.preset_market_apply_now) })
             File(context.getExternalFilesDir(null), "preset-market-native.png").outputStream().use {
                 instrumentation.uiAutomation.takeScreenshot().compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
             }
