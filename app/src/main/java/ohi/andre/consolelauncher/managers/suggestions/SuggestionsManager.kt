@@ -528,7 +528,7 @@ class SuggestionsManager(
 
         try {
             val l = input.length
-            if (doubleSpaceFirstSuggestion && l > 0 && input.get(l - 1) == ' ') {
+            if (doubleSpaceFirstSuggestion && l > 1 && input.get(l - 1) == ' ') {
                 if (input.get(l - 2) == ' ') {
 //                    double space
                     if (lastFirst == null && suggestionsView.getChildCount() > 0) {
@@ -556,7 +556,6 @@ class SuggestionsManager(
                 lastFirst = null
             }
         } catch (e: Exception) {
-//            this will trigger an error when there's a single space in the input field, but it's not a problem
             Tuils.log(e)
             Tuils.toFile(e)
         }

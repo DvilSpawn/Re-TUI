@@ -67,14 +67,21 @@ data class RetuiTheme(
     val fontPath: String? = null,
     val frame: LauncherFrameAsset? = null
 ) {
-    fun typeface(context: Context): Typeface =
-        fontPath?.let { runCatching { Typeface.createFromFile(it) }.getOrNull() }
+    /** Read once: the font file is megabytes, and every text in the notes and journal asks for it. */
+    fun typeface(context: Context): Typeface {
+        val key = fontPath?.let { "$it@${File(it).lastModified()}" } ?: fontName
+        face?.let { (known, typeface) -> if (known == key) return typeface }
+        val typeface = fontPath?.let { runCatching { Typeface.createFromFile(it) }.getOrNull() }
             ?: if (fontName == Tuils.BUNDLED_FONT_NAME) {
                 runCatching { Typeface.createFromAsset(context.assets, Tuils.BUNDLED_FONT_ASSET) }
                     .getOrDefault(Typeface.MONOSPACE)
             } else Typeface.create(fontName, Typeface.NORMAL)
+        face = key to typeface
+        return typeface
+    }
 
     companion object {
+        private var face: Pair<String, Typeface>? = null
         private const val PREFS = "remember-theme"
         private const val USE_LAUNCHER = "useLauncherAppearance"
         private const val IMPORTED_FONT_LABEL = "importedFontLabel"

@@ -195,11 +195,12 @@ class MarkdownEditText(context: Context) : EditText(context) {
             val drawable = imageCache[path] ?: loadImage(path, maxWidth)?.also { imageCache[path] = it } ?: return@forEach
             span(value, ImageSpan(drawable, match.groups[1]!!.value.ifBlank { "image" }, ImageSpan.ALIGN_BOTTOM), match.range.first until match.range.last + 1)
         }
+        JournalImages.load(this)
     }
 
     private fun loadImage(path: String, maxWidth: Int): Drawable? {
         val file = imageFile?.invoke(path) ?: return null
-        return JournalImages.drawable(resources, file, maxWidth)
+        return JournalImages.picture(file, maxWidth)
     }
 
     private fun styleDelimited(value: Editable, regex: Regex, style: Any, open: Int, close: Int) {
