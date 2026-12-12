@@ -551,7 +551,9 @@ Android AppWidgets: open the widgets pane from the toolbar.</string>
     </plurals>
     <string name="dialog_no_apps_found">NO APPS FOUND</string>
     <string name="dot_home_description">Home. Tap for the time, battery and temperature; double-tap to search; hold and slide to a ring to open an app.</string>
-    <string name="dot_home_now_playing">Now playing: %1$s</string>
+    <string name="dot_home_next">Next track</string>
+    <string name="dot_home_play_pause">Play or pause</string>
+    <string name="dot_home_previous">Previous track</string>
     <string name="dot_home_search_hint">double-tap the dot to search</string>
     <string name="dot_home_toggle_modules">Show or hide the time, battery and temperature</string>
     <string name="duo_status">Duo command: enabled
@@ -4560,7 +4562,6 @@ Try to use "$ help" or "$ tutorial"</string>
     <string name="output_invalidcolor">Invalid color</string>
     <string name="output_isdirectory">This is a directory</string>
     <string name="output_lessarg">Less arguments than expected</string>
-    <string name="output_musicdisabled">enable_music is false</string>
     <string name="output_nopermissions">You didn't grant the permission</string>
     <string name="output_notaddingalias1">The name of your alias:</string>
     <string name="output_notaddingalias2">is equal to its value. This may lead to bad behaviors, so it has been excluded. You should edit the name to use it</string>
@@ -5058,7 +5059,7 @@ Disabling this option hides Re:TUI access; it does not lock Private Space. Save 
     <string name="setting_behavior_dot_hint_description">Dot mode: the hint under the dot. auto hides it after a few searches; on or off.</string>
     <string name="setting_behavior_dot_notifications_description">Dot mode: a pip orbits the dot for each app with notifications.</string>
     <string name="setting_behavior_dot_rings_description">Dot mode: what a tap on the dot shows, comma separated: clock, battery, temperature, date, alarm.</string>
-    <string name="setting_behavior_dot_ripples_description">Dot mode: while music plays, ripples pulse out from the dot.</string>
+    <string name="setting_behavior_dot_ripples_description">Dot mode: while music plays, ripples pulse out from the music ring.</string>
     <string name="setting_behavior_double_tap_cmd_description">The command that will run when you touch two times the screen quickly</string>
     <string name="setting_behavior_double_tap_lock_description">If true, Re:TUI will lock the screen on double tap</string>
     <string name="setting_behavior_duo_mode_description">If true, enables the Duo command for manually switching landscape into a single portrait-style pane on the left or right screen</string>

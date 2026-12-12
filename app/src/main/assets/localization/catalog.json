@@ -2816,10 +2816,24 @@
     },
     "type": "string"
   },
-  "dot_home_now_playing": {
+  "dot_home_next": {
     "formatted": true,
     "forms": {
-      "other": "Now playing: %1$s"
+      "other": "Next track"
+    },
+    "type": "string"
+  },
+  "dot_home_play_pause": {
+    "formatted": true,
+    "forms": {
+      "other": "Play or pause"
+    },
+    "type": "string"
+  },
+  "dot_home_previous": {
+    "formatted": true,
+    "forms": {
+      "other": "Previous track"
     },
     "type": "string"
   },
@@ -14111,13 +14125,6 @@
     },
     "type": "string"
   },
-  "output_musicdisabled": {
-    "formatted": true,
-    "forms": {
-      "other": "enable_music is false"
-    },
-    "type": "string"
-  },
   "output_nopermissions": {
     "formatted": true,
     "forms": {
@@ -17381,7 +17388,7 @@
   "setting_behavior_dot_ripples_description": {
     "formatted": false,
     "forms": {
-      "other": "Dot mode: while music plays, ripples pulse out from the dot."
+      "other": "Dot mode: while music plays, ripples pulse out from the music ring."
     },
     "type": "string"
   },
