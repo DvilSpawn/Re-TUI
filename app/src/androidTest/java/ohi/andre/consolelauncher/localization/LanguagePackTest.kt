@@ -139,6 +139,12 @@ class LanguagePackTest {
         }
     }
 
+    @Test fun textsThisBuildDoesNotHaveAreLeftOutOfAPack() {
+        val pack = LanguagePackArchive.parse(archive("test-older", xml = "<resources><string name=\"not_a_launcher_key\">Old <b>text</b></string>" +
+            "<plurals name=\"gone_count\"><item quantity=\"other\">Old</item></plurals><string name=\"language_packs_title\">Kept</string></resources>"), catalog)
+        assertEquals(setOf("language_packs_title"), pack.texts.keys)
+    }
+
     @Test fun malformedPacksCannotReplaceInstalledTranslation() {
         val id = "test-${System.nanoTime()}"
         val original = LanguagePacks.selectedId()

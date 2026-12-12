@@ -83,7 +83,18 @@ object LanguagePackArchive {
             val kind = parser.name
             require(kind == "string" || kind == "plurals") { "Unsupported resource type" }
             val key = requireNotNull(parser.getAttributeValue(null, "name")) { "Missing resource name" }
-            require(key !in result && catalog.has(key)) { "Unknown, protected or duplicate resource: $key" }
+            require(key !in result) { "Duplicate resource: $key" }
+            // Texts come and go between versions: one this build does not have, or keeps in English, is left out
+            // rather than losing the user's whole language.
+            if (!catalog.has(key)) {
+                var depth = 1
+                while (depth > 0) when (parser.next()) {
+                    XmlPullParser.START_TAG -> depth++
+                    XmlPullParser.END_TAG -> depth--
+                    XmlPullParser.END_DOCUMENT -> throw IllegalArgumentException("Unfinished resource: $key")
+                }
+                continue
+            }
             val definition = catalog.getJSONObject(key)
             require(definition.getString("type") == kind) { "Resource type mismatch: $key" }
             val forms = linkedMapOf<String, String>()
