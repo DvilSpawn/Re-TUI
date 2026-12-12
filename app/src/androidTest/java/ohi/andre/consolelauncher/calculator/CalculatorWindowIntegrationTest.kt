@@ -209,7 +209,7 @@ class CalculatorWindowIntegrationTest {
             val input = calculator.findViewById<EditText>(R.id.calculator_expression)
             val draft = input.text.toString(); val start = input.selectionStart; val end = input.selectionEnd
             val transcript = calculator.findViewById<TextView>(R.id.calculator_result).text.toString()
-            gesture(calculator.findViewById(R.id.calculator_help_tab))
+            openManual(calculator)
             val reader = instrumentation.waitForMonitorWithTimeout(monitor, 5000) as Activity
             help = reader
             idle()
@@ -267,6 +267,19 @@ class CalculatorWindowIntegrationTest {
         } finally {
             instrumentation.removeMonitor(monitor)
             instrumentation.runOnMainSync { activity.finish() }
+        }
+    }
+
+    /** The Help tab offers the manual, the engine and the number style; this picks the manual. */
+    private fun openManual(activity: android.app.Activity) {
+        instrumentation.runOnMainSync { activity.findViewById<View>(R.id.calculator_help_tab).performClick() }
+        instrumentation.waitForIdleSync()
+        fun texts(view: View): List<TextView> = (if (view is TextView) listOf(view) else emptyList()) +
+            if (view is android.view.ViewGroup) (0 until view.childCount).flatMap { texts(view.getChildAt(it)) } else emptyList()
+        instrumentation.runOnMainSync {
+            val item = android.view.inspector.WindowInspector.getGlobalWindowViews().filter { it !== activity.window.decorView }.flatMap(::texts)
+                .last { it.text.toString().equals(activity.getString(R.string.optional_calculator_help_title), ignoreCase = true) }
+            generateSequence(item as View) { it.parent as? View }.first { it.hasOnClickListeners() }.performClick()
         }
     }
 }

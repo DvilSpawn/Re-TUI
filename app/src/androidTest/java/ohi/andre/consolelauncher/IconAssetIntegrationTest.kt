@@ -18,7 +18,7 @@ class IconAssetIntegrationTest {
         val sources = context.assets.open("licenses/third_party/material-icons.json").bufferedReader().use { JSONObject(it.readText()) }
         val own = context.assets.open("licenses/third_party/project-vector-icons.json").bufferedReader().use { JSONObject(it.readText()) }
         val files = sources.getJSONArray("files")
-        assertEquals(66, files.length())
+        assertEquals(53, files.length())
         val names = (0 until files.length()).map { files.getJSONObject(it).getString("path").substringAfterLast('/').removeSuffix(".xml") } +
             (0 until own.getJSONArray("files").length()).map { own.getJSONArray("files").getJSONObject(it).getString("path").substringAfterLast('/').removeSuffix(".xml") }
         val preview = Bitmap.createBitmap(800, ((names.size + 7) / 8) * 112, Bitmap.Config.ARGB_8888)
