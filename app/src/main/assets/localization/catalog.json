@@ -1305,7 +1305,7 @@
   "changelog_release_highlights": {
     "formatted": false,
     "forms": {
-      "other": "Re:TUI 7 makes presets do what they say: you pick which parts to apply, two presets never mix, and one command undoes the last change. It also brings seven pixel wallpapers drawn in LED dots, and the app is called Re:TUI everywhere.\n\n## Presets\n\n- Applying a preset asks which parts to use: colours, look, mode, Mono, behaviour and wallpaper. Parts the preset doesn't have are greyed out.\n- Each part you apply replaces that part completely, so nothing from the previous preset is left behind. Behaviour settings are added on top of yours.\n- `preset -undo` puts back your setup from before the last apply or reset.\n- `preset -reset`, or Settings › Presets › Reset to Defaults, sets the parts you tick back to how Re:TUI looks on a fresh install.\n- After applying, the output says what changed, what was kept and any values that were skipped.\n- Saving a preset remembers which parts it keeps, and its look now includes your ASCII art.\n- Presets saved before V7 still work: their parts are worked out from their files, and your own notes header, font and names are kept.\n- Built-in presets reset every colour first, and Settings stays readable after them.\n- Sharing to Community and Create Shareable Configuration use the same checklist.\n- After downloading a Community preset, Apply now applies it.\n- Applying a preset while in Mono tells you its colours show outside Mono.\n\n## Pixel wallpapers\n\nNew wallpapers to download, drawn in LED dots:\n\n- Numeral: today's date as one big number. Your finger scatters the dots.\n- Iron Filings: field lines that follow your finger.\n- Night Sky: the real sky above you. Touch shows the names.\n- Circuit: a circuit board that sends signals where you touch. New board draws another.\n- Fluid: ink you stir with your finger, in rainbow by default.\n\n- Blossoms replaces Sakura: a branch at night with falling petals, still, drifting or in a flurry, in lavender, sakura or white plum. If you used Sakura, you now have Blossoms.\n- Topo Noise is redrawn in dots, as terrain or contours, moving or still. Touch raises low ground and sinks high ground, and New map draws another.\n- Each of these wallpapers can use your theme's colours, a preset's or your own.\n- Pixel Dream reacts to touch in its preview too.\n\n## Settings\n\n- Changing a setting while in Mono no longer saves Mono's colours over your own.\n- `launcher_mode` is a choice of five modes instead of a text box.\n- Command priorities set with `tui -priority` are kept.\n- Settings pages opened from search no longer show the page underneath through them, and opening a section puts the keyboard away.\n- Suggestion text colours left empty are white, and their descriptions say so.\n\n## Fixes\n\n- `music -play`, `-next` and `-previous` control a podcast or your other music app when that is what's playing, like the music widget.\n- The notes module shows your quick notes, leaving out hidden and redacted ones. Mono's notes panel hides redaction marks.\n- Opening an app from Mono, Dot, search, the drawer or a shortcut plays the launch sound and says when the app can't open. Hidden apps stay out of groups.\n- Mono notifications open what they belong to and use your phone's 12 or 24-hour clock.\n- Restoring a backup keeps your downloaded wallpapers and calculator engines.\n- The weather line appears only with a location set, and at most once a minute.\n- Automatic colours keep the accent readable.\n- Setup ticks “make Re:TUI my home screen” for you.\n- Terminal mode's fetch lines no longer run into each other.\n- A typed command and Enter go to the command line, even with the keyboard closed or a hardware keyboard.\n- Nagomi's settings are kept only once you confirm the wallpaper on Android's page."
+      "other": "Re:TUI 7 makes presets do what they say: you pick which parts to apply, two presets never mix, and one command undoes the last change. It also brings a new settings page that shows your home screen as you change it, 24 widgets for Terminal and Mono, and new pixel wallpapers. The app is now called Re:TUI everywhere.\n\n## Settings page\n\n- Settings is one page with a live preview of your home screen. Tap a part of the preview to open its settings.\n- Changes show at once, and [u]ndo takes them back.\n- Search finds any setting, or type a command in the same line. `set` and `style` do the same from the command line.\n- It works in every mode and fills the width when the phone is sideways.\n- Frames apply live, and eight example frame packs are ready to try in look/frames.\n- The old settings screens are gone; everything they held is here.\n\n## Widgets\n\n- Terminal mode's home is a grid: tap + to add sessions, panels and widgets, and hold one to resize, move or set it up.\n- 24 widgets come with the app and work in Terminal and Mono. Some have several faces to choose from.\n- On the phone: clock, system, calendar, now playing, notifications, year, habits, focus and koi.\n- Online: weather, scores, feeds, markets, quote or word of the day, picture of the day and departures.\n- With Termux: coding agents, Tailscale, SSH server, server status, scripts, notes, offline wiki and yt-dlp.\n- Write your own in Lua: modules now run on Lua 5.4 and can draw, and can run Termux commands if you allow it.\n\n## Presets\n\n- Applying a preset asks which parts to use: colours, look, mode, Mono, behaviour and wallpaper. Parts the preset doesn't have are greyed out.\n- Each part you apply replaces that part completely, so nothing from the previous preset is left behind. Behaviour settings are added on top of yours.\n- `preset -undo` puts back your setup from before the last apply or reset.\n- `preset -reset`, or Reset to Defaults in look/presets, sets the parts you tick back to how Re:TUI looks on a fresh install.\n- After applying, the output says what changed, what was kept and any values that were skipped.\n- Saving a preset remembers which parts it keeps, and its look now includes your ASCII art.\n- Presets saved before V7 still work: their parts are worked out from their files, and your own notes header, font and names are kept.\n- Built-in presets reset every colour first, and Settings stays readable after them.\n- Sharing to Community and Create Shareable Configuration use the same checklist.\n- After downloading a Community preset, Apply now applies it.\n- Applying a preset while in Mono tells you its colours show outside Mono.\n\n## Pixel wallpapers\n\nAll wallpapers are now part of the app, so there is nothing to download. New ones, drawn in LED dots or pixels:\n\n- Numeral: today's date as one big number. Your finger scatters the dots.\n- Iron Filings: field lines that follow your finger.\n- Night Sky: the real sky above you. Touch shows the names.\n- Circuit: a circuit board that sends signals where you touch. New board draws another.\n- Fluid: ink you stir with your finger, in rainbow by default.\n- BZ Reaction: rings of colour spreading through a dish.\n- Crown Shyness: a forest canopy from above, where the treetops never touch.\n- Storm: a turning storm system.\n- Horizon: low orbit over another world. Drag to steer.\n\n- Blossoms replaces Sakura: a branch at night with falling petals, still, drifting or in a flurry, in lavender, sakura or white plum. If you used Sakura, you now have Blossoms.\n- Topo Noise is redrawn in dots, as terrain or contours, moving or still. Touch raises low ground and sinks high ground, and New map draws another.\n- Each of these wallpapers can use your theme's colours, a preset's or your own.\n- Pixel Dream reacts to touch in its preview too.\n\n## More settings fixes\n\n- Changing a setting while in Mono no longer saves Mono's colours over your own.\n- `launcher_mode` is a choice of five modes instead of a text box.\n- Command priorities set with `tui -priority` are kept.\n- Suggestion text colours left empty are white, and their descriptions say so.\n\n## Fixes\n\n- Much less stutter: widgets run off the main thread, and Mono swipes between pages smoothly.\n- Apps named after a command open properly: `open ` still offers Open Camera, and tapping an app's line in the output opens that app.\n- Photos in the journal and notes use far less memory.\n- ASCII effects keep your art's colour, and Community presets bring their ASCII art.\n- `music -play`, `-next` and `-previous` control a podcast or your other music app when that is what's playing, like the music widget.\n- The notes module shows your quick notes, leaving out hidden and redacted ones. Mono's notes panel hides redaction marks.\n- Opening an app from Mono, Dot, search, the drawer or a shortcut plays the launch sound and says when the app can't open. Hidden apps stay out of groups.\n- Mono notifications open what they belong to and use your phone's 12 or 24-hour clock.\n- Restoring a backup keeps your downloaded wallpapers and calculator engines.\n- The weather line appears only with a location set, and at most once a minute.\n- Automatic colours keep the accent readable.\n- Setup ticks “make Re:TUI my home screen” for you.\n- Terminal mode's fetch lines no longer run into each other.\n- A typed command and Enter go to the command line, even with the keyboard closed or a hardware keyboard.\n- Nagomi's settings are kept only once you confirm the wallpaper on Android's page."
     },
     "type": "string"
   },
@@ -9755,6 +9755,125 @@
     },
     "type": "string"
   },
+  "lua_preview_event_book_club": {
+    "formatted": true,
+    "forms": {
+      "other": "Book club"
+    },
+    "type": "string"
+  },
+  "lua_preview_event_call": {
+    "formatted": true,
+    "forms": {
+      "other": "Call with the studio"
+    },
+    "type": "string"
+  },
+  "lua_preview_event_dentist": {
+    "formatted": true,
+    "forms": {
+      "other": "Dentist"
+    },
+    "type": "string"
+  },
+  "lua_preview_event_dinner": {
+    "formatted": true,
+    "forms": {
+      "other": "Dinner with Sam"
+    },
+    "type": "string"
+  },
+  "lua_preview_event_dinner_place": {
+    "formatted": true,
+    "forms": {
+      "other": "Café Lumen"
+    },
+    "type": "string"
+  },
+  "lua_preview_event_rent": {
+    "formatted": true,
+    "forms": {
+      "other": "Rent due"
+    },
+    "type": "string"
+  },
+  "lua_preview_note_calendar": {
+    "formatted": true,
+    "forms": {
+      "other": "Calendar"
+    },
+    "type": "string"
+  },
+  "lua_preview_note_calendar_text": {
+    "formatted": true,
+    "forms": {
+      "other": "Dentist tomorrow at 09:30"
+    },
+    "type": "string"
+  },
+  "lua_preview_note_mail": {
+    "formatted": true,
+    "forms": {
+      "other": "Mail"
+    },
+    "type": "string"
+  },
+  "lua_preview_note_mail_title": {
+    "formatted": true,
+    "forms": {
+      "other": "Your order has shipped"
+    },
+    "type": "string"
+  },
+  "lua_preview_note_messages": {
+    "formatted": true,
+    "forms": {
+      "other": "Messages"
+    },
+    "type": "string"
+  },
+  "lua_preview_note_messages_text": {
+    "formatted": true,
+    "forms": {
+      "other": "running 5 min late"
+    },
+    "type": "string"
+  },
+  "lua_preview_note_messages_title": {
+    "formatted": true,
+    "forms": {
+      "other": "Sam"
+    },
+    "type": "string"
+  },
+  "lua_preview_reminder": {
+    "formatted": true,
+    "forms": {
+      "other": "water the plants"
+    },
+    "type": "string"
+  },
+  "lua_preview_track_app": {
+    "formatted": true,
+    "forms": {
+      "other": "Music"
+    },
+    "type": "string"
+  },
+  "lua_preview_track_artist": {
+    "formatted": true,
+    "forms": {
+      "other": "The Quiet Hours"
+    },
+    "type": "string"
+  },
+  "lua_preview_track_title": {
+    "formatted": true,
+    "forms": {
+      "other": "Lantern Light"
+    },
+    "type": "string"
+  },
   "lua_runtime_luawidgetengine_app_not_found_ebb50": {
     "formatted": true,
     "forms": {
@@ -11829,6 +11948,13 @@
     },
     "type": "string"
   },
+  "mono_add_widgets": {
+    "formatted": true,
+    "forms": {
+      "other": "widgets"
+    },
+    "type": "string"
+  },
   "mono_alarm": {
     "formatted": true,
     "forms": {
@@ -12169,6 +12295,20 @@
     "formatted": true,
     "forms": {
       "other": "all quiet"
+    },
+    "type": "string"
+  },
+  "mono_no_room": {
+    "formatted": true,
+    "forms": {
+      "other": "No room on this page. Make a panel smaller or add a page."
+    },
+    "type": "string"
+  },
+  "mono_no_room_note": {
+    "formatted": true,
+    "forms": {
+      "other": "no room"
     },
     "type": "string"
   },
@@ -22651,6 +22791,13 @@
     },
     "type": "string"
   },
+  "settings_page_undo_ask": {
+    "formatted": true,
+    "forms": {
+      "other": "undo %1$s?"
+    },
+    "type": "string"
+  },
   "settings_page_unified_off": {
     "formatted": true,
     "forms": {
@@ -22665,13 +22812,6 @@
       "other": "%1$d more settings shape this line on its own. The unified status pane is on and draws its own rows, so they are set aside."
     },
     "type": "plurals"
-  },
-  "settings_page_unknown_command": {
-    "formatted": true,
-    "forms": {
-      "other": "%1$s: try set, style, cd, search, undo or done"
-    },
-    "type": "string"
   },
   "settings_page_unknown_place": {
     "formatted": true,
@@ -27260,6 +27400,13 @@
     },
     "type": "string"
   },
+  "terminal_home_action_add": {
+    "formatted": true,
+    "forms": {
+      "other": "add"
+    },
+    "type": "string"
+  },
   "terminal_home_add": {
     "formatted": true,
     "forms": {
@@ -27274,10 +27421,31 @@
     },
     "type": "string"
   },
+  "terminal_home_add_bundled": {
+    "formatted": true,
+    "forms": {
+      "other": "Bundled · %1$d"
+    },
+    "type": "string"
+  },
   "terminal_home_add_go": {
     "formatted": true,
     "forms": {
       "other": "add"
+    },
+    "type": "string"
+  },
+  "terminal_home_add_lua": {
+    "formatted": true,
+    "forms": {
+      "other": "Lua widgets · %1$d"
+    },
+    "type": "string"
+  },
+  "terminal_home_add_lua_hint": {
+    "formatted": true,
+    "forms": {
+      "other": "pick a face to see it · add drops it into the first free gap · drag its edges for any size up to 4×4"
     },
     "type": "string"
   },
@@ -27292,6 +27460,13 @@
     "formatted": true,
     "forms": {
       "other": "Sessions need Termux. Set it up, then come back here."
+    },
+    "type": "string"
+  },
+  "terminal_home_add_retui": {
+    "formatted": true,
+    "forms": {
+      "other": "Re:TUI · %1$d"
     },
     "type": "string"
   },
@@ -27326,7 +27501,14 @@
   "terminal_home_add_widget_hint": {
     "formatted": true,
     "forms": {
-      "other": "tap: drops into the first free gap · ↔ resizable · dimmed = already on home"
+      "other": "add drops it into the first free gap · a built-in goes on home once"
+    },
+    "type": "string"
+  },
+  "terminal_home_add_yours": {
+    "formatted": true,
+    "forms": {
+      "other": "Your Lua · %1$d"
     },
     "type": "string"
   },
@@ -27341,6 +27523,27 @@
     "formatted": true,
     "forms": {
       "other": "Termux is not responding. Open Termux once and allow background activity in Android settings, then tap here to reconnect."
+    },
+    "type": "string"
+  },
+  "terminal_home_bundled_permissions": {
+    "formatted": true,
+    "forms": {
+      "other": "uses %1$s"
+    },
+    "type": "string"
+  },
+  "terminal_home_bundled_update": {
+    "formatted": true,
+    "forms": {
+      "other": "newer copy in this version"
+    },
+    "type": "string"
+  },
+  "terminal_home_bundled_update_edited": {
+    "formatted": true,
+    "forms": {
+      "other": "updating replaces your edits"
     },
     "type": "string"
   },
@@ -27386,6 +27589,13 @@
     },
     "type": "string"
   },
+  "terminal_home_face_pick": {
+    "formatted": true,
+    "forms": {
+      "other": "face: %1$s, tap to change"
+    },
+    "type": "string"
+  },
   "terminal_home_full": {
     "formatted": true,
     "forms": {
@@ -27410,7 +27620,7 @@
   "terminal_home_library_empty": {
     "formatted": true,
     "forms": {
-      "other": "Lua modules and OmaLauncher widgets will be listed here."
+      "other": "No Lua widgets yet. Write one in the Lua editor and it shows up here."
     },
     "type": "string"
   },
@@ -27421,10 +27631,45 @@
     },
     "type": "string"
   },
+  "terminal_home_lua_missing": {
+    "formatted": true,
+    "forms": {
+      "other": "Lua widget %1$s is gone"
+    },
+    "type": "string"
+  },
+  "terminal_home_lua_settings_desc": {
+    "formatted": true,
+    "forms": {
+      "other": "Lua widget %1$s · edit it in the Lua editor"
+    },
+    "type": "string"
+  },
+  "terminal_home_lua_untrusted": {
+    "formatted": true,
+    "forms": {
+      "other": "%1$s needs approval: open it in the Lua editor"
+    },
+    "type": "string"
+  },
   "terminal_home_move_resize": {
     "formatted": true,
     "forms": {
       "other": "Move / resize"
+    },
+    "type": "string"
+  },
+  "terminal_home_pill_clock": {
+    "formatted": true,
+    "forms": {
+      "other": "Clock"
+    },
+    "type": "string"
+  },
+  "terminal_home_pill_scene": {
+    "formatted": true,
+    "forms": {
+      "other": "Scene"
     },
     "type": "string"
   },
@@ -27740,6 +27985,13 @@
     "formatted": true,
     "forms": {
       "other": "open"
+    },
+    "type": "string"
+  },
+  "terminal_home_tag_update": {
+    "formatted": true,
+    "forms": {
+      "other": "update"
     },
     "type": "string"
   },
@@ -30844,13 +31096,6 @@
     },
     "type": "string"
   },
-  "widget_pane_commands": {
-    "formatted": true,
-    "forms": {
-      "other": "Commands"
-    },
-    "type": "string"
-  },
   "widget_pane_done": {
     "formatted": true,
     "forms": {
@@ -30868,7 +31113,7 @@
   "widget_pane_edit_hint": {
     "formatted": true,
     "forms": {
-      "other": "Drag to move. Drag a corner to resize. Tap Done to finish."
+      "other": "Drag to move. Drag a corner to resize. Tap ✓ to finish."
     },
     "type": "string"
   },
@@ -30876,6 +31121,20 @@
     "formatted": true,
     "forms": {
       "other": "Your widgets live here."
+    },
+    "type": "string"
+  },
+  "widget_pane_fab_description": {
+    "formatted": true,
+    "forms": {
+      "other": "Add widget. Hold for edit and settings."
+    },
+    "type": "string"
+  },
+  "widget_pane_fab_done": {
+    "formatted": true,
+    "forms": {
+      "other": "Done editing"
     },
     "type": "string"
   },
@@ -30918,6 +31177,13 @@
     "formatted": true,
     "forms": {
       "other": "Search widgets or apps"
+    },
+    "type": "string"
+  },
+  "widget_pane_settings": {
+    "formatted": true,
+    "forms": {
+      "other": "Settings"
     },
     "type": "string"
   },

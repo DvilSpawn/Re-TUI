@@ -266,14 +266,32 @@ Cancel stops the current calculation. Back closes Help and retains your reading 
     <string name="changelog_continue">Continue to Launcher</string>
     <string name="changelog_pane_title">CHANGELOG</string>
     <string name="changelog_release_heading">Re:TUI V.%1$s · Build %2$d</string>
-    <string name="changelog_release_highlights">Re:TUI 7 makes presets do what they say: you pick which parts to apply, two presets never mix, and one command undoes the last change. It also brings seven pixel wallpapers drawn in LED dots, and the app is called Re:TUI everywhere.
+    <string name="changelog_release_highlights">Re:TUI 7 makes presets do what they say: you pick which parts to apply, two presets never mix, and one command undoes the last change. It also brings a new settings page that shows your home screen as you change it, 24 widgets for Terminal and Mono, and new pixel wallpapers. The app is now called Re:TUI everywhere.
+
+## Settings page
+
+- Settings is one page with a live preview of your home screen. Tap a part of the preview to open its settings.
+- Changes show at once, and [u]ndo takes them back.
+- Search finds any setting, or type a command in the same line. `set` and `style` do the same from the command line.
+- It works in every mode and fills the width when the phone is sideways.
+- Frames apply live, and eight example frame packs are ready to try in look/frames.
+- The old settings screens are gone; everything they held is here.
+
+## Widgets
+
+- Terminal mode's home is a grid: tap + to add sessions, panels and widgets, and hold one to resize, move or set it up.
+- 24 widgets come with the app and work in Terminal and Mono. Some have several faces to choose from.
+- On the phone: clock, system, calendar, now playing, notifications, year, habits, focus and koi.
+- Online: weather, scores, feeds, markets, quote or word of the day, picture of the day and departures.
+- With Termux: coding agents, Tailscale, SSH server, server status, scripts, notes, offline wiki and yt-dlp.
+- Write your own in Lua: modules now run on Lua 5.4 and can draw, and can run Termux commands if you allow it.
 
 ## Presets
 
 - Applying a preset asks which parts to use: colours, look, mode, Mono, behaviour and wallpaper. Parts the preset doesn't have are greyed out.
 - Each part you apply replaces that part completely, so nothing from the previous preset is left behind. Behaviour settings are added on top of yours.
 - `preset -undo` puts back your setup from before the last apply or reset.
-- `preset -reset`, or Settings › Presets › Reset to Defaults, sets the parts you tick back to how Re:TUI looks on a fresh install.
+- `preset -reset`, or Reset to Defaults in look/presets, sets the parts you tick back to how Re:TUI looks on a fresh install.
 - After applying, the output says what changed, what was kept and any values that were skipped.
 - Saving a preset remembers which parts it keeps, and its look now includes your ASCII art.
 - Presets saved before V7 still work: their parts are worked out from their files, and your own notes header, font and names are kept.
@@ -284,29 +302,36 @@ Cancel stops the current calculation. Back closes Help and retains your reading 
 
 ## Pixel wallpapers
 
-New wallpapers to download, drawn in LED dots:
+All wallpapers are now part of the app, so there is nothing to download. New ones, drawn in LED dots or pixels:
 
 - Numeral: today's date as one big number. Your finger scatters the dots.
 - Iron Filings: field lines that follow your finger.
 - Night Sky: the real sky above you. Touch shows the names.
 - Circuit: a circuit board that sends signals where you touch. New board draws another.
 - Fluid: ink you stir with your finger, in rainbow by default.
+- BZ Reaction: rings of colour spreading through a dish.
+- Crown Shyness: a forest canopy from above, where the treetops never touch.
+- Storm: a turning storm system.
+- Horizon: low orbit over another world. Drag to steer.
 
 - Blossoms replaces Sakura: a branch at night with falling petals, still, drifting or in a flurry, in lavender, sakura or white plum. If you used Sakura, you now have Blossoms.
 - Topo Noise is redrawn in dots, as terrain or contours, moving or still. Touch raises low ground and sinks high ground, and New map draws another.
 - Each of these wallpapers can use your theme's colours, a preset's or your own.
 - Pixel Dream reacts to touch in its preview too.
 
-## Settings
+## More settings fixes
 
 - Changing a setting while in Mono no longer saves Mono's colours over your own.
 - `launcher_mode` is a choice of five modes instead of a text box.
 - Command priorities set with `tui -priority` are kept.
-- Settings pages opened from search no longer show the page underneath through them, and opening a section puts the keyboard away.
 - Suggestion text colours left empty are white, and their descriptions say so.
 
 ## Fixes
 
+- Much less stutter: widgets run off the main thread, and Mono swipes between pages smoothly.
+- Apps named after a command open properly: `open ` still offers Open Camera, and tapping an app's line in the output opens that app.
+- Photos in the journal and notes use far less memory.
+- ASCII effects keep your art's colour, and Community presets bring their ASCII art.
 - `music -play`, `-next` and `-previous` control a podcast or your other music app when that is what's playing, like the music widget.
 - The notes module shows your quick notes, leaving out hidden and redacted ones. Mono's notes panel hides redaction marks.
 - Opening an app from Mono, Dot, search, the drawer or a shortcut plays the launch sound and says when the app can't open. Hidden apps stay out of groups.
@@ -2245,6 +2270,23 @@ Permissions: </string>
 Unsupported: </string>
     <string name="lua_detail_luamodulecommands_use_module_approve_24caa">
 Use module -approve </string>
+    <string name="lua_preview_event_book_club">Book club</string>
+    <string name="lua_preview_event_call">Call with the studio</string>
+    <string name="lua_preview_event_dentist">Dentist</string>
+    <string name="lua_preview_event_dinner">Dinner with Sam</string>
+    <string name="lua_preview_event_dinner_place">Café Lumen</string>
+    <string name="lua_preview_event_rent">Rent due</string>
+    <string name="lua_preview_note_calendar">Calendar</string>
+    <string name="lua_preview_note_calendar_text">Dentist tomorrow at 09:30</string>
+    <string name="lua_preview_note_mail">Mail</string>
+    <string name="lua_preview_note_mail_title">Your order has shipped</string>
+    <string name="lua_preview_note_messages">Messages</string>
+    <string name="lua_preview_note_messages_text">running 5 min late</string>
+    <string name="lua_preview_note_messages_title">Sam</string>
+    <string name="lua_preview_reminder">water the plants</string>
+    <string name="lua_preview_track_app">Music</string>
+    <string name="lua_preview_track_artist">The Quiet Hours</string>
+    <string name="lua_preview_track_title">Lantern Light</string>
     <string name="lua_runtime_luawidgetengine_app_not_found_ebb50">App not found: %1$s</string>
     <string name="lua_runtime_luawidgetengine_cannot_open_url_fce7a">Cannot open URL</string>
     <string name="lua_runtime_luawidgetengine_choose_78b7c">Choose</string>
@@ -2572,6 +2614,7 @@ Unable to read Android Calendar.</string>
     <string name="mono_add_panel">add panel</string>
     <string name="mono_add_terminal">terminal</string>
     <string name="mono_add_title">add to this page</string>
+    <string name="mono_add_widgets">widgets</string>
     <string name="mono_alarm">ALARM %1$s</string>
     <string name="mono_alerts_title">Alerts</string>
     <string name="mono_apps_top">top</string>
@@ -2621,6 +2664,8 @@ Unable to read Android Calendar.</string>
     <string name="mono_no_music">nothing playing</string>
     <string name="mono_no_notes">no notes · add one with notes -add</string>
     <string name="mono_no_notifications">all quiet</string>
+    <string name="mono_no_room">No room on this page. Make a panel smaller or add a page.</string>
+    <string name="mono_no_room_note">no room</string>
     <string name="mono_output_close">Close the output</string>
     <string name="mono_page_add">add a page</string>
     <string name="mono_page_remove">remove this page and its panels</string>
@@ -5908,12 +5953,12 @@ Download Music Pictures
     <string name="settings_page_search_hint">search: colour, battery, notifications…</string>
     <string name="settings_page_system_wallpaper">system wallpaper</string>
     <string name="settings_page_tab">%1$s tab</string>
+    <string name="settings_page_undo_ask">undo %1$s?</string>
     <string name="settings_page_unified_off">Turn the unified pane off</string>
     <plurals name="settings_page_unified_unused">
         <item quantity="one">%1$d more setting shapes this line on its own. The unified status pane is on and draws its own rows, so it is set aside.</item>
         <item quantity="other">%1$d more settings shape this line on its own. The unified status pane is on and draws its own rows, so they are set aside.</item>
     </plurals>
-    <string name="settings_page_unknown_command">%1$s: try set, style, cd, search, undo or done</string>
     <string name="settings_page_unknown_place">no section called %1$s</string>
     <string name="settings_page_unknown_setting">no setting called %1$s</string>
     <string name="settings_page_unknown_style">no style %1$s</string>
@@ -6623,30 +6668,45 @@ Updated: </string>
     <string name="term_now_alarm">Alarm</string>
     <string name="term_now_time">Date/Time</string>
     <string name="term_settings_ascii">ASCII art</string>
+    <string name="terminal_home_action_add">add</string>
     <string name="terminal_home_add">Add terminal</string>
     <string name="terminal_home_add_built_in">Built in · %1$d</string>
+    <string name="terminal_home_add_bundled">Bundled · %1$d</string>
     <string name="terminal_home_add_go">add</string>
+    <string name="terminal_home_add_lua">Lua widgets · %1$d</string>
+    <string name="terminal_home_add_lua_hint">pick a face to see it · add drops it into the first free gap · drag its edges for any size up to 4×4</string>
     <string name="terminal_home_add_new">New · full width, 4 rows</string>
     <string name="terminal_home_add_no_termux">Sessions need Termux. Set it up, then come back here.</string>
+    <string name="terminal_home_add_retui">Re:TUI · %1$d</string>
     <string name="terminal_home_add_running">Running in Termux · %1$d</string>
     <string name="terminal_home_add_session">Terminal session</string>
     <string name="terminal_home_add_session_hint">tap: adds under the last tile · weather, dashboard and command open a field in place</string>
     <string name="terminal_home_add_title">Add to home</string>
-    <string name="terminal_home_add_widget_hint">tap: drops into the first free gap · ↔ resizable · dimmed = already on home</string>
+    <string name="terminal_home_add_widget_hint">add drops it into the first free gap · a built-in goes on home once</string>
+    <string name="terminal_home_add_yours">Your Lua · %1$d</string>
     <string name="terminal_home_arrange">Drag to move. Other panes move down to make room. Drag an edge handle to resize. Tap outside or Back to finish.</string>
     <string name="terminal_home_background_help">Termux is not responding. Open Termux once and allow background activity in Android settings, then tap here to reconnect.</string>
+    <string name="terminal_home_bundled_permissions">uses %1$s</string>
+    <string name="terminal_home_bundled_update">newer copy in this version</string>
+    <string name="terminal_home_bundled_update_edited">updating replaces your edits</string>
     <string name="terminal_home_custom">Custom command</string>
     <string name="terminal_home_disconnected">Disconnected · tap title to reconnect</string>
     <string name="terminal_home_edit_remove">remove</string>
     <string name="terminal_home_edit_settings">settings</string>
     <string name="terminal_home_existing">Existing session</string>
     <string name="terminal_home_exited">Session ended · tap title to reconnect</string>
+    <string name="terminal_home_face_pick">face: %1$s, tap to change</string>
     <string name="terminal_home_full">No room for another terminal. Resize or remove a tile.</string>
     <string name="terminal_home_hint">Tap a terminal to type. Hold anywhere in a pane for options. Scroll for more terminals.</string>
     <string name="terminal_home_input">Terminal input</string>
-    <string name="terminal_home_library_empty">Lua modules and OmaLauncher widgets will be listed here.</string>
+    <string name="terminal_home_library_empty">No Lua widgets yet. Write one in the Lua editor and it shows up here.</string>
     <string name="terminal_home_location">Weather location (city)</string>
+    <string name="terminal_home_lua_missing">Lua widget %1$s is gone</string>
+    <string name="terminal_home_lua_settings_desc">Lua widget %1$s · edit it in the Lua editor</string>
+    <string name="terminal_home_lua_untrusted">%1$s needs approval: open it in the Lua editor</string>
     <string name="terminal_home_move_resize">Move / resize</string>
+    <string name="terminal_home_pill_clock">Clock</string>
+    <string name="terminal_home_pill_scene">Scene</string>
     <string name="terminal_home_reconnect">Reconnect / restart</string>
     <string name="terminal_home_remove">Remove tile (keep session)</string>
     <string name="terminal_home_resize_hint">↔ Move · ◢ Resize</string>
@@ -6692,6 +6752,7 @@ Updated: </string>
     <string name="terminal_home_tag_attach">attach</string>
     <string name="terminal_home_tag_on_home">on home</string>
     <string name="terminal_home_tag_open">open</string>
+    <string name="terminal_home_tag_update">update</string>
     <string name="terminal_home_widget_alerts">notifications</string>
     <string name="terminal_home_widget_apps">favourite apps</string>
     <string name="terminal_home_widget_clock">time + date</string>
@@ -7152,17 +7213,19 @@ TASKER       </string>
     <string name="weather_updated">Weather updated at</string>
     <string name="widget_pane_add">+ Add widget</string>
     <string name="widget_pane_close">Close widgets</string>
-    <string name="widget_pane_commands">Commands</string>
     <string name="widget_pane_done">Done</string>
     <string name="widget_pane_edit">Edit</string>
-    <string name="widget_pane_edit_hint">Drag to move. Drag a corner to resize. Tap Done to finish.</string>
+    <string name="widget_pane_edit_hint">Drag to move. Drag a corner to resize. Tap ✓ to finish.</string>
     <string name="widget_pane_empty">Your widgets live here.</string>
+    <string name="widget_pane_fab_description">Add widget. Hold for edit and settings.</string>
+    <string name="widget_pane_fab_done">Done editing</string>
     <string name="widget_pane_no_matches">No matching widgets.</string>
     <string name="widget_pane_remove">Remove</string>
     <string name="widget_pane_remove_description">Remove %1$s</string>
     <string name="widget_pane_resize_corner">Resize widget from %1$s corner</string>
     <string name="widget_pane_retry">Retry</string>
     <string name="widget_pane_search">Search widgets or apps</string>
+    <string name="widget_pane_settings">Settings</string>
     <string name="widget_pane_title">Widgets</string>
     <string name="wifi_label">WiFi:</string>
     <string name="workspace_bridge_connecting">Connecting</string>
