@@ -1,5 +1,6 @@
 package ohi.andre.consolelauncher.managers.terminal
 
+import kotlin.math.max
 import android.app.Activity
 import android.content.Context
 import android.graphics.Color
@@ -97,12 +98,20 @@ class TerminalManager(
     private val cmdList: MutableList<String> = ArrayList<String>(CMD_LIST_SIZE)
     private var howBack = -1
 
+    /** The newest line is showing, so it should stay showing when the box changes size (keyboard, status lines). */
+    private var atEnd = true
+
+    /** The scroll that shows the last line above the box's bottom padding, where the tabs float. */
+    private fun endScroll(): Int {
+        val child = mScrollView.getChildAt(0) ?: return 0
+        return max(0, child.height + mScrollView.paddingTop + mScrollView.paddingBottom - mScrollView.height)
+    }
+
     private val mScrollRunnable: Runnable = object : Runnable {
         override fun run() {
             val restoreInputFocus = mInputView != null && mInputView!!.hasFocus()
-            val child = if (mScrollView.childCount > 0) mScrollView.getChildAt(0) else null
-            val scrollY = if (child == null) 0 else child.bottom - mScrollView.height
-            mScrollView.scrollTo(0, if (scrollY > 0) scrollY else 0)
+            mScrollView.scrollTo(0, endScroll())
+            atEnd = true
             if (restoreInputFocus && mInputView != null) {
                 mInputView!!.requestFocus()
             }
@@ -360,6 +369,11 @@ class TerminalManager(
             v = v!!.getParent() as View
         } while (v !is ScrollView)
         this.mScrollView = v
+        // A scroll by the user or by code moves away from the end or back to it; one the layout makes does not count.
+        v.setOnScrollChangeListener { _, _, y, _, _ -> if (!v.isInLayout) atEnd = y >= endScroll() }
+        v.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            if (atEnd && v.scrollY != endScroll()) v.post { if (atEnd) v.scrollTo(0, endScroll()) }
+        }
 
         this.mInputView = inputView
         HomeChromePresentation.styleTerminalText(this.mInputView!!,appearance,true)
