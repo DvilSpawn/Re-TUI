@@ -8,6 +8,15 @@ import ohi.andre.consolelauncher.commands.CommandAbstraction
 import ohi.andre.consolelauncher.commands.main.raw.preset
 
 class SuggestionsManagerTest {
+    @Test fun appsNamedAfterACommandStayOfferedPastTheSpace() {
+        // Issue #38: "open " listed only files, so Open Camera could not be picked.
+        assertTrue(SuggestionsManager.nameStartsWith("Open Camera", "open", ""))
+        assertTrue(SuggestionsManager.nameStartsWith("Open Camera", "open", "cam"))
+        assertFalse(SuggestionsManager.nameStartsWith("Open Note", "open", "cam"))
+        assertFalse(SuggestionsManager.nameStartsWith("OpenVPN", "open", ""))
+        assertFalse(SuggestionsManager.nameStartsWith(null, "open", ""))
+    }
+
     @Test fun mediaOffersItsOptionsAndRemovesFoldersByName() {
         val options = SuggestionsManager.mediaSuggestions("media", "media", "", emptyList())
         assertEquals(listOf("-v", "-ls", "-add", "-scan", "-rm"), options.map { it.text })

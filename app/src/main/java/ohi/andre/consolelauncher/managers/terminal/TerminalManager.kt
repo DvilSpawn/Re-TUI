@@ -445,6 +445,8 @@ class TerminalManager(
         var s: CharSequence?
         when (type) {
             CATEGORY_INPUT -> {
+                // A line that launched an app launches that app again: its name alone could be a command's.
+                val app = (t as? Spanned)?.getSpans(0, t.length, LaunchInfo::class.java)?.firstOrNull()
                 t = t.toString()
 
                 val su = t.toString().startsWith("su ") || suMode
@@ -452,7 +454,7 @@ class TerminalManager(
                 val si = ThemeColorSpan.text(inputFormat, Theme.input_text_color)
                 if (clickCommands || longClickCommands) si.setSpan(
                     LongClickableSpan(
-                        if (clickCommands) t.toString() else null,
+                        if (clickCommands) app ?: t.toString() else null,
                         if (longClickCommands) t.toString() else null,
                         PrivateIOReceiver.ACTION_INPUT
                     ), 0,

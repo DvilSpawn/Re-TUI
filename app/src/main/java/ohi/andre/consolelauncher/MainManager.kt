@@ -686,6 +686,8 @@ class MainManager(private val mContext: LauncherActivity) {
             if (input == null || input.isEmpty()) return false
 
             val trimmed = input.trim { it <= ' ' }
+            // "open camera" is the app Open Camera when it is installed, not the open command.
+            if (trimmed.contains(' ') && appsManager.shownApps().any { trimmed.equals(it.publicLabel, ignoreCase = true) }) return false
             val command = parse(trimmed, info)
             if (command == null) {
                 val parts = Tuils.splitArgs(trimmed)

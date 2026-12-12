@@ -1088,6 +1088,20 @@ class SuggestionsManager(
 
     //    there's always a space between beforelastspace and lastword
     fun getSuggestions(beforeLastSpace: String, lastWord: String): MutableList<Suggestion?> {
+        val suggestions = commandSuggestions(beforeLastSpace, lastWord)
+        // A command's arguments must not push out an app whose name starts with it: "open " is also Open Camera.
+        if (beforeLastSpace.isNotBlank() && !GuideManager.isActive(pack.context)) {
+            val offered = suggestions.mapNotNullTo(HashSet()) { it?.`object` as? LaunchInfo }
+            val named = pack.appsManager.shownApps()
+                .filter { nameStartsWith(it.publicLabel, beforeLastSpace, lastWord) && it !in offered }
+                .take(counts!![Suggestion.TYPE_APP].coerceAtLeast(0))
+                .map { Suggestion(Tuils.EMPTYSTRING, it.publicLabel!!, clickToLaunch, Suggestion.TYPE_APP, it) }
+            suggestions.addAll(0, named)
+        }
+        return suggestions
+    }
+
+    private fun commandSuggestions(beforeLastSpace: String, lastWord: String): MutableList<Suggestion?> {
         var beforeLastSpace = beforeLastSpace
         var lastWord = lastWord
         val suggestionList: MutableList<Suggestion?> = ArrayList<Suggestion?>()
@@ -4027,6 +4041,10 @@ class SuggestionsManager(
         )
 
         internal fun showSearchResults(inputActive: Boolean, hasQuery: Boolean, hasOutput: Boolean): Boolean = SuggestionStatics.showSearchResults(inputActive, hasQuery, hasOutput)
+
+        /** Whether an app's [label] starts with everything typed so far, the space included. */
+        internal fun nameStartsWith(label: String?, beforeLastSpace: String, lastWord: String): Boolean =
+            label?.startsWith(beforeLastSpace.trim() + Tuils.SPACE + lastWord.trim(), ignoreCase = true) == true
 
         internal fun mediaSuggestions(before: String, normalized: String, typed: String?, folders: List<String>): List<Suggestion> = SuggestionStatics.mediaSuggestions(before, normalized, typed, folders)
 

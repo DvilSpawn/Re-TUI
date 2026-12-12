@@ -15,6 +15,7 @@ import android.widget.PopupMenu
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import ohi.andre.consolelauncher.MainManager
 import ohi.andre.consolelauncher.R
+import ohi.andre.consolelauncher.managers.apps.AppsManager.LaunchInfo
 import ohi.andre.consolelauncher.managers.notifications.NotificationManager
 import ohi.andre.consolelauncher.managers.notifications.NotificationService
 import ohi.andre.consolelauncher.managers.settings.NotificationSettings.showExcludeAppPopupAction
@@ -90,6 +91,12 @@ class LongClickableSpan(
 
                 LocalBroadcastManager.getInstance(v.getContext().getApplicationContext())
                     .sendBroadcast(intent)
+            } else if (o is LaunchInfo) {
+                LocalBroadcastManager.getInstance(v.getContext().getApplicationContext()).sendBroadcast(
+                    Intent(MainManager.ACTION_EXEC)
+                        .putExtra(MainManager.CMD, o.publicLabel)
+                        .putExtra(MainManager.PARCELABLE, o as android.os.Parcelable)
+                        .putExtra(MainManager.CMD_COUNT, MainManager.commandCount))
             } else if (o is PendingIntent) {
                 val pi = o
 
