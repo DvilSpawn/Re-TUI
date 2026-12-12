@@ -189,6 +189,27 @@ object JournalImages {
         }
     }
 
+    /** The size a [width] x [height] picture is drawn at inside [maxWidth] x [maxHeight]; never enlarged. */
+    internal fun fit(width: Int, height: Int, maxWidth: Int, maxHeight: Int): Pair<Int, Int> {
+        val scale = minOf(maxWidth.toFloat() / width, maxHeight.toFloat() / height, 1f)
+        return Math.round(width * scale).coerceAtLeast(1) to Math.round(height * scale).coerceAtLeast(1)
+    }
+
+    /** An image for a text span, held in memory at the size it is drawn rather than the size it was saved. */
+    fun drawable(resources: android.content.res.Resources, file: File, maxWidth: Int, maxHeight: Int = Int.MAX_VALUE): android.graphics.drawable.BitmapDrawable? {
+        val options = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        android.graphics.BitmapFactory.decodeFile(file.path, options)
+        if (options.outWidth <= 0 || options.outHeight <= 0) return null
+        val (width, height) = fit(options.outWidth, options.outHeight, maxWidth.coerceAtLeast(1), maxHeight.coerceAtLeast(1))
+        var sample = 1
+        while (options.outWidth / (sample * 2) >= width && options.outHeight / (sample * 2) >= height) sample *= 2
+        val decoded = android.graphics.BitmapFactory.decodeFile(file.path,
+            android.graphics.BitmapFactory.Options().apply { inSampleSize = sample }) ?: return null
+        val bitmap = android.graphics.Bitmap.createScaledBitmap(decoded, width, height, true)
+        if (bitmap !== decoded) decoded.recycle()
+        return android.graphics.drawable.BitmapDrawable(resources, bitmap).apply { setBounds(0, 0, width, height) }
+    }
+
     /** Deletes journal images no entry points at any more; [keep] guards ones a draft still holds. */
     fun prune(context: Context, store: JournalStore, keep: Set<String> = emptySet()) {
         val root = File(context.filesDir, "journal/assets")

@@ -96,7 +96,10 @@ class JournalActivity : ohi.andre.consolelauncher.localization.LocalizedComponen
     private var attachMode = false
     private var cameraFile: java.io.File? = null
     private var formatPopup: FormatPopup? = null
-    private val thumbnails = android.util.LruCache<String, android.graphics.drawable.Drawable>(24)
+    /** Capped by size, not count: a photo-heavy journal would otherwise keep well over 100 MB. */
+    private val thumbnails = object : android.util.LruCache<String, android.graphics.drawable.BitmapDrawable>(32 * 1024 * 1024) {
+        override fun sizeOf(key: String, value: android.graphics.drawable.BitmapDrawable) = value.bitmap.allocationByteCount
+    }
 
     private val pickImages = registerForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.PickMultipleVisualMedia(6)
@@ -892,16 +895,7 @@ class JournalActivity : ohi.andre.consolelauncher.localization.LocalizedComponen
         val file = JournalImages.file(this, path) ?: return null
         val maxWidth = resources.displayMetrics.widthPixels - dp(110)
         val maxHeight = (resources.displayMetrics.heightPixels * 0.45f).roundToInt()
-        val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        android.graphics.BitmapFactory.decodeFile(file.path, bounds)
-        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
-        var sample = 1
-        while (bounds.outWidth / (sample * 2) >= maxWidth) sample *= 2
-        val bitmap = android.graphics.BitmapFactory.decodeFile(file.path, android.graphics.BitmapFactory.Options().apply { inSampleSize = sample }) ?: return null
-        val scale = minOf(maxWidth.toFloat() / bitmap.width, maxHeight.toFloat() / bitmap.height, 1f)
-        return android.graphics.drawable.BitmapDrawable(resources, bitmap).apply {
-            setBounds(0, 0, (bitmap.width * scale).roundToInt(), (bitmap.height * scale).roundToInt())
-        }.also { thumbnails.put(path, it) }
+        return JournalImages.drawable(resources, file, maxWidth, maxHeight)?.also { thumbnails.put(path, it) }
     }
 
     /** Opens an attached image full screen in the phone's viewer, which can also share it. */
