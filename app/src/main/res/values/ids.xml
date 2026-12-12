@@ -18,4 +18,5 @@
     <item type="id" name="home_module_content_binding" />
     <item type="id" name="home_module_scroll_policy" />
     <item type="id" name="home_duo_controls" />
+    <item type="id" name="border_labels" />
 </resources>

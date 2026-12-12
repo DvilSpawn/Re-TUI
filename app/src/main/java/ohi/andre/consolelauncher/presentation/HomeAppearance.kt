@@ -60,9 +60,10 @@ internal class HomeAppearance(private val values: Map<XMLPrefsSave, String?>) {
             val next = TerminalBorderRuntime.panelDrawablePx(context, fill, border, 1.5f, radiusPx,
                 dashed, notch, allowBorder && (appearance?.let { (dashed || it.bool(Behavior.enable_cyberdeck_mode)) && it.bool(surface.enabled) } ?: AppearanceSettings.surfaceBorderEnabled(surface)), allowFrame,
                 FrameTarget.fromSurface(surface), appearance?.borderStyle())
-            // A restyle in place keeps the gaps under labels such as OUTPUT; they were only set when the labels were laid out.
+            // A restyle in place keeps the gaps under labels such as OUTPUT, from its first frame when the border is of the same kind.
             if (previous != null) (next as? ohi.andre.consolelauncher.tuils.frame.TerminalBorderDrawable)?.copyCutouts(previous)
             view.background = next
+            TerminalBorderRuntime.rebind(view)
         }
     }
 

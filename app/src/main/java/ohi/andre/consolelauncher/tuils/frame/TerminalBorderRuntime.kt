@@ -165,8 +165,9 @@ object TerminalBorderRuntime {
             previous.views.forEach { it.removeOnLayoutChangeListener(previous.listener) }
         }
         border.setTag(tag,null)
-        val drawable=cutoutTarget(border) ?: return
         val views=cutoutViews.filterNotNull()
+        border.setTag(ohi.andre.consolelauncher.R.id.border_labels,views)
+        val drawable=cutoutTarget(border) ?: return
         val all=listOf(border)+views
         lateinit var listener: View.OnLayoutChangeListener
         fun bindWhenReady() {
@@ -185,8 +186,9 @@ object TerminalBorderRuntime {
 
     fun bind(panel: View?, vararg cutoutViews: View?) {
         val border = panel ?: return
-        val drawable = cutoutTarget(border) ?: return
         val views = cutoutViews.filterNotNull()
+        border.setTag(ohi.andre.consolelauncher.R.id.border_labels, views)
+        val drawable = cutoutTarget(border) ?: return
         if (views.isEmpty()) {
             setCutouts(drawable, emptyList(), emptyList())
             return
@@ -196,6 +198,12 @@ object TerminalBorderRuntime {
         for (view in views) {
             view.post(runnable)
         }
+    }
+
+    /** Gives a panel that was just redrawn the gaps for the labels it had. */
+    fun rebind(panel: View) {
+        val labels = panel.getTag(ohi.andre.consolelauncher.R.id.border_labels) as? List<*> ?: return
+        bind(panel, *labels.filterIsInstance<View>().toTypedArray())
     }
 
     /** The border that leaves gaps for labels: a plain one, or one a frame pack draws over. */
