@@ -5,21 +5,11 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
-import android.text.SpannableStringBuilder
-import android.text.Spanned
-import android.text.style.ForegroundColorSpan
 import androidx.core.content.ContextCompat
 import ohi.andre.consolelauncher.UIManager
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager
-import ohi.andre.consolelauncher.managers.xml.options.Behavior
-import ohi.andre.consolelauncher.managers.xml.options.Theme
 import ohi.andre.consolelauncher.managers.xml.options.Ui
-import ohi.andre.consolelauncher.tuils.Tuils
-import ohi.andre.consolelauncher.tuils.UIUtils.span
 import ohi.andre.consolelauncher.tuils.interfaces.OnBatteryUpdate
-import java.util.regex.Pattern
-import java.util.regex.Matcher
-import ohi.andre.consolelauncher.tuils.UIUtils
 
 class BatteryManager(
     context: Context,

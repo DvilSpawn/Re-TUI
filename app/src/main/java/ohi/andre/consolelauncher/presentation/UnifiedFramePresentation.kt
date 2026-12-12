@@ -12,7 +12,6 @@ import android.os.Build
 import android.view.View
 import android.view.ViewGroup
 import ohi.andre.consolelauncher.R
-import ohi.andre.consolelauncher.managers.xml.options.SurfaceBorderOption
 import ohi.andre.consolelauncher.managers.xml.options.Theme
 import ohi.andre.consolelauncher.managers.xml.options.Ui
 import ohi.andre.consolelauncher.tuils.Tuils

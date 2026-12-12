@@ -4,7 +4,6 @@ import android.app.PendingIntent
 import android.app.PendingIntent.CanceledException
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
 import android.net.Uri
 import android.os.Vibrator
 import android.text.TextPaint
@@ -21,7 +20,6 @@ import ohi.andre.consolelauncher.managers.notifications.NotificationService
 import ohi.andre.consolelauncher.managers.settings.NotificationSettings.showExcludeAppPopupAction
 import ohi.andre.consolelauncher.managers.settings.NotificationSettings.showExcludeNotificationPopupAction
 import ohi.andre.consolelauncher.managers.settings.NotificationSettings.showReplyPopupAction
-import ohi.andre.consolelauncher.managers.settings.NotificationSettings
 
 /**
  * Created by francescoandreuzzi on 22/10/2017.

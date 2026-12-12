@@ -8,8 +8,6 @@ import android.graphics.Color
 import android.graphics.Rect
 import android.net.Uri
 import android.text.Spanned
-import android.text.style.BackgroundColorSpan
-import android.text.style.ForegroundColorSpan
 import android.view.View
 import android.view.ViewGroup
 import android.view.inspector.WindowInspector
@@ -22,7 +20,6 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
-import ohi.andre.consolelauncher.BuildConfig
 import ohi.andre.consolelauncher.LauncherActivity
 import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.commands.tuixt.*

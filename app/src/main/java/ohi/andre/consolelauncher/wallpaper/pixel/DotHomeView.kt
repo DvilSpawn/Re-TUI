@@ -52,8 +52,6 @@ class DotHomeView(context: Context) : PixelWallpaperView(context, GRID) {
         private const val SMALL_WORD = 18f
         private const val BIG_WORD = 34f
         private const val BLINK_MS = 600L
-        private const val REVEAL_MS = 220L
-        private const val STAGGER_MS = 45L
         private const val DIAL_SWEEP_MS = 550L
         private const val APP_PULSE_MS = 420L
         /** The one colour besides the ink: the dial's hands. */

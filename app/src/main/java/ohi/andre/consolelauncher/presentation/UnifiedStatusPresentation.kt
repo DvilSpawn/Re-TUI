@@ -2,12 +2,9 @@ package ohi.andre.consolelauncher.presentation
 
 import android.content.res.ColorStateList
 import android.util.TypedValue
-import android.view.Gravity
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
-import androidx.core.content.ContextCompat
-import androidx.core.graphics.drawable.DrawableCompat
 import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.managers.xml.options.Behavior
 import ohi.andre.consolelauncher.managers.xml.options.Theme
@@ -148,13 +145,5 @@ internal object UnifiedStatusPresentation {
         view.setTextSize(TypedValue.COMPLEX_UNIT_SP,scaled)
         view.setTag(R.id.retui_font_base_size_sp,base)
         view.setTag(R.id.retui_font_scaled_size_sp,scaled)
-    }
-
-    fun setMetricIcon(view:TextView,iconRes:Int,color:Int) {
-        val icon=ContextCompat.getDrawable(view.context,iconRes)?.mutate()
-        val size=Tuils.dpToPx(view.context,16)
-        icon?.setBounds(0,0,size,size)
-        icon?.let { DrawableCompat.setTint(it,color) }
-        view.setCompoundDrawables(icon,null,null,null)
     }
 }

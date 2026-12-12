@@ -9,7 +9,6 @@ import androidx.core.app.RemoteInput
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import ohi.andre.consolelauncher.BuildConfig
 import ohi.andre.consolelauncher.MainManager
-import android.os.Bundle
 
 class PublicIOReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {

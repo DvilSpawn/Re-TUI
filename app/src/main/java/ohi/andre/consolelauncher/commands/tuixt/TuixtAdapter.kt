@@ -41,10 +41,7 @@ import ohi.andre.consolelauncher.managers.xml.options.Cmd
 import ohi.andre.consolelauncher.managers.xml.options.Theme
 import ohi.andre.consolelauncher.tuils.Tuils
 import java.io.File
-import androidx.annotation.NonNull
 import java.util.ArrayList
-import java.util.HashMap
-import java.util.Map
 import ohi.andre.consolelauncher.managers.settings.LauncherSettings
 import ohi.andre.consolelauncher.managers.ToolbarShortcutManager
 import ohi.andre.consolelauncher.managers.xml.options.Toolbar

@@ -20,13 +20,6 @@
     },
     "type": "string"
   },
-  "activity_label_2b3c932bd8": {
-    "formatted": true,
-    "forms": {
-      "other": "Re:TUI Settings"
-    },
-    "type": "string"
-  },
   "activity_label_746d5da73b": {
     "formatted": true,
     "forms": {
@@ -224,27 +217,6 @@
     },
     "type": "string"
   },
-  "calculator_ans": {
-    "formatted": true,
-    "forms": {
-      "other": "Insert last successful result"
-    },
-    "type": "string"
-  },
-  "calculator_arithmetic": {
-    "formatted": true,
-    "forms": {
-      "other": "Arithmetic and constants"
-    },
-    "type": "string"
-  },
-  "calculator_busy": {
-    "formatted": true,
-    "forms": {
-      "other": "Another calculation is running. Please try again."
-    },
-    "type": "string"
-  },
   "calculator_cancel": {
     "formatted": true,
     "forms": {
@@ -259,90 +231,6 @@
     },
     "type": "string"
   },
-  "calculator_category": {
-    "formatted": true,
-    "forms": {
-      "other": "Category"
-    },
-    "type": "string"
-  },
-  "calculator_category_area": {
-    "formatted": true,
-    "forms": {
-      "other": "Area"
-    },
-    "type": "string"
-  },
-  "calculator_category_data": {
-    "formatted": true,
-    "forms": {
-      "other": "Data size"
-    },
-    "type": "string"
-  },
-  "calculator_category_energy": {
-    "formatted": true,
-    "forms": {
-      "other": "Energy"
-    },
-    "type": "string"
-  },
-  "calculator_category_length": {
-    "formatted": true,
-    "forms": {
-      "other": "Length"
-    },
-    "type": "string"
-  },
-  "calculator_category_mass": {
-    "formatted": true,
-    "forms": {
-      "other": "Mass"
-    },
-    "type": "string"
-  },
-  "calculator_category_power": {
-    "formatted": true,
-    "forms": {
-      "other": "Power"
-    },
-    "type": "string"
-  },
-  "calculator_category_pressure": {
-    "formatted": true,
-    "forms": {
-      "other": "Pressure"
-    },
-    "type": "string"
-  },
-  "calculator_category_speed": {
-    "formatted": true,
-    "forms": {
-      "other": "Speed"
-    },
-    "type": "string"
-  },
-  "calculator_category_temperature": {
-    "formatted": true,
-    "forms": {
-      "other": "Temperature"
-    },
-    "type": "string"
-  },
-  "calculator_category_time": {
-    "formatted": true,
-    "forms": {
-      "other": "Time"
-    },
-    "type": "string"
-  },
-  "calculator_category_volume": {
-    "formatted": true,
-    "forms": {
-      "other": "Volume"
-    },
-    "type": "string"
-  },
   "calculator_clear_all": {
     "formatted": true,
     "forms": {
@@ -350,59 +238,10 @@
     },
     "type": "string"
   },
-  "calculator_clear_entry": {
-    "formatted": true,
-    "forms": {
-      "other": "Clear current entry"
-    },
-    "type": "string"
-  },
-  "calculator_clear_history": {
-    "formatted": true,
-    "forms": {
-      "other": "Clear history"
-    },
-    "type": "string"
-  },
-  "calculator_clear_history_confirm": {
-    "formatted": true,
-    "forms": {
-      "other": "Delete all calculator history? This cannot be undone."
-    },
-    "type": "string"
-  },
   "calculator_clear_input": {
     "formatted": true,
     "forms": {
       "other": "Clear input"
-    },
-    "type": "string"
-  },
-  "calculator_converter": {
-    "formatted": true,
-    "forms": {
-      "other": "Converter"
-    },
-    "type": "string"
-  },
-  "calculator_copy": {
-    "formatted": true,
-    "forms": {
-      "other": "Copy result"
-    },
-    "type": "string"
-  },
-  "calculator_degrees": {
-    "formatted": true,
-    "forms": {
-      "other": "Degrees"
-    },
-    "type": "string"
-  },
-  "calculator_delete": {
-    "formatted": true,
-    "forms": {
-      "other": "Delete"
     },
     "type": "string"
   },
@@ -441,52 +280,10 @@
     },
     "type": "string"
   },
-  "calculator_div_zero": {
-    "formatted": true,
-    "forms": {
-      "other": "Cannot divide by zero. Edit the number and try again."
-    },
-    "type": "string"
-  },
-  "calculator_domain": {
-    "formatted": true,
-    "forms": {
-      "other": "This operation is outside the supported domain."
-    },
-    "type": "string"
-  },
-  "calculator_empty_history": {
-    "formatted": true,
-    "forms": {
-      "other": "No calculations yet."
-    },
-    "type": "string"
-  },
-  "calculator_enable": {
-    "formatted": true,
-    "forms": {
-      "other": "Enable Qalculate"
-    },
-    "type": "string"
-  },
-  "calculator_enable_help": {
-    "formatted": true,
-    "forms": {
-      "other": "Scientific and Converter use Qalculate. Enabling it also enables advanced calc commands. Calculations work offline."
-    },
-    "type": "string"
-  },
   "calculator_engine_stopped": {
     "formatted": true,
     "forms": {
       "other": "Qalculate stopped or could not start. Please try again."
-    },
-    "type": "string"
-  },
-  "calculator_exact": {
-    "formatted": true,
-    "forms": {
-      "other": "Exact when possible"
     },
     "type": "string"
   },
@@ -497,115 +294,10 @@
     },
     "type": "string"
   },
-  "calculator_from": {
-    "formatted": true,
-    "forms": {
-      "other": "From"
-    },
-    "type": "string"
-  },
-  "calculator_full": {
-    "formatted": true,
-    "forms": {
-      "other": "Full result"
-    },
-    "type": "string"
-  },
-  "calculator_full_copy": {
-    "formatted": true,
-    "forms": {
-      "other": "Copy full value"
-    },
-    "type": "string"
-  },
-  "calculator_help_ans": {
-    "formatted": true,
-    "forms": {
-      "other": "CONTINUE A RESULT\n\n5 + 5 → 10\n+5 → 15\n*2 → 30\n\nStart with an operator to use the last successful result automatically. A complete expression starts fresh; (-5) enters a standalone negative value after a result.\n\nans is optional for explicit references such as sqrt(ans), 100 / ans or ans to ft. ans = 5 sets it. Errors and cancellation keep the last result. Clear keeps it too."
-    },
-    "type": "string"
-  },
-  "calculator_help_calculator": {
-    "formatted": true,
-    "forms": {
-      "other": "0 Calculator"
-    },
-    "type": "string"
-  },
-  "calculator_help_conversions": {
-    "formatted": true,
-    "forms": {
-      "other": "CONVERSIONS\n\n5 ft to miles\n20 celsius to fahrenheit\nUse to for conversion. The word in means inches. ABC enters letters and units."
-    },
-    "type": "string"
-  },
-  "calculator_help_editing": {
-    "formatted": true,
-    "forms": {
-      "other": "KEYPAD / EDITING\n\n123: numbers, operators and =\nABC: letters and units\nFUNC: functions, constants and =\n\nTap the prompt to place the cursor or select text. Function keys, including sqrt, insert parentheses with the cursor inside. ⌫ deletes the selection or previous character. ↵ evaluates.\n\nclear — clear the transcript, keeping ans\nhelp — open this browser\nexit — close the calculator\nCancel stops a calculation without changing your input."
-    },
-    "type": "string"
-  },
-  "calculator_help_expressions": {
-    "formatted": false,
-    "forms": {
-      "other": "EXPRESSIONS / OPERATORS\n\n2 + 3 * 4 → 14\n(2 + 3) * 4 → 20\n2^3 → 8\nUse +, −, ×, ÷, parentheses, ^ and %."
-    },
-    "type": "string"
-  },
-  "calculator_help_functions": {
-    "formatted": true,
-    "forms": {
-      "other": "FUNCTIONS / CONSTANTS\n\nsqrt(9) → 3\nsin(90) → 1 in degrees mode\nFUNC inserts sqrt, sin, cos, tan, log, ln and abs with parentheses. Constants: pi and e."
-    },
-    "type": "string"
-  },
-  "calculator_help_menu": {
-    "formatted": true,
-    "forms": {
-      "other": "CALCULATOR HELP\n\n1 Expressions / operators\n2 Functions / constants\n3 Conversions\n4 ans\n5 Keypad / editing\n\n0 Calculator"
-    },
-    "type": "string"
-  },
-  "calculator_help_menu_choice": {
-    "formatted": true,
-    "forms": {
-      "other": "1 Menu"
-    },
-    "type": "string"
-  },
-  "calculator_help_next": {
-    "formatted": true,
-    "forms": {
-      "other": "3 Next"
-    },
-    "type": "string"
-  },
-  "calculator_help_previous": {
-    "formatted": true,
-    "forms": {
-      "other": "2 Previous"
-    },
-    "type": "string"
-  },
   "calculator_hints": {
     "formatted": true,
     "forms": {
       "other": "Calculator hints"
-    },
-    "type": "string"
-  },
-  "calculator_hints_body": {
-    "formatted": false,
-    "forms": {
-      "other": "CALCULATOR\n\nEnter an expression after calc> and press Enter or ↵.\n\nContinue a result\n5 + 5 → 10\n+5 → 15\n*2 → 30\nA leading +, −, ×, ÷ or ^ continues the last successful result. A complete expression starts fresh. Use (-5) for a standalone negative value after a result. Errors and cancellation keep the last result.\n\nArithmetic\n2 + 3 * 4 → 14\n(2 + 3) * 4 → 20\nsqrt(144) → 12\n2^3 → 8\n\nConvert units\n5 ft to cm → 152.4 cm\n*2 → 304.8 cm\nans to ft → 10 ft\nUse to for conversion. The word in means inches.\n\nExplicit answers and variables\nans is optional: sqrt(ans), 100 / ans and ans to ft refer to the last result. ans = 5 sets it. Named assignments such as tax = 18% go to Qalculate; these variables last only while the engine process remains alive.\n\nKeypad and editing\n123: numbers, operators and =\nABC: letters, units and variable names\nFUNC: functions, constants and =\nTap the input to place the cursor or select text. Function keys insert parentheses with the cursor inside. ⌫ deletes. = inserts an assignment; ↵ evaluates.\n\nCommands\nclear — clear the transcript, keeping the last result\nhelp — open the calculator guide\nexit — close the calculator\n\nCancel stops the current calculation. Back closes Help and retains your reading position."
-    },
-    "type": "string"
-  },
-  "calculator_history": {
-    "formatted": true,
-    "forms": {
-      "other": "History"
     },
     "type": "string"
   },
@@ -616,87 +308,10 @@
     },
     "type": "string"
   },
-  "calculator_limit": {
-    "formatted": true,
-    "forms": {
-      "other": "This number exceeds the supported size."
-    },
-    "type": "string"
-  },
   "calculator_maximize": {
     "formatted": true,
     "forms": {
       "other": "Maximize calculator"
-    },
-    "type": "string"
-  },
-  "calculator_memory_add": {
-    "formatted": true,
-    "forms": {
-      "other": "Add to memory"
-    },
-    "type": "string"
-  },
-  "calculator_memory_clear": {
-    "formatted": true,
-    "forms": {
-      "other": "Clear memory"
-    },
-    "type": "string"
-  },
-  "calculator_memory_indicator": {
-    "formatted": true,
-    "forms": {
-      "other": "Memory: %1$s"
-    },
-    "type": "string"
-  },
-  "calculator_memory_recall": {
-    "formatted": true,
-    "forms": {
-      "other": "Recall memory"
-    },
-    "type": "string"
-  },
-  "calculator_memory_store": {
-    "formatted": true,
-    "forms": {
-      "other": "Store in memory"
-    },
-    "type": "string"
-  },
-  "calculator_memory_subtract": {
-    "formatted": true,
-    "forms": {
-      "other": "Subtract from memory"
-    },
-    "type": "string"
-  },
-  "calculator_no_ans": {
-    "formatted": true,
-    "forms": {
-      "other": "Calculate a result before inserting Ans."
-    },
-    "type": "string"
-  },
-  "calculator_numeric": {
-    "formatted": true,
-    "forms": {
-      "other": "Enter a signed decimal number, optionally with an exponent (for example, -1.2e3)."
-    },
-    "type": "string"
-  },
-  "calculator_percent": {
-    "formatted": true,
-    "forms": {
-      "other": "Percentage"
-    },
-    "type": "string"
-  },
-  "calculator_powers": {
-    "formatted": true,
-    "forms": {
-      "other": "Logarithms and powers"
     },
     "type": "string"
   },
@@ -749,76 +364,6 @@
     },
     "type": "string"
   },
-  "calculator_reciprocal": {
-    "formatted": true,
-    "forms": {
-      "other": "Reciprocal"
-    },
-    "type": "string"
-  },
-  "calculator_restore": {
-    "formatted": true,
-    "forms": {
-      "other": "Restore calculation"
-    },
-    "type": "string"
-  },
-  "calculator_result_description": {
-    "formatted": true,
-    "forms": {
-      "other": "Calculation result. Tap Full result to view or copy the complete value."
-    },
-    "type": "string"
-  },
-  "calculator_scientific": {
-    "formatted": true,
-    "forms": {
-      "other": "Scientific"
-    },
-    "type": "string"
-  },
-  "calculator_search_units": {
-    "formatted": true,
-    "forms": {
-      "other": "Search units"
-    },
-    "type": "string"
-  },
-  "calculator_sign": {
-    "formatted": true,
-    "forms": {
-      "other": "Change sign"
-    },
-    "type": "string"
-  },
-  "calculator_square": {
-    "formatted": true,
-    "forms": {
-      "other": "Square"
-    },
-    "type": "string"
-  },
-  "calculator_standard": {
-    "formatted": true,
-    "forms": {
-      "other": "Standard"
-    },
-    "type": "string"
-  },
-  "calculator_swap": {
-    "formatted": true,
-    "forms": {
-      "other": "Swap units"
-    },
-    "type": "string"
-  },
-  "calculator_symbolic": {
-    "formatted": true,
-    "forms": {
-      "other": "Symbolic functions"
-    },
-    "type": "string"
-  },
   "calculator_terminal_help": {
     "formatted": true,
     "forms": {
@@ -840,13 +385,6 @@
     },
     "type": "string"
   },
-  "calculator_to": {
-    "formatted": true,
-    "forms": {
-      "other": "To"
-    },
-    "type": "string"
-  },
   "calculator_too_long": {
     "formatted": true,
     "forms": {
@@ -854,381 +392,10 @@
     },
     "type": "string"
   },
-  "calculator_trig": {
-    "formatted": true,
-    "forms": {
-      "other": "Trigonometry"
-    },
-    "type": "string"
-  },
-  "calculator_unavailable": {
-    "formatted": true,
-    "forms": {
-      "other": "Scientific and Converter require Android 7 or newer. Standard is available on this device."
-    },
-    "type": "string"
-  },
-  "calculator_unit_acre": {
-    "formatted": true,
-    "forms": {
-      "other": "Acres"
-    },
-    "type": "string"
-  },
-  "calculator_unit_bar": {
-    "formatted": true,
-    "forms": {
-      "other": "Bar"
-    },
-    "type": "string"
-  },
-  "calculator_unit_bit": {
-    "formatted": true,
-    "forms": {
-      "other": "Bits"
-    },
-    "type": "string"
-  },
-  "calculator_unit_byte": {
-    "formatted": true,
-    "forms": {
-      "other": "Bytes"
-    },
-    "type": "string"
-  },
-  "calculator_unit_c": {
-    "formatted": true,
-    "forms": {
-      "other": "Celsius"
-    },
-    "type": "string"
-  },
-  "calculator_unit_cm": {
-    "formatted": true,
-    "forms": {
-      "other": "Centimetres"
-    },
-    "type": "string"
-  },
-  "calculator_unit_day": {
-    "formatted": true,
-    "forms": {
-      "other": "Days"
-    },
-    "type": "string"
-  },
-  "calculator_unit_f": {
-    "formatted": true,
-    "forms": {
-      "other": "Fahrenheit"
-    },
-    "type": "string"
-  },
-  "calculator_unit_ft": {
-    "formatted": true,
-    "forms": {
-      "other": "Feet"
-    },
-    "type": "string"
-  },
-  "calculator_unit_ft2": {
-    "formatted": true,
-    "forms": {
-      "other": "Square feet"
-    },
-    "type": "string"
-  },
-  "calculator_unit_g": {
-    "formatted": true,
-    "forms": {
-      "other": "Grams"
-    },
-    "type": "string"
-  },
-  "calculator_unit_gb": {
-    "formatted": true,
-    "forms": {
-      "other": "Gigabytes (decimal)"
-    },
-    "type": "string"
-  },
-  "calculator_unit_gib": {
-    "formatted": true,
-    "forms": {
-      "other": "Gibibytes (binary)"
-    },
-    "type": "string"
-  },
-  "calculator_unit_h": {
-    "formatted": true,
-    "forms": {
-      "other": "Hours"
-    },
-    "type": "string"
-  },
-  "calculator_unit_ha": {
-    "formatted": true,
-    "forms": {
-      "other": "Hectares"
-    },
-    "type": "string"
-  },
-  "calculator_unit_in": {
-    "formatted": true,
-    "forms": {
-      "other": "Inches"
-    },
-    "type": "string"
-  },
-  "calculator_unit_j": {
-    "formatted": true,
-    "forms": {
-      "other": "Joules"
-    },
-    "type": "string"
-  },
-  "calculator_unit_k": {
-    "formatted": true,
-    "forms": {
-      "other": "Kelvin"
-    },
-    "type": "string"
-  },
-  "calculator_unit_kb": {
-    "formatted": true,
-    "forms": {
-      "other": "Kilobytes (decimal, 1000 bytes)"
-    },
-    "type": "string"
-  },
-  "calculator_unit_kg": {
-    "formatted": true,
-    "forms": {
-      "other": "Kilograms"
-    },
-    "type": "string"
-  },
-  "calculator_unit_kib": {
-    "formatted": true,
-    "forms": {
-      "other": "Kibibytes (binary, 1024 bytes)"
-    },
-    "type": "string"
-  },
-  "calculator_unit_kj": {
-    "formatted": true,
-    "forms": {
-      "other": "Kilojoules"
-    },
-    "type": "string"
-  },
-  "calculator_unit_km": {
-    "formatted": true,
-    "forms": {
-      "other": "Kilometres"
-    },
-    "type": "string"
-  },
-  "calculator_unit_km2": {
-    "formatted": true,
-    "forms": {
-      "other": "Square kilometres"
-    },
-    "type": "string"
-  },
-  "calculator_unit_kmh": {
-    "formatted": true,
-    "forms": {
-      "other": "Kilometres per hour"
-    },
-    "type": "string"
-  },
-  "calculator_unit_kpa": {
-    "formatted": true,
-    "forms": {
-      "other": "Kilopascals"
-    },
-    "type": "string"
-  },
-  "calculator_unit_kw": {
-    "formatted": true,
-    "forms": {
-      "other": "Kilowatts"
-    },
-    "type": "string"
-  },
-  "calculator_unit_kwh": {
-    "formatted": true,
-    "forms": {
-      "other": "Kilowatt-hours"
-    },
-    "type": "string"
-  },
-  "calculator_unit_l": {
-    "formatted": true,
-    "forms": {
-      "other": "Litres"
-    },
-    "type": "string"
-  },
-  "calculator_unit_lb": {
-    "formatted": true,
-    "forms": {
-      "other": "Pounds"
-    },
-    "type": "string"
-  },
-  "calculator_unit_m": {
-    "formatted": true,
-    "forms": {
-      "other": "Metres"
-    },
-    "type": "string"
-  },
-  "calculator_unit_m2": {
-    "formatted": true,
-    "forms": {
-      "other": "Square metres"
-    },
-    "type": "string"
-  },
-  "calculator_unit_m3": {
-    "formatted": true,
-    "forms": {
-      "other": "Cubic metres"
-    },
-    "type": "string"
-  },
-  "calculator_unit_mb": {
-    "formatted": true,
-    "forms": {
-      "other": "Megabytes (decimal)"
-    },
-    "type": "string"
-  },
-  "calculator_unit_mi": {
-    "formatted": true,
-    "forms": {
-      "other": "Miles"
-    },
-    "type": "string"
-  },
-  "calculator_unit_mib": {
-    "formatted": true,
-    "forms": {
-      "other": "Mebibytes (binary)"
-    },
-    "type": "string"
-  },
-  "calculator_unit_min": {
-    "formatted": true,
-    "forms": {
-      "other": "Minutes"
-    },
-    "type": "string"
-  },
-  "calculator_unit_ml": {
-    "formatted": true,
-    "forms": {
-      "other": "Millilitres"
-    },
-    "type": "string"
-  },
-  "calculator_unit_mm": {
-    "formatted": true,
-    "forms": {
-      "other": "Millimetres"
-    },
-    "type": "string"
-  },
-  "calculator_unit_mph": {
-    "formatted": true,
-    "forms": {
-      "other": "Miles per hour"
-    },
-    "type": "string"
-  },
-  "calculator_unit_ms": {
-    "formatted": true,
-    "forms": {
-      "other": "Metres per second"
-    },
-    "type": "string"
-  },
-  "calculator_unit_oz": {
-    "formatted": true,
-    "forms": {
-      "other": "Ounces"
-    },
-    "type": "string"
-  },
-  "calculator_unit_pa": {
-    "formatted": true,
-    "forms": {
-      "other": "Pascals"
-    },
-    "type": "string"
-  },
-  "calculator_unit_psi": {
-    "formatted": true,
-    "forms": {
-      "other": "Pounds per square inch"
-    },
-    "type": "string"
-  },
-  "calculator_unit_s": {
-    "formatted": true,
-    "forms": {
-      "other": "Seconds"
-    },
-    "type": "string"
-  },
-  "calculator_unit_ukgal": {
-    "formatted": true,
-    "forms": {
-      "other": "Imperial gallons"
-    },
-    "type": "string"
-  },
-  "calculator_unit_usgal": {
-    "formatted": true,
-    "forms": {
-      "other": "US gallons"
-    },
-    "type": "string"
-  },
-  "calculator_unit_w": {
-    "formatted": true,
-    "forms": {
-      "other": "Watts"
-    },
-    "type": "string"
-  },
-  "calculator_unsupported": {
-    "formatted": true,
-    "forms": {
-      "other": "Unsupported operation."
-    },
-    "type": "string"
-  },
-  "calculator_value": {
-    "formatted": true,
-    "forms": {
-      "other": "Value"
-    },
-    "type": "string"
-  },
   "calculator_windowed": {
     "formatted": true,
     "forms": {
       "other": "Windowed calculator"
-    },
-    "type": "string"
-  },
-  "calculator_working": {
-    "formatted": true,
-    "forms": {
-      "other": "Calculating…"
     },
     "type": "string"
   },
@@ -1337,24 +504,10 @@
     },
     "type": "string"
   },
-  "command_cntcts_contacted_53402": {
-    "formatted": false,
-    "forms": {
-      "other": "Contacted "
-    },
-    "type": "string"
-  },
   "command_cntcts_id_f63a6": {
     "formatted": false,
     "forms": {
       "other": "ID: "
-    },
-    "type": "string"
-  },
-  "command_cntcts_time_s_2e6ee": {
-    "formatted": false,
-    "forms": {
-      "other": " time(s)"
     },
     "type": "string"
   },
@@ -2275,24 +1428,10 @@
     },
     "type": "string"
   },
-  "command_mode_classic_mode_enabled_dd49a": {
-    "formatted": false,
-    "forms": {
-      "other": "Classic mode enabled."
-    },
-    "type": "string"
-  },
   "command_mode_enabled": {
     "formatted": true,
     "forms": {
       "other": "%1$s mode enabled."
-    },
-    "type": "string"
-  },
-  "command_mode_search_mode_enabled_ba524": {
-    "formatted": false,
-    "forms": {
-      "other": "Search mode enabled."
     },
     "type": "string"
   },
@@ -2646,13 +1785,6 @@
     },
     "type": "string"
   },
-  "command_preset_applied_preset_c132b": {
-    "formatted": true,
-    "forms": {
-      "other": "Applied preset: %1$s"
-    },
-    "type": "string"
-  },
   "command_preset_cancel_77dfd": {
     "formatted": false,
     "forms": {
@@ -2776,13 +1908,6 @@
     "formatted": true,
     "forms": {
       "other": "Preset '%1$s' removed."
-    },
-    "type": "string"
-  },
-  "command_preset_preset_saved_c599d": {
-    "formatted": true,
-    "forms": {
-      "other": "Preset '%1$s' saved."
     },
     "type": "string"
   },
@@ -3248,13 +2373,6 @@
     },
     "type": "string"
   },
-  "command_search_search_provider_saved_c4c69": {
-    "formatted": true,
-    "forms": {
-      "other": "Search provider -%1$s saved."
-    },
-    "type": "string"
-  },
   "command_search_search_providers_reset_1120e": {
     "formatted": false,
     "forms": {
@@ -3490,13 +2608,6 @@
     "formatted": true,
     "forms": {
       "other": "%1$s can only be %2$d-%3$d."
-    },
-    "type": "string"
-  },
-  "command_wallpaper_applied_wallpaper_colors_once_387a7": {
-    "formatted": false,
-    "forms": {
-      "other": "Applied wallpaper colors once"
     },
     "type": "string"
   },
@@ -5959,13 +5070,6 @@
     },
     "type": "string"
   },
-  "guide_active": {
-    "formatted": false,
-    "forms": {
-      "other": "Active: "
-    },
-    "type": "string"
-  },
   "guide_active_progress": {
     "formatted": true,
     "forms": {
@@ -6187,13 +5291,6 @@
     "formatted": true,
     "forms": {
       "other": "Resumed guide: %1$s"
-    },
-    "type": "string"
-  },
-  "guide_run": {
-    "formatted": false,
-    "forms": {
-      "other": "Run: "
     },
     "type": "string"
   },
@@ -6481,13 +5578,6 @@
     "formatted": true,
     "forms": {
       "other": "Play a fake hacking overlay animation"
-    },
-    "type": "string"
-  },
-  "help_help": {
-    "formatted": true,
-    "forms": {
-      "other": "Print the available commands, or info about a command \n\nUsage: \n$ help [command]"
     },
     "type": "string"
   },
@@ -6890,13 +5980,6 @@
     },
     "type": "string"
   },
-  "help_tutorial": {
-    "formatted": true,
-    "forms": {
-      "other": "Open the Re:TUI wiki"
-    },
-    "type": "string"
-  },
   "help_uninstall": {
     "formatted": true,
     "forms": {
@@ -6957,13 +6040,6 @@
     "formatted": true,
     "forms": {
       "other": "Toggle Wi-Fi on older Android versions, or open Wi-Fi settings on modern Android versions where direct toggles are restricted."
-    },
-    "type": "string"
-  },
-  "help_workstation_quickstart": {
-    "formatted": true,
-    "forms": {
-      "other": "Re:TUI workstation quickstart \nThis launcher expects you to drive. Use commands first; UI surfaces are helpers. \n \nTry: \n guide -> start a non-blocking walkthrough \n app name -> launch an app by name \n alias -add ll apps -ls -> create a reusable shortcut \n apps -hide appName -> remove visual noise from the drawer \n wallpaper -auto -> derive a theme from your current wallpaper \n preset -save mylook -> save the result \n module -ls -> inspect available terminal modules \n \nWiki: \n https://github.com/DvilSpawn/Re-TUI/wiki/Getting-Started \n https://github.com/DvilSpawn/Re-TUI/wiki/Command-Reference \n https://github.com/DvilSpawn/Re-TUI/wiki/Aliases \n https://github.com/DvilSpawn/Re-TUI/wiki/App-Drawer \n https://github.com/DvilSpawn/Re-TUI/wiki/Presets-and-Wallpaper-Auto-Color \n https://re-tui.pages.dev/termux"
     },
     "type": "string"
   },
@@ -7072,41 +6148,6 @@
     },
     "type": "string"
   },
-  "home_edit_drawer_hint": {
-    "formatted": true,
-    "forms": {
-      "other": "What shows on your home screen. Tap a name on the screen to change how it looks."
-    },
-    "type": "string"
-  },
-  "home_edit_drawer_home": {
-    "formatted": true,
-    "forms": {
-      "other": "on screen"
-    },
-    "type": "string"
-  },
-  "home_edit_drawer_status": {
-    "formatted": true,
-    "forms": {
-      "other": "status lines"
-    },
-    "type": "string"
-  },
-  "home_edit_drawer_title": {
-    "formatted": true,
-    "forms": {
-      "other": "home"
-    },
-    "type": "string"
-  },
-  "home_edit_entered": {
-    "formatted": true,
-    "forms": {
-      "other": "Edit mode: tap ✎ on any part to change it. Type edit done when you are finished."
-    },
-    "type": "string"
-  },
   "home_edit_format": {
     "formatted": true,
     "forms": {
@@ -7132,13 +6173,6 @@
     "formatted": true,
     "forms": {
       "other": "hide"
-    },
-    "type": "string"
-  },
-  "home_edit_left": {
-    "formatted": true,
-    "forms": {
-      "other": "Edit mode off."
     },
     "type": "string"
   },
@@ -7219,13 +6253,6 @@
     },
     "type": "string"
   },
-  "home_edit_mode_header": {
-    "formatted": true,
-    "forms": {
-      "other": "✎ editing home ─ tap a name to change it ─ tap here for more ›"
-    },
-    "type": "string"
-  },
   "home_edit_move": {
     "formatted": true,
     "forms": {
@@ -7244,13 +6271,6 @@
     "formatted": true,
     "forms": {
       "other": "Move up"
-    },
-    "type": "string"
-  },
-  "home_edit_not_here": {
-    "formatted": true,
-    "forms": {
-      "other": "edit works in Classic mode for now. Other modes are coming."
     },
     "type": "string"
   },
@@ -7772,13 +6792,6 @@
     },
     "type": "string"
   },
-  "integration_retuithemebridge_unable_to_replace_shared_frame_image_c0e2d": {
-    "formatted": false,
-    "forms": {
-      "other": "Unable to replace shared frame image."
-    },
-    "type": "string"
-  },
   "integration_terminaltraytoggleview_output_9dd6b": {
     "formatted": false,
     "forms": {
@@ -8140,13 +7153,6 @@
     "formatted": true,
     "forms": {
       "other": "Remove the sign-in key from this phone? The network may still list its certificate, but it can no longer be used. You can remove it there with NickServ CERT DEL."
-    },
-    "type": "string"
-  },
-  "irc_help": {
-    "formatted": true,
-    "forms": {
-      "other": "IRC client — one or more TLS networks at once.\n/network · /network add host [port] · /network next|prev|name (Alt+←/→)\n/server [host] [TLS port] · /nick nickname · /connect · /login account (masked SASL password)\n/register [email] (guided signup offline where supported; masked NickServ password when connected)\n/join #channel · /j #channel · /part [#channel]\n/window [number|name|next|prev|close] · /buffer is an alias\n/query nick · /msg nick text · /me action · /names · /list\n/topic [text] · /whois nick · /mode target modes · /kick nick [reason]\n/oper name (masked password) · /disconnect · /quit · /clear · /help\nPlain text goes only to the active joined channel or query. //text sends /text literally. Unknown commands never become messages or launcher commands.\nWindow markers: + unread · ! mention/private message. The first chip names the network; its marker counts messages on your other networks.\n/split [auto|side|stack|off] shows a second conversation, from any network, beside the one you type into (▶). Tap a tile's label to choose what it shows, or hold a conversation chip; tap a tile to type into it.\nEach network rejoins the channels you were in. A dropped connection reconnects by itself when it needs no password. Passwords are never saved or shown. TLS is verified; no plaintext fallback.\nServer-readable, not end-to-end encrypted. On supported networks, rejoining loads up to 100 recent channel messages. Leaving disconnects unless /background is on: then networks stay connected in a notification, you show as away, and mentions and private messages notify you. Unconfirmed messages are never retried automatically."
     },
     "type": "string"
   },
@@ -8929,13 +7935,6 @@
     },
     "type": "string"
   },
-  "journal_selection_link": {
-    "formatted": true,
-    "forms": {
-      "other": "Link"
-    },
-    "type": "string"
-  },
   "journal_selection_note": {
     "formatted": true,
     "forms": {
@@ -8947,13 +7946,6 @@
     "formatted": true,
     "forms": {
       "other": "Added to quick notes"
-    },
-    "type": "string"
-  },
-  "journal_selection_tag": {
-    "formatted": true,
-    "forms": {
-      "other": "#tag"
     },
     "type": "string"
   },
@@ -9671,13 +8663,6 @@
     },
     "type": "string"
   },
-  "lua_detail_lua_to_allow_this_app_81fdd": {
-    "formatted": false,
-    "forms": {
-      "other": " to allow this app."
-    },
-    "type": "string"
-  },
   "lua_detail_lua_unknown_50d8b": {
     "formatted": false,
     "forms": {
@@ -9696,13 +8681,6 @@
     "formatted": false,
     "forms": {
       "other": "\nUnsupported: "
-    },
-    "type": "string"
-  },
-  "lua_detail_lua_use_lua_approve_4747a": {
-    "formatted": false,
-    "forms": {
-      "other": "\nUse lua -approve "
     },
     "type": "string"
   },
@@ -9734,24 +8712,10 @@
     },
     "type": "string"
   },
-  "lua_detail_luamodulecommands_to_allow_this_script_ef43a": {
-    "formatted": false,
-    "forms": {
-      "other": " to allow this script."
-    },
-    "type": "string"
-  },
   "lua_detail_luamodulecommands_unsupported_50a59": {
     "formatted": false,
     "forms": {
       "other": "\nUnsupported: "
-    },
-    "type": "string"
-  },
-  "lua_detail_luamodulecommands_use_module_approve_24caa": {
-    "formatted": false,
-    "forms": {
-      "other": "\nUse module -approve "
     },
     "type": "string"
   },
@@ -10063,13 +9027,6 @@
     },
     "type": "string"
   },
-  "manager_androidwidgetdrawermanager_cancel_widget_edit_6d41a": {
-    "formatted": false,
-    "forms": {
-      "other": "Cancel widget edit"
-    },
-    "type": "string"
-  },
   "manager_androidwidgetdrawermanager_close_widget_picker_a0d0d": {
     "formatted": false,
     "forms": {
@@ -10091,45 +9048,10 @@
     },
     "type": "string"
   },
-  "manager_androidwidgetdrawermanager_drag_to_resize_the_bottom_edge_ff1f7": {
-    "formatted": false,
-    "forms": {
-      "other": "Drag to resize the bottom edge."
-    },
-    "type": "string"
-  },
-  "manager_androidwidgetdrawermanager_drag_to_resize_the_left_edge_f1698": {
-    "formatted": false,
-    "forms": {
-      "other": "Drag to resize the left edge."
-    },
-    "type": "string"
-  },
-  "manager_androidwidgetdrawermanager_drag_to_resize_the_right_edge_9355b": {
-    "formatted": false,
-    "forms": {
-      "other": "Drag to resize the right edge."
-    },
-    "type": "string"
-  },
-  "manager_androidwidgetdrawermanager_drag_to_resize_the_top_edge_0998f": {
-    "formatted": false,
-    "forms": {
-      "other": "Drag to resize the top edge."
-    },
-    "type": "string"
-  },
   "manager_androidwidgetdrawermanager_grid_status": {
     "formatted": true,
     "forms": {
       "other": "Grid: %1$d columns, %2$ddp spacing"
-    },
-    "type": "string"
-  },
-  "manager_androidwidgetdrawermanager_grid_x_ddf2d": {
-    "formatted": true,
-    "forms": {
-      "other": "grid %1$d x %2$d"
     },
     "type": "string"
   },
@@ -10189,13 +9111,6 @@
     },
     "type": "string"
   },
-  "manager_androidwidgetdrawermanager_tap_to_remove_19778": {
-    "formatted": false,
-    "forms": {
-      "other": "TAP TO REMOVE"
-    },
-    "type": "string"
-  },
   "manager_androidwidgetdrawermanager_unknown_widget_command_155c9": {
     "formatted": true,
     "forms": {
@@ -10228,13 +9143,6 @@
     "formatted": false,
     "forms": {
       "other": "WIDGET FAILED TO RENDER"
-    },
-    "type": "string"
-  },
-  "manager_androidwidgetdrawermanager_widget_failed_to_render_tap_to_remove_101fb": {
-    "formatted": true,
-    "forms": {
-      "other": "%1$s widget failed to render. Tap to remove."
     },
     "type": "string"
   },
@@ -10371,20 +9279,6 @@
     },
     "type": "string"
   },
-  "manager_appsmanager_work_0b721": {
-    "formatted": false,
-    "forms": {
-      "other": " (Work)"
-    },
-    "type": "string"
-  },
-  "manager_appsmanager_work_47b7d": {
-    "formatted": true,
-    "forms": {
-      "other": "%1$s (Work)"
-    },
-    "type": "string"
-  },
   "manager_backupmanager_backup_package_is_empty_or_too_large_ea31d": {
     "formatted": false,
     "forms": {
@@ -10403,20 +9297,6 @@
     "formatted": false,
     "forms": {
       "other": "Unable to verify backup destination"
-    },
-    "type": "string"
-  },
-  "manager_changelogmanager_changelog_2b4a2": {
-    "formatted": true,
-    "forms": {
-      "other": "Changelog %1$s"
-    },
-    "type": "string"
-  },
-  "manager_changelogmanager_click_here_to_see_the_full_changelog_897bf": {
-    "formatted": false,
-    "forms": {
-      "other": "Click here to see the full changelog"
     },
     "type": "string"
   },
@@ -10459,13 +9339,6 @@
     "formatted": false,
     "forms": {
       "other": "Frame bundle is too large."
-    },
-    "type": "string"
-  },
-  "manager_framemanager_invalid_bundled_frame_settings_c9224": {
-    "formatted": false,
-    "forms": {
-      "other": "Invalid bundled frame settings."
     },
     "type": "string"
   },
@@ -10812,24 +9685,10 @@
     },
     "type": "string"
   },
-  "manager_presetmanager_preset_folder_is_incomplete_f679b": {
-    "formatted": false,
-    "forms": {
-      "other": "Preset folder is incomplete"
-    },
-    "type": "string"
-  },
   "manager_presetmanager_preset_package_not_found_7f90e": {
     "formatted": false,
     "forms": {
       "other": "Preset package not found"
-    },
-    "type": "string"
-  },
-  "manager_presetmanager_unable_to_create_import_folder_c88fe": {
-    "formatted": false,
-    "forms": {
-      "other": "Unable to create import folder"
     },
     "type": "string"
   },
@@ -10844,20 +9703,6 @@
     "formatted": false,
     "forms": {
       "other": "Unable to open export destination"
-    },
-    "type": "string"
-  },
-  "manager_presetmanager_unable_to_open_preset_package_e2e64": {
-    "formatted": false,
-    "forms": {
-      "other": "Unable to open preset package"
-    },
-    "type": "string"
-  },
-  "manager_presetmanager_unable_to_read_preset_folder_a015f": {
-    "formatted": false,
-    "forms": {
-      "other": "Unable to read preset folder"
     },
     "type": "string"
   },
@@ -10914,13 +9759,6 @@
     "formatted": false,
     "forms": {
       "other": "  feed has no entries"
-    },
-    "type": "string"
-  },
-  "manager_rssmanager_more_feed_edf38": {
-    "formatted": false,
-    "forms": {
-      "other": " more feed"
     },
     "type": "string"
   },
@@ -11436,13 +10274,6 @@
     },
     "type": "string"
   },
-  "media_video_filter": {
-    "formatted": true,
-    "forms": {
-      "other": "filter videos"
-    },
-    "type": "string"
-  },
   "media_video_fit": {
     "formatted": true,
     "forms": {
@@ -11524,20 +10355,6 @@
     "formatted": true,
     "forms": {
       "other": "playlist · %1$s"
-    },
-    "type": "string"
-  },
-  "media_video_results": {
-    "formatted": true,
-    "forms": {
-      "other": "video filter results"
-    },
-    "type": "string"
-  },
-  "media_video_resume": {
-    "formatted": true,
-    "forms": {
-      "other": "resume %1$s from %2$s"
     },
     "type": "string"
   },
@@ -11885,24 +10702,10 @@
     },
     "type": "string"
   },
-  "module_library_installed": {
-    "formatted": true,
-    "forms": {
-      "other": "Installed · open"
-    },
-    "type": "string"
-  },
   "module_library_loading": {
     "formatted": true,
     "forms": {
       "other": "Loading module library…"
-    },
-    "type": "string"
-  },
-  "module_library_not_installed": {
-    "formatted": true,
-    "forms": {
-      "other": "Not installed · download"
     },
     "type": "string"
   },
@@ -14895,20 +13698,6 @@
     },
     "type": "string"
   },
-  "offline_help_resize_height": {
-    "formatted": true,
-    "forms": {
-      "other": "Resize height: drag, tap to grow, long press to shrink"
-    },
-    "type": "string"
-  },
-  "offline_help_resize_width": {
-    "formatted": true,
-    "forms": {
-      "other": "Resize width: drag, tap to grow, long press to shrink"
-    },
-    "type": "string"
-  },
   "offline_help_root": {
     "formatted": true,
     "forms": {
@@ -15102,13 +13891,6 @@
     "formatted": true,
     "forms": {
       "other": "No document picker is available."
-    },
-    "type": "string"
-  },
-  "optional_calculator_protocol_error": {
-    "formatted": true,
-    "forms": {
-      "other": "The calculator pack is incompatible. Import a compatible pack and try again."
     },
     "type": "string"
   },
@@ -16825,13 +15607,6 @@
     "formatted": true,
     "forms": {
       "other": "Download cancelled. Your active preset has not changed."
-    },
-    "type": "string"
-  },
-  "preset_market_copy": {
-    "formatted": true,
-    "forms": {
-      "other": "Copy apply command"
     },
     "type": "string"
   },
@@ -19863,13 +18638,6 @@
     },
     "type": "string"
   },
-  "setting_theme_advanced_color_description": {
-    "formatted": false,
-    "forms": {
-      "other": "Color for a specific control or panel. AUTO uses the theme default; a custom color overrides it."
-    },
-    "type": "string"
-  },
   "setting_theme_alias_content_text_color_description": {
     "formatted": false,
     "forms": {
@@ -22320,13 +21088,6 @@
     },
     "type": "string"
   },
-  "settings_file_operation_finishing": {
-    "formatted": true,
-    "forms": {
-      "other": "Finishing restore…"
-    },
-    "type": "string"
-  },
   "settings_file_operation_working": {
     "formatted": true,
     "forms": {
@@ -22869,13 +21630,6 @@
     },
     "type": "string"
   },
-  "share_behaviour": {
-    "formatted": true,
-    "forms": {
-      "other": "Behaviour settings… (you pick which)"
-    },
-    "type": "string"
-  },
   "share_capture": {
     "formatted": true,
     "forms": {
@@ -22901,13 +21655,6 @@
     "formatted": true,
     "forms": {
       "other": "Choose wallpaper image"
-    },
-    "type": "string"
-  },
-  "share_colours": {
-    "formatted": true,
-    "forms": {
-      "other": "Colours & suggestions (always)"
     },
     "type": "string"
   },
@@ -22950,13 +21697,6 @@
     "formatted": true,
     "forms": {
       "other": "Shares your current look, not a backup. It is reviewed before anyone can download it."
-    },
-    "type": "string"
-  },
-  "share_layout": {
-    "formatted": true,
-    "forms": {
-      "other": "Layout"
     },
     "type": "string"
   },
@@ -23142,13 +21882,6 @@
     },
     "type": "string"
   },
-  "startup_apply": {
-    "formatted": false,
-    "forms": {
-      "other": "APPLY"
-    },
-    "type": "string"
-  },
   "startup_auto_theme": {
     "formatted": false,
     "forms": {
@@ -23174,13 +21907,6 @@
     "formatted": false,
     "forms": {
       "other": "Basic keeps weather, unlock count, and double-tap lock on. Locking needs Android device-admin access on first use. Optional drawers, integrations, notifications, sounds, and visual effects stay off."
-    },
-    "type": "string"
-  },
-  "startup_basic_keeps_status_extras_and_double_tap_lock_on_optional_drawers_and": {
-    "formatted": false,
-    "forms": {
-      "other": "Basic keeps status extras and double-tap lock on. Optional drawers and integrations stay off."
     },
     "type": "string"
   },
@@ -23331,20 +22057,6 @@
     },
     "type": "string"
   },
-  "startup_choose_a_setup_level_review_it_here_then_apply_once": {
-    "formatted": false,
-    "forms": {
-      "other": "Choose a setup level, review it here, then apply once."
-    },
-    "type": "string"
-  },
-  "startup_classic_base": {
-    "formatted": false,
-    "forms": {
-      "other": "Classic base"
-    },
-    "type": "string"
-  },
   "startup_configuration_description": {
     "formatted": false,
     "forms": {
@@ -23398,13 +22110,6 @@
     "formatted": true,
     "forms": {
       "other": "Open Android Settings → Default apps → Home app to choose Re:TUI."
-    },
-    "type": "string"
-  },
-  "startup_derive_launcher_colors_from_the_system_wallpaper": {
-    "formatted": false,
-    "forms": {
-      "other": "Apply colors once from the home wallpaper, or the system palette if unavailable. Keep explicit advanced overrides."
     },
     "type": "string"
   },
@@ -23485,13 +22190,6 @@
     },
     "type": "string"
   },
-  "startup_later": {
-    "formatted": false,
-    "forms": {
-      "other": "LATER"
-    },
-    "type": "string"
-  },
   "startup_launcher_sounds": {
     "formatted": false,
     "forms": {
@@ -23517,13 +22215,6 @@
     "formatted": false,
     "forms": {
       "other": "Lock with a double tap. Android device-admin access is requested on first use."
-    },
-    "type": "string"
-  },
-  "startup_lock_the_phone_with_a_double_tap": {
-    "formatted": false,
-    "forms": {
-      "other": "Lock the phone with a double tap."
     },
     "type": "string"
   },
@@ -23657,13 +22348,6 @@
     "formatted": false,
     "forms": {
       "other": "Startup setup applied."
-    },
-    "type": "string"
-  },
-  "startup_startup_setup_postponed_until_the_next_launch": {
-    "formatted": false,
-    "forms": {
-      "other": "Startup setup postponed until the next launch."
     },
     "type": "string"
   },
@@ -23947,13 +22631,6 @@
     },
     "type": "string"
   },
-  "surface_add_a_feed_then_play_a_show_8fab3": {
-    "formatted": false,
-    "forms": {
-      "other": "Add a feed, then play a show."
-    },
-    "type": "string"
-  },
   "surface_add_f9460": {
     "formatted": false,
     "forms": {
@@ -24157,24 +22834,10 @@
     },
     "type": "string"
   },
-  "surface_bridge_e9cef": {
-    "formatted": false,
-    "forms": {
-      "other": "bridge: "
-    },
-    "type": "string"
-  },
   "surface_bridge_prerequisites_look_ready_for_the_next_phase_66afa": {
     "formatted": false,
     "forms": {
       "other": "Bridge prerequisites look ready for the next phase."
-    },
-    "type": "string"
-  },
-  "surface_buffering_6f50d": {
-    "formatted": true,
-    "forms": {
-      "other": "buffering %1$s"
     },
     "type": "string"
   },
@@ -24234,20 +22897,6 @@
     },
     "type": "string"
   },
-  "surface_clear_16ec7": {
-    "formatted": false,
-    "forms": {
-      "other": "CLEAR"
-    },
-    "type": "string"
-  },
-  "surface_clear_719ea": {
-    "formatted": false,
-    "forms": {
-      "other": "Clear"
-    },
-    "type": "string"
-  },
   "surface_clear_clear_this_console_9610a": {
     "formatted": false,
     "forms": {
@@ -24255,31 +22904,10 @@
     },
     "type": "string"
   },
-  "surface_clear_episode_search_d9091": {
-    "formatted": false,
-    "forms": {
-      "other": "Clear episode search"
-    },
-    "type": "string"
-  },
   "surface_closing_termux_console_4825d": {
     "formatted": false,
     "forms": {
       "other": "closing termux console."
-    },
-    "type": "string"
-  },
-  "surface_command_7b150": {
-    "formatted": false,
-    "forms": {
-      "other": "command: :"
-    },
-    "type": "string"
-  },
-  "surface_command_cancelled_84be2": {
-    "formatted": false,
-    "forms": {
-      "other": "command cancelled"
     },
     "type": "string"
   },
@@ -24322,13 +22950,6 @@
     "formatted": true,
     "forms": {
       "other": "Console cwd: %1$s"
-    },
-    "type": "string"
-  },
-  "surface_could_not_save_launcher_use_a_custom_id_and_a_non_empty_co_53a79": {
-    "formatted": false,
-    "forms": {
-      "other": "Could not save launcher. Use a custom id and a non-empty command."
     },
     "type": "string"
   },
@@ -24416,13 +23037,6 @@
     },
     "type": "string"
   },
-  "surface_debug_962c6": {
-    "formatted": false,
-    "forms": {
-      "other": "debug: "
-    },
-    "type": "string"
-  },
   "surface_debug_cf37f": {
     "formatted": true,
     "forms": {
@@ -24507,13 +23121,6 @@
     },
     "type": "string"
   },
-  "surface_dispatch_uimanager_termux_rejected_the_workspace_command_perm_f820f": {
-    "formatted": false,
-    "forms": {
-      "other": "Termux rejected the workspace command: permission denied."
-    },
-    "type": "string"
-  },
   "surface_dispatch_uimanager_unable_to_dispatch_app_command_44ccd": {
     "formatted": true,
     "forms": {
@@ -24525,13 +23132,6 @@
     "formatted": true,
     "forms": {
       "other": "unable to dispatch Termux command: %1$s"
-    },
-    "type": "string"
-  },
-  "surface_dispatch_uimanager_unable_to_dispatch_workspace_command_f5a19": {
-    "formatted": true,
-    "forms": {
-      "other": "unable to dispatch workspace command: %1$s"
     },
     "type": "string"
   },
@@ -24598,31 +23198,10 @@
     },
     "type": "string"
   },
-  "surface_episodes_223b9": {
-    "formatted": true,
-    "forms": {
-      "other": "%1$s episodes"
-    },
-    "type": "string"
-  },
-  "surface_episodes_e5e52": {
-    "formatted": false,
-    "forms": {
-      "other": "EPISODES"
-    },
-    "type": "string"
-  },
   "surface_equals_09b6a": {
     "formatted": false,
     "forms": {
       "other": "Equals"
-    },
-    "type": "string"
-  },
-  "surface_error_0b99c": {
-    "formatted": false,
-    "forms": {
-      "other": "ERROR"
     },
     "type": "string"
   },
@@ -24665,13 +23244,6 @@
     "formatted": false,
     "forms": {
       "other": "example: run /data/data/com.termux/files/home/retui/myscript.sh"
-    },
-    "type": "string"
-  },
-  "surface_exit_31533": {
-    "formatted": false,
-    "forms": {
-      "other": "exit: "
     },
     "type": "string"
   },
@@ -24721,13 +23293,6 @@
     "formatted": false,
     "forms": {
       "other": "Feed URL"
-    },
-    "type": "string"
-  },
-  "surface_filtered_by_28f7e": {
-    "formatted": true,
-    "forms": {
-      "other": "Filtered by #%1$s"
     },
     "type": "string"
   },
@@ -24885,13 +23450,6 @@
     },
     "type": "string"
   },
-  "surface_if_retui_workspace_shell_bash_then_tmux_retui_workspace_sh_4a152": {
-    "formatted": true,
-    "forms": {
-      "other": "if [ \"${retui_workspace_shell##*/}\" = \"bash\" ]; then\n  tmux %1$s \"$retui_workspace_shell\" --noprofile --norc\nelse\n  tmux %2$s \"$retui_workspace_shell\"\nfi"
-    },
-    "type": "string"
-  },
   "surface_input_53073": {
     "formatted": true,
     "forms": {
@@ -24945,13 +23503,6 @@
     "formatted": false,
     "forms": {
       "other": ":launch [id] - list or focus/create a launcher"
-    },
-    "type": "string"
-  },
-  "surface_launcher_id_is_empty_5730e": {
-    "formatted": false,
-    "forms": {
-      "other": "launcher id is empty"
     },
     "type": "string"
   },
@@ -25060,13 +23611,6 @@
     },
     "type": "string"
   },
-  "surface_long_press_an_episode_to_mark_it_played_6543c": {
-    "formatted": true,
-    "forms": {
-      "other": "%1$s · Long-press an episode to mark it played"
-    },
-    "type": "string"
-  },
   "surface_lua_app_34dd8": {
     "formatted": false,
     "forms": {
@@ -25134,20 +23678,6 @@
     "formatted": true,
     "forms": {
       "other": "Manifest synced: %1$s"
-    },
-    "type": "string"
-  },
-  "surface_marked_played_2ba05": {
-    "formatted": true,
-    "forms": {
-      "other": "Marked played: %1$s"
-    },
-    "type": "string"
-  },
-  "surface_marked_unplayed_2cd47": {
-    "formatted": true,
-    "forms": {
-      "other": "Marked unplayed: %1$s"
     },
     "type": "string"
   },
@@ -25270,13 +23800,6 @@
     },
     "type": "string"
   },
-  "surface_more_82fdf": {
-    "formatted": false,
-    "forms": {
-      "other": " more\n"
-    },
-    "type": "string"
-  },
   "surface_more_count": {
     "formatted": true,
     "forms": {
@@ -25324,34 +23847,6 @@
     "formatted": false,
     "forms": {
       "other": ":new [name] :prev :next :refresh :status :reconnect :update :home"
-    },
-    "type": "string"
-  },
-  "surface_new_tmux_window_0b9e5": {
-    "formatted": true,
-    "forms": {
-      "other": "new tmux window: %1$s"
-    },
-    "type": "string"
-  },
-  "surface_new_tmux_window_6272b": {
-    "formatted": false,
-    "forms": {
-      "other": "new tmux window"
-    },
-    "type": "string"
-  },
-  "surface_newest_first_autoplay_42753": {
-    "formatted": false,
-    "forms": {
-      "other": "Newest first autoplay"
-    },
-    "type": "string"
-  },
-  "surface_newest_first_bca94": {
-    "formatted": false,
-    "forms": {
-      "other": "NEWEST FIRST"
     },
     "type": "string"
   },
@@ -25436,27 +23931,6 @@
     "formatted": false,
     "forms": {
       "other": "No playable episodes found in this feed."
-    },
-    "type": "string"
-  },
-  "surface_no_podcast_loaded_84fab": {
-    "formatted": false,
-    "forms": {
-      "other": "No podcast loaded"
-    },
-    "type": "string"
-  },
-  "surface_no_podcast_playing_4555b": {
-    "formatted": false,
-    "forms": {
-      "other": "No podcast playing"
-    },
-    "type": "string"
-  },
-  "surface_no_podcasts_match_this_tag_29076": {
-    "formatted": false,
-    "forms": {
-      "other": "No podcasts match this tag."
     },
     "type": "string"
   },
@@ -25551,20 +24025,6 @@
     },
     "type": "string"
   },
-  "surface_note_b0893": {
-    "formatted": false,
-    "forms": {
-      "other": " note"
-    },
-    "type": "string"
-  },
-  "surface_notes_90ee5": {
-    "formatted": false,
-    "forms": {
-      "other": " notes"
-    },
-    "type": "string"
-  },
   "surface_notes_count": {
     "formatted": true,
     "forms": {
@@ -25615,20 +24075,6 @@
     },
     "type": "string"
   },
-  "surface_oldest_first_autoplay_d3909": {
-    "formatted": false,
-    "forms": {
-      "other": "Oldest first autoplay"
-    },
-    "type": "string"
-  },
-  "surface_oldest_first_da9dd": {
-    "formatted": false,
-    "forms": {
-      "other": "OLDEST FIRST"
-    },
-    "type": "string"
-  },
   "surface_open_a_notification_first": {
     "formatted": false,
     "forms": {
@@ -25654,13 +24100,6 @@
     "formatted": false,
     "forms": {
       "other": "Open Termux once, then retry from this console."
-    },
-    "type": "string"
-  },
-  "surface_open_tmux_launcher_e4050": {
-    "formatted": true,
-    "forms": {
-      "other": "open tmux launcher: %1$s"
     },
     "type": "string"
   },
@@ -25734,20 +24173,6 @@
     },
     "type": "string"
   },
-  "surface_pause_9935d": {
-    "formatted": false,
-    "forms": {
-      "other": "PAUSE"
-    },
-    "type": "string"
-  },
-  "surface_pick_a_show_to_start_listening_7b228": {
-    "formatted": false,
-    "forms": {
-      "other": "Pick a show to start listening."
-    },
-    "type": "string"
-  },
   "surface_ping_127_0_0_1_replied_in_0ms_8329b": {
     "formatted": false,
     "forms": {
@@ -25776,24 +24201,10 @@
     },
     "type": "string"
   },
-  "surface_play_42c5c": {
-    "formatted": false,
-    "forms": {
-      "other": "PLAY"
-    },
-    "type": "string"
-  },
   "surface_playback_speed_must_be_a_number_from_0_5_to_2_0_eca60": {
     "formatted": false,
     "forms": {
       "other": "Playback speed must be a number from 0.5 to 2.0."
-    },
-    "type": "string"
-  },
-  "surface_player_5055e": {
-    "formatted": false,
-    "forms": {
-      "other": "PLAYER"
     },
     "type": "string"
   },
@@ -25857,13 +24268,6 @@
     "formatted": false,
     "forms": {
       "other": "Prefer: tmux launch mc   or alias MC"
-    },
-    "type": "string"
-  },
-  "surface_press_enter_to_run_backspace_on_empty_command_to_cancel_8bac4": {
-    "formatted": false,
-    "forms": {
-      "other": "press Enter to run, Backspace on empty command to cancel"
     },
     "type": "string"
   },
@@ -25934,27 +24338,6 @@
     "formatted": false,
     "forms": {
       "other": "Re:TUI tmux workspace"
-    },
-    "type": "string"
-  },
-  "surface_recent_76eec": {
-    "formatted": false,
-    "forms": {
-      "other": "Recent"
-    },
-    "type": "string"
-  },
-  "surface_recent_shows_bf7cd": {
-    "formatted": false,
-    "forms": {
-      "other": "Recent shows"
-    },
-    "type": "string"
-  },
-  "surface_recents_1a978": {
-    "formatted": false,
-    "forms": {
-      "other": "RECENTS"
     },
     "type": "string"
   },
@@ -26112,13 +24495,6 @@
     },
     "type": "string"
   },
-  "surface_runcommand_permission_is_not_granted_yet_allow_re_t_ui_and_dcbb9": {
-    "formatted": false,
-    "forms": {
-      "other": "RunCommand permission is not granted yet. Allow Re:TUI and retry."
-    },
-    "type": "string"
-  },
   "surface_save_50815": {
     "formatted": false,
     "forms": {
@@ -26210,41 +24586,6 @@
     },
     "type": "string"
   },
-  "surface_search_2c5ea": {
-    "formatted": true,
-    "forms": {
-      "other": "Search %1$s"
-    },
-    "type": "string"
-  },
-  "surface_search_61550": {
-    "formatted": true,
-    "forms": {
-      "other": "SEARCH: %1$s"
-    },
-    "type": "string"
-  },
-  "surface_search_a62a7": {
-    "formatted": false,
-    "forms": {
-      "other": "SEARCH"
-    },
-    "type": "string"
-  },
-  "surface_search_episodes_b4c19": {
-    "formatted": false,
-    "forms": {
-      "other": "SEARCH EPISODES"
-    },
-    "type": "string"
-  },
-  "surface_search_episodes_in_da3a8": {
-    "formatted": true,
-    "forms": {
-      "other": "Search episodes in %1$s"
-    },
-    "type": "string"
-  },
   "surface_seed_generating_panic_checksum_8f_2c_91_79931": {
     "formatted": false,
     "forms": {
@@ -26263,13 +24604,6 @@
     "formatted": false,
     "forms": {
       "other": "[SEED] generating panic checksum 8f-2c-93"
-    },
-    "type": "string"
-  },
-  "surface_select_tmux_window_a51c6": {
-    "formatted": true,
-    "forms": {
-      "other": "select tmux window: %1$s"
     },
     "type": "string"
   },
@@ -26378,13 +24712,6 @@
     },
     "type": "string"
   },
-  "surface_shows_bd50a": {
-    "formatted": false,
-    "forms": {
-      "other": "SHOWS"
-    },
-    "type": "string"
-  },
   "surface_singer_e58b5": {
     "formatted": false,
     "forms": {
@@ -26399,34 +24726,6 @@
     },
     "type": "string"
   },
-  "surface_slide_here_to_close_podcasts_bf03e": {
-    "formatted": false,
-    "forms": {
-      "other": "Slide here to close podcasts"
-    },
-    "type": "string"
-  },
-  "surface_socket_03b7c": {
-    "formatted": false,
-    "forms": {
-      "other": "socket: "
-    },
-    "type": "string"
-  },
-  "surface_socket_a559b": {
-    "formatted": true,
-    "forms": {
-      "other": "socket: %1$s"
-    },
-    "type": "string"
-  },
-  "surface_socket_bridge_error_5de4e": {
-    "formatted": true,
-    "forms": {
-      "other": "socket bridge error: %1$s"
-    },
-    "type": "string"
-  },
   "surface_socket_connected_d5ab4": {
     "formatted": false,
     "forms": {
@@ -26438,27 +24737,6 @@
     "formatted": false,
     "forms": {
       "other": "socket name cached: "
-    },
-    "type": "string"
-  },
-  "surface_sort_newest_first_tap_to_switch_to_oldest_first_6fbb3": {
-    "formatted": false,
-    "forms": {
-      "other": "Sort newest first. Tap to switch to oldest first."
-    },
-    "type": "string"
-  },
-  "surface_sort_oldest_first_tap_to_switch_to_newest_first_d5645": {
-    "formatted": false,
-    "forms": {
-      "other": "Sort oldest first. Tap to switch to newest first."
-    },
-    "type": "string"
-  },
-  "surface_speed_a23eb": {
-    "formatted": true,
-    "forms": {
-      "other": "[ SPEED %1$s ]"
     },
     "type": "string"
   },
@@ -26546,24 +24824,10 @@
     },
     "type": "string"
   },
-  "surface_stderr_cc628": {
-    "formatted": false,
-    "forms": {
-      "other": "stderr: "
-    },
-    "type": "string"
-  },
   "surface_stop_this_pomodoro_for_credits_ad296": {
     "formatted": true,
     "forms": {
       "other": "Stop this Pomodoro for %1$d credits?"
-    },
-    "type": "string"
-  },
-  "surface_subscriptions_5697f": {
-    "formatted": false,
-    "forms": {
-      "other": "Subscriptions"
     },
     "type": "string"
   },
@@ -26613,27 +24877,6 @@
     "formatted": false,
     "forms": {
       "other": "TAKE A BREAK"
-    },
-    "type": "string"
-  },
-  "surface_tap_a_row_to_resume_that_show_s_last_episode_abfac": {
-    "formatted": false,
-    "forms": {
-      "other": "Tap a row to resume that show's last episode."
-    },
-    "type": "string"
-  },
-  "surface_tap_a_show_to_refresh_open_it_6f531": {
-    "formatted": false,
-    "forms": {
-      "other": "Tap a show to refresh/open it."
-    },
-    "type": "string"
-  },
-  "surface_tap_the_terminal_toolbar_button_or_run_refresh_to_start_d129f": {
-    "formatted": false,
-    "forms": {
-      "other": "Tap the terminal toolbar button or run :refresh to start."
     },
     "type": "string"
   },
@@ -26826,31 +25069,10 @@
     },
     "type": "string"
   },
-  "surface_title_or_description_a127c": {
-    "formatted": false,
-    "forms": {
-      "other": "Title or description"
-    },
-    "type": "string"
-  },
-  "surface_tmux_2b42e": {
-    "formatted": true,
-    "forms": {
-      "other": "TMUX %1$s"
-    },
-    "type": "string"
-  },
   "surface_tmux_launchers_f581b": {
     "formatted": false,
     "forms": {
       "other": "tmux launchers"
-    },
-    "type": "string"
-  },
-  "surface_tmux_window_09344": {
-    "formatted": true,
-    "forms": {
-      "other": "%1$s tmux window"
     },
     "type": "string"
   },
@@ -26987,13 +25209,6 @@
     },
     "type": "string"
   },
-  "surface_unknown_tmux_command_try_tmux_launch_mc_or_tmux_switch_2_b2c6d": {
-    "formatted": true,
-    "forms": {
-      "other": "Unknown tmux command: %1$s. Try tmux launch mc or tmux switch 2."
-    },
-    "type": "string"
-  },
   "surface_unknown_workspace_command_cddf8": {
     "formatted": true,
     "forms": {
@@ -27057,13 +25272,6 @@
     },
     "type": "string"
   },
-  "surface_usage_rm_id_efe42": {
-    "formatted": false,
-    "forms": {
-      "other": "usage: :rm <id>"
-    },
-    "type": "string"
-  },
   "surface_usage_run_script_path_args_ed67b": {
     "formatted": false,
     "forms": {
@@ -27124,27 +25332,6 @@
     "formatted": false,
     "forms": {
       "other": "[WARN] firewall politely ignored"
-    },
-    "type": "string"
-  },
-  "surface_window_201f5": {
-    "formatted": false,
-    "forms": {
-      "other": "WINDOW"
-    },
-    "type": "string"
-  },
-  "surface_window_8b80e": {
-    "formatted": false,
-    "forms": {
-      "other": "window: "
-    },
-    "type": "string"
-  },
-  "surface_windows_e3c67": {
-    "formatted": false,
-    "forms": {
-      "other": "windows: "
     },
     "type": "string"
   },
@@ -27393,13 +25580,6 @@
     },
     "type": "string"
   },
-  "term_settings_ascii": {
-    "formatted": true,
-    "forms": {
-      "other": "ASCII art"
-    },
-    "type": "string"
-  },
   "terminal_home_action_add": {
     "formatted": true,
     "forms": {
@@ -27421,24 +25601,10 @@
     },
     "type": "string"
   },
-  "terminal_home_add_bundled": {
-    "formatted": true,
-    "forms": {
-      "other": "Bundled · %1$d"
-    },
-    "type": "string"
-  },
   "terminal_home_add_go": {
     "formatted": true,
     "forms": {
       "other": "add"
-    },
-    "type": "string"
-  },
-  "terminal_home_add_lua": {
-    "formatted": true,
-    "forms": {
-      "other": "Lua widgets · %1$d"
     },
     "type": "string"
   },
@@ -27512,13 +25678,6 @@
     },
     "type": "string"
   },
-  "terminal_home_arrange": {
-    "formatted": true,
-    "forms": {
-      "other": "Drag to move. Other panes move down to make room. Drag an edge handle to resize. Tap outside or Back to finish."
-    },
-    "type": "string"
-  },
   "terminal_home_background_help": {
     "formatted": true,
     "forms": {
@@ -27547,13 +25706,6 @@
     },
     "type": "string"
   },
-  "terminal_home_custom": {
-    "formatted": true,
-    "forms": {
-      "other": "Custom command"
-    },
-    "type": "string"
-  },
   "terminal_home_disconnected": {
     "formatted": true,
     "forms": {
@@ -27572,13 +25724,6 @@
     "formatted": true,
     "forms": {
       "other": "settings"
-    },
-    "type": "string"
-  },
-  "terminal_home_existing": {
-    "formatted": true,
-    "forms": {
-      "other": "Existing session"
     },
     "type": "string"
   },
@@ -27607,13 +25752,6 @@
     "formatted": true,
     "forms": {
       "other": "Tap a terminal to type. Hold anywhere in a pane for options. Scroll for more terminals."
-    },
-    "type": "string"
-  },
-  "terminal_home_input": {
-    "formatted": true,
-    "forms": {
-      "other": "Terminal input"
     },
     "type": "string"
   },
@@ -27652,13 +25790,6 @@
     },
     "type": "string"
   },
-  "terminal_home_move_resize": {
-    "formatted": true,
-    "forms": {
-      "other": "Move / resize"
-    },
-    "type": "string"
-  },
   "terminal_home_pill_clock": {
     "formatted": true,
     "forms": {
@@ -27670,27 +25801,6 @@
     "formatted": true,
     "forms": {
       "other": "Scene"
-    },
-    "type": "string"
-  },
-  "terminal_home_reconnect": {
-    "formatted": true,
-    "forms": {
-      "other": "Reconnect / restart"
-    },
-    "type": "string"
-  },
-  "terminal_home_remove": {
-    "formatted": true,
-    "forms": {
-      "other": "Remove tile (keep session)"
-    },
-    "type": "string"
-  },
-  "terminal_home_resize_hint": {
-    "formatted": true,
-    "forms": {
-      "other": "↔ Move · ◢ Resize"
     },
     "type": "string"
   },
@@ -27740,13 +25850,6 @@
     "formatted": true,
     "forms": {
       "other": "forecast for a place"
-    },
-    "type": "string"
-  },
-  "terminal_home_search": {
-    "formatted": true,
-    "forms": {
-      "other": "Search ↑"
     },
     "type": "string"
   },
@@ -27929,20 +26032,6 @@
     "formatted": true,
     "forms": {
       "other": "Open Termux setup to install or update the helper and grant access. Tap here to reconnect."
-    },
-    "type": "string"
-  },
-  "terminal_home_setup_button": {
-    "formatted": true,
-    "forms": {
-      "other": "Termux setup"
-    },
-    "type": "string"
-  },
-  "terminal_home_shell": {
-    "formatted": true,
-    "forms": {
-      "other": "New shell"
     },
     "type": "string"
   },
@@ -29241,13 +27330,6 @@
     },
     "type": "string"
   },
-  "ui_android_widget_drawer_grid_4": {
-    "formatted": false,
-    "forms": {
-      "other": "grid 4"
-    },
-    "type": "string"
-  },
   "ui_android_widget_drawer_run": {
     "formatted": false,
     "forms": {
@@ -29308,20 +27390,6 @@
     "formatted": false,
     "forms": {
       "other": "CALCULATOR"
-    },
-    "type": "string"
-  },
-  "ui_calculator_surface_close_calculator": {
-    "formatted": false,
-    "forms": {
-      "other": "Close calculator"
-    },
-    "type": "string"
-  },
-  "ui_calculator_surface_expression": {
-    "formatted": false,
-    "forms": {
-      "other": "EXPRESSION"
     },
     "type": "string"
   },
@@ -29521,90 +27589,6 @@
     },
     "type": "string"
   },
-  "ui_podcast_surface_add": {
-    "formatted": false,
-    "forms": {
-      "other": "ADD"
-    },
-    "type": "string"
-  },
-  "ui_podcast_surface_add_a_feed_then_play_a_show": {
-    "formatted": false,
-    "forms": {
-      "other": "Add a feed, then play a show."
-    },
-    "type": "string"
-  },
-  "ui_podcast_surface_back_to_shows": {
-    "formatted": false,
-    "forms": {
-      "other": "Back to shows"
-    },
-    "type": "string"
-  },
-  "ui_podcast_surface_next": {
-    "formatted": false,
-    "forms": {
-      "other": "[ NEXT ]"
-    },
-    "type": "string"
-  },
-  "ui_podcast_surface_no_podcast_playing": {
-    "formatted": false,
-    "forms": {
-      "other": "No podcast playing"
-    },
-    "type": "string"
-  },
-  "ui_podcast_surface_play": {
-    "formatted": false,
-    "forms": {
-      "other": "[ PLAY ]"
-    },
-    "type": "string"
-  },
-  "ui_podcast_surface_podcast_artwork": {
-    "formatted": false,
-    "forms": {
-      "other": "Podcast artwork"
-    },
-    "type": "string"
-  },
-  "ui_podcast_surface_podcasts": {
-    "formatted": false,
-    "forms": {
-      "other": "PODCASTS"
-    },
-    "type": "string"
-  },
-  "ui_podcast_surface_prev": {
-    "formatted": false,
-    "forms": {
-      "other": "[ PREV ]"
-    },
-    "type": "string"
-  },
-  "ui_podcast_surface_recents": {
-    "formatted": false,
-    "forms": {
-      "other": "RECENTS"
-    },
-    "type": "string"
-  },
-  "ui_podcast_surface_refresh": {
-    "formatted": false,
-    "forms": {
-      "other": "REFRESH"
-    },
-    "type": "string"
-  },
-  "ui_podcast_surface_shows": {
-    "formatted": false,
-    "forms": {
-      "other": "SHOWS"
-    },
-    "type": "string"
-  },
   "ui_pomodoro_overlay_focus_mode_active": {
     "formatted": false,
     "forms": {
@@ -29738,24 +27722,10 @@
     },
     "type": "string"
   },
-  "ui_termux_workspace_page_send": {
-    "formatted": false,
-    "forms": {
-      "other": "SEND"
-    },
-    "type": "string"
-  },
   "ui_termux_workspace_page_termux_workspace": {
     "formatted": false,
     "forms": {
       "other": "TERMUX WORKSPACE"
-    },
-    "type": "string"
-  },
-  "ui_termux_workspace_page_window": {
-    "formatted": false,
-    "forms": {
-      "other": "WINDOW"
     },
     "type": "string"
   },
@@ -29917,13 +27887,6 @@
     "formatted": false,
     "forms": {
       "other": "Unable to restore backup folder"
-    },
-    "type": "string"
-  },
-  "validation_backup_backupmanager_unable_to_restore_folder_1b199": {
-    "formatted": true,
-    "forms": {
-      "other": "Unable to restore folder: %1$s"
     },
     "type": "string"
   },
@@ -31152,13 +29115,6 @@
     },
     "type": "string"
   },
-  "widget_pane_remove_description": {
-    "formatted": true,
-    "forms": {
-      "other": "Remove %1$s"
-    },
-    "type": "string"
-  },
   "widget_pane_resize_corner": {
     "formatted": true,
     "forms": {
@@ -31233,13 +29189,6 @@
     "formatted": true,
     "forms": {
       "other": "Ready"
-    },
-    "type": "string"
-  },
-  "workspace_bridge_snapshot": {
-    "formatted": true,
-    "forms": {
-      "other": "Snapshot · refresh for updates"
     },
     "type": "string"
   },

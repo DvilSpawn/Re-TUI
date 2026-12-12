@@ -1,6 +1,5 @@
 package ohi.andre.consolelauncher.managers
 
-import android.content.Context
 import java.util.Arrays
 import java.util.Locale
 import ohi.andre.consolelauncher.R
@@ -37,21 +36,6 @@ object ToolbarShortcutManager {
         val icon = normalizeIcon(LauncherSettings.get(iconOption(slot)))
         val enabled = LauncherSettings.getBoolean(enabledOption(slot)) && command.isNotEmpty()
         return Slot(slot, enabled, command, icon, iconRes(icon), iconLabel(icon))
-    }
-
-    @JvmStatic
-    fun saveSlot(context: Context, slot: Int, enabled: Boolean, command: String?, icon: String?) {
-        validateSlot(slot)
-        val cleanCommand = clean(command)
-        val cleanIcon = normalizeIcon(icon)
-        LauncherSettings.set(context, enabledOption(slot), (enabled && cleanCommand.isNotEmpty()).toString())
-        LauncherSettings.set(context, commandOption(slot), cleanCommand)
-        LauncherSettings.set(context, iconOption(slot), cleanIcon)
-    }
-
-    @JvmStatic
-    fun clearSlot(context: Context, slot: Int) {
-        saveSlot(context, slot, false, "", DEFAULT_ICON)
     }
 
     @JvmStatic

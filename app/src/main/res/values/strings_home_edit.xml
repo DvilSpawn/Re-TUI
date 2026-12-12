@@ -37,11 +37,7 @@
     <string name="home_edit_off">off</string>
     <string name="home_edit_done">done</string>
     <string name="home_edit_frame_title">settings</string>
-    <string name="home_edit_mode_header">✎ editing home ─ tap a name to change it ─ tap here for more ›</string>
-    <string name="home_edit_entered">Edit mode: tap ✎ on any part to change it. Type edit done when you are finished.</string>
-    <string name="home_edit_left">Edit mode off.</string>
     <string name="home_edit_unknown">Nothing called %1$s to edit here. Try: %2$s</string>
-    <string name="home_edit_not_here">edit works in Classic mode for now. Other modes are coming.</string>
     <string name="help_edit">"edit — change the home screen where it is
 edit             show ✎ on every part you can change
 edit clock       open the clock's editor (also: status, output, input, chips, toolbar, dock, wallpaper…)
@@ -77,10 +73,6 @@ edit done        leave edit mode"</string>
     <string name="home_edit_overlay_dark">dark</string>
     <string name="home_edit_system_wallpaper">phone wallpaper</string>
     <string name="home_edit_retui_wallpaper">Re:TUI wallpapers…</string>
-    <string name="home_edit_drawer_title">home</string>
-    <string name="home_edit_drawer_hint">What shows on your home screen. Tap a name on the screen to change how it looks.</string>
-    <string name="home_edit_drawer_status">status lines</string>
-    <string name="home_edit_drawer_home">on screen</string>
     <string name="home_edit_drag_hint">Drag ≡ to change the order on your home screen.</string>
     <string name="home_edit_drag">Drag to move %1$s</string>
     <!-- The settings page (the pane under the live preview). -->

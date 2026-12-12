@@ -14,11 +14,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 import kotlin.math.min
-import android.database.Cursor
-import android.net.Uri
 import java.util.HashSet
-import java.util.Set
-import ohi.andre.consolelauncher.managers.settings.LauncherSettings
 
 object UpcomingEventsManager {
     private const val MAX_EVENTS = 20

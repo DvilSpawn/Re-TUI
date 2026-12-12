@@ -8,9 +8,6 @@
     <string name="media_scanning">Scanning your media folders…</string>
     <string name="media_add_failed">That folder could not be added.</string>
     <string name="media_no_videos">No videos found in your media folders.</string>
-    <string name="media_video_filter">filter videos</string>
-    <string name="media_video_results">video filter results</string>
-    <string name="media_video_resume">resume %1$s from %2$s</string>
     <string name="media_video_done">done</string>
     <string name="media_video_resume_at">resume %1$s</string>
     <string name="media_video_start_over">start over</string>

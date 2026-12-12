@@ -29,7 +29,6 @@
     <!-- appendTermuxAppActions -->
     <string name="surface_actions_for_cf6f1">"Actions for %1$s"</string>
     <!-- updatePodcastNowPlaying -->
-    <string name="surface_add_a_feed_then_play_a_show_8fab3" formatted="false">"Add a feed, then play a show."</string>
     <!-- showPodcastAddDialog -->
     <string name="surface_add_f9460" formatted="false">"ADD"</string>
     <!-- setupPodcastPaneActions -->
@@ -89,11 +88,9 @@
     <!--  -->
     <string name="surface_breach_target_localhost_mode_theatrical_501ed" formatted="false">"$ ./breach --target=localhost --mode=theatrical"</string>
     <!-- appendTermuxWorkspaceResult -->
-    <string name="surface_bridge_e9cef" formatted="false">"bridge: "</string>
     <!-- appendTermuxStatus -->
     <string name="surface_bridge_prerequisites_look_ready_for_the_next_phase_66afa" formatted="false">"Bridge prerequisites look ready for the next phase."</string>
     <!-- updatePodcastNowPlaying -->
-    <string name="surface_buffering_6f50d">"buffering %1$s"</string>
     <!-- renderTermuxWorkspaceStatusReport -->
     <string name="surface_built_in_c12b6" formatted="false">" built-in, "</string>
     <!-- clickLuaApp -->
@@ -111,19 +108,14 @@
     <!-- appendTermuxSetup -->
     <string name="surface_chmod_x_retui_test_sh_21c3d" formatted="false">"   chmod +x ~/retui/test.sh"</string>
     <!-- addPodcastEpisodeSearch -->
-    <string name="surface_clear_16ec7" formatted="false">"CLEAR"</string>
     <!-- addCalculatorKey -->
-    <string name="surface_clear_719ea" formatted="false">"Clear"</string>
     <!-- executeTermuxConsoleCommand -->
     <string name="surface_clear_clear_this_console_9610a" formatted="false">"clear   -&gt; clear this console"</string>
     <!-- addPodcastEpisodeSearch -->
-    <string name="surface_clear_episode_search_d9091" formatted="false">"Clear episode search"</string>
     <!-- executeTermuxConsoleCommand -->
     <string name="surface_closing_termux_console_4825d" formatted="false">"closing termux console."</string>
     <!-- renderTermuxWorkspaceLocalCommandDraft -->
-    <string name="surface_command_7b150" formatted="false">"command: :"</string>
     <!-- handleTermuxWorkspaceLocalCommandBackspace -->
-    <string name="surface_command_cancelled_84be2" formatted="false">"command cancelled"</string>
     <!-- appendTermuxAppInfo -->
     <string name="surface_command_d42c7">"Command: %1$s"</string>
     <!-- executePodcastCommand -->
@@ -137,7 +129,6 @@
     <!-- appendTermuxStatus -->
     <string name="surface_console_cwd_be998">"Console cwd: %1$s"</string>
     <!-- saveTermuxWorkspaceLauncher -->
-    <string name="surface_could_not_save_launcher_use_a_custom_id_and_a_non_empty_co_53a79" formatted="false">"Could not save launcher. Use a custom id and a non-empty command."</string>
     <!-- appendTermuxSetup -->
     <string name="surface_create_retui_retui_helper_sh_with_retui_module_retui_outpu_1a75a" formatted="false">"   create ~/retui/retui-helper.sh with retui_module/retui_output helpers."</string>
     <!-- refreshLockdownActions -->
@@ -163,7 +154,6 @@
     <!-- sendTermuxBridgeResult -->
     <string name="surface_debug_7052a" formatted="false">"\ndebug: "</string>
     <!-- appendTermuxWorkspaceResult -->
-    <string name="surface_debug_962c6" formatted="false">"debug: "</string>
     <!-- appendTermuxCommandError -->
     <string name="surface_debug_cf37f">"debug: %1$s"</string>
     <!-- dialogLuaApp -->
@@ -189,13 +179,10 @@
     <!-- musicTitlePrefix -->
     <string name="surface_episode_791bf" formatted="false">"Episode: "</string>
     <!-- addPodcastShowGrid -->
-    <string name="surface_episodes_223b9">"%1$s episodes"</string>
     <!-- updatePodcastContentLabel -->
-    <string name="surface_episodes_e5e52" formatted="false">"EPISODES"</string>
     <!-- addCalculatorKey -->
     <string name="surface_equals_09b6a" formatted="false">"Equals"</string>
     <!-- onCalculatorKey -->
-    <string name="surface_error_0b99c" formatted="false">"ERROR"</string>
     <!-- buildFileListing -->
     <string name="surface_error_36baa" formatted="false">"error: "</string>
     <!-- updateModuleFromTermuxResult -->
@@ -209,7 +196,6 @@
     <!-- runTermuxCommand -->
     <string name="surface_example_run_data_data_com_termux_files_home_retui_myscript_5e8ca" formatted="false">"example: run /data/data/com.termux/files/home/retui/myscript.sh"</string>
     <!-- appendTermuxWorkspaceResult -->
-    <string name="surface_exit_31533" formatted="false">"exit: "</string>
     <!-- sendTermuxBridgeResult -->
     <string name="surface_exit_66ea3" formatted="false">"\nexit: "</string>
     <!-- executeTermuxConsoleCommand -->
@@ -225,7 +211,6 @@
     <!-- showPodcastAddDialog -->
     <string name="surface_feed_url_c2311" formatted="false">"Feed URL"</string>
     <!-- tagFilterSummary -->
-    <string name="surface_filtered_by_28f7e">"Filtered by #%1$s"</string>
     <!-- updateLockdownOverlay -->
     <string name="surface_focus_mode_9a2af" formatted="false">"Focus mode"</string>
     <!-- updatePomodoroOverlay -->
@@ -271,7 +256,6 @@
     <!-- ensureTermuxBridgeReady -->
     <string name="surface_if_android_shows_a_permission_prompt_allow_re_t_ui_and_ret_1eb39" formatted="false">"If Android shows a permission prompt, allow Re:TUI and retry."</string>
     <!-- buildTermuxWorkspaceTmuxCommand -->
-    <string name="surface_if_retui_workspace_shell_bash_then_tmux_retui_workspace_sh_4a152">"if [ \"${retui_workspace_shell##*/}\" = \"bash\" ]; then\n  tmux %1$s \"$retui_workspace_shell\" --noprofile --norc\nelse\n  tmux %2$s \"$retui_workspace_shell\"\nfi"</string>
     <!-- submitLuaAppInput -->
     <string name="surface_input_53073">"input: %1$s"</string>
     <!-- appendTermuxStatus -->
@@ -289,7 +273,6 @@
     <!-- renderTermuxWorkspaceHelp -->
     <string name="surface_launch_id_list_or_focus_create_a_launcher_213fa" formatted="false">":launch [id] - list or focus/create a launcher"</string>
     <!-- openTermuxWorkspaceLauncher -->
-    <string name="surface_launcher_id_is_empty_5730e" formatted="false">"launcher id is empty"</string>
     <!-- renderTermuxWorkspaceStatusReport -->
     <string name="surface_launchers_c6320" formatted="false">"launchers: "</string>
     <!-- renderLuaLayout -->
@@ -321,7 +304,6 @@
     <!-- appendTermuxAppInfo -->
     <string name="surface_logs_bee4e">"Logs: %1$s"</string>
     <!-- addPodcastEpisodeHeader -->
-    <string name="surface_long_press_an_episode_to_mark_it_played_6543c">"%1$s · Long-press an episode to mark it played"</string>
     <!-- luaAppTitle -->
     <string name="surface_lua_app_34dd8" formatted="false">"Lua App"</string>
     <!-- renderLuaAppFrame -->
@@ -343,9 +325,7 @@
     <!-- appendTermuxAppSyncResult -->
     <string name="surface_manifest_synced_8a447">"Manifest synced: %1$s"</string>
     <!-- renderPodcastEpisodes -->
-    <string name="surface_marked_played_2ba05">"Marked played: %1$s"</string>
     <!-- renderPodcastEpisodes -->
-    <string name="surface_marked_unplayed_2cd47">"Marked unplayed: %1$s"</string>
     <!--  -->
     <string name="surface_mem_dumping_volatile_session_tokens_06915" formatted="false">"[MEM ] dumping volatile session tokens..."</string>
     <!--  -->
@@ -381,7 +361,6 @@
     <!-- updateModuleFromTermuxResult -->
     <string name="surface_module_refreshed_97f96">"Module refreshed: %1$s"</string>
     <!-- buildNotesModuleText -->
-    <string name="surface_more_82fdf" formatted="false">" more\n"</string>
     <!-- createDuoSwitchButton -->
     <string name="surface_move_re_t_ui_to_screen_eba98">"Move Re:TUI to %1$s screen"</string>
     <!-- appendTermuxSetup -->
@@ -395,13 +374,9 @@
     <!-- renderTermuxWorkspaceHelp -->
     <string name="surface_new_name_prev_next_refresh_status_reconnect_home_6ee59" formatted="false">":new [name] :prev :next :refresh :status :reconnect :update :home"</string>
     <!-- newTermuxWorkspaceWindow -->
-    <string name="surface_new_tmux_window_0b9e5">"new tmux window: %1$s"</string>
     <!-- newTermuxWorkspaceWindow -->
-    <string name="surface_new_tmux_window_6272b" formatted="false">"new tmux window"</string>
     <!-- addPodcastEpisodeHeader -->
-    <string name="surface_newest_first_autoplay_42753" formatted="false">"Newest first autoplay"</string>
     <!-- addPodcastEpisodeHeader -->
-    <string name="surface_newest_first_bca94" formatted="false">"NEWEST FIRST"</string>
     <!-- setupPomodoroOverlay -->
     <string name="surface_no_a0509" formatted="false">"NO"</string>
     <!-- appendTermuxAppActions -->
@@ -430,11 +405,8 @@
     <!-- renderPodcastEpisodes -->
     <string name="surface_no_playable_episodes_found_in_this_feed_fc157" formatted="false">"No playable episodes found in this feed."</string>
     <!-- renderPodcastPlayer -->
-    <string name="surface_no_podcast_loaded_84fab" formatted="false">"No podcast loaded"</string>
     <!-- updatePodcastNowPlaying -->
-    <string name="surface_no_podcast_playing_4555b" formatted="false">"No podcast playing"</string>
     <!-- renderPodcastShows -->
-    <string name="surface_no_podcasts_match_this_tag_29076" formatted="false">"No podcasts match this tag."</string>
     <!-- buildNotificationDetail -->
     <string name="surface_no_readable_content_5d972" formatted="false">"No readable content"</string>
     <!-- renderPodcastRecents -->
@@ -462,9 +434,7 @@
     <!-- addPodcastRecentGrid -->
     <string name="surface_not_started_db2c4" formatted="false">"Not started"</string>
     <!-- buildNotesModuleText -->
-    <string name="surface_note_b0893" formatted="false">" note"</string>
     <!-- buildNotesModuleText -->
-    <string name="surface_notes_90ee5" formatted="false">" notes"</string>
     <!-- buildNotificationLine -->
     <string name="surface_notification_c18f8" formatted="false">"Notification"</string>
     <!-- excludeNotificationFromPanel -->
@@ -474,9 +444,7 @@
     <!--  -->
     <string name="surface_null_recovering_from_fake_catastrophe_adc60" formatted="false">"[NULL] recovering from fake catastrophe..."</string>
     <!-- addPodcastEpisodeHeader -->
-    <string name="surface_oldest_first_autoplay_d3909" formatted="false">"Oldest first autoplay"</string>
     <!-- addPodcastEpisodeHeader -->
-    <string name="surface_oldest_first_da9dd" formatted="false">"OLDEST FIRST"</string>
     <!-- executeTermuxConsoleCommand -->
     <string name="surface_open_launch_the_termux_android_app_1789b" formatted="false">"open    -&gt; launch the Termux Android app"</string>
     <!-- buildReminderModuleText -->
@@ -484,7 +452,6 @@
     <!-- dispatchTermuxShell -->
     <string name="surface_open_termux_once_then_retry_from_this_console_7349c" formatted="false">"Open Termux once, then retry from this console."</string>
     <!-- openTermuxWorkspaceLauncher -->
-    <string name="surface_open_tmux_launcher_e4050">"open tmux launcher: %1$s"</string>
     <!-- addTermuxCustomApp -->
     <string name="surface_open_with_tmux_launch_or_3a10f">"Open with: tmux launch %1$s  (or: %2$s)"</string>
     <!-- openTermuxApp -->
@@ -506,9 +473,7 @@
     <!-- buildNativeFileListing -->
     <string name="surface_path_not_found_7e7ec" formatted="false">"Path not found."</string>
     <!-- updatePodcastNowPlaying -->
-    <string name="surface_pause_9935d" formatted="false">"PAUSE"</string>
     <!-- renderPodcastPlayer -->
-    <string name="surface_pick_a_show_to_start_listening_7b228" formatted="false">"Pick a show to start listening."</string>
     <!--  -->
     <string name="surface_ping_127_0_0_1_replied_in_0ms_8329b" formatted="false">"[PING] 127.0.0.1 replied in 0ms"</string>
     <!--  -->
@@ -518,11 +483,9 @@
     <!--  -->
     <string name="surface_pipe_rerouting_stdout_to_dramatic_overlay_e0640" formatted="false">"[PIPE] rerouting stdout to dramatic overlay..."</string>
     <!-- updatePodcastNowPlaying -->
-    <string name="surface_play_42c5c" formatted="false">"PLAY"</string>
     <!-- executePodcastCommand -->
     <string name="surface_playback_speed_must_be_a_number_from_0_5_to_2_0_eca60" formatted="false">"Playback speed must be a number from 0.5 to 2.0."</string>
     <!-- updatePodcastContentLabel -->
-    <string name="surface_player_5055e" formatted="false">"PLAYER"</string>
     <!-- showPodcastAddDialog -->
     <string name="surface_podcast_added_49c22" formatted="false">"Podcast added."</string>
     <!-- showPodcastAddDialog -->
@@ -542,7 +505,6 @@
     <!-- executeTermuxConsoleCommand -->
     <string name="surface_prefer_tmux_launch_mc_or_alias_mc_577ec" formatted="false">"Prefer: tmux launch mc   or alias MC"</string>
     <!-- renderTermuxWorkspaceLocalCommandDraft -->
-    <string name="surface_press_enter_to_run_backspace_on_empty_command_to_cancel_8bac4" formatted="false">"press Enter to run, Backspace on empty command to cancel"</string>
     <!--  -->
     <string name="surface_proc_detaching_watchdog_threads_79bd4" formatted="false">"[PROC] detaching watchdog threads..."</string>
     <!--  -->
@@ -564,11 +526,8 @@
     <!-- appendTermuxWorkspaceResult -->
     <string name="surface_re_t_ui_tmux_workspace_a062d" formatted="false">"Re:TUI tmux workspace"</string>
     <!-- renderPodcastShows -->
-    <string name="surface_recent_76eec" formatted="false">"Recent"</string>
     <!-- renderPodcastRecents -->
-    <string name="surface_recent_shows_bf7cd" formatted="false">"Recent shows"</string>
     <!-- renderPodcastSurface -->
-    <string name="surface_recents_1a978" formatted="false">"RECENTS"</string>
     <!-- renderTermuxWorkspaceStatusReport -->
     <string name="surface_recovery_run_reconnect_then_refresh_if_the_pane_is_stale_af976" formatted="false">"recovery: run :reconnect, then :refresh if the pane is stale"</string>
     <!-- setupPodcastPaneActions -->
@@ -614,7 +573,6 @@
     <!-- ensureTermuxBridgeReady -->
     <string name="surface_runcommand_permission_is_not_granted_yet_29f35" formatted="false">"RunCommand permission is not granted yet."</string>
     <!-- ensureTermuxWorkspaceBridgeReady -->
-    <string name="surface_runcommand_permission_is_not_granted_yet_allow_re_t_ui_and_dcbb9" formatted="false">"RunCommand permission is not granted yet. Allow Re:TUI and retry."</string>
     <!-- showPodcastTagsDialog -->
     <string name="surface_save_50815" formatted="false">"SAVE"</string>
     <!-- renderTermuxWorkspaceLauncherList -->
@@ -642,15 +600,10 @@
     <!-- openLuaApp -->
     <string name="surface_script_is_not_a_lua_app_62b97">"Script is not a Lua app: %1$s"</string>
     <!-- showPodcastEpisodeSearchDialog -->
-    <string name="surface_search_2c5ea">"Search %1$s"</string>
     <!-- addPodcastEpisodeSearch -->
-    <string name="surface_search_61550">"SEARCH: %1$s"</string>
     <!-- showPodcastEpisodeSearchDialog -->
-    <string name="surface_search_a62a7" formatted="false">"SEARCH"</string>
     <!-- showPodcastEpisodeSearchDialog -->
-    <string name="surface_search_episodes_b4c19" formatted="false">"SEARCH EPISODES"</string>
     <!-- addPodcastEpisodeSearch -->
-    <string name="surface_search_episodes_in_da3a8">"Search episodes in %1$s"</string>
     <!--  -->
     <string name="surface_seed_generating_panic_checksum_8f_2c_91_79931" formatted="false">"[SEED] generating panic checksum 8f-2c-91"</string>
     <!--  -->
@@ -658,7 +611,6 @@
     <!--  -->
     <string name="surface_seed_generating_panic_checksum_8f_2c_93_a69e4" formatted="false">"[SEED] generating panic checksum 8f-2c-93"</string>
     <!-- selectTermuxWorkspaceWindow -->
-    <string name="surface_select_tmux_window_a51c6">"select tmux window: %1$s"</string>
     <!-- dismissCurrentNotification -->
     <string name="surface_selected_notification_cannot_be_cleared_20da0" formatted="false">"Selected notification cannot be cleared."</string>
     <!-- excludeNotificationFromPanel -->
@@ -690,29 +642,21 @@
     <!-- setUnifiedModulesVisible -->
     <string name="surface_show_modules_8f780" formatted="false">"Show modules"</string>
     <!-- updatePodcastContentLabel -->
-    <string name="surface_shows_bd50a" formatted="false">"SHOWS"</string>
     <!-- musicSubtitlePrefix -->
     <string name="surface_singer_e58b5" formatted="false">"Singer      : "</string>
     <!-- updatePomodoroOverlay -->
     <string name="surface_skip_pomodoro_credits_b7376">"SKIP POMODORO -%1$d CREDITS"</string>
     <!-- bindPodcastCloseGesture -->
-    <string name="surface_slide_here_to_close_podcasts_bf03e" formatted="false">"Slide here to close podcasts"</string>
     <!-- appendTermuxWorkspaceResult -->
-    <string name="surface_socket_03b7c" formatted="false">"socket: "</string>
     <!-- onStatus -->
-    <string name="surface_socket_a559b">"socket: %1$s"</string>
     <!-- onError -->
-    <string name="surface_socket_bridge_error_5de4e">"socket bridge error: %1$s"</string>
     <!-- renderTermuxWorkspaceStatusReport -->
     <string name="surface_socket_connected_d5ab4" formatted="false">"socket connected: "</string>
     <!-- renderTermuxWorkspaceStatusReport -->
     <string name="surface_socket_name_cached_fcbbb" formatted="false">"socket name cached: "</string>
     <!-- addPodcastEpisodeHeader -->
-    <string name="surface_sort_newest_first_tap_to_switch_to_oldest_first_6fbb3" formatted="false">"Sort newest first. Tap to switch to oldest first."</string>
     <!-- addPodcastEpisodeHeader -->
-    <string name="surface_sort_oldest_first_tap_to_switch_to_newest_first_d5645" formatted="false">"Sort oldest first. Tap to switch to newest first."</string>
     <!-- renderPodcastPlayer -->
-    <string name="surface_speed_a23eb">"[ SPEED %1$s ]"</string>
     <!-- addCalculatorKey -->
     <string name="surface_square_root_47a32" formatted="false">"Square root"</string>
     <!-- showLuaWidgetModule -->
@@ -738,11 +682,9 @@
     <!-- appendTermuxAppSyncResult -->
     <string name="surface_stderr_9ffd5">"stderr: %1$s"</string>
     <!-- appendTermuxWorkspaceResult -->
-    <string name="surface_stderr_cc628" formatted="false">"stderr: "</string>
     <!-- pomodoroStopConfirmText -->
     <string name="surface_stop_this_pomodoro_for_credits_ad296">"Stop this Pomodoro for %1$d credits?"</string>
     <!-- renderPodcastShows -->
-    <string name="surface_subscriptions_5697f" formatted="false">"Subscriptions"</string>
     <!-- renderPodcastSurface -->
     <string name="surface_subscriptions_are_saved_tap_a_show_to_refresh_it_539d1" formatted="false">"Subscriptions are saved.\nTap a show to refresh it."</string>
     <!-- renderTermuxWorkspaceHelp -->
@@ -758,11 +700,8 @@
     <!-- updatePomodoroOverlay -->
     <string name="surface_take_a_break_849f9" formatted="false">"TAKE A BREAK"</string>
     <!-- renderPodcastRecents -->
-    <string name="surface_tap_a_row_to_resume_that_show_s_last_episode_abfac" formatted="false">"Tap a row to resume that show\'s last episode."</string>
     <!-- renderPodcastShows -->
-    <string name="surface_tap_a_show_to_refresh_open_it_6f531" formatted="false">"Tap a show to refresh/open it."</string>
     <!-- setupTermuxWorkspacePage -->
-    <string name="surface_tap_the_terminal_toolbar_button_or_run_refresh_to_start_d129f" formatted="false">"Tap the terminal toolbar button or run :refresh to start."</string>
     <!--  -->
     <string name="surface_task_assembling_unauthorized_vibes_4749e" formatted="false">"[TASK] assembling unauthorized vibes..."</string>
     <!-- updatePomodoroOverlay -->
@@ -818,13 +757,10 @@
     <!-- musicTitlePrefix -->
     <string name="surface_title_edd45" formatted="false">"Title: "</string>
     <!-- showPodcastEpisodeSearchDialog -->
-    <string name="surface_title_or_description_a127c" formatted="false">"Title or description"</string>
     <!-- updateTermuxWorkspaceChrome -->
-    <string name="surface_tmux_2b42e">"TMUX %1$s"</string>
     <!-- renderTermuxWorkspaceLauncherList -->
     <string name="surface_tmux_launchers_f581b" formatted="false">"tmux launchers"</string>
     <!-- switchTermuxWorkspaceWindow -->
-    <string name="surface_tmux_window_09344">"%1$s tmux window"</string>
     <!-- renderTermuxWorkspaceStatusReport -->
     <string name="surface_tmux_workspace_diagnostics_ca59b" formatted="false">"tmux workspace diagnostics"</string>
     <!-- addToolbarShortcutButtons -->
@@ -864,7 +800,6 @@
     <!-- resolveTermuxAppFromCommand -->
     <string name="surface_unknown_termux_app_5f89c">"Unknown Termux app: %1$s"</string>
     <!-- handleTermuxWorkspaceExternalCommand -->
-    <string name="surface_unknown_tmux_command_try_tmux_launch_mc_or_tmux_switch_2_b2c6d">"Unknown tmux command: %1$s. Try tmux launch mc or tmux switch 2."</string>
     <!-- handleTermuxWorkspaceCommand -->
     <string name="surface_unknown_workspace_command_cddf8">"Unknown workspace command: :%1$s"</string>
     <!-- buildWeatherModuleText -->
@@ -884,7 +819,6 @@
     <!-- removeTermuxCustomApp -->
     <string name="surface_usage_app_rm_id_38cb8" formatted="false">"usage: app-rm &lt;id&gt;"</string>
     <!-- removeTermuxWorkspaceLauncher -->
-    <string name="surface_usage_rm_id_efe42" formatted="false">"usage: :rm &lt;id&gt;"</string>
     <!-- runTermuxCommand -->
     <string name="surface_usage_run_script_path_args_ed67b" formatted="false">"usage: run &lt;script_path&gt; [args...]"</string>
     <!-- saveTermuxWorkspaceLauncher -->
@@ -904,11 +838,8 @@
     <!--  -->
     <string name="surface_warn_firewall_politely_ignored_01d0b" formatted="false">"[WARN] firewall politely ignored"</string>
     <!-- formatTermuxWorkspaceWindowList -->
-    <string name="surface_window_201f5" formatted="false">"WINDOW"</string>
     <!-- appendTermuxWorkspaceResult -->
-    <string name="surface_window_8b80e" formatted="false">"window: "</string>
     <!-- appendTermuxWorkspaceResult -->
-    <string name="surface_windows_e3c67" formatted="false">"windows: "</string>
     <!-- appendTermuxAppInfo -->
     <string name="surface_workdir_a61e2">"Workdir: %1$s"</string>
     <!-- showPodcastTagsDialog -->

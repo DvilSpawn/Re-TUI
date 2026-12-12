@@ -105,8 +105,7 @@ class SettingsSaveReliabilityTest {
                 View.MeasureSpec.makeMeasureSpec(2400,View.MeasureSpec.EXACTLY))
             root.layout(0,0,1080,2400)
             val snapshot=checkNotNull(ohi.andre.consolelauncher.presentation.LauncherHomeSnapshot.capture(root))
-            val preview=android.widget.LinearLayout(c).apply {orientation=android.widget.LinearLayout.VERTICAL}
-            snapshot.bindTerminalCard(preview,ohi.andre.consolelauncher.presentation.HomeAppearance.saved())
+            val preview=snapshot.createDraft(c,ohi.andre.consolelauncher.presentation.HomeAppearance.saved())
             val text=preview.findViewById<TextView>(R.id.input_view)
             assertEquals(6f,text.textSize/c.resources.displayMetrics.scaledDensity,.01f)
             assertEquals(-8,ohi.andre.consolelauncher.tuils.LauncherFontScale.offsetSp())

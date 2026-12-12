@@ -9,7 +9,6 @@ import android.view.View
 import java.util.Random
 import kotlin.math.max
 import kotlin.math.min
-import androidx.annotation.Nullable
 
 class MusicVisualizerView : View {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)

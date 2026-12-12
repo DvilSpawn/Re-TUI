@@ -24,14 +24,11 @@ import android.content.IntentFilter
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import android.text.SpannableString
 import android.text.Spanned
-import android.text.style.ForegroundColorSpan
 import com.jayway.jsonpath.JsonPath
 import org.htmlcleaner.CleanerProperties
 import org.htmlcleaner.HtmlCleaner
 import org.htmlcleaner.TagNode
 import org.jsoup.Jsoup
-import org.w3c.dom.Node
-import org.w3c.dom.NodeList
 import java.util.ArrayList
 import java.util.LinkedHashMap
 import java.util.concurrent.atomic.AtomicBoolean
@@ -41,7 +38,6 @@ import ohi.andre.consolelauncher.tuils.LongClickableSpan
 import ohi.andre.consolelauncher.tuils.Tuils
 import okhttp3.CacheControl
 import okhttp3.OkHttpClient
-import okhttp3.Response
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager.resetFile
 import ohi.andre.consolelauncher.managers.status.WeatherResponseParser
 
@@ -573,7 +569,6 @@ class HTMLExtractManager(context: Context, client: OkHttpClient) {
             null
         }
         if (o != null) {
-            //        Document d = (Document) o[0];
             val root = o[1] as Element
 
             val nodes = root.getElementsByTagName("*")
@@ -942,7 +937,6 @@ class HTMLExtractManager(context: Context, client: OkHttpClient) {
             return original
         }
 
-        //    static Pattern linkColorReplace = Pattern.compile("#([a-zA-Z0-9]{6})?(?:\\[([^\\]]*)\\](@#&.*@#&)|\\[([^\\]]+)\\])", Pattern.CASE_INSENSITIVE);
         var colorPattern: Pattern = Pattern.compile("(#[a-fA-F0-9]{6})\\[([^\\]]+)\\]")
         var linkPattern: Pattern = Pattern.compile("#\\[((?:(?:http(?:s)?)|(?:www\\.))[^\\]]+)\\]")
         var replacePattern: Pattern = Pattern.compile("#(\\[.+?\\])@#&(.+?)&#@")

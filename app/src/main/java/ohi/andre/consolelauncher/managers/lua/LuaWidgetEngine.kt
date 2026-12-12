@@ -23,10 +23,8 @@ import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
 import java.nio.charset.StandardCharsets
-import java.text.SimpleDateFormat
 import java.util.Arrays
 import java.util.Calendar
-import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 import java.util.regex.Pattern
@@ -52,12 +50,10 @@ import ohi.andre.consolelauncher.managers.lua.vm.VarArgFunction
 import ohi.andre.consolelauncher.managers.lua.vm.Varargs
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.InputStream
 import java.util.ArrayList
 import java.util.HashSet
 import java.util.LinkedHashMap
 import java.util.Map
-import java.util.Set
 import okhttp3.OkHttpClient
 import okhttp3.RequestBody
 import okhttp3.ResponseBody

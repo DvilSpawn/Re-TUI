@@ -6,7 +6,6 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.Color
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
@@ -81,29 +80,16 @@ import java.util.Collections
 import java.util.Locale
 import java.util.regex.Pattern
 import kotlin.math.max
-import kotlin.math.min
-import android.os.Build
 import java.util.ArrayList
 import java.util.Comparator
-import java.util.Iterator
 import java.util.LinkedHashMap
 import java.util.LinkedHashSet
-import java.util.Map
-import java.util.Set
 import java.util.concurrent.atomic.AtomicLong
-import java.util.regex.Matcher
-import ohi.andre.consolelauncher.managers.ContactManager
-import ohi.andre.consolelauncher.managers.file.FileManager
 import ohi.andre.consolelauncher.managers.preset.PresetManager
-import ohi.andre.consolelauncher.managers.net.RssManager
 import ohi.andre.consolelauncher.managers.preset.SpaceManager
 import ohi.andre.consolelauncher.managers.net.SearchProviderManager
-import ohi.andre.consolelauncher.managers.notifications.NotificationManager
 import ohi.andre.consolelauncher.managers.notifications.NotificationService
-import ohi.andre.consolelauncher.managers.net.WebhookManager
 import ohi.andre.consolelauncher.managers.modules.ModuleManager
-import ohi.andre.consolelauncher.managers.termux.TermuxBridgeCache
-import ohi.andre.consolelauncher.managers.settings.LauncherSettings
 import ohi.andre.consolelauncher.managers.settings.LauncherMode
 import ohi.andre.consolelauncher.managers.onboarding.GuideManager
 import ohi.andre.consolelauncher.commands.CommandTuils.xmlPrefsEntrys
@@ -1391,11 +1377,6 @@ class SuggestionsManager(
                         return suggestionList
                     }
 
-                    //                    if (cmd.cmd.maxArgs() == 1 && beforeLastSpace .contains(Tuils.SPACE)) {
-//                        int index = cmd.cmd.getClass().getSimpleName().length() + 1;
-//
-//                        lastWord = beforeLastSpace .substring(index) + lastWord;
-//                    }
                     if (cmd.cmd is ParamCommand && (cmd.mArgs == null || cmd.mArgs!!.size == 0 || cmd.mArgs!![0] is String)) {
                         suggestParams(
                             pack,
@@ -3911,11 +3892,6 @@ class SuggestionsManager(
                     (text == File.separator || text == DOUBLE_QUOTES || text == SINGLE_QUOTE)
                 val appendLastWord = lastWord.endsWith(File.separator) || textIsSpecial
 
-                //                Tuils.log("-------------");
-//                Tuils.log("tspe", textIsSpecial);
-//                Tuils.log("tbe", textBefore.replaceAll(" ", "#"));
-//                Tuils.log("lw", lastWord);
-//                Tuils.log("txt", text);
                 return textBefore +
                         Tuils.SPACE +
                         (if (appendLastWord) lastWord else Tuils.EMPTYSTRING) +

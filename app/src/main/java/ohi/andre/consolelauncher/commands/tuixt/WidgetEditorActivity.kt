@@ -2,7 +2,6 @@ package ohi.andre.consolelauncher.commands.tuixt
 
 import ohi.andre.consolelauncher.R
 import android.annotation.SuppressLint
-import android.app.Activity
 import android.app.Dialog
 import android.content.Context
 import android.content.Intent
@@ -29,12 +28,9 @@ import ohi.andre.consolelauncher.commands.tuixt.TuixtDialog.ConfirmAction
 import ohi.andre.consolelauncher.commands.tuixt.TuixtDialog.showConfirm
 import ohi.andre.consolelauncher.commands.tuixt.TuixtLayout.addFoldAwareHost
 import ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.dp
-import ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.accentColor
 import ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.overlayColor
 import ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.styleButton
 import ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.stylePanel
-import ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.surfaceColor
-import ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.textColor
 import ohi.andre.consolelauncher.managers.modules.ModuleManager
 import ohi.andre.consolelauncher.managers.settings.LauncherSettings.refreshFromLoadedPrefs
 import ohi.andre.consolelauncher.managers.lua.LuaWidgetManager
@@ -45,10 +41,8 @@ import ohi.andre.consolelauncher.tuils.Tuils
 import java.io.File
 import java.io.FileInputStream
 import java.util.Arrays
-import ohi.andre.consolelauncher.managers.settings.LauncherSettings
 import ohi.andre.consolelauncher.managers.settings.ThemeColorResolver
 import ohi.andre.consolelauncher.managers.xml.options.Theme
-import ohi.andre.consolelauncher.tuils.LauncherSystemUi
 
 class WidgetEditorActivity : ohi.andre.consolelauncher.localization.LocalizedActivity() {
     private var widgetMode = true

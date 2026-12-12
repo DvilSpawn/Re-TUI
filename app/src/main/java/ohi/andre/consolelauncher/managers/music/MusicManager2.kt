@@ -18,11 +18,6 @@ import ohi.andre.consolelauncher.managers.xml.options.Behavior
 import ohi.andre.consolelauncher.tuils.StoppableThread
 import ohi.andre.consolelauncher.tuils.Tuils
 import java.io.File
-import java.util.Collections
-import android.content.ContentResolver
-import android.database.Cursor
-import android.net.Uri
-import android.widget.MediaController
 import java.util.ArrayList
 
 /**

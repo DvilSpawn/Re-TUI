@@ -35,7 +35,6 @@
     <!-- RetuiThemeBridge.kt: frameBundle -->
     <string name="integration_retuithemebridge_unable_to_publish_shared_frame_image_70d8d" formatted="false">"Unable to publish shared frame image."</string>
     <!-- RetuiThemeBridge.kt: frameBundle -->
-    <string name="integration_retuithemebridge_unable_to_replace_shared_frame_image_c0e2d" formatted="false">"Unable to replace shared frame image."</string>
     <!-- TerminalTrayToggleView.kt: updateText -->
     <string name="integration_terminaltraytoggleview_output_9dd6b" formatted="false">"OUTPUT ^"</string>
     <!-- TerminalTrayToggleView.kt: updateText -->

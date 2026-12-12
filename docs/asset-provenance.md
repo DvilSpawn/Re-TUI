@@ -65,14 +65,11 @@ the credit under the scene.
   obligations. They are not established infringements requiring automatic deletion.
 - Current icon provenance is resolved by replacement on 2026-10-12. The 13
   unverified Notes formatting PNGs are removed; their resource names now use
-  documented Apache-2.0 Google Material Symbols vectors. All 63 current Material
+  documented Apache-2.0 Google Material Symbols vectors. All 53 current Material
   vectors have exact source URLs/SVG checksums at revision
   `49d4db35df873165d6bd6ba09b063c7dafbac2f4` in
   `third_party/material-icons.json`, including Android output checksums.
-  Existing resource names, intrinsic dimensions and the resize-arrow rotation
-  wrapper are retained. The GitHub, Discord and Reddit support actions use the
-  owners' official marks, recorded with their sources in
-  `third_party/brand-icons.json`.
+  Existing resource names and intrinsic dimensions are retained.
 - The wordmark, the tree connectors and the simple toolbar and edge-stack strokes
   (gesture, home, timer, stopwatch) are independently authored geometric paths
   under GPL-3.0-or-later, with no font outlines. Their exact output hashes are

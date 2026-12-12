@@ -15,8 +15,6 @@ import ohi.andre.consolelauncher.managers.xml.options.Cmd
 import ohi.andre.consolelauncher.tuils.Tuils
 import java.util.AbstractMap.SimpleEntry
 import java.util.Locale
-import java.io.File
-import java.util.ArrayList
 
 class search : ParamCommand() {
     private enum class Param : ohi.andre.consolelauncher.commands.main.Param {

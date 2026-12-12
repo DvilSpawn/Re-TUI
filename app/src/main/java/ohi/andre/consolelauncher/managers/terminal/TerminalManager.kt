@@ -34,11 +34,7 @@ import ohi.andre.consolelauncher.tuils.PrivateIOReceiver
 import ohi.andre.consolelauncher.tuils.Tuils
 import ohi.andre.consolelauncher.tuils.interfaces.CommandExecuter
 import java.util.Locale
-import android.content.res.ColorStateList
-import android.text.Layout
-import java.lang.reflect.Field
 import java.util.ArrayList
-import ohi.andre.consolelauncher.tuils.LongClickMovementMethod
 import ohi.andre.consolelauncher.UIManager
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import android.content.Intent
@@ -196,18 +192,7 @@ class TerminalManager(
             howBack = -1
         }
 
-        //        DO NOT USE THE INTENT APPROACH
-//        apps are not launching properly, when one has been launched, an other attempt will show always the same
-//
-//        Intent intent = new Intent(MainManager.ACTION_EXEC);
-//        intent.putExtra(MainManager.CMD, cmd);
-//        intent.putExtra(MainManager.CMD_COUNT, MainManager.commandCount);
-//
-//        Parcelable p = null;
-//        if(obj instanceof Parcelable) p = (Parcelable) obj;
-//        intent.putExtra(MainManager.PARCELABLE, p);
-//
-//        LocalBroadcastManager.getInstance(mContext.getApplicationContext()).sendBroadcast(intent);
+        // Run directly, not through an intent: a second app launch would repeat the first one.
         executer.execute(cmd, obj)
 
         setupNewInput()
@@ -403,18 +388,6 @@ class TerminalManager(
             }
             true
         })
-        //        if(autoLowerFirstChar) {
-//            this.mInputView.setFilters(new InputFilter[] {new InputFilter() {
-//                @Override
-//                public CharSequence filter(CharSequence source, int start, int end, Spanned dest, int dstart, int dend) {
-//                    if (dstart == 0 && dend == 0 && start == 0 && end == 1 && source.length() > 0) {
-//                        return TextUtils.concat(source.toString().toLowerCase().charAt(0) + Tuils.EMPTYSTRING, source.subSequence(1,source.length()));
-//                    }
-//
-//                    return source;
-//                }
-//            }});
-//        }
     }
 
     private fun writeToView(text: CharSequence, type: Int) {

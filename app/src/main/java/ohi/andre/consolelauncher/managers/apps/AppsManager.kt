@@ -1,6 +1,5 @@
 package ohi.andre.consolelauncher.managers.apps
 
-import android.app.Activity
 import android.app.role.RoleManager
 import android.content.BroadcastReceiver
 import android.content.ActivityNotFoundException
@@ -54,16 +53,9 @@ import java.util.Arrays
 import java.util.Collections
 import java.util.Locale
 import java.util.regex.Pattern
-import android.content.pm.ActivityInfo
-import android.content.pm.LauncherActivityInfo
-import android.content.pm.ServiceInfo
-import androidx.annotation.NonNull
-import org.w3c.dom.NodeList
 import java.util.ArrayList
 import java.util.Comparator
-import java.util.Iterator
 import java.util.LinkedHashMap
-import java.util.Map
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager.VALUE_ATTRIBUTE
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager.resetFile
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager.set
@@ -2170,13 +2162,5 @@ class AppsManager(context: Context) : XMLPrefsElement {
                 else -> LaunchInfo.ProfileType.OTHER
             }
         }
-
-        internal fun isNormalSurfaceProfile(type: LaunchInfo.ProfileType): Boolean =
-            type != LaunchInfo.ProfileType.PRIVATE
-
-        internal fun isPrivateSurfaceProfile(
-            type: LaunchInfo.ProfileType,
-            unlocked: Boolean
-        ): Boolean = unlocked && type == LaunchInfo.ProfileType.PRIVATE
     }
 }

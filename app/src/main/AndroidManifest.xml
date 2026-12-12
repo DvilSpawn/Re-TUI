@@ -492,10 +492,6 @@
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
-        <service 
-            android:name=".managers.notifications.NotificationMonitorService"
-            android:exported="false" />
-
         <receiver
             android:name=".managers.termux.TermuxResultReceiver"
             android:exported="false" />

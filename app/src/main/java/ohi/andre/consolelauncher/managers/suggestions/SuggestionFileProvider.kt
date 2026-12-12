@@ -139,7 +139,6 @@ internal class SuggestionFileProvider(
                 val alsals = originalAfterLastSpace.substring(0, originalIndex + 1)
                 val als = originalAfterLastSpace.substring(originalIndex + 1)
 
-                //                beforeLastSpace  = beforeLastSpace + Tuils.SPACE + hold;
                 suggestFilesInDir(suggestions, dirInfo.file, als, beforeLastSpace, alsals)
             }
         }
@@ -323,9 +322,6 @@ internal class SuggestionFileProvider(
             return
         }
 
-        //        Tuils.log("bls", beforeLastSpace);
-//        Tuils.log("als", afterLastSeparator);
-//        Tuils.log("alsals", afterLastSpaceWithoutALS);
         val temp = rmQuotes.matcher(afterLastSeparator).replaceAll(Tuils.EMPTYSTRING)
 
         val counter = quickCompare(

@@ -1,18 +1,5 @@
 package ohi.andre.consolelauncher.calculator
 
-/** Successful submissions only. Preview results never enter this list. */
-class CalculatorHistory {
-    data class Entry(val mode: String, val input: String, val result: String,
-        val reusable: String?, val degrees: Boolean = true, val exact: Boolean = true,
-        val category: Int = 0, val source: Int = 0, val target: Int = 1, val approximate: Boolean = false)
-    val entries = mutableListOf<Entry>()
-    fun add(entry: Entry) {
-        if (entries.firstOrNull() == entry) return
-        entries.add(0, entry)
-        while (entries.size > 100) entries.removeAt(entries.lastIndex)
-    }
-}
-
 object CalculatorEditing {
     data class Edit(val text: String, val cursor: Int)
     fun insert(text: String, start: Int, end: Int, token: String): Edit {

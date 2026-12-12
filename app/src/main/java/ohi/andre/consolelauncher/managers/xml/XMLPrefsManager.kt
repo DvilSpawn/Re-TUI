@@ -3,7 +3,6 @@ package ohi.andre.consolelauncher.managers.xml
 import android.content.Context
 import android.graphics.Color
 import android.util.AtomicFile
-import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.managers.apps.AppsManager
 import ohi.andre.consolelauncher.managers.onboarding.StartupMenuManager
 import ohi.andre.consolelauncher.managers.xml.AutoColorManager.init
@@ -26,7 +25,6 @@ import ohi.andre.consolelauncher.tuils.Tuils
 import org.w3c.dom.Document
 import org.w3c.dom.Element
 import org.w3c.dom.Node
-import org.xml.sax.SAXParseException
 import java.io.File
 import java.io.FileOutputStream
 import java.io.StringWriter
@@ -43,8 +41,6 @@ import javax.xml.transform.stream.StreamResult
 import kotlin.math.min
 import org.w3c.dom.NodeList
 import java.util.ArrayList
-import javax.xml.transform.Transformer
-import ohi.andre.consolelauncher.managers.xml.classes.XMLPrefsEntry
 
 object XMLPrefsManager {
     const val XML_DEFAULT: String = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
@@ -893,17 +889,14 @@ object XMLPrefsManager {
 
     val p1: Pattern = Pattern.compile(">")
 
-    //    static final Pattern p2 = Pattern.compile("</");
     val p3: Pattern = Pattern.compile("\n\n")
     val p1s: String = ">" + Tuils.NEWLINE
 
-    //    static final String p2s = "\n</";
     val p3s: String = Tuils.NEWLINE
 
     fun fixNewlines(s: String): String {
         var s = s
         s = p1.matcher(s).replaceAll(p1s)
-        //        s = p2.matcher(s).replaceAll(p2s);
         s = p3.matcher(s).replaceAll(p3s)
         return s
     }

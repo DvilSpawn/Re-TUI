@@ -10,9 +10,6 @@ import android.os.Build
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import ohi.andre.consolelauncher.UIManager
-import android.Manifest
-import android.content.pm.ResolveInfo
-import android.content.pm.PackageInfo
 
 object TermuxBridgeManager {
     const val TERMUX_PACKAGE: String = "com.termux"

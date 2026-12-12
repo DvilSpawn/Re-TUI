@@ -124,22 +124,6 @@ class tui : ParamCommand() {
                 return null
             }
         }; //        ,
-        //        exclude_message {
-        //            @Override
-        //            public int[] args() {
-        //                return new int[] {CommandAbstraction.INT};
-        //            }
-        //
-        //            @Override
-        //            public String exec(ExecutePack pack) {
-        //                return null;
-        //            }
-        //
-        //            @Override
-        //            public String onNotArgEnough(ExecutePack pack, int n) {
-        //
-        //            }
-        //        }
 
         override fun args(): IntArray? {
             return IntArray(0)

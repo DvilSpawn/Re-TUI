@@ -12,7 +12,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
-import android.os.Environment
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -197,8 +196,6 @@ class KeeperService : android.app.Service() {
     }
 
     companion object {
-        //    private final String PATH = "reply.xml";
-        //    public static final String BIND_NODE = "binding", ID_ATTRIBUTE = "id", APP_ATTRIBUTE = "pkg";
         const val ONGOING_NOTIFICATION_ID: Int = 1001
         const val CMD_KEY: kotlin.String = "cmd"
         const val PATH_KEY: kotlin.String = "path"

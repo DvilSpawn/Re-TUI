@@ -96,18 +96,10 @@ class tbridge : CommandAbstraction {
         pack.context.getString(helpRes())
 
     companion object {
-        const val CD_SCRIPT =
-            "target=\"\$1\"; [ -d \"\$target\" ] || { echo \"not a directory: \$target\" >&2; exit 2; }; cd \"\$target\" && pwd"
         const val LIST_DIRS_SCRIPT =
             "dir=\"\$1\"; [ -d \"\$dir\" ] || { echo \"not a directory: \$dir\" >&2; exit 2; }; find \"\$dir\" -mindepth 1 -maxdepth 1 -type d -printf '%f/\\n' 2>/dev/null | sort"
         const val LIST_FILES_SCRIPT =
             "dir=\"\$1\"; [ -d \"\$dir\" ] || { echo \"not a directory: \$dir\" >&2; exit 2; }; find \"\$dir\" -mindepth 1 -maxdepth 1 -type f -printf '%f\\n' 2>/dev/null | sort"
-        const val LIST_ALL_SCRIPT =
-            "dir=\"\$1\"; [ -d \"\$dir\" ] || { echo \"not a directory: \$dir\" >&2; exit 2; }; { find \"\$dir\" -mindepth 1 -maxdepth 1 -type d -printf '%f/\\n' 2>/dev/null; find \"\$dir\" -mindepth 1 -maxdepth 1 -type f -printf '%f\\n' 2>/dev/null; } | sort"
-        const val OPEN_FILE_SCRIPT =
-            "target=\"\$1\"; [ -e \"\$target\" ] || { echo \"not found: \$target\" >&2; exit 2; }; [ -f \"\$target\" ] || { echo \"is directory: \$target\" >&2; exit 3; }; command -v termux-open >/dev/null || { echo \"termux-open missing\" >&2; exit 4; }; termux-open \"\$target\" && printf 'opening %s\\n' \"\$target\""
-        const val SHARE_FILE_SCRIPT =
-            "target=\"\$1\"; [ -e \"\$target\" ] || { echo \"not found: \$target\" >&2; exit 2; }; [ -f \"\$target\" ] || { echo \"is directory: \$target\" >&2; exit 3; }; if command -v termux-share >/dev/null; then termux-share \"\$target\" && printf 'sharing %s\\n' \"\$target\"; else echo \"termux-share missing; install Termux:API for share support\" >&2; exit 4; fi"
         private const val STATUS_SCRIPT =
             "printf 'termux_home=%s\\n' \"\$HOME\"; printf 'pwd=%s\\n' \"\$PWD\"; command -v find >/dev/null && echo 'find=available' || echo 'find=missing'; [ -d /storage/emulated/0 ] && echo 'shared_storage=visible' || echo 'shared_storage=not_visible'"
     }

@@ -5,17 +5,12 @@ import ohi.andre.consolelauncher.tuils.Tuils
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.FileOutputStream
-import java.io.FilenameFilter
 import java.io.IOException
-import java.util.Locale
-import android.content.Intent
 
 object FileManager {
     const val FILE_NOTFOUND: Int = 10
     const val ISDIRECTORY: Int = 11
-    const val IOERROR: Int = 12
 
-    private const val ASTERISK = "*"
     private val DOT = Tuils.DOT
 
     fun writeOn(file: File?, text: String): String? {
@@ -118,86 +113,5 @@ object FileManager {
         return DirInfo(file, notFound)
     }
 
-    fun wildcard(path: String?): WildcardInfo? {
-        if (path == null || !path.contains(ASTERISK) || path.contains(File.separator)) {
-            return null
-        }
-
-        if (path.trim { it <= ' ' } == ASTERISK) {
-            return WildcardInfo(true)
-        }
-
-        val dot = path.lastIndexOf(DOT)
-        try {
-            val beforeDot = path.substring(0, dot)
-            val afterDot = path.substring(dot + 1)
-            return WildcardInfo(beforeDot, afterDot)
-        } catch (e: Exception) {
-            return null
-        }
-    }
-
-    class DirInfo(var file: File, var notFound: String?) {
-        val completePath: String
-            get() = file.getAbsolutePath() + "/" + notFound
-    }
-
-    class WildcardInfo {
-        var allNames: Boolean = false
-        var allExtensions: Boolean = false
-        var name: String? = null
-        var extension: String? = null
-
-        constructor(name: String, extension: String) {
-            this.name = name
-            this.extension = extension
-
-            allNames = name.length == 0 || name == ASTERISK
-            allExtensions = extension.length == 0 || extension == ASTERISK
-        }
-
-        constructor(all: Boolean) {
-            if (all) {
-                this.allExtensions = all
-                this.allNames = all
-            }
-        }
-    }
-
-    class SpecificNameFileFilter : FilenameFilter {
-        private var name: String? = null
-
-        fun setName(name: String?) {
-            this.name = name?.lowercase(Locale.getDefault())
-        }
-
-        override fun accept(dir: File?, filename: String): Boolean {
-            var filename = filename
-            val dot = filename.lastIndexOf(Tuils.DOT)
-            if (dot == -1) {
-                return false
-            }
-
-            filename = filename.substring(0, dot)
-            return filename.lowercase(Locale.getDefault()) == name
-        }
-    }
-
-    class SpecificExtensionFileFilter : FilenameFilter {
-        private var extension: String? = null
-
-        fun setExtension(extension: String?) {
-            this.extension = extension?.lowercase(Locale.getDefault())
-        }
-
-        override fun accept(dir: File?, filename: String): Boolean {
-            val dot = filename.lastIndexOf(Tuils.DOT)
-            if (dot == -1) {
-                return false
-            }
-
-            val fileExtension = filename.substring(dot + 1)
-            return fileExtension.lowercase(Locale.getDefault()) == extension
-        }
-    }
+    class DirInfo(var file: File, var notFound: String?)
 }

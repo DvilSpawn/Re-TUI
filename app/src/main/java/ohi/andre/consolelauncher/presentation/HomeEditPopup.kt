@@ -60,10 +60,6 @@ internal object HomeEditPopup {
 
     fun show(activity: Activity, anchor: View, label: UIManager.Label) = open(activity, anchor, label, false)
 
-    fun showPane(activity: Activity, anchor: View) = open(activity, anchor, null, true)
-
-    fun showPart(activity: Activity, anchor: View, part: HomeEditMode.Part) = open(activity, anchor, null, false, part)
-
     private fun open(activity: Activity, anchor: View, label: UIManager.Label?, pane: Boolean, part: HomeEditMode.Part? = null) {
         dismiss()
         this.activity = activity

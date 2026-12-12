@@ -556,7 +556,6 @@
     <!-- Theme.kt: terminal_header_border_color -->
     <string name="setting_theme_terminal_header_border_color_description" formatted="false">"Terminal header tab border color"</string>
     <!-- Retain the old key so previously exported language packs still import. -->
-    <string name="setting_theme_advanced_color_description" formatted="false">Color for a specific control or panel. AUTO uses the theme default; a custom color overrides it.</string>
     <string name="setting_theme_accent_color_description" formatted="false">Shared highlight color used by controls and panels. AUTO follows terminal_border_color.</string>
     <string name="setting_theme_muted_text_color_description" formatted="false">Color of secondary and less prominent text. AUTO follows session_info_text_color.</string>
     <string name="setting_theme_success_text_color_description" formatted="false">Text color for success messages. AUTO uses the built-in green (#FF4CAF50), independently of battery colors.</string>

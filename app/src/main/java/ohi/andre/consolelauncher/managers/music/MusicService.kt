@@ -584,10 +584,6 @@ class MusicService : MediaSessionService() {
         const val SOURCE_PODCAST: String = "podcast"
         const val PODCAST_SHOW_ID: String = "podcast_show_id"
         const val PODCAST_EPISODE_KEY: String = "podcast_episode_key"
-        const val MUSIC_CONTROL: String = "music_control"
-        const val CONTROL_PREVIOUS: String = "previous"
-        const val CONTROL_PLAY_PAUSE: String = "play_pause"
-        const val CONTROL_NEXT: String = "next"
 
         const val EXTRA_CONTROL_CMD: String = "control_cmd"
         const val CONTROL_NEXT_INT: Int = 1

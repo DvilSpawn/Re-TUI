@@ -37,9 +37,6 @@
     <string name="share_your_name">YOUR NAME</string>
     <string name="share_optional">optional</string>
     <string name="share_what">WHAT TO SHARE</string>
-    <string name="share_colours">Colours &amp; suggestions (always)</string>
-    <string name="share_layout">Layout</string>
-    <string name="share_behaviour">Behaviour settings… (you pick which)</string>
     <string name="share_wallpaper">Wallpaper image</string>
     <string name="share_choose_wallpaper">Choose wallpaper image</string>
     <string name="share_ascii">Include my ASCII art with the look (ascii.txt, %1$s)</string>

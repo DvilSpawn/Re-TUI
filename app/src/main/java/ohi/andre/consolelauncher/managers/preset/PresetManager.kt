@@ -2,7 +2,6 @@ package ohi.andre.consolelauncher.managers.preset
 
 import ohi.andre.consolelauncher.R
 import android.content.Context
-import android.database.Cursor
 import android.net.Uri
 import ohi.andre.consolelauncher.BuildConfig
 import ohi.andre.consolelauncher.managers.xml.options.Theme
@@ -22,9 +21,6 @@ import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 import javax.xml.parsers.DocumentBuilderFactory
 import org.xml.sax.InputSource
-import kotlin.math.max
-import android.provider.DocumentsContract
-import android.provider.OpenableColumns
 import java.util.ArrayList
 import java.util.HashSet
 import java.util.HashMap
@@ -910,10 +906,6 @@ object PresetManager {
         val suggestionColors: MutableMap<Suggestions, kotlin.String> = HashMap()
 
         val isTransparent: Boolean = LauncherSettings.own(Ui.system_wallpaper).toBoolean()
-        val backgroundTarget = if (isTransparent) Theme.wallpaper_overlay_color else Theme.background_color
-        // Over a wallpaper the background is a dark veil, not fully see-through: bright preset text on a bright
-        // wallpaper was hard to read.
-        val transPrefix = if (isTransparent) "#B3" else "#FF"
         // The settings screens work their colours out from background_color, so it is always set, solid; over a
         // wallpaper the home also gets the same colour as a veil.
         fun background(hex: kotlin.String) {

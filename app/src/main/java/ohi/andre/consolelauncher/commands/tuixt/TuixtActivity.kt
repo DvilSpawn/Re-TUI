@@ -2,7 +2,6 @@ package ohi.andre.consolelauncher.commands.tuixt
 
 import ohi.andre.consolelauncher.R
 import android.annotation.SuppressLint
-import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.database.Cursor
 import android.os.Bundle
@@ -17,7 +16,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.HorizontalScrollView
-import android.graphics.Typeface
 import ohi.andre.consolelauncher.tuils.FigletFont
 import ohi.andre.consolelauncher.tuils.AsciiArtTextView
 import ohi.andre.consolelauncher.tuils.asciifx.AsciiEffects
@@ -58,7 +56,6 @@ import ohi.andre.consolelauncher.managers.settings.ThemeColorResolver
 import ohi.andre.consolelauncher.managers.settings.LauncherSettings.getInt
 import ohi.andre.consolelauncher.managers.net.SearchProviderManager
 import ohi.andre.consolelauncher.managers.status.AsciiAnimationManager
-import ohi.andre.consolelauncher.tuils.LauncherSystemUi
 import ohi.andre.consolelauncher.managers.xml.options.Theme
 import ohi.andre.consolelauncher.managers.xml.options.Ui
 import java.io.ByteArrayOutputStream
@@ -984,7 +981,6 @@ class TuixtActivity : ohi.andre.consolelauncher.localization.LocalizedActivity()
         const val ONLY_SECTION: String = "only_section"
         const val FOCUS: String = "focus"
         const val EXCLUDE_SECTION: String = "exclude_section"
-        const val ERROR_KEY: String = "error"
         const val BACK_PRESSED: Int = 2
         const val SAVE_PRESSED: Int = 3
         private const val ASCII_TXT_REQUEST: Int = 11

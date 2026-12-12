@@ -14,7 +14,6 @@ import ohi.andre.consolelauncher.tuils.Tuils
 import org.json.JSONObject
 import java.util.Collections
 import java.util.ArrayList
-import java.util.Locale
 
 object PinnedShortcutManager {
     const val HANDLE_PREFIX: String = "@"

@@ -8,7 +8,6 @@ import android.view.View
 import android.widget.HorizontalScrollView
 import kotlin.math.max
 import kotlin.math.min
-import android.view.ViewParent
 
 class StableHorizontalScrollView : HorizontalScrollView {
     private var stableScrollX = 0

@@ -14,7 +14,6 @@
     <!-- layout/android_widget_drawer.xml: android:text -->
     <string name="ui_android_widget_drawer_x" formatted="false" translatable="false">"X"</string>
     <!-- layout/android_widget_drawer.xml: android:text -->
-    <string name="ui_android_widget_drawer_grid_4" formatted="false">"grid 4"</string>
     <!-- layout/apps_drawer.xml: android:text -->
     <string name="ui_apps_drawer_applications_s" formatted="false">"Applications/ [s]"</string>
     <!-- layout/apps_drawer.xml: android:text -->
@@ -28,13 +27,10 @@
     <!-- layout/base_view.xml: android:contentDescription -->
     <string name="ui_base_view_termux_workspace" formatted="false">"Termux workspace"</string>
     <!-- layout/calculator_surface.xml: android:text -->
-    <string name="ui_calculator_surface_expression" formatted="false">"EXPRESSION"</string>
     <!-- layout/calculator_surface.xml: android:text -->
     <string name="ui_calculator_surface_calculator" formatted="false">"CALCULATOR"</string>
     <!-- layout/calculator_surface.xml: android:contentDescription -->
-    <string name="ui_calculator_surface_close_calculator" formatted="false">"Close calculator"</string>
     <!-- layout/calculator_surface.xml: android:text -->
-    <string name="ui_calculator_surface_x" formatted="false" translatable="false">"X"</string>
     <!-- layout/color_picker_dialog.xml: android:text -->
     <string name="ui_color_picker_dialog_color_picker" formatted="false">"COLOR PICKER"</string>
     <!-- layout/color_picker_dialog.xml: android:text -->
@@ -102,29 +98,17 @@
     <!-- layout/notification_module.xml: android:text -->
     <string name="ui_notification_module_x" formatted="false" translatable="false">"X"</string>
     <!-- layout/podcast_surface.xml: android:text -->
-    <string name="ui_podcast_surface_shows" formatted="false">"SHOWS"</string>
     <!-- layout/podcast_surface.xml: android:text -->
-    <string name="ui_podcast_surface_recents" formatted="false">"RECENTS"</string>
     <!-- layout/podcast_surface.xml: android:text -->
-    <string name="ui_podcast_surface_add" formatted="false">"ADD"</string>
     <!-- layout/podcast_surface.xml: android:text -->
-    <string name="ui_podcast_surface_refresh" formatted="false">"REFRESH"</string>
     <!-- layout/podcast_surface.xml: android:contentDescription -->
-    <string name="ui_podcast_surface_back_to_shows" formatted="false">"Back to shows"</string>
     <!-- layout/podcast_surface.xml: android:text -->
-    <string name="ui_podcast_surface_prev" formatted="false">"[ PREV ]"</string>
     <!-- layout/podcast_surface.xml: android:text -->
-    <string name="ui_podcast_surface_play" formatted="false">"[ PLAY ]"</string>
     <!-- layout/podcast_surface.xml: android:text -->
-    <string name="ui_podcast_surface_next" formatted="false">"[ NEXT ]"</string>
     <!-- layout/podcast_surface.xml: android:contentDescription -->
-    <string name="ui_podcast_surface_podcast_artwork" formatted="false">"Podcast artwork"</string>
     <!-- layout/podcast_surface.xml: android:text -->
-    <string name="ui_podcast_surface_add_a_feed_then_play_a_show" formatted="false">"Add a feed, then play a show."</string>
     <!-- layout/podcast_surface.xml: android:text -->
-    <string name="ui_podcast_surface_no_podcast_playing" formatted="false">"No podcast playing"</string>
     <!-- layout/podcast_surface.xml: android:text -->
-    <string name="ui_podcast_surface_podcasts" formatted="false">"PODCASTS"</string>
     <!-- layout/pomodoro_overlay.xml: android:text -->
     <string name="ui_pomodoro_overlay_focus_mode_active" formatted="false">"FOCUS MODE ACTIVE"</string>
     <!-- layout/pomodoro_overlay.xml: android:text -->
@@ -193,39 +177,22 @@
     <!-- layout/termux_console.xml: android:text -->
     <string name="ui_termux_console_x" formatted="false" translatable="false">"X"</string>
     <!-- layout/termux_workspace_page.xml: android:text -->
-    <string name="ui_termux_workspace_page_window" formatted="false">"WINDOW"</string>
     <!-- layout/termux_workspace_page.xml: android:text -->
-    <string name="ui_termux_workspace_page_fn" formatted="false" translatable="false">"FN"</string>
     <!-- layout/termux_workspace_page.xml: android:text -->
-    <string name="ui_termux_workspace_page_esc" formatted="false" translatable="false">"ESC"</string>
     <!-- layout/termux_workspace_page.xml: android:text -->
-    <string name="ui_termux_workspace_page_home" formatted="false" translatable="false">"HOME"</string>
     <!-- layout/termux_workspace_page.xml: android:text -->
-    <string name="ui_termux_workspace_page_up" formatted="false" translatable="false">"UP"</string>
     <!-- layout/termux_workspace_page.xml: android:text -->
-    <string name="ui_termux_workspace_page_end" formatted="false" translatable="false">"END"</string>
     <!-- layout/termux_workspace_page.xml: android:text -->
-    <string name="ui_termux_workspace_page_pgup" formatted="false" translatable="false">"PGUP"</string>
     <!-- layout/termux_workspace_page.xml: android:text -->
-    <string name="ui_termux_workspace_page_tab" formatted="false" translatable="false">"TAB"</string>
     <!-- layout/termux_workspace_page.xml: android:text -->
-    <string name="ui_termux_workspace_page_ctrl" formatted="false" translatable="false">"CTRL"</string>
     <!-- layout/termux_workspace_page.xml: android:text -->
-    <string name="ui_termux_workspace_page_alt" formatted="false" translatable="false">"ALT"</string>
     <!-- layout/termux_workspace_page.xml: android:text -->
-    <string name="ui_termux_workspace_page_shift" formatted="false" translatable="false">"SHIFT"</string>
     <!-- layout/termux_workspace_page.xml: android:text -->
-    <string name="ui_termux_workspace_page_left" formatted="false" translatable="false">"LEFT"</string>
     <!-- layout/termux_workspace_page.xml: android:text -->
-    <string name="ui_termux_workspace_page_down" formatted="false" translatable="false">"DOWN"</string>
     <!-- layout/termux_workspace_page.xml: android:text -->
-    <string name="ui_termux_workspace_page_right" formatted="false" translatable="false">"RIGHT"</string>
     <!-- layout/termux_workspace_page.xml: android:text -->
-    <string name="ui_termux_workspace_page_pgdn" formatted="false" translatable="false">"PGDN"</string>
     <!-- layout/termux_workspace_page.xml: android:text -->
-    <string name="ui_termux_workspace_page_tmux" formatted="false" translatable="false">"tmux&gt;"</string>
     <!-- layout/termux_workspace_page.xml: android:text -->
-    <string name="ui_termux_workspace_page_send" formatted="false">"SEND"</string>
     <!-- layout/termux_workspace_page.xml: android:text -->
     <string name="ui_termux_workspace_page_termux_workspace" formatted="false">"TERMUX WORKSPACE"</string>
     <!-- layout/tuixt_row.xml: android:text -->
@@ -295,7 +262,6 @@
     <!-- First launch setup. Keep command examples unchanged. -->
     <string name="startup_double_tap_lock" formatted="false">"Double-tap lock"</string>
     <!-- First launch setup. Keep command examples unchanged. -->
-    <string name="startup_lock_the_phone_with_a_double_tap" formatted="false">"Lock the phone with a double tap."</string>
     <!-- First launch setup. Keep command examples unchanged. -->
     <string name="startup_termux_and_tmux" formatted="false">"Termux and tmux"</string>
     <!-- First launch setup. Keep command examples unchanged. -->
@@ -323,7 +289,6 @@
     <!-- First launch setup. Keep command examples unchanged. -->
     <string name="startup_startup_preview_closed_no_settings_were_changed" formatted="false">"Startup preview closed. No settings were changed."</string>
     <!-- First launch setup. Keep command examples unchanged. -->
-    <string name="startup_startup_setup_postponed_until_the_next_launch" formatted="false">"Startup setup postponed until the next launch."</string>
     <!-- First launch setup. Keep command examples unchanged. -->
     <string name="startup_startup_dry_run" formatted="false">"STARTUP · DRY RUN"</string>
     <!-- First launch setup. Keep command examples unchanged. -->
@@ -333,11 +298,9 @@
     <!-- First launch setup. Keep command examples unchanged. -->
     <string name="startup_preview_only_changing_switches_here_will_not_alter_your_launcher" formatted="false">"Preview only — changing switches here will not alter your launcher."</string>
     <!-- First launch setup. Keep command examples unchanged. -->
-    <string name="startup_choose_a_setup_level_review_it_here_then_apply_once" formatted="false">"Choose a setup level, review it here, then apply once."</string>
     <!-- First launch setup. Keep command examples unchanged. -->
     <string name="startup_auto_theme" formatted="false">"Auto-theme"</string>
     <!-- First launch setup. Keep command examples unchanged. -->
-    <string name="startup_derive_launcher_colors_from_the_system_wallpaper" formatted="false">"Apply colors once from the home wallpaper, or the system palette if unavailable. Keep explicit advanced overrides."</string>
     <!-- First launch setup. Keep command examples unchanged. -->
     <string name="startup_border" formatted="false">"BORDER"</string>
     <!-- First launch setup. Keep command examples unchanged. -->
@@ -345,21 +308,17 @@
     <!-- First launch setup. Keep command examples unchanged. -->
     <string name="startup_visual_effects" formatted="false">"VISUAL EFFECTS"</string>
     <!-- First launch setup. Keep command examples unchanged. -->
-    <string name="startup_basic_keeps_status_extras_and_double_tap_lock_on_optional_drawers_and" formatted="false">"Basic keeps status extras and double-tap lock on. Optional drawers and integrations stay off."</string>
     <!-- First launch setup. Keep command examples unchanged. -->
     <string name="startup_end_preview" formatted="false">"END PREVIEW"</string>
     <!-- First launch setup. Keep command examples unchanged. -->
-    <string name="startup_later" formatted="false">"LATER"</string>
     <!-- First launch setup. Keep command examples unchanged. -->
     <string name="startup_finish_preview" formatted="false">"FINISH PREVIEW"</string>
     <!-- First launch setup. Keep command examples unchanged. -->
-    <string name="startup_apply" formatted="false">"APPLY"</string>
     <!-- First launch setup. Keep command examples unchanged. -->
     <string name="startup_on" formatted="false">"On"</string>
     <!-- First launch setup. Keep command examples unchanged. -->
     <string name="startup_off" formatted="false">"Off"</string>
     <!-- First launch setup. Keep command examples unchanged. -->
-    <string name="startup_classic_base" formatted="false">"Classic base"</string>
     <!-- First launch setup. Keep command examples unchanged. -->
     <string name="startup_the_standard_launcher_renderer_is_always_active" formatted="false">"The standard launcher renderer is always active."</string>
     <!-- First launch setup. Keep command examples unchanged. -->

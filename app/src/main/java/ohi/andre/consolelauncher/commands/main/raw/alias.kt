@@ -10,7 +10,6 @@ import ohi.andre.consolelauncher.commands.main.specific.ParamCommand
 import ohi.andre.consolelauncher.commands.tuixt.WidgetEditorActivity
 import ohi.andre.consolelauncher.managers.terminal.AliasManager
 import ohi.andre.consolelauncher.tuils.Tuils
-import java.util.ArrayList
 
 class alias : ParamCommand() {
     private enum class Param : ohi.andre.consolelauncher.commands.main.Param {

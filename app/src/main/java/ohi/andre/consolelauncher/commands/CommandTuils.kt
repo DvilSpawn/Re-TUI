@@ -9,8 +9,6 @@ import ohi.andre.consolelauncher.managers.apps.AppsManager
 import ohi.andre.consolelauncher.managers.ContactManager
 import ohi.andre.consolelauncher.managers.file.FileManager
 import ohi.andre.consolelauncher.managers.file.FileManager.DirInfo
-import ohi.andre.consolelauncher.managers.file.FileManager.SpecificExtensionFileFilter
-import ohi.andre.consolelauncher.managers.file.FileManager.SpecificNameFileFilter
 import ohi.andre.consolelauncher.managers.net.HTMLExtractManager
 import ohi.andre.consolelauncher.managers.net.RssManager
 import ohi.andre.consolelauncher.managers.music.MusicManager2
@@ -25,10 +23,8 @@ import ohi.andre.consolelauncher.managers.xml.options.Rss
 import ohi.andre.consolelauncher.tuils.Tuils
 import java.io.File
 import java.util.AbstractMap.SimpleEntry
-import java.util.Arrays
 import java.util.Collections
 import java.util.ArrayList
-import ohi.andre.consolelauncher.managers.settings.LauncherSettings
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager
 
 @SuppressLint("DefaultLocale")
@@ -79,8 +75,6 @@ object CommandTuils {
         return DUO_OPTIONS
     }
 
-    private val extensionFileFilter = SpecificExtensionFileFilter()
-    private val nameFileFilter = SpecificNameFileFilter()
 
     @JvmField
     var xmlPrefsEntrys: MutableList<XMLPrefsSave>? = null
@@ -246,7 +240,6 @@ object CommandTuils {
         return null
     }
 
-    //	args extractors {
     private fun dataStoreType(input: String?): ArgInfo? {
         val a = noSpaceString(input)
         if (a.found) {
@@ -426,73 +419,8 @@ object CommandTuils {
         return ArgInfo(null, input, false, 0)
     }
 
-    //    @SuppressWarnings("unchecked")
-    //    private static ArgInfo fileList(String input, File cd) {
-    //        List<File> files = new ArrayList<>();
-    //        List<String> strings = (List<String>) CommandTuils.textList(input).arg;
-    //
-    //        String toVerify = Tuils.EMPTYSTRING;
-    //        for (int count = 0; count < strings.size(); count++) {
-    //            String s = strings.get(count);
-    //
-    //            toVerify = toVerify.concat(s);
-    //
-    //            DirInfo dir = CommandTuils.getFile(toVerify, cd);
-    //            if (dir.notFound == null) {
-    //                files.add(dir.file);
-    //
-    //                toVerify = Tuils.EMPTYSTRING;
-    //                continue;
-    //            }
-    //
-    //            List<File> tempFiles = CommandTuils.attemptWildcard(dir);
-    //            if (tempFiles != null) {
-    //                files.addAll(tempFiles);
-    //
-    //                toVerify = Tuils.EMPTYSTRING;
-    //                continue;
-    //            }
-    //
-    //            toVerify = toVerify.concat(Tuils.SPACE);
-    //        }
-    //
-    //        if (toVerify.length() > 0) return new ArgInfo(null, null, false, 0);
-    //        return new ArgInfo(files, null, files.size() > 0, files.size());
-    //    }
     private fun getFile(path: String, cd: File?): DirInfo {
         return FileManager.cd(cd, path)
-    }
-
-    private fun attemptWildcard(dir: DirInfo): MutableList<File?>? {
-        val files: MutableList<File?>?
-
-        val info = FileManager.wildcard(dir.notFound)
-        if (info == null) {
-            return null
-        }
-
-        val cd = dir.file
-        if (!cd.isDirectory()) {
-            return null
-        }
-
-        if (info.allExtensions && info.allNames) {
-            files = Arrays.asList<File?>(*cd.listFiles())
-        } else if (info.allNames) {
-            extensionFileFilter.setExtension(info.extension)
-            files = Arrays.asList<File?>(*cd.listFiles(extensionFileFilter))
-        } else if (info.allExtensions) {
-            nameFileFilter.setName(info.name)
-            files = Arrays.asList<File?>(*cd.listFiles(nameFileFilter))
-        } else {
-            return null
-        }
-
-        if (files.size > 0) {
-            return files
-        } else {
-            return null
-        }
     }
 
     private fun param(pack: MainPack, cmd: ParamCommand, input: String?): ArgInfo? {

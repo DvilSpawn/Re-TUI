@@ -14,7 +14,6 @@ import java.util.Locale
 import ohi.andre.consolelauncher.managers.media.MediaLibrary
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager
 import ohi.andre.consolelauncher.managers.xml.options.Behavior
-import ohi.andre.consolelauncher.managers.music.Song
 
 /**
  * No songs found. When they were meant to come from songs_folder, say how to add the folder instead: builds without

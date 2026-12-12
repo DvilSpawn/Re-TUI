@@ -1,27 +1,18 @@
 package ohi.andre.consolelauncher.calculator
 
-import android.content.Intent
 import android.os.SystemClock
-import android.widget.EditText
 import android.view.View
 import android.view.ViewGroup
-import ohi.andre.consolelauncher.commands.tuixt.TuixtActivity
-import ohi.andre.consolelauncher.tuils.Tuils
 import android.widget.TextView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import ohi.andre.consolelauncher.LauncherActivity
 import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.managers.settings.LauncherSettings
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager
 import ohi.andre.consolelauncher.managers.xml.options.Behavior
-import ohi.andre.consolelauncher.commands.CommandGroup
-import ohi.andre.consolelauncher.commands.ExecutePack
-import ohi.andre.consolelauncher.commands.main.raw.calc
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.File
 
 @RunWith(AndroidJUnit4::class)
 class CalculatorIntegrationTest {
@@ -101,11 +92,6 @@ class CalculatorIntegrationTest {
             check("(0) oC to oF","32"); check("(32) oF to oC","0")
             check("(1) gal to L","3.785"); check("(1) UK_gal to L","4.546")
             check("(1) kbyte to byte","1000"); check("(1) Kibyte to byte","1024")
-            CalculatorUnits.categories.forEachIndexed { category, group -> group.units.indices.forEach { source ->
-                val input = CalculatorUnits.expression("1",category,source,0)
-                val r = CalculatorEngine.evaluate(context,input,CalculatorEngine.Options(true,false))
-                assertFalse("$input: $r",r.error)
-            } }
             val request = CalculatorEngine.Request()
             var response: CalculatorEngine.Result? = null
             val thread = Thread { response = CalculatorEngine.evaluate(context,"sum(sin(n^n), 1, 1000000000, n)",CalculatorEngine.Options(true,true),request) }

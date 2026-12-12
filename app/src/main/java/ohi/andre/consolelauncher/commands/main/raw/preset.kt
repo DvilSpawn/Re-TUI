@@ -2,7 +2,6 @@ package ohi.andre.consolelauncher.commands.main.raw
 
 import java.util.Locale
 import ohi.andre.consolelauncher.R
-import ohi.andre.consolelauncher.LauncherActivity
 import ohi.andre.consolelauncher.commands.CommandAbstraction
 import ohi.andre.consolelauncher.commands.ExecutePack
 import ohi.andre.consolelauncher.commands.main.MainPack

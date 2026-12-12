@@ -16,10 +16,6 @@ import ohi.andre.consolelauncher.tuils.Tuils
 import java.io.File
 import java.util.Arrays
 import java.util.Locale
-import ohi.andre.consolelauncher.managers.settings.LauncherSettings
-import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager
-import ohi.andre.consolelauncher.managers.xml.options.Notifications
-import ohi.andre.consolelauncher.tuils.interfaces.Reloadable
 
 /**
  * Created by francescoandreuzzi on 29/04/2017.

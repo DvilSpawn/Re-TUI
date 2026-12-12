@@ -1,7 +1,6 @@
 package ohi.andre.consolelauncher
 
 import android.Manifest
-import android.annotation.SuppressLint
 import android.content.ComponentName
 import android.content.Intent
 import android.content.IntentFilter
@@ -23,7 +22,6 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.OnApplyWindowInsetsListener
@@ -64,17 +62,10 @@ import ohi.andre.consolelauncher.tuils.interfaces.Reloadable
 import ohi.andre.consolelauncher.wallpaper.RetuiWallpaperService
 import java.io.File
 import kotlin.math.max
-import android.content.BroadcastReceiver
 import android.content.Context
-import android.graphics.PorterDuff
-import android.os.Handler
-import android.os.Looper
 import android.widget.EditText
 import android.view.KeyEvent
-import android.widget.FrameLayout
 import android.widget.TextView
-import androidx.annotation.NonNull
-import java.lang.reflect.Field
 import java.util.ArrayList
 import java.util.HashSet
 import java.util.Set
@@ -84,10 +75,6 @@ import ohi.andre.consolelauncher.managers.settings.LauncherSettings
 import ohi.andre.consolelauncher.managers.LauncherSoundManager
 import ohi.andre.consolelauncher.managers.KeyboardShortcutManager
 import ohi.andre.consolelauncher.managers.apps.AppsManager.LaunchInfo
-import ohi.andre.consolelauncher.managers.settings.NotificationSettings
-import ohi.andre.consolelauncher.managers.xml.options.Notifications
-import ohi.andre.consolelauncher.tuils.LauncherSystemUi
-import ohi.andre.consolelauncher.commands.main.MainPack
 
 internal fun shouldReturnToLauncherHome(action: String?, categories: kotlin.collections.Set<String>?): Boolean =
     action == Intent.ACTION_MAIN && categories?.contains(Intent.CATEGORY_HOME) == true

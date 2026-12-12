@@ -28,7 +28,6 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.LinearLayout
-import android.widget.ListView
 import android.widget.SeekBar
 import android.widget.Space
 import android.widget.TextView

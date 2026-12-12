@@ -2,7 +2,6 @@ package ohi.andre.consolelauncher.managers.modules.home
 
 import android.annotation.SuppressLint
 import android.app.PendingIntent.CanceledException
-import android.content.Context
 import android.content.Intent
 import android.graphics.Typeface
 import android.text.TextUtils
@@ -23,7 +22,6 @@ import ohi.andre.consolelauncher.managers.notifications.NotificationManager
 import ohi.andre.consolelauncher.managers.notifications.NotificationService
 import ohi.andre.consolelauncher.managers.notifications.reply.ReplyManager
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.moduleBodyTextSize
-import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.moduleHeaderTextSize
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.moduleNameTextColor
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.notificationWidgetBorderColor
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.notificationWidgetTextColor
@@ -71,8 +69,6 @@ internal class NotificationsModule(
         notificationWidget.setVisibility(View.VISIBLE)
         notificationWidget.setClickable(true)
         notificationWidget.setFocusable(true)
-        val notificationBorder =
-            notificationWidget.findViewById<View?>(R.id.notification_module_border)
         val notificationLabel =
             notificationWidget.findViewById<View?>(R.id.notification_module_label)
         if (notificationLabel != null) {

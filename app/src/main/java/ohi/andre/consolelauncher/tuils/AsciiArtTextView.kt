@@ -181,8 +181,6 @@ class AsciiArtTextView : AppCompatTextView {
         invalidate()
     }
 
-    val effectRunning get() = effect != null
-
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         configurePaint(baseTextSizePx())
         val availableWidth = max(1, MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight)

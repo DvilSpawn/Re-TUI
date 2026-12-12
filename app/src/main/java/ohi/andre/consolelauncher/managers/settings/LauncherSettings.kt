@@ -2,25 +2,15 @@ package ohi.andre.consolelauncher.managers.settings
 
 import android.content.Context
 import android.graphics.Color
-import android.os.Handler
-import android.os.Looper
 import androidx.annotation.WorkerThread
-import ohi.andre.consolelauncher.LauncherActivity
 import java.util.HashMap
 import java.util.Locale
-import ohi.andre.consolelauncher.managers.notifications.NotificationService
-import ohi.andre.consolelauncher.managers.termux.TermuxWorkspaceActivity
 import ohi.andre.consolelauncher.managers.xml.AutoColorManager
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager
-import ohi.andre.consolelauncher.managers.xml.classes.XMLPrefsElement
 import ohi.andre.consolelauncher.managers.xml.classes.XMLPrefsSave
-import ohi.andre.consolelauncher.managers.xml.options.Behavior
-import ohi.andre.consolelauncher.managers.xml.options.Notifications
-import ohi.andre.consolelauncher.managers.xml.options.SurfaceBorderOption
 import ohi.andre.consolelauncher.managers.xml.options.Theme
 import ohi.andre.consolelauncher.managers.xml.options.Ui
 import ohi.andre.consolelauncher.tuils.Tuils
-import ohi.andre.consolelauncher.tuils.UIUtils
 import java.io.File
 import android.util.AtomicFile
 import javax.xml.parsers.DocumentBuilderFactory

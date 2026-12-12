@@ -1,7 +1,6 @@
 package ohi.andre.consolelauncher.commands.tuixt
 
 import android.annotation.SuppressLint
-import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.graphics.PorterDuff
@@ -22,16 +21,13 @@ import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.commands.tuixt.TuixtDialog.ConfirmAction
 import ohi.andre.consolelauncher.commands.tuixt.TuixtLayout.addFoldAwareHost
 import ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.accentColor
-import ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.borderColor
 import ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.dp
 import ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.overlayColor
-import ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.rect
 import ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.styleButton
 import ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.styleHeader
 import ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.styleIconButton
 import ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.styleInput
 import ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.stylePanel
-import ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.surfaceColor
 import ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.textColor
 import ohi.andre.consolelauncher.managers.NotesManager
 import ohi.andre.consolelauncher.managers.NotesManager.NoteRecord
@@ -41,7 +37,6 @@ import ohi.andre.consolelauncher.tuils.Tuils
 import kotlin.math.max
 import kotlin.math.min
 import java.util.ArrayList
-import ohi.andre.consolelauncher.tuils.LauncherSystemUi
 
 class NotesEditorActivity : ohi.andre.consolelauncher.localization.LocalizedActivity() {
     private var notesContainer: LinearLayout? = null

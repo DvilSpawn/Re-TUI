@@ -14,10 +14,7 @@ import ohi.andre.consolelauncher.tuils.Tuils
 import java.lang.reflect.Method
 import java.util.Locale
 import java.util.regex.Pattern
-import android.net.NetworkInfo
-import android.net.wifi.WifiInfo
 import java.util.regex.Matcher
-import ohi.andre.consolelauncher.tuils.NetUtils
 
 class NetworkManager(
     context: Context,

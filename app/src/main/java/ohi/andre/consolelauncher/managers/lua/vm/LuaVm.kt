@@ -76,12 +76,6 @@ class LuaVm(private val onCheck: () -> Unit = {}) : AutoCloseable {
     /** A Kotlin view of a global table whose reads and writes go straight to Lua. */
     fun globalTable(name: String): LuaTable = LiveGlobalTable(name)
 
-    /** Kilobytes the Lua heap is using. */
-    fun memoryKb(): Double = guarded {
-        lua.getGlobal("__retui_mem")
-        if (lua.isFunction(-1)) { lua.pCall(0, 1); lua.toNumber(-1) } else 0.0
-    }
-
     override fun close() {
         if (closed) return
         closed = true

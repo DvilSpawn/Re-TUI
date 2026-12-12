@@ -10,7 +10,6 @@ import android.text.style.ForegroundColorSpan
 import android.util.TypedValue
 import java.io.File
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings
-import android.util.DisplayMetrics
 
 object UIUtils {
     @JvmField var globalTypeface: Typeface? = null

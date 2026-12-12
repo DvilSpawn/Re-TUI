@@ -2,8 +2,6 @@ package ohi.andre.consolelauncher.managers
 
 import android.content.ClipboardManager
 import android.content.Context
-import android.graphics.Color
-import android.net.Uri
 import android.text.TextUtils
 import ohi.andre.consolelauncher.BuildConfig
 import ohi.andre.consolelauncher.managers.xml.options.Behavior
@@ -11,19 +9,14 @@ import ohi.andre.consolelauncher.managers.xml.options.Theme
 import org.w3c.dom.Document
 import org.w3c.dom.Element
 import org.w3c.dom.Node
-import org.xml.sax.SAXParseException
 import java.io.File
-import java.util.Collections
-import java.util.Locale
 import java.util.regex.Pattern
-import android.annotation.TargetApi
 import android.app.Activity
 import android.content.BroadcastReceiver
 import android.content.ClipData
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
-import androidx.annotation.NonNull
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import ohi.andre.consolelauncher.notes.*
 import android.text.style.ClickableSpan
@@ -32,21 +25,13 @@ import android.view.View
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.method.LinkMovementMethod
-import android.text.style.ForegroundColorSpan
-import android.text.style.UnderlineSpan
 import android.widget.TextView
-import org.w3c.dom.NodeList
 import java.util.ArrayList
 import java.util.HashSet
-import java.util.Iterator
-import java.util.Set
-import java.util.regex.Matcher
 import ohi.andre.consolelauncher.R
-import ohi.andre.consolelauncher.commands.main.raw.shortcut
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager
 import ohi.andre.consolelauncher.managers.xml.classes.XMLPrefsSave
 import ohi.andre.consolelauncher.managers.xml.options.Ui
-import ohi.andre.consolelauncher.tuils.LongClickableSpan
 import ohi.andre.consolelauncher.tuils.Tuils
 import android.content.Context.CLIPBOARD_SERVICE
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager.VALUE_ATTRIBUTE
@@ -102,9 +87,6 @@ class NotesManager(var mContext: Context, noteView: TextView?,
 
     var colorPattern: Pattern = Pattern.compile("(\\d+|#[\\da-zA-Z]{6,8})\\(([^)]*)\\)")
     var countPattern: Pattern = Pattern.compile("%c", Pattern.CASE_INSENSITIVE)
-    var lockPattern: Pattern = Pattern.compile("%l", Pattern.CASE_INSENSITIVE)
-    var rowPattern: Pattern = Pattern.compile("%r", Pattern.CASE_INSENSITIVE)
-    var uriPattern: Pattern = Pattern.compile("(http[s]?:[^\\s]+|www\\.[^\\s]*)\\.[a-z]+")
 
     //    noteview can't be changed too much, it may be shared
     init {

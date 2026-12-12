@@ -17,7 +17,6 @@ import org.w3c.dom.Element
 import java.io.File
 import java.util.Locale
 import java.util.regex.Pattern
-import org.w3c.dom.Node
 
 /**
  * Created by francescoandreuzzi on 30/09/2017.

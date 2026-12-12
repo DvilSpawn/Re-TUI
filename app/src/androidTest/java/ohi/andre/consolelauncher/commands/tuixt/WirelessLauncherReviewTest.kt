@@ -1,23 +1,12 @@
 package ohi.andre.consolelauncher.commands.tuixt
 
-import android.content.Intent
-import android.view.ViewGroup
-import android.widget.TextView
-import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
-import ohi.andre.consolelauncher.LauncherActivity
-import ohi.andre.consolelauncher.managers.settings.SettingsPreviewFixture
-import ohi.andre.consolelauncher.managers.settings.LauncherSettings
-import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager
 import ohi.andre.consolelauncher.managers.xml.options.*
 import ohi.andre.consolelauncher.presentation.*
 import ohi.andre.consolelauncher.tuils.*
 import ohi.andre.consolelauncher.tuils.frame.TerminalBorderDrawable
 import org.junit.Assert.*
-import org.junit.Assume.assumeTrue
 import org.junit.Test
-import org.json.JSONObject
-import java.io.File
 
 /** Opt-in read-only investigation of the device's real settings; never saves a draft. */
 class WirelessLauncherReviewTest {

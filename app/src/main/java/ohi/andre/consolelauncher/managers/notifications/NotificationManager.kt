@@ -1,9 +1,6 @@
 package ohi.andre.consolelauncher.managers.notifications
 
 import android.content.Context
-import android.graphics.Color
-import android.os.Build
-import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.managers.terminal.RegexManager
 import ohi.andre.consolelauncher.managers.settings.NotificationSettings.appNotificationsEnabledByDefault
 import ohi.andre.consolelauncher.managers.settings.NotificationSettings.defaultColorRaw
@@ -22,9 +19,7 @@ import java.io.File
 import java.util.Arrays
 import java.util.regex.Pattern
 import kotlin.math.max
-import org.w3c.dom.NodeList
 import java.util.ArrayList
-import java.util.regex.Matcher
 import ohi.andre.consolelauncher.managers.settings.NotificationSettings
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager.VALUE_ATTRIBUTE
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager.resetFile
@@ -262,7 +257,6 @@ class NotificationManager private constructor(context: Context?) : XMLPrefsEleme
     }
 
     fun match(text: String): Boolean {
-//        if(pkg.equals(BuildConfig.APPLICATION_ID)) return true;
 
         val rules = filters ?: return false
         for (f in rules) {

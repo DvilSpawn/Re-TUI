@@ -152,25 +152,13 @@ are retained. Per-file source URLs/SVG hashes and modified-output hashes are in
 `49d4db35df873165d6bd6ba09b063c7dafbac2f4`.
 
 The former unverified Notes formatting PNGs and support brand-logo vectors are
-not included in current builds; see "Brand marks" for the official replacements. The block-letter wordmark and
+not included in current builds. The block-letter wordmark and
 two tree connectors are independently authored Re:TUI geometric paths under the
 project GPL-3.0-or-later license, not extracted font outlines; exact hashes are in
 `third_party/project-vector-icons.json`.
 
 Source: https://github.com/google/material-design-icons/tree/master/symbols/web
 License: Apache-2.0; see `LICENSES/Material-Symbols-Apache-2.0.txt`.
-
-## Brand marks
-
-The GitHub, Discord and Reddit marks in the System & Support footer are official
-artwork from each owner's brand pages, used only as buttons linking to this
-project's pages on those services
-(https://brand.github.com/foundations/logo,
-https://redditbrand.lingoapp.com/s/Logo-d9x3n2/). GITHUB and the Invertocat logo
-design are trademarks of GitHub, Inc.; Discord and its symbol are trademarks of
-Discord Inc.; Reddit and the Snoo logo are trademarks of Reddit, Inc. These marks
-are not covered by the project license and no trademark rights are granted. Source
-and hashes are in `third_party/brand-icons.json`.
 
 ## Qalculate native engine
 

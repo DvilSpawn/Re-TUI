@@ -88,9 +88,6 @@ object FormatTokens {
     private val MODEL: String = android.os.Build.MODEL?.takeIf { it.isNotBlank() } ?: "phone"
     private val NEWLINE = t("%n", "new line", "\n")
 
-    /** `%(a/b)`: the first text when the condition holds, the second when it doesn't. */
-    const val CONDITION = "%(/)"
-
     val byName: Map<String, List<Token>> = mapOf(
         "battery_format" to listOf(t("%v", "charge level", "81"), t("%(+/)", "text when charging / not", ""), NEWLINE),
         "ram_format" to listOf(t("%avgb", "free, GB", "6.57"), t("%totgb", "total, GB", "14.86"), t("%avmb", "free, MB", "6727"),

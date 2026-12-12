@@ -85,14 +85,4 @@ class AppsManagerPrivateSpaceTest {
             )
         )
     }
-
-    @Test
-    fun privateProfileVisibilityIsLockedToThePrivateSurface() {
-        assertEquals(true, AppsManager.isNormalSurfaceProfile(AppsManager.LaunchInfo.ProfileType.CURRENT))
-        assertEquals(true, AppsManager.isNormalSurfaceProfile(AppsManager.LaunchInfo.ProfileType.MANAGED))
-        assertEquals(false, AppsManager.isNormalSurfaceProfile(AppsManager.LaunchInfo.ProfileType.PRIVATE))
-        assertEquals(true, AppsManager.isPrivateSurfaceProfile(AppsManager.LaunchInfo.ProfileType.PRIVATE, unlocked = true))
-        assertEquals(false, AppsManager.isPrivateSurfaceProfile(AppsManager.LaunchInfo.ProfileType.PRIVATE, unlocked = false))
-        assertEquals(false, AppsManager.isPrivateSurfaceProfile(AppsManager.LaunchInfo.ProfileType.MANAGED, unlocked = true))
-    }
 }

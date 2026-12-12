@@ -8,7 +8,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.widget.ScrollView
-import android.widget.LinearLayout
 import android.widget.ImageButton
 import android.widget.TextView
 import ohi.andre.consolelauncher.R

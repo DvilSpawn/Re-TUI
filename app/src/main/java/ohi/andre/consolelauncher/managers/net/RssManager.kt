@@ -47,10 +47,6 @@ import kotlin.math.max
 import kotlin.math.min
 import java.util.ArrayList
 import java.util.Locale
-import java.util.regex.Matcher
-import javax.xml.parsers.DocumentBuilder
-import okhttp3.Response
-import okhttp3.ResponseBody
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager.VALUE_ATTRIBUTE
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager.set
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager.writeTo
@@ -279,7 +275,6 @@ class RssManager(context: Context, client: OkHttpClient) : XMLPrefsElement {
 
                 click =
                     XMLPrefsManager.getBoolean(ohi.andre.consolelauncher.managers.xml.options.Rss.click_rss)
-                //                longClick = XMLPrefsManager.getBoolean(ohi.andre.consolelauncher.managers.xml.options.Rss.long_click_rss);
                 defaultFormat =
                     XMLPrefsManager.get(ohi.andre.consolelauncher.managers.xml.options.Rss.rss_default_format)
                 defaultColor =
@@ -949,9 +944,6 @@ class RssManager(context: Context, client: OkHttpClient) : XMLPrefsElement {
                                 return
                             }
 
-                            //                        feed.lMod = response.header(LAST_MODIFIED_FIELD);
-//                        feed.etag = response.header(ETAG_FIELD);
-//                        if(feed.etag != null) feed.etag = feed.etag.replaceAll("\"", Tuils.EMPTYSTRING);
                             if (feed.show) parse(feed, true)
                         } else {
 //                        not modified
@@ -1510,7 +1502,6 @@ class RssManager(context: Context, client: OkHttpClient) : XMLPrefsElement {
         var id: Int = 0
         var show: Boolean = false
 
-        //        public String lMod, etag;
         var entryTag: String? = null
         var dateTag: String? = null
 
@@ -1590,8 +1581,6 @@ class RssManager(context: Context, client: OkHttpClient) : XMLPrefsElement {
             this.id = id
             this.show = show
 
-            //            this.lMod = lMod;
-//            this.etag = etag;
             this.format = format
 
             this.tempInclude = includeIfMatches
@@ -1614,9 +1603,6 @@ class RssManager(context: Context, client: OkHttpClient) : XMLPrefsElement {
         }
 
         fun needUpdate(): Boolean {
-//            Tuils.log("lc", lastCheckedClient);
-//            Tuils.log(System.currentTimeMillis() - lastCheckedClient);
-//            Tuils.log("up", updateTimeSeconds * 1000);
             return System.currentTimeMillis() - lastCheckedClient >= (updateTimeSeconds * 1000)
         }
 

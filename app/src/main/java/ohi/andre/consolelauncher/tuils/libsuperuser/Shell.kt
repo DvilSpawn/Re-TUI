@@ -35,7 +35,6 @@ import java.lang.reflect.Method
 import java.util.ArrayList
 import java.util.HashMap
 import java.util.Map
-import ohi.andre.consolelauncher.tuils.Tuils
 import ohi.andre.consolelauncher.tuils.libsuperuser.StreamGobbler.*
 
 /**

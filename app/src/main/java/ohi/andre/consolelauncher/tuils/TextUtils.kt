@@ -1,7 +1,6 @@
 package ohi.andre.consolelauncher.tuils
 
 import java.util.ArrayList
-import java.util.regex.Pattern
 
 object TextUtils {
     @JvmStatic

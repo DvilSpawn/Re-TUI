@@ -1,15 +1,7 @@
 package ohi.andre.consolelauncher
 
 import ohi.andre.consolelauncher.R
-import android.animation.Animator
-import android.animation.AnimatorListenerAdapter
-import android.animation.AnimatorSet
-import android.animation.ObjectAnimator
-import android.view.animation.AccelerateInterpolator
-import android.view.animation.DecelerateInterpolator
-import android.annotation.SuppressLint
 import android.app.Activity
-import android.app.PendingIntent.CanceledException
 import android.app.admin.DevicePolicyManager
 import android.content.BroadcastReceiver
 import android.content.ComponentName
@@ -17,23 +9,13 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.SharedPreferences
-import android.content.res.ColorStateList
 import android.content.res.Configuration
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.PorterDuff
-import android.graphics.Rect
 import android.graphics.Typeface
-import android.graphics.drawable.Drawable
-import android.graphics.drawable.ColorDrawable
-import android.graphics.drawable.GradientDrawable
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import android.os.SystemClock
 import android.text.Editable
-import android.text.InputType
 import android.text.Layout
 import android.text.SpannableStringBuilder
 import android.text.Spanned
@@ -41,78 +23,50 @@ import android.text.StaticLayout
 import android.text.TextUtils
 import android.text.TextWatcher
 import android.text.method.LinkMovementMethod
-import android.text.style.BackgroundColorSpan
 import android.text.style.ForegroundColorSpan
-import android.text.style.RelativeSizeSpan
-import android.text.style.StyleSpan
 import android.util.DisplayMetrics
-import android.util.LruCache
 import android.util.Log
-import android.util.TypedValue
 import android.view.GestureDetector
 import android.view.Gravity
 import android.view.KeyEvent
-import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.View.OnFocusChangeListener
 import android.view.View.OnLongClickListener
 import android.view.View.OnTouchListener
-import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.ViewGroup.MarginLayoutParams
-import android.view.ViewTreeObserver
 import android.view.ViewTreeObserver.OnGlobalLayoutListener
 import android.view.ViewTreeObserver.OnScrollChangedListener
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
-import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
-import android.widget.GridLayout
 import android.widget.HorizontalScrollView
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.PopupMenu
-import android.widget.PopupWindow
 import android.widget.ScrollView
-import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.TextView.OnEditorActionListener
-import android.widget.TextClock
 import android.widget.Toast
-import androidx.core.content.ContextCompat
-import androidx.core.graphics.drawable.DrawableCompat
 import androidx.core.view.GestureDetectorCompat
-import androidx.core.widget.TextViewCompat
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
-import okhttp3.Request
 import ohi.andre.consolelauncher.commands.main.MainPack
-import ohi.andre.consolelauncher.commands.main.raw.tbridge
 import ohi.andre.consolelauncher.commands.main.specific.RedirectCommand
-import ohi.andre.consolelauncher.commands.tuixt.BreachDialog
-import ohi.andre.consolelauncher.commands.tuixt.TuixtDialog
-import ohi.andre.consolelauncher.commands.tuixt.TuixtDialog.ConfirmAction
 import ohi.andre.consolelauncher.managers.terminal.AliasManager
-import ohi.andre.consolelauncher.managers.net.BreachManager
 import ohi.andre.consolelauncher.managers.time.ClockManager
-import ohi.andre.consolelauncher.managers.apps.FocusFrictionStyle
 import ohi.andre.consolelauncher.managers.apps.LockdownManager
 import ohi.andre.consolelauncher.managers.time.PomodoroManager
-import ohi.andre.consolelauncher.managers.time.PomodoroManager.SessionType
-import ohi.andre.consolelauncher.managers.RetuiCreditManager
 import ohi.andre.consolelauncher.managers.RetuiThemeBridge
 import ohi.andre.consolelauncher.managers.terminal.TerminalManager
 import ohi.andre.consolelauncher.managers.ToolbarShortcutManager
 import ohi.andre.consolelauncher.managers.ToolbarShortcutManager.slot
 import ohi.andre.consolelauncher.managers.modules.ModuleManager
 import ohi.andre.consolelauncher.managers.modules.ModuleDockButtonFactory
-import ohi.andre.consolelauncher.managers.modules.ModulePromptManager
 import ohi.andre.consolelauncher.managers.modules.ModuleVariableManager
-import ohi.andre.consolelauncher.managers.modules.ReminderManager
 import ohi.andre.consolelauncher.managers.modules.home.CalendarModule
 import ohi.andre.consolelauncher.managers.modules.home.HomeModuleEvent
 import ohi.andre.consolelauncher.managers.modules.home.HomeModuleHost
@@ -128,39 +82,26 @@ import ohi.andre.consolelauncher.managers.modules.home.TimerModule
 import ohi.andre.consolelauncher.managers.modules.home.WeatherModule
 import ohi.andre.consolelauncher.managers.modules.UpcomingEventsManager
 import ohi.andre.consolelauncher.managers.mediaplayer.MediaPlayerActivity
-import ohi.andre.consolelauncher.managers.music.MusicService
-import ohi.andre.consolelauncher.managers.notifications.NotificationGroups
-import ohi.andre.consolelauncher.managers.notifications.NotificationManager
 import ohi.andre.consolelauncher.managers.notifications.NotificationService
-import ohi.andre.consolelauncher.managers.notifications.reply.ReplyManager
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings
-import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.cyberdeckMode
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.dashedBorders
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.moduleBodyTextSize
-import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.moduleButtonBackgroundColor
-import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.moduleButtonBorderColor
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.moduleCornerRadius
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.moduleHeaderTextSize
 import ohi.andre.consolelauncher.managers.settings.TextShadows
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.moduleNameTextColor
-import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.musicWidgetBorderColor
-import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.musicWidgetTextColor
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.notificationWidgetBorderColor
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.notificationWidgetTextColor
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.outputCornerRadius
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.outputHeaderTextSize
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.outputTrayMaxHeightDp
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.terminalBorderColor
-import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.terminalHeaderBackground
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.terminalHeaderTabBackground
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.terminalWindowBackground
 import ohi.andre.consolelauncher.managers.settings.LauncherSettings.getBoolean
 import ohi.andre.consolelauncher.managers.settings.LauncherSettings.getColor
 import ohi.andre.consolelauncher.managers.settings.LauncherSettings.getInt
 import ohi.andre.consolelauncher.managers.settings.LauncherMode
-import ohi.andre.consolelauncher.managers.settings.MusicSettings.autoShowWidget
-import ohi.andre.consolelauncher.managers.settings.MusicSettings.preferredPackage
-import ohi.andre.consolelauncher.managers.settings.MusicSettings.showWidget
 import ohi.andre.consolelauncher.managers.settings.NotificationSettings.showTerminal
 import ohi.andre.consolelauncher.managers.status.AsciiAnimationManager
 import ohi.andre.consolelauncher.managers.status.BatteryManager
@@ -193,7 +134,6 @@ import ohi.andre.consolelauncher.managers.ui.FileConsoleController
 import ohi.andre.consolelauncher.managers.ui.FocusOverlayController
 import ohi.andre.consolelauncher.managers.ui.HackOverlayController
 import ohi.andre.consolelauncher.managers.ui.LuaSurfaceAction
-import ohi.andre.consolelauncher.managers.ui.OverlayLayoutManager
 import ohi.andre.consolelauncher.managers.lua.LuaWidgetEngine
 import ohi.andre.consolelauncher.managers.lua.LuaWidgetEngine.UpdateListener
 import ohi.andre.consolelauncher.managers.lua.LuaWidgetManager
@@ -206,18 +146,13 @@ import ohi.andre.consolelauncher.managers.xml.options.Ui
 import ohi.andre.consolelauncher.tuils.AsciiArtTextView
 import ohi.andre.consolelauncher.tuils.asciifx.AsciiEffects
 import ohi.andre.consolelauncher.tuils.frame.CrtOverlayDrawable
-import ohi.andre.consolelauncher.tuils.frame.CyberpunkBackdropDrawable
-import ohi.andre.consolelauncher.tuils.frame.CyberpunkIconFrameDrawable
-import ohi.andre.consolelauncher.tuils.frame.FrameManager
 import ohi.andre.consolelauncher.tuils.frame.FrameTarget
 import ohi.andre.consolelauncher.tuils.LauncherFontScale
-import ohi.andre.consolelauncher.tuils.MusicVisualizerView
 import ohi.andre.consolelauncher.tuils.OutlineEditText
 import ohi.andre.consolelauncher.tuils.OutlineTextView
 import ohi.andre.consolelauncher.tuils.StableHorizontalScrollView
 import ohi.andre.consolelauncher.tuils.frame.TerminalBorderRuntime
 import ohi.andre.consolelauncher.tuils.TerminalTrayToggleView
-import ohi.andre.consolelauncher.tuils.LongClickMovementMethod
 import ohi.andre.consolelauncher.tuils.LauncherPillStyle
 import ohi.andre.consolelauncher.tuils.frame.TuiWidgetDecorator
 import ohi.andre.consolelauncher.tuils.frame.TuiWidgetDecorator.decorateWidget
@@ -232,46 +167,19 @@ import java.io.File
 import java.io.FileOutputStream
 import java.util.Arrays
 import java.util.Calendar
-import java.util.Collections
 import java.util.Locale
-import java.util.regex.Matcher
 import java.util.regex.Pattern
 import kotlin.math.abs
-import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
-import android.app.KeyguardManager
-import android.app.PendingIntent
-import android.bluetooth.BluetoothAdapter
-import android.location.Location
-import android.net.ConnectivityManager
-import android.net.wifi.WifiInfo
-import android.net.wifi.WifiManager
-import android.widget.ProgressBar
 import android.view.GestureDetector.OnDoubleTapListener
-import android.view.ViewParent
-import ohi.andre.consolelauncher.managers.file.FileManager
-import java.util.HashMap
 import java.util.LinkedHashMap
-import java.util.Map
-import java.lang.reflect.Method
 import java.util.ArrayList
-import ohi.andre.consolelauncher.managers.net.HTMLExtractManager
-import ohi.andre.consolelauncher.managers.net.RssManager
 import ohi.andre.consolelauncher.profile.ProfilePaneController
 import ohi.andre.consolelauncher.managers.settings.LauncherSettings
-import ohi.andre.consolelauncher.managers.settings.MusicSettings
-import ohi.andre.consolelauncher.managers.settings.NotificationSettings
-import ohi.andre.consolelauncher.managers.settings.StatusRowResolver
 import ohi.andre.consolelauncher.managers.settings.ThemeColorResolver
-import ohi.andre.consolelauncher.managers.termux.TermuxBridgeCache
 import ohi.andre.consolelauncher.managers.termux.TermuxAppManager
-import ohi.andre.consolelauncher.managers.xml.options.Notifications
-import androidx.annotation.NonNull
-import ohi.andre.consolelauncher.tuils.interfaces.OnBatteryUpdate
-import org.json.JSONArray
-import org.json.JSONObject
 
 internal fun moduleSuggestionScrollTarget(module: String?, previousModule: String?, currentX: Int, pendingX: Int): Int =
     if (module == previousModule) max(currentX, pendingX) else 0
@@ -303,16 +211,6 @@ class UIManager(
         }
         val row = labelIndexes[label.ordinal].toInt()
         return labelViews.getOrNull(row)?.takeIf { it.isShown }
-    }
-
-    /** The status lines that are showing, top to bottom, each with the view it is drawn in. */
-    fun visibleStatusLines(): List<Pair<Label, View>> {
-        if (unifiedStatusActive) return emptyList()
-        val appearance = statusAppearance ?: ohi.andre.consolelauncher.presentation.HomeAppearance.saved()
-        return Label.entries.filter { appearance.bool(ohi.andre.consolelauncher.presentation.StatusPresentation.descriptors[it.ordinal].visible) }
-            .sortedBy { labelIndexes[it.ordinal] }
-            .mapNotNull { label -> statusLineView(label)?.let { label to it } }
-            .distinctBy { it.second }
     }
 
     /** The whole status pane: the unified block, or the group holding the Classic status lines. */
@@ -565,7 +463,6 @@ class UIManager(
     private val pendingOutputs: MutableList<OutputHolder> = ArrayList<OutputHolder>()
     var mediumPercentage: Int = 0
     var lowPercentage: Int = 0
-    var batteryFormat: String? = null
 
     var hideToolbarNoInput: Boolean = false
     var toolbarView: View? = null
@@ -5011,10 +4908,7 @@ class UIManager(
                 inputDraft,
                 pendingTermuxScrollRestore,
                 appId,
-                retainedTermuxAppFnKeyMode,
-                false,
-                false,
-                Tuils.EMPTYSTRING
+                retainedTermuxAppFnKeyMode
             )
         )
     }
@@ -8267,9 +8161,6 @@ class UIManager(
             context.getSharedPreferences(PREFS_NAME, 0).edit().putString(DUO_LAST_SIDE_PREF, normalizeDuoLayoutMode(side)).apply()
         }
 
-        internal fun duoModulePaneIsLeft(activeMode: String?, topPanesSwapped: Boolean): Boolean =
-            (activeMode == DUO_LAYOUT_LEFT) != topPanesSwapped
-
         internal fun constrainTerminalOutputHeight(
             requestedHeight: Int,
             rootHeight: Int,
@@ -8310,12 +8201,6 @@ class UIManager(
         internal fun headerOnlyTerminalTrayHeight(headerBottom: Int, fallback: Int): Int =
             ohi.andre.consolelauncher.presentation.TerminalTrayPresentation.headerOnly(headerBottom,fallback)
 
-        internal fun compactUnifiedBattery(value: CharSequence?): String {
-            val text = value?.toString().orEmpty()
-            return BATTERY_PERCENT.find(text)?.value?.let { "BAT: $it" }
-                ?: text.lineSequence().firstOrNull().orEmpty().trim()
-        }
-
         /** How full a compact "available/total" value is, 0 to 1; null when it does not read as two numbers. */
         internal fun unifiedUsedFraction(value: String?): Float? {
             val numbers = DECIMAL_NUMBER.findAll(value.orEmpty()).map { it.value.replace(',', '.').toFloatOrNull() }.toList()
@@ -8332,20 +8217,12 @@ class UIManager(
             return line.substringAfter("Weather:", line).substringBefore(',').trim()
         }
 
-        internal fun compactUnifiedWeatherDetails(value: CharSequence?): String {
-            val line = compactUnifiedLine(value)
-            return line.substringAfter(',', "").trim()
-        }
-
         internal fun compactUnifiedCapacity(availableGb: Double, totalGb: Double): String {
             if (totalGb <= 0.0) return ""
             fun number(value: Double): String =
                 if (value % 1.0 == 0.0) value.toLong().toString() else value.toString()
             return "${number(availableGb)}/${number(totalGb)} GB"
         }
-
-        internal fun boundedUnifiedModuleHeight(contentHeight: Int, capHeight: Int): Int =
-            min(max(0, contentHeight), max(0, capHeight))
 
         fun resolveSavedDuoSide(context: Context?): String? {
             if (context == null) {

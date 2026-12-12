@@ -5,20 +5,15 @@ import ohi.andre.consolelauncher.tuils.Tuils
 import org.json.JSONObject
 import java.io.File
 import java.io.FileInputStream
-import java.io.FileOutputStream
 import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
 import java.util.Collections
 import java.util.Locale
 import java.util.regex.Pattern
-import android.content.Context
 import java.util.ArrayList
 import java.util.HashSet
 import java.util.LinkedHashMap
 import java.util.LinkedHashSet
-import java.util.Map
-import java.util.Set
-import java.util.regex.Matcher
 
 /**
  * Lua script store/runtime helpers for dock modules (and Lua apps/suggest scripts).

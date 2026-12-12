@@ -433,10 +433,6 @@ Enable qalculate in Settings → behavior.xml for units and symbolic maths, e.g.
         \n$ alias -add duo-off duo off</string>
     <string name="help_flash">Toggle the flashlight</string>
     <string name="help_hack">Play a fake hacking overlay animation</string>
-    <string name="help_help">Print the available commands, or info about a command
-        \n\nUsage:
-        \n$ help [command]
-    </string>
     <string name="help_guide">Run a non-blocking command-first walkthrough
         \n\nUsage:
         \n$ guide
@@ -452,26 +448,6 @@ Enable qalculate in Settings → behavior.xml for units and symbolic maths, e.g.
         \n$ guide -reset
         \n$ guide -startup-test
         \n\nWhen a guide is active, the suggestion row stays locked to the current step command plus guide controls until guide -off. Progress is saved so guide -resume returns to the saved path and step.
-    </string>
-    <string name="help_workstation_quickstart">Re:TUI workstation quickstart
-        \nThis launcher expects you to drive. Use commands first; UI surfaces are helpers.
-        \n
-        \nTry:
-        \n  guide                 -> start a non-blocking walkthrough
-        \n  app name              -> launch an app by name
-        \n  alias -add ll apps -ls -> create a reusable shortcut
-        \n  apps -hide appName    -> remove visual noise from the drawer
-        \n  wallpaper -auto       -> derive a theme from your current wallpaper
-        \n  preset -save mylook   -> save the result
-        \n  module -ls            -> inspect available terminal modules
-        \n
-        \nWiki:
-        \n  https://github.com/DvilSpawn/Re-TUI/wiki/Getting-Started
-        \n  https://github.com/DvilSpawn/Re-TUI/wiki/Command-Reference
-        \n  https://github.com/DvilSpawn/Re-TUI/wiki/Aliases
-        \n  https://github.com/DvilSpawn/Re-TUI/wiki/App-Drawer
-        \n  https://github.com/DvilSpawn/Re-TUI/wiki/Presets-and-Wallpaper-Auto-Color
-        \n  https://re-tui.pages.dev/termux
     </string>
     <string name="help_htmlextract">Extract text from HTML pages
         \n-query [filter ID] [optional: format ID] [URL] -> parse the specified XPath entry with the specified URL
@@ -567,7 +543,6 @@ Enable qalculate in Settings → behavior.xml for units and symbolic maths, e.g.
         \n-priority [command] [int] -> set the priority of the selected command
         \n-sourcecode -> open the GitHub page
         \n-folder -> open the actual configuration folder when a handler exists, otherwise print its path</string>
-    <string name="help_tutorial">Open the Re:TUI wiki</string>
     <string name="help_uninstall">Uninstall an application
         \n\nUsage:
         \n$ uninstall [appName]

@@ -17,7 +17,6 @@ import ohi.andre.consolelauncher.managers.xml.options.Behavior
 import ohi.andre.consolelauncher.managers.xml.options.SurfaceBorderOption
 import ohi.andre.consolelauncher.managers.xml.options.Theme
 import ohi.andre.consolelauncher.managers.xml.options.Ui
-import ohi.andre.consolelauncher.presentation.HomeAppearance
 import ohi.andre.consolelauncher.presentation.LauncherHomeSnapshot
 import ohi.andre.consolelauncher.presentation.StatusPresentation
 import ohi.andre.consolelauncher.tuils.Tuils

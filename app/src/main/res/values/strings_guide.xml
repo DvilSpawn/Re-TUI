@@ -33,12 +33,10 @@
     <string name="guide_guide" formatted="false">"Guide"</string>
     <string name="guide_non_blocking_walkthroughs_that_use_commands_and_suggestion_chips" formatted="false">"Non-blocking walkthroughs that use commands and suggestion chips."</string>
     <string name="guide_paths" formatted="false">"Paths:"</string>
-    <string name="guide_active" formatted="false">"Active: "</string>
     <string name="guide_resume_with_guide_resume" formatted="false">"Resume with: guide -resume"</string>
     <string name="guide_start_with_guide_start_basics" formatted="false">"Start with: guide -start basics"</string>
     <string name="guide_guide_hidden_run_guide_start_basics_to_resume" formatted="false">"Guide hidden. Run guide -start basics to resume."</string>
     <string name="guide_guide_reset" formatted="false">"Guide reset."</string>
-    <string name="guide_run" formatted="false">"Run: "</string>
     <string name="guide_controls_guide_next_guide_back_guide_off" formatted="false">"Controls: guide -next, guide -back, guide -off"</string>
     <string name="guide_start_another_path_with_guide_start_customize_or_guide_start_modules" formatted="false">"Start another path with guide -start customize or guide -start modules."</string>
     <string name="guide_unknown_path">"Unknown guide path: %1$s"</string>

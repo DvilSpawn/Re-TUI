@@ -324,10 +324,6 @@ internal object HomeLayoutPresentation {
         container.post { applyTabOverlap(root) }
     }
 
-    /** How far the tab row reaches over what is above the input bar in the tray; 0 while it does not. */
-    fun tabOverlap(root: View): Int =
-        -((root.findViewById<View>(R.id.persistent_input_container)?.layoutParams as? ViewGroup.MarginLayoutParams)?.topMargin ?: 0)
-
     /**
      * The overlap the row should have: its height, when something in the tray sits above the bar for it to float over
      * (Classic's output, search results). With nothing there (Terminal's pane lives outside the tray and already runs

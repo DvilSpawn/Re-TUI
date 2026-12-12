@@ -8,9 +8,6 @@ import java.util.Collections
 import java.util.Locale
 import ohi.andre.consolelauncher.commands.main.specific.APICommand
 import ohi.andre.consolelauncher.tuils.Tuils
-import java.lang.reflect.Constructor
-import java.util.Arrays
-import java.util.Iterator
 
 class CommandGroup(private val packageName: String) {
     var commands: Array<CommandAbstraction> = emptyArray()

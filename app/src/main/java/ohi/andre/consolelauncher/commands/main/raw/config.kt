@@ -1,8 +1,5 @@
 package ohi.andre.consolelauncher.commands.main.raw
 
-import android.content.Intent
-import androidx.localbroadcastmanager.content.LocalBroadcastManager
-import ohi.andre.consolelauncher.LauncherActivity
 import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.UIManager
 import ohi.andre.consolelauncher.commands.CommandAbstraction
@@ -16,7 +13,6 @@ import ohi.andre.consolelauncher.managers.notifications.NotificationManager
 import ohi.andre.consolelauncher.managers.settings.LauncherSettings.set
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager.XMLPrefsRoot
-import ohi.andre.consolelauncher.managers.xml.classes.XMLPrefsSave
 import ohi.andre.consolelauncher.managers.xml.options.Apps
 import ohi.andre.consolelauncher.managers.xml.options.Behavior
 import ohi.andre.consolelauncher.managers.xml.options.Notifications
@@ -26,7 +22,6 @@ import ohi.andre.consolelauncher.tuils.Tuils
 import ohi.andre.consolelauncher.tuils.interfaces.Reloadable
 import java.io.File
 import java.util.Locale
-import android.content.SharedPreferences
 import java.util.ArrayList
 import ohi.andre.consolelauncher.managers.settings.LauncherSettings
 import ohi.andre.consolelauncher.managers.settings.StatusRowResolver
@@ -366,8 +361,5 @@ class config : ParamCommand() {
 
     override fun helpRes(): Int {
         return R.string.help_config
-    }
-
-    companion object {
     }
 }

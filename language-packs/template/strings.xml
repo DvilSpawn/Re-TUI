@@ -4,7 +4,6 @@
     <string name="activity_label_211d66f964">Re:TUI Live Scenes</string>
     <string name="activity_label_2480708afc">Re:TUI Reminders</string>
     <string name="activity_label_2496773d94">Re:TUI Editor</string>
-    <string name="activity_label_2b3c932bd8">Re:TUI Settings</string>
     <string name="activity_label_746d5da73b">Re:TUI Action</string>
     <string name="activity_label_7aa338ae1a">Re:TUI Wallpaper</string>
     <string name="activity_label_82aae8bbc5">Re:TUI Shortcut</string>
@@ -36,150 +35,20 @@
     <string name="battery_label">Battery:</string>
     <string name="bluetooth_label">Bluetooth:</string>
     <string name="brightness_label">Brightness:</string>
-    <string name="calculator_ans">Insert last successful result</string>
-    <string name="calculator_arithmetic">Arithmetic and constants</string>
-    <string name="calculator_busy">Another calculation is running. Please try again.</string>
     <string name="calculator_cancel">Cancel</string>
     <string name="calculator_cancelled">Calculation cancelled. Your input is unchanged.</string>
-    <string name="calculator_category">Category</string>
-    <string name="calculator_category_area">Area</string>
-    <string name="calculator_category_data">Data size</string>
-    <string name="calculator_category_energy">Energy</string>
-    <string name="calculator_category_length">Length</string>
-    <string name="calculator_category_mass">Mass</string>
-    <string name="calculator_category_power">Power</string>
-    <string name="calculator_category_pressure">Pressure</string>
-    <string name="calculator_category_speed">Speed</string>
-    <string name="calculator_category_temperature">Temperature</string>
-    <string name="calculator_category_time">Time</string>
-    <string name="calculator_category_volume">Volume</string>
     <string name="calculator_clear_all">Clear history and answer</string>
-    <string name="calculator_clear_entry">Clear current entry</string>
-    <string name="calculator_clear_history">Clear history</string>
-    <string name="calculator_clear_history_confirm">Delete all calculator history? This cannot be undone.</string>
     <string name="calculator_clear_input">Clear input</string>
-    <string name="calculator_converter">Converter</string>
-    <string name="calculator_copy">Copy result</string>
-    <string name="calculator_degrees">Degrees</string>
-    <string name="calculator_delete">Delete</string>
     <string name="calculator_digit_grouping_indian">Indian · 14,00,000</string>
     <string name="calculator_digit_grouping_international">International · 1,400,000</string>
     <string name="calculator_digit_grouping_menu">Digit grouping · %1$s</string>
     <string name="calculator_digit_grouping_none">None · 1400000</string>
     <string name="calculator_digit_grouping_title">Digit grouping</string>
-    <string name="calculator_div_zero">Cannot divide by zero. Edit the number and try again.</string>
-    <string name="calculator_domain">This operation is outside the supported domain.</string>
-    <string name="calculator_empty_history">No calculations yet.</string>
-    <string name="calculator_enable">Enable Qalculate</string>
-    <string name="calculator_enable_help">Scientific and Converter use Qalculate. Enabling it also enables advanced calc commands. Calculations work offline.</string>
     <string name="calculator_engine_stopped">Qalculate stopped or could not start. Please try again.</string>
-    <string name="calculator_exact">Exact when possible</string>
     <string name="calculator_expression_description">Calculator terminal input</string>
-    <string name="calculator_from">From</string>
-    <string name="calculator_full">Full result</string>
-    <string name="calculator_full_copy">Copy full value</string>
-    <string name="calculator_help_ans">CONTINUE A RESULT
-
-5 + 5 → 10
-+5 → 15
-*2 → 30
-
-Start with an operator to use the last successful result automatically. A complete expression starts fresh; (-5) enters a standalone negative value after a result.
-
-ans is optional for explicit references such as sqrt(ans), 100 / ans or ans to ft. ans = 5 sets it. Errors and cancellation keep the last result. Clear keeps it too.</string>
-    <string name="calculator_help_calculator">0 Calculator</string>
-    <string name="calculator_help_conversions">CONVERSIONS
-
-5 ft to miles
-20 celsius to fahrenheit
-Use to for conversion. The word in means inches. ABC enters letters and units.</string>
-    <string name="calculator_help_editing">KEYPAD / EDITING
-
-123: numbers, operators and =
-ABC: letters and units
-FUNC: functions, constants and =
-
-Tap the prompt to place the cursor or select text. Function keys, including sqrt, insert parentheses with the cursor inside. ⌫ deletes the selection or previous character. ↵ evaluates.
-
-clear — clear the transcript, keeping ans
-help — open this browser
-exit — close the calculator
-Cancel stops a calculation without changing your input.</string>
-    <string name="calculator_help_expressions">EXPRESSIONS / OPERATORS
-
-2 + 3 * 4 → 14
-(2 + 3) * 4 → 20
-2^3 → 8
-Use +, −, ×, ÷, parentheses, ^ and %.</string>
-    <string name="calculator_help_functions">FUNCTIONS / CONSTANTS
-
-sqrt(9) → 3
-sin(90) → 1 in degrees mode
-FUNC inserts sqrt, sin, cos, tan, log, ln and abs with parentheses. Constants: pi and e.</string>
-    <string name="calculator_help_menu">CALCULATOR HELP
-
-1 Expressions / operators
-2 Functions / constants
-3 Conversions
-4 ans
-5 Keypad / editing
-
-0 Calculator</string>
-    <string name="calculator_help_menu_choice">1 Menu</string>
-    <string name="calculator_help_next">3 Next</string>
-    <string name="calculator_help_previous">2 Previous</string>
     <string name="calculator_hints">Calculator hints</string>
-    <string name="calculator_hints_body">CALCULATOR
-
-Enter an expression after calc&gt; and press Enter or ↵.
-
-Continue a result
-5 + 5 → 10
-+5 → 15
-*2 → 30
-A leading +, −, ×, ÷ or ^ continues the last successful result. A complete expression starts fresh. Use (-5) for a standalone negative value after a result. Errors and cancellation keep the last result.
-
-Arithmetic
-2 + 3 * 4 → 14
-(2 + 3) * 4 → 20
-sqrt(144) → 12
-2^3 → 8
-
-Convert units
-5 ft to cm → 152.4 cm
-*2 → 304.8 cm
-ans to ft → 10 ft
-Use to for conversion. The word in means inches.
-
-Explicit answers and variables
-ans is optional: sqrt(ans), 100 / ans and ans to ft refer to the last result. ans = 5 sets it. Named assignments such as tax = 18% go to Qalculate; these variables last only while the engine process remains alive.
-
-Keypad and editing
-123: numbers, operators and =
-ABC: letters, units and variable names
-FUNC: functions, constants and =
-Tap the input to place the cursor or select text. Function keys insert parentheses with the cursor inside. ⌫ deletes. = inserts an assignment; ↵ evaluates.
-
-Commands
-clear — clear the transcript, keeping the last result
-help — open the calculator guide
-exit — close the calculator
-
-Cancel stops the current calculation. Back closes Help and retains your reading position.</string>
-    <string name="calculator_history">History</string>
     <string name="calculator_invalid">Invalid expression.</string>
-    <string name="calculator_limit">This number exceeds the supported size.</string>
     <string name="calculator_maximize">Maximize calculator</string>
-    <string name="calculator_memory_add">Add to memory</string>
-    <string name="calculator_memory_clear">Clear memory</string>
-    <string name="calculator_memory_indicator">Memory: %1$s</string>
-    <string name="calculator_memory_recall">Recall memory</string>
-    <string name="calculator_memory_store">Store in memory</string>
-    <string name="calculator_memory_subtract">Subtract from memory</string>
-    <string name="calculator_no_ans">Calculate a result before inserting Ans.</string>
-    <string name="calculator_numeric">Enter a signed decimal number, optionally with an exponent (for example, -1.2e3).</string>
-    <string name="calculator_percent">Percentage</string>
-    <string name="calculator_powers">Logarithms and powers</string>
     <string name="calculator_preview_clear">Clear history · keep the last result</string>
     <string name="calculator_preview_enter_only">Assignment or comparison · evaluated only on ↵</string>
     <string name="calculator_preview_exit">Close the calculator</string>
@@ -187,75 +56,11 @@ Cancel stops the current calculation. Back closes Help and retains your reading 
     <string name="calculator_preview_help">Open calculator help</string>
     <string name="calculator_preview_incomplete">Complete or check the expression</string>
     <string name="calculator_preview_unavailable">Preview unavailable · press ↵ to evaluate</string>
-    <string name="calculator_reciprocal">Reciprocal</string>
-    <string name="calculator_restore">Restore calculation</string>
-    <string name="calculator_result_description">Calculation result. Tap Full result to view or copy the complete value.</string>
-    <string name="calculator_scientific">Scientific</string>
-    <string name="calculator_search_units">Search units</string>
-    <string name="calculator_sign">Change sign</string>
-    <string name="calculator_square">Square</string>
-    <string name="calculator_standard">Standard</string>
-    <string name="calculator_swap">Swap units</string>
-    <string name="calculator_symbolic">Symbolic functions</string>
     <string name="calculator_terminal_help">Enter an expression and press =. C clears what you typed; AC starts over. After a result, +5 or *2 continues it. Use ans only for an explicit reference. Commands: help, clear, exit.</string>
     <string name="calculator_terminal_no_answer">No previous result. Calculate an expression first.</string>
     <string name="calculator_timeout">Calculation timed out. Try a simpler expression.</string>
-    <string name="calculator_to">To</string>
     <string name="calculator_too_long">Expressions can contain at most %1$d characters.</string>
-    <string name="calculator_trig">Trigonometry</string>
-    <string name="calculator_unavailable">Scientific and Converter require Android 7 or newer. Standard is available on this device.</string>
-    <string name="calculator_unit_acre">Acres</string>
-    <string name="calculator_unit_bar">Bar</string>
-    <string name="calculator_unit_bit">Bits</string>
-    <string name="calculator_unit_byte">Bytes</string>
-    <string name="calculator_unit_c">Celsius</string>
-    <string name="calculator_unit_cm">Centimetres</string>
-    <string name="calculator_unit_day">Days</string>
-    <string name="calculator_unit_f">Fahrenheit</string>
-    <string name="calculator_unit_ft">Feet</string>
-    <string name="calculator_unit_ft2">Square feet</string>
-    <string name="calculator_unit_g">Grams</string>
-    <string name="calculator_unit_gb">Gigabytes (decimal)</string>
-    <string name="calculator_unit_gib">Gibibytes (binary)</string>
-    <string name="calculator_unit_h">Hours</string>
-    <string name="calculator_unit_ha">Hectares</string>
-    <string name="calculator_unit_in">Inches</string>
-    <string name="calculator_unit_j">Joules</string>
-    <string name="calculator_unit_k">Kelvin</string>
-    <string name="calculator_unit_kb">Kilobytes (decimal, 1000 bytes)</string>
-    <string name="calculator_unit_kg">Kilograms</string>
-    <string name="calculator_unit_kib">Kibibytes (binary, 1024 bytes)</string>
-    <string name="calculator_unit_kj">Kilojoules</string>
-    <string name="calculator_unit_km">Kilometres</string>
-    <string name="calculator_unit_km2">Square kilometres</string>
-    <string name="calculator_unit_kmh">Kilometres per hour</string>
-    <string name="calculator_unit_kpa">Kilopascals</string>
-    <string name="calculator_unit_kw">Kilowatts</string>
-    <string name="calculator_unit_kwh">Kilowatt-hours</string>
-    <string name="calculator_unit_l">Litres</string>
-    <string name="calculator_unit_lb">Pounds</string>
-    <string name="calculator_unit_m">Metres</string>
-    <string name="calculator_unit_m2">Square metres</string>
-    <string name="calculator_unit_m3">Cubic metres</string>
-    <string name="calculator_unit_mb">Megabytes (decimal)</string>
-    <string name="calculator_unit_mi">Miles</string>
-    <string name="calculator_unit_mib">Mebibytes (binary)</string>
-    <string name="calculator_unit_min">Minutes</string>
-    <string name="calculator_unit_ml">Millilitres</string>
-    <string name="calculator_unit_mm">Millimetres</string>
-    <string name="calculator_unit_mph">Miles per hour</string>
-    <string name="calculator_unit_ms">Metres per second</string>
-    <string name="calculator_unit_oz">Ounces</string>
-    <string name="calculator_unit_pa">Pascals</string>
-    <string name="calculator_unit_psi">Pounds per square inch</string>
-    <string name="calculator_unit_s">Seconds</string>
-    <string name="calculator_unit_ukgal">Imperial gallons</string>
-    <string name="calculator_unit_usgal">US gallons</string>
-    <string name="calculator_unit_w">Watts</string>
-    <string name="calculator_unsupported">Unsupported operation.</string>
-    <string name="calculator_value">Value</string>
     <string name="calculator_windowed">Windowed calculator</string>
-    <string name="calculator_working">Calculating…</string>
     <string name="calling">Calling:</string>
     <string name="cd_clear_input">Clear input</string>
     <string name="cd_history_back">Previous command</string>
@@ -347,9 +152,7 @@ All wallpapers are now part of the app, so there is nothing to download. New one
     <string name="command_bluetooth_opening_bluetooth_settings_android_no_long_c4672">Opening Bluetooth settings. Android no longer allows third-party launchers to toggle Bluetooth directly.</string>
     <string name="command_bluetooth_true_630fa">%1$s true</string>
     <string name="command_breach_opening_breach_192de">Opening breach...</string>
-    <string name="command_cntcts_contacted_53402">Contacted </string>
     <string name="command_cntcts_id_f63a6">ID: </string>
-    <string name="command_cntcts_time_s_2e6ee"> time(s)</string>
     <string name="command_config_path_e8427">Path: %1$s</string>
     <string name="command_config_type_default_75261">Type:%1$s%2$s%3$sDefault:%4$s%5$s%6$s%7$s</string>
     <string name="command_debug_preset_dir_cb906">Preset dir: </string>
@@ -529,9 +332,7 @@ Legacy widget aliases still work.</string>
     <string name="command_luamodulecommands_stage_76cf8">
 Stage: %1$s</string>
     <string name="command_luamodulecommands_unknown_lua_module_ef4ca">Unknown Lua module: %1$s</string>
-    <string name="command_mode_classic_mode_enabled_dd49a">Classic mode enabled.</string>
     <string name="command_mode_enabled">%1$s mode enabled.</string>
-    <string name="command_mode_search_mode_enabled_ba524">Search mode enabled.</string>
     <string name="command_mode_unknown_launcher_mode_usage_mode_search_cl_a86ba">Unknown launcher mode: %1$s
 Usage: mode classic|search|terminal|dot|mono</string>
     <string name="command_module_built_in_modules_cannot_be_removed_use_mod_274e3">Built-in modules cannot be removed. Use module -hide %1$s instead.</string>
@@ -591,7 +392,6 @@ Usage: orientation portrait|landscape|auto</string>
     <string name="command_post_post_591a3">POST [%1$d]: %2$s</string>
     <string name="command_post_post_error_91b4e">POST Error: %1$s</string>
     <string name="command_post_sending_post_request_2dba0">Sending POST request...</string>
-    <string name="command_preset_applied_preset_c132b">Applied preset: %1$s</string>
     <string name="command_preset_cancel_77dfd">Cancel</string>
     <string name="command_preset_choose_parts">Choose what preset %1$s keeps.</string>
     <string name="command_preset_duplicate_972d5">Duplicate</string>
@@ -610,7 +410,6 @@ Usage: orientation portrait|landscape|auto</string>
     <string name="command_preset_parts_title">Save preset %1$s</string>
     <string name="command_preset_preset_applied_0611f">Preset '%1$s' applied.</string>
     <string name="command_preset_preset_removed_0fa34">Preset '%1$s' removed.</string>
-    <string name="command_preset_preset_saved_c599d">Preset '%1$s' saved.</string>
     <string name="command_preset_save">Save</string>
     <string name="command_preset_saved_preset_4a339">Saved preset: %1$s</string>
     <string name="command_preset_skipped">Left out %1$d setting(s) this version does not accept: %2$s</string>
@@ -681,7 +480,6 @@ Usage: orientation portrait|landscape|auto</string>
     <string name="command_search_search_param_is_reserved_d1d4f">Search param %1$s is reserved.</string>
     <string name="command_search_search_provider_not_found_7169f">Search provider -%1$s not found.</string>
     <string name="command_search_search_provider_removed_1f35a">Search provider -%1$s removed.</string>
-    <string name="command_search_search_provider_saved_c4c69">Search provider -%1$s saved.</string>
     <string name="command_search_search_providers_reset_1120e">Search providers reset.</string>
     <string name="command_search_unable_to_reset_search_providers_8d59c">Unable to reset search providers.</string>
     <string name="command_search_usage_search_app">Usage: search -app [provider] [app name | browser | auto]</string>
@@ -716,7 +514,6 @@ Usage: orientation portrait|landscape|auto</string>
     <string name="command_tuiweather_weather_location_set_2c0e9">Weather location set: %1$s</string>
     <string name="command_username_username_and_device_updated_b68d9">Username and Device updated!</string>
     <string name="command_volume_can_only_be_fef3f">%1$s can only be %2$d-%3$d.</string>
-    <string name="command_wallpaper_applied_wallpaper_colors_once_387a7">Applied wallpaper colors once</string>
     <string name="command_wallpaper_please_answer_yes_or_no_867a9">Please answer Yes or No.</string>
     <string name="command_wallpaper_please_confirm_if_you_have_saved_your_pres_87e90">Please confirm if you have saved your preset (Yes/No)</string>
     <string name="command_wallpaper_system_palette_applied">Applied system palette; wallpaper colors unavailable.</string>
@@ -1086,7 +883,6 @@ Timer paused.</string>
     <string name="frame_target_widget_drawer">Widget drawer</string>
     <string name="frame_tile">Tile</string>
     <string name="frame_top">Top</string>
-    <string name="guide_active">Active: </string>
     <string name="guide_active_progress">Active: %1$s step %2$d/%3$d</string>
     <string name="guide_auto_color_reads_the_current_wallpaper_and_updates_the_terminal_palett">Auto color applies the home wallpaper palette once, with a system-palette fallback on Android 12 and later. Explicit advanced colors are kept.</string>
     <string name="guide_basics">Basics</string>
@@ -1119,7 +915,6 @@ Timer paused.</string>
     <string name="guide_restart_path">Restart with: guide -reset, then guide -start %1$s</string>
     <string name="guide_resume_with_guide_resume">Resume with: guide -resume</string>
     <string name="guide_resumed">Resumed guide: %1$s</string>
-    <string name="guide_run">Run: </string>
     <string name="guide_run_command">Run: %1$s</string>
     <string name="guide_show_notes">Show notes</string>
     <string name="guide_show_timer">Show timer</string>
@@ -1274,10 +1069,6 @@ $ guide -startup-test
 
 When a guide is active, the suggestion row stays locked to the current step command plus guide controls until guide -off. Progress is saved so guide -resume returns to the saved path and step.</string>
     <string name="help_hack">Play a fake hacking overlay animation</string>
-    <string name="help_help">Print the available commands, or info about a command 
-
-Usage: 
-$ help [command]</string>
     <string name="help_htmlextract">Extract text from HTML pages 
 -query [filter ID] [optional: format ID] [URL] -&gt; parse the specified XPath entry with the specified URL 
 -add [type] [ID] [expression] -&gt; add a new expression of the given type (json, xpath or format) 
@@ -1733,7 +1524,6 @@ help [command]
 Example: 
 $ help exit</string>
     <string name="help_tuixt_save">Save changes</string>
-    <string name="help_tutorial">Open the Re:TUI wiki</string>
     <string name="help_uninstall">Uninstall an application 
 
 Usage: 
@@ -1803,25 +1593,6 @@ $ module -show counter
 
 Android AppWidgets use the widgets pane (toolbar button), not this command.</string>
     <string name="help_wifi">Toggle Wi-Fi on older Android versions, or open Wi-Fi settings on modern Android versions where direct toggles are restricted.</string>
-    <string name="help_workstation_quickstart">Re:TUI workstation quickstart 
-This launcher expects you to drive. Use commands first; UI surfaces are helpers. 
- 
-Try: 
- guide -&gt; start a non-blocking walkthrough 
- app name -&gt; launch an app by name 
- alias -add ll apps -ls -&gt; create a reusable shortcut 
- apps -hide appName -&gt; remove visual noise from the drawer 
- wallpaper -auto -&gt; derive a theme from your current wallpaper 
- preset -save mylook -&gt; save the result 
- module -ls -&gt; inspect available terminal modules 
- 
-Wiki: 
- https://github.com/DvilSpawn/Re-TUI/wiki/Getting-Started 
- https://github.com/DvilSpawn/Re-TUI/wiki/Command-Reference 
- https://github.com/DvilSpawn/Re-TUI/wiki/Aliases 
- https://github.com/DvilSpawn/Re-TUI/wiki/App-Drawer 
- https://github.com/DvilSpawn/Re-TUI/wiki/Presets-and-Wallpaper-Auto-Color 
- https://re-tui.pages.dev/termux</string>
     <string name="hint_file_console_input">Enter file command</string>
     <string name="hint_termux_input">Enter command</string>
     <string name="hint_wallpaper_auto_confirm">Yes/No</string>
@@ -1837,16 +1608,10 @@ Wiki:
     <string name="home_edit_done">done</string>
     <string name="home_edit_drag">Drag to move %1$s</string>
     <string name="home_edit_drag_hint">Drag ≡ to change the order on your home screen.</string>
-    <string name="home_edit_drawer_hint">What shows on your home screen. Tap a name on the screen to change how it looks.</string>
-    <string name="home_edit_drawer_home">on screen</string>
-    <string name="home_edit_drawer_status">status lines</string>
-    <string name="home_edit_drawer_title">home</string>
-    <string name="home_edit_entered">Edit mode: tap ✎ on any part to change it. Type edit done when you are finished.</string>
     <string name="home_edit_format">format</string>
     <string name="home_edit_frame_title">settings</string>
     <string name="home_edit_hidden">%1$s hidden. Bring it back with: edit status</string>
     <string name="home_edit_hide">hide</string>
-    <string name="home_edit_left">Edit mode off.</string>
     <string name="home_edit_line_ascii">ASCII art</string>
     <string name="home_edit_line_battery">battery</string>
     <string name="home_edit_line_device">device</string>
@@ -1858,11 +1623,9 @@ Wiki:
     <string name="home_edit_line_unlock">unlocks</string>
     <string name="home_edit_line_weather">weather</string>
     <string name="home_edit_lines">lines (tap to show or hide)</string>
-    <string name="home_edit_mode_header">✎ editing home ─ tap a name to change it ─ tap here for more ›</string>
     <string name="home_edit_move">move</string>
     <string name="home_edit_move_down">Move down</string>
     <string name="home_edit_move_up">Move up</string>
-    <string name="home_edit_not_here">edit works in Classic mode for now. Other modes are coming.</string>
     <string name="home_edit_off">off</string>
     <string name="home_edit_on">on</string>
     <string name="home_edit_overlay">dim the wallpaper</string>
@@ -1937,7 +1700,6 @@ Wiki:
     <string name="integration_retuifilescontract_re_t_ui_files_is_not_installed_fb10e">Re:TUI Files is not installed.</string>
     <string name="integration_retuithemebridge_unable_to_create_frame_share_folder_ea7a1">Unable to create frame share folder.</string>
     <string name="integration_retuithemebridge_unable_to_publish_shared_frame_image_70d8d">Unable to publish shared frame image.</string>
-    <string name="integration_retuithemebridge_unable_to_replace_shared_frame_image_c0e2d">Unable to replace shared frame image.</string>
     <string name="integration_terminaltraytoggleview_output_9dd6b">OUTPUT ^</string>
     <string name="integration_terminaltraytoggleview_output_auto_b2829">OUTPUT AUTO ^</string>
     <string name="integration_terminaltraytoggleview_output_auto_v_69560">OUTPUT AUTO v</string>
@@ -1990,20 +1752,6 @@ Wiki:
     <string name="irc_disconnect_first">Disconnect before changing networks.</string>
     <string name="irc_forget_device">Forget this device</string>
     <string name="irc_forget_explanation">Remove the sign-in key from this phone? The network may still list its certificate, but it can no longer be used. You can remove it there with NickServ CERT DEL.</string>
-    <string name="irc_help">IRC client — one or more TLS networks at once.
-/network · /network add host [port] · /network next|prev|name (Alt+←/→)
-/server [host] [TLS port] · /nick nickname · /connect · /login account (masked SASL password)
-/register [email] (guided signup offline where supported; masked NickServ password when connected)
-/join #channel · /j #channel · /part [#channel]
-/window [number|name|next|prev|close] · /buffer is an alias
-/query nick · /msg nick text · /me action · /names · /list
-/topic [text] · /whois nick · /mode target modes · /kick nick [reason]
-/oper name (masked password) · /disconnect · /quit · /clear · /help
-Plain text goes only to the active joined channel or query. //text sends /text literally. Unknown commands never become messages or launcher commands.
-Window markers: + unread · ! mention/private message. The first chip names the network; its marker counts messages on your other networks.
-/split [auto|side|stack|off] shows a second conversation, from any network, beside the one you type into (▶). Tap a tile's label to choose what it shows, or hold a conversation chip; tap a tile to type into it.
-Each network rejoins the channels you were in. A dropped connection reconnects by itself when it needs no password. Passwords are never saved or shown. TLS is verified; no plaintext fallback.
-Server-readable, not end-to-end encrypted. On supported networks, rejoining loads up to 100 recent channel messages. Leaving disconnects unless /background is on: then networks stay connected in a notification, you show as away, and mentions and private messages notify you. Unconfirmed messages are never retried automatically.</string>
     <string name="irc_help_title">Help</string>
     <string name="irc_input_hint">message or /command</string>
     <string name="irc_join_hint">Enter a channel such as #linux, then Continue.</string>
@@ -2124,10 +1872,8 @@ Leaving this pane disconnects every network. Networks that were connected reconn
     <string name="journal_save">save</string>
     <string name="journal_selection_find">find</string>
     <string name="journal_selection_hide">redact</string>
-    <string name="journal_selection_link">Link</string>
     <string name="journal_selection_note">→ note</string>
     <string name="journal_selection_noted">Added to quick notes</string>
-    <string name="journal_selection_tag">#tag</string>
     <string name="journal_show">show</string>
     <string name="journal_tab_journal">journal</string>
     <string name="journal_tab_notes">notes</string>
@@ -2251,13 +1997,10 @@ Use lua -new app [name], lua -app [id], lua -edit [id], lua -check [id], lua -in
 Permissions: </string>
     <string name="lua_detail_lua_script_is_not_a_lua_app_use_lua_new_app_na_1623c">Script is not a Lua app: %1$s
 Use lua -new app [name] for the app surface.</string>
-    <string name="lua_detail_lua_to_allow_this_app_81fdd"> to allow this app.</string>
     <string name="lua_detail_lua_unknown_50d8b">unknown</string>
     <string name="lua_detail_lua_unknown_lua_app_e937e">Unknown Lua app: %1$s</string>
     <string name="lua_detail_lua_unsupported_50a59">
 Unsupported: </string>
-    <string name="lua_detail_lua_use_lua_approve_4747a">
-Use lua -approve </string>
     <string name="lua_detail_luamodulecommands_declare_first_9cbcd">
 Declare first: </string>
     <string name="lua_detail_luamodulecommands_edit_the_script_metadata_before_approval_bb65e">
@@ -2265,11 +2008,8 @@ Edit the script metadata before approval.</string>
     <string name="lua_detail_luamodulecommands_none_71f8e">none</string>
     <string name="lua_detail_luamodulecommands_permissions_f56cd">
 Permissions: </string>
-    <string name="lua_detail_luamodulecommands_to_allow_this_script_ef43a"> to allow this script.</string>
     <string name="lua_detail_luamodulecommands_unsupported_50a59">
 Unsupported: </string>
-    <string name="lua_detail_luamodulecommands_use_module_approve_24caa">
-Use module -approve </string>
     <string name="lua_preview_event_book_club">Book club</string>
     <string name="lua_preview_event_call">Call with the studio</string>
     <string name="lua_preview_event_dentist">Dentist</string>
@@ -2314,16 +2054,10 @@ Use module -approve </string>
     <string name="lua_runtime_luawidgetengine_widget_local_file_is_too_large_b3776">Widget local file is too large: %1$s</string>
     <string name="lua_runtime_luawidgetengine_widget_local_file_limit_exceeded_5830f">Widget local file limit exceeded: %1$s</string>
     <string name="lua_runtime_luawidgetengine_widget_local_storage_limit_exceeded_523f9">Widget local storage limit exceeded</string>
-    <string name="manager_androidwidgetdrawermanager_cancel_widget_edit_6d41a">Cancel widget edit</string>
     <string name="manager_androidwidgetdrawermanager_close_widget_picker_a0d0d">Close widget picker</string>
     <string name="manager_androidwidgetdrawermanager_couldn_t_bind_widget_804bd">Couldn't bind widget.</string>
     <string name="manager_androidwidgetdrawermanager_couldn_t_configure_widget_1cc6c">Couldn't configure widget.</string>
-    <string name="manager_androidwidgetdrawermanager_drag_to_resize_the_bottom_edge_ff1f7">Drag to resize the bottom edge.</string>
-    <string name="manager_androidwidgetdrawermanager_drag_to_resize_the_left_edge_f1698">Drag to resize the left edge.</string>
-    <string name="manager_androidwidgetdrawermanager_drag_to_resize_the_right_edge_9355b">Drag to resize the right edge.</string>
-    <string name="manager_androidwidgetdrawermanager_drag_to_resize_the_top_edge_0998f">Drag to resize the top edge.</string>
     <string name="manager_androidwidgetdrawermanager_grid_status">Grid: %1$d columns, %2$ddp spacing</string>
-    <string name="manager_androidwidgetdrawermanager_grid_x_ddf2d">grid %1$d x %2$d</string>
     <string name="manager_androidwidgetdrawermanager_loading_widgets_af1a9">Loading widgets...</string>
     <string name="manager_androidwidgetdrawermanager_no_widget_for_w_id_0f5d6">No widget for [W_ID:%1$s].</string>
     <string name="manager_androidwidgetdrawermanager_no_widgets_40266">no widgets</string>
@@ -2332,13 +2066,11 @@ Use module -approve </string>
     <string name="manager_androidwidgetdrawermanager_pick_a_widget_0598a">Pick a widget.</string>
     <string name="manager_androidwidgetdrawermanager_removed_80296">%1$s removed</string>
     <string name="manager_androidwidgetdrawermanager_resized_to_x_476c9">%1$s resized to %2$d x %3$d</string>
-    <string name="manager_androidwidgetdrawermanager_tap_to_remove_19778">TAP TO REMOVE</string>
     <string name="manager_androidwidgetdrawermanager_unknown_widget_command_155c9">Unknown widget command: %1$s</string>
     <string name="manager_androidwidgetdrawermanager_usage_grid">Usage: grid &lt;columns 2-12&gt; [spacing 0-24]</string>
     <string name="manager_androidwidgetdrawermanager_usage_remove_w_id_13569">Usage: remove &lt;W_ID&gt;</string>
     <string name="manager_androidwidgetdrawermanager_usage_resize_w_id_height_width_9def5">Usage: resize &lt;W_ID&gt; &lt;height&gt; &lt;width&gt;</string>
     <string name="manager_androidwidgetdrawermanager_widget_failed_to_render_6bf8a">WIDGET FAILED TO RENDER</string>
-    <string name="manager_androidwidgetdrawermanager_widget_failed_to_render_tap_to_remove_101fb">%1$s widget failed to render. Tap to remove.</string>
     <string name="manager_androidwidgetdrawermanager_widget_picker_454a1">Widget picker</string>
     <string name="manager_androidwidgetdrawermanager_widgets_9209f">Widgets/ [%1$d]</string>
     <string name="manager_androidwidgetdrawermanager_x_96067">%1$d x %2$d</string>
@@ -2358,20 +2090,15 @@ Use module -approve </string>
     <string name="manager_appsmanager_receivers_420ad">Receivers: </string>
     <string name="manager_appsmanager_services_dc973">Services: </string>
     <string name="manager_appsmanager_vrs_7256e">vrs: </string>
-    <string name="manager_appsmanager_work_0b721"> (Work)</string>
-    <string name="manager_appsmanager_work_47b7d">%1$s (Work)</string>
     <string name="manager_backupmanager_backup_package_is_empty_or_too_large_ea31d">Backup package is empty or too large</string>
     <string name="manager_backupmanager_unable_to_open_backup_destination_b73a4">Unable to open backup destination</string>
     <string name="manager_backupmanager_unable_to_verify_backup_destination_dcbcd">Unable to verify backup destination</string>
-    <string name="manager_changelogmanager_changelog_2b4a2">Changelog %1$s</string>
-    <string name="manager_changelogmanager_click_here_to_see_the_full_changelog_897bf">Click here to see the full changelog</string>
     <string name="manager_contactmanager_d_h_min_sec_1f593">d: %1$d, h: %2$d, min: %3$d, sec: %4$d</string>
     <string name="manager_contactmanager_h_min_sec_924a2">h: %1$d, min: %2$d, sec: %3$d</string>
     <string name="manager_contactmanager_min_sec_cbb62">min: %1$d, sec: %2$d</string>
     <string name="manager_contactmanager_sec_8055d">sec: %1$s</string>
     <string name="manager_framemanager_bundled_frame_image_is_too_large_9e4fc">Bundled frame image is too large.</string>
     <string name="manager_framemanager_frame_bundle_is_too_large_13aa8">Frame bundle is too large.</string>
-    <string name="manager_framemanager_invalid_bundled_frame_settings_c9224">Invalid bundled frame settings.</string>
     <string name="manager_framemanager_unable_to_create_space_frame_settings_3d6a8">Unable to create Space frame settings.</string>
     <string name="manager_framemanager_unable_to_create_the_frame_folder_731d9">Unable to create the frame folder.</string>
     <string name="manager_lockdownmanager_invalid_duration_use_values_like_30s_5m_or_88438">Invalid duration. Use values like 30s, 5m, or 1h.</string>
@@ -2440,13 +2167,9 @@ Accepted: 11:30PM or 23:30</string>
     <string name="manager_pomodoromanager_good_job_you_did_great_c4fb2">Good job! You did great!</string>
     <string name="manager_pomodoromanager_session_terminated_ce44a">Session terminated.</string>
     <string name="manager_pomodoromanager_take_a_break_8fbcd">Take a break!</string>
-    <string name="manager_presetmanager_preset_folder_is_incomplete_f679b">Preset folder is incomplete</string>
     <string name="manager_presetmanager_preset_package_not_found_7f90e">Preset package not found</string>
-    <string name="manager_presetmanager_unable_to_create_import_folder_c88fe">Unable to create import folder</string>
     <string name="manager_presetmanager_unable_to_create_preset_folder_4e6c1">Unable to create preset folder</string>
     <string name="manager_presetmanager_unable_to_open_export_destination_bd05d">Unable to open export destination</string>
-    <string name="manager_presetmanager_unable_to_open_preset_package_e2e64">Unable to open preset package</string>
-    <string name="manager_presetmanager_unable_to_read_preset_folder_a015f">Unable to read preset folder</string>
     <string name="manager_retuicreditmanager_retui_credits_are_disabled_enable_sign_up_23767">Re:TUI Credits are disabled. Enable 'Sign up for Re:TUI Credits' under Personalization.</string>
     <string name="manager_retuicreditmanager_retui_credits_breach_keys_de4a8">Re:TUI Credits: %1$d
 Breach Keys: %2$d</string>
@@ -2456,7 +2179,6 @@ Breach Keys: %2$d</string>
     <string name="manager_rssmanager_feed_downloaded_but_has_no_entries_e4f67">  feed downloaded but has no entries</string>
     <string name="manager_rssmanager_feed_has_no_displayable_entries_3c7ea">  feed has no displayable entries</string>
     <string name="manager_rssmanager_feed_has_no_entries_574c5">  feed has no entries</string>
-    <string name="manager_rssmanager_more_feed_edf38"> more feed</string>
     <string name="manager_rssmanager_no_cache_yet_run_rss_frc_21c21">  no cache yet; run rss -frc %1$d</string>
     <string name="manager_rssmanager_no_rss_feeds_add_rss_add_1_900_https_www_r_234cc">No RSS feeds.
 Add: rss -add 1 900 https://www.reddit.com/r/android/.rss
@@ -2538,7 +2260,6 @@ Unable to read Android Calendar.</string>
     <string name="media_video_cc_desc">Subtitles</string>
     <string name="media_video_done">done</string>
     <string name="media_video_fill">FILL</string>
-    <string name="media_video_filter">filter videos</string>
     <string name="media_video_fit">FIT</string>
     <string name="media_video_fit_desc">Fit or crop</string>
     <string name="media_video_forward10">+10</string>
@@ -2551,8 +2272,6 @@ Unable to read Android Calendar.</string>
     <string name="media_video_pip_desc">Picture in picture</string>
     <string name="media_video_play">PLAY</string>
     <string name="media_video_playlist">playlist · %1$s</string>
-    <string name="media_video_results">video filter results</string>
-    <string name="media_video_resume">resume %1$s from %2$s</string>
     <string name="media_video_resume_at">resume %1$s</string>
     <string name="media_video_resume_show">resume</string>
     <string name="media_video_seek_desc">Seek</string>
@@ -2605,9 +2324,7 @@ Unable to read Android Calendar.</string>
     <string name="module_label_weather_native">WEATHER (NATIVE)</string>
     <string name="module_library_cached">Offline · showing the saved module list.</string>
     <string name="module_library_failed">Could not install module: %1$s</string>
-    <string name="module_library_installed">Installed · open</string>
     <string name="module_library_loading">Loading module library…</string>
-    <string name="module_library_not_installed">Not installed · download</string>
     <string name="module_library_title">Module library</string>
     <string name="module_library_unavailable">Could not load the module library: %1$s</string>
     <string name="module_library_unknown">Unknown library module. Use module -library.</string>
@@ -4780,8 +4497,6 @@ private -lock
     <string name="offline_help_reference_title">Command reference</string>
     <string name="offline_help_reset_window">Reset window geometry</string>
     <string name="offline_help_resize_corner">Resize width and height: drag, tap to grow, long press to shrink</string>
-    <string name="offline_help_resize_height">Resize height: drag, tap to grow, long press to shrink</string>
-    <string name="offline_help_resize_width">Resize width: drag, tap to grow, long press to shrink</string>
     <string name="offline_help_root">Help home</string>
     <string name="offline_help_title">Offline manual</string>
     <string name="offline_help_tools_body">IRC, Calculator, the eReader, live TV, notes and other built-in tools. Choose a numbered topic. Use 0 to return to the launcher.</string>
@@ -4810,7 +4525,6 @@ private -lock
     <string name="optional_calculator_not_now">Hide calculator enhancement</string>
     <string name="optional_calculator_pack_installed">Qalculate %1$s installed. Works offline inside this launcher.</string>
     <string name="optional_calculator_picker_unavailable">No document picker is available.</string>
-    <string name="optional_calculator_protocol_error">The calculator pack is incompatible. Import a compatible pack and try again.</string>
     <string name="optional_calculator_remove">Remove engine</string>
     <string name="optional_calculator_remove_description">Remove the downloaded Qalculate engine? Your history and calculator settings will be kept.</string>
     <string name="optional_calculator_removed">Qalculate removed. Your history and settings are kept.</string>
@@ -5074,7 +4788,6 @@ Apply it later through preset -apply. Active settings have not changed.</string>
     <string name="preset_community_what_changes">WHAT IT CHANGES</string>
     <string name="preset_market_apply_now">Apply now</string>
     <string name="preset_market_cancelled">Download cancelled. Your active preset has not changed.</string>
-    <string name="preset_market_copy">Copy apply command</string>
     <string name="preset_market_download">Download &amp; import</string>
     <string name="preset_market_error">Could not complete this request: %1$s</string>
     <string name="preset_market_intro">Preview a palette, then download it. Apply it straight away or later; your current look stays as it is until you do.</string>
@@ -5525,7 +5238,6 @@ Disabling this option hides Re:TUI access; it does not lock Private Space. Save 
     <string name="setting_surfaceborders_weather_border_color_description">Weather border color; AUTO inherits the active accent</string>
     <string name="setting_surfaceborders_weather_border_enabled_description">Show the weather surface border</string>
     <string name="setting_theme_accent_color_description">Shared highlight color used by controls and panels. AUTO follows terminal_border_color.</string>
-    <string name="setting_theme_advanced_color_description">Color for a specific control or panel. AUTO uses the theme default; a custom color overrides it.</string>
     <string name="setting_theme_alias_content_text_color_description">Alias content text color</string>
     <string name="setting_theme_ansi_black_description">Termux pane color for black ANSI text and backgrounds. Explicit truecolor is retained. AUTO uses the built-in default.</string>
     <string name="setting_theme_ansi_blue_description">Termux pane color for blue ANSI text and backgrounds. Explicit truecolor is retained. AUTO blends terminal_window_background_color with output_text_color.</string>
@@ -5876,7 +5588,6 @@ Disabling this option hides Re:TUI access; it does not lock Private Space. Save 
     <string name="settings_file_edit_rejected">%1$s: kept the old value for %2$s, the new one is not valid.</string>
     <string name="settings_file_operation_cancelled">File operation cancelled.</string>
     <string name="settings_file_operation_cancelling">Cancelling…</string>
-    <string name="settings_file_operation_finishing">Finishing restore…</string>
     <string name="settings_file_operation_working">Working on your files…</string>
     <string name="settings_font_too_large">Font files must be 8 MiB or smaller.</string>
     <string name="settings_load_failed">Your settings could not be loaded. Your files have been preserved.
@@ -5967,19 +5678,16 @@ Download Music Pictures
     <string name="share_ascii">Include my ASCII art with the look (ascii.txt, %1$s)</string>
     <string name="share_ascii_none">ASCII art (no ascii.txt to share)</string>
     <string name="share_back_to_community">Back to Community</string>
-    <string name="share_behaviour">Behaviour settings… (you pick which)</string>
     <string name="share_capture">Capture home screen</string>
     <string name="share_captured">✓ Home screen captured</string>
     <string name="share_choose_image">Choose an image instead</string>
     <string name="share_choose_wallpaper">Choose wallpaper image</string>
-    <string name="share_colours">Colours &amp; suggestions (always)</string>
     <string name="share_consent">I made this setup and checked it holds no personal paths, commands, tokens or other private data.</string>
     <string name="share_description">DESCRIPTION</string>
     <string name="share_failed">Not sent: %1$s</string>
     <string name="share_font">CUSTOM FONT LINK</string>
     <string name="share_image_error">Could not read that image.</string>
     <string name="share_intro">Shares your current look, not a backup. It is reviewed before anyone can download it.</string>
-    <string name="share_layout">Layout</string>
     <string name="share_log_ascii">✓ attached ASCII art (%1$s)</string>
     <string name="share_log_exported">✓ exported %1$s</string>
     <string name="share_log_screenshot">✓ attached screenshot (%1$s)</string>
@@ -6006,12 +5714,10 @@ Download Music Pictures
     <string name="startup_advanced">ADVANCED</string>
     <string name="startup_android_widgets">Android widgets</string>
     <string name="startup_app_drawer">App drawer</string>
-    <string name="startup_apply">APPLY</string>
     <string name="startup_auto_theme">Auto-theme</string>
     <string name="startup_back">Back</string>
     <string name="startup_basic">BASIC</string>
     <string name="startup_basic_description">Basic keeps weather, unlock count, and double-tap lock on. Locking needs Android device-admin access on first use. Optional drawers, integrations, notifications, sounds, and visual effects stay off.</string>
-    <string name="startup_basic_keeps_status_extras_and_double_tap_lock_on_optional_drawers_and">Basic keeps status extras and double-tap lock on. Optional drawers and integrations stay off.</string>
     <string name="startup_boot_action_timer_and_reminder_sounds">Boot, action, timer, and reminder sounds.</string>
     <string name="startup_border">BORDER</string>
     <string name="startup_border_gap">Gap between dashes: %1$s dp</string>
@@ -6033,8 +5739,6 @@ Download Music Pictures
     <string name="startup_build_title">Building your launcher</string>
     <string name="startup_build_welcome">Welcome home</string>
     <string name="startup_choices_reversible">Every choice can be changed later in Settings. Go back now if you want to adjust anything.</string>
-    <string name="startup_choose_a_setup_level_review_it_here_then_apply_once">Choose a setup level, review it here, then apply once.</string>
-    <string name="startup_classic_base">Classic base</string>
     <string name="startup_configuration_description">Start with Basic, or choose Advanced for individual feature controls.</string>
     <string name="startup_continue">Continue</string>
     <string name="startup_crt">CRT</string>
@@ -6043,7 +5747,6 @@ Download Music Pictures
     <string name="startup_default_launcher">Set Re:TUI as my default launcher</string>
     <string name="startup_default_launcher_description">Open Re:TUI when you press Home. Android will ask you to confirm after setup. You can skip this and decide later.</string>
     <string name="startup_default_launcher_unavailable">Open Android Settings → Default apps → Home app to choose Re:TUI.</string>
-    <string name="startup_derive_launcher_colors_from_the_system_wallpaper">Apply colors once from the home wallpaper, or the system palette if unavailable. Keep explicit advanced overrides.</string>
     <string name="startup_double_tap_lock">Double-tap lock</string>
     <string name="startup_end_preview">END PREVIEW</string>
     <string name="startup_features">FEATURES</string>
@@ -6058,12 +5761,10 @@ calc → open the calculator
 help → read the offline manual
 settings → customize your launcher</string>
     <string name="startup_intro_tools_title">03 / More than an app launcher</string>
-    <string name="startup_later">LATER</string>
     <string name="startup_launcher_sounds">Launcher sounds</string>
     <string name="startup_layer_cyberdeck_chrome_over_the_classic_base">Layer cyberdeck chrome over the classic base.</string>
     <string name="startup_layer_scanline_and_crt_effects_over_the_classic_base">Layer scanline and CRT effects over the classic base.</string>
     <string name="startup_lock_requires_access">Lock with a double tap. Android device-admin access is requested on first use.</string>
-    <string name="startup_lock_the_phone_with_a_double_tap">Lock the phone with a double tap.</string>
     <string name="startup_module_dock">Module dock</string>
     <string name="startup_none">NONE</string>
     <string name="startup_notifications_and_media">Notifications and media</string>
@@ -6087,7 +5788,6 @@ Effects: %5$s</string>
     <string name="startup_startup_preview_closed_no_settings_were_changed">Startup preview closed. No settings were changed.</string>
     <string name="startup_startup_preview_complete_no_settings_were_changed">Startup preview complete. No settings were changed.</string>
     <string name="startup_startup_setup_applied">Startup setup applied.</string>
-    <string name="startup_startup_setup_postponed_until_the_next_launch">Startup setup postponed until the next launch.</string>
     <string name="startup_status_extras">Status extras</string>
     <string name="startup_tasker">Tasker</string>
     <string name="startup_tasker_allow_external_access_in_tasker_if_prompted">Tasker: allow external access in Tasker if prompted.</string>
@@ -6128,7 +5828,6 @@ Effects: %5$s</string>
     <string name="surface_action_a7fac">action: %1$s</string>
     <string name="surface_actions_6dfd8">Actions: %1$d</string>
     <string name="surface_actions_for_cf6f1">Actions for %1$s</string>
-    <string name="surface_add_a_feed_then_play_a_show_8fab3">Add a feed, then play a show.</string>
     <string name="surface_add_f9460">ADD</string>
     <string name="surface_add_podcast_24ba4">Add podcast</string>
     <string name="surface_add_podcast_24c78">ADD PODCAST</string>
@@ -6160,9 +5859,7 @@ Effects: %5$s</string>
 
 </string>
     <string name="surface_breach_target_localhost_mode_theatrical_501ed">$ ./breach --target=localhost --mode=theatrical</string>
-    <string name="surface_bridge_e9cef">bridge: </string>
     <string name="surface_bridge_prerequisites_look_ready_for_the_next_phase_66afa">Bridge prerequisites look ready for the next phase.</string>
-    <string name="surface_buffering_6f50d">buffering %1$s</string>
     <string name="surface_built_in_c12b6"> built-in, </string>
     <string name="surface_button_a4234">button %1$d</string>
     <string name="surface_callback_hint_if_the_module_did_not_appear_add_this_to_the_eb234">callback hint: if the module did not appear, add this to the script broadcast:</string>
@@ -6171,13 +5868,8 @@ Effects: %5$s</string>
     <string name="surface_cd_failed_5abcd">cd failed: %1$s</string>
     <string name="surface_check_allow_external_apps_true_and_grant_run_command_permi_58131">Check allow-external-apps=true and grant RUN_COMMAND permission.</string>
     <string name="surface_chmod_x_retui_test_sh_21c3d">   chmod +x ~/retui/test.sh</string>
-    <string name="surface_clear_16ec7">CLEAR</string>
-    <string name="surface_clear_719ea">Clear</string>
     <string name="surface_clear_clear_this_console_9610a">clear   -&gt; clear this console</string>
-    <string name="surface_clear_episode_search_d9091">Clear episode search</string>
     <string name="surface_closing_termux_console_4825d">closing termux console.</string>
-    <string name="surface_command_7b150">command: :</string>
-    <string name="surface_command_cancelled_84be2">command cancelled</string>
     <string name="surface_command_d42c7">Command: %1$s</string>
     <string name="surface_commands_add_https_feed_url_refresh_play_next_prev_rewind_8ce06">Commands: add &lt;https-feed-url&gt;, refresh, play, next, prev, rewind, forward, speed &lt;0.5-2.0&gt;, close</string>
     <string name="surface_commands_cd_folder_cd_ls_pwd_open_file_termux_open_file_sh_20502">Commands:
@@ -6193,7 +5885,6 @@ exit</string>
     <string name="surface_commands_notes_notes_add_notes_ls_86691">Commands: notes, notes -add, notes -ls</string>
     <string name="surface_commands_timer_stopwatch_pomodoro_83ad1">Commands: timer, stopwatch, pomodoro</string>
     <string name="surface_console_cwd_be998">Console cwd: %1$s</string>
-    <string name="surface_could_not_save_launcher_use_a_custom_id_and_a_non_empty_co_53a79">Could not save launcher. Use a custom id and a non-empty command.</string>
     <string name="surface_create_retui_retui_helper_sh_with_retui_module_retui_outpu_1a75a">   create ~/retui/retui-helper.sh with retui_module/retui_output helpers.</string>
     <string name="surface_credits_keys_bb9c3">Credits: %1$d | Keys: %2$d</string>
     <string name="surface_cryp_brute_forcing_dashed_border_seed_72e74">[CRYP] brute forcing dashed border seed...</string>
@@ -6208,7 +5899,6 @@ Data: MET Norway (https://api.met.no/doc/License)</string>
     <string name="surface_db_harvesting_stale_command_history_ffba7">[DB  ] harvesting stale command history...</string>
     <string name="surface_debug_7052a">
 debug: </string>
-    <string name="surface_debug_962c6">debug: </string>
     <string name="surface_debug_cf37f">debug: %1$s</string>
     <string name="surface_dialog_addd4">dialog: %1$d</string>
     <string name="surface_dialog_canceled_9e0e5">dialog canceled</string>
@@ -6221,10 +5911,8 @@ debug: </string>
     <string name="surface_dispatch_uimanager_termux_bridge_is_not_ready_86516">Termux bridge is not ready.</string>
     <string name="surface_dispatch_uimanager_termux_rejected_the_app_command_permission_24c17">Termux rejected the app command: permission denied.</string>
     <string name="surface_dispatch_uimanager_termux_rejected_the_command_permission_den_5c116">Termux rejected the command: permission denied.</string>
-    <string name="surface_dispatch_uimanager_termux_rejected_the_workspace_command_perm_f820f">Termux rejected the workspace command: permission denied.</string>
     <string name="surface_dispatch_uimanager_unable_to_dispatch_app_command_44ccd">unable to dispatch app command: %1$s</string>
     <string name="surface_dispatch_uimanager_unable_to_dispatch_termux_command_45f68">unable to dispatch Termux command: %1$s</string>
-    <string name="surface_dispatch_uimanager_unable_to_dispatch_workspace_command_f5a19">unable to dispatch workspace command: %1$s</string>
     <string name="surface_dispatched_4daa9">Dispatched: %1$s</string>
     <string name="surface_do_you_really_want_to_stop_the_focus_session_8ed84">Do you really want to stop the focus session?</string>
     <string name="surface_done_11556">done: %1$s</string>
@@ -6234,10 +5922,7 @@ debug: </string>
     <string name="surface_emergency_breach_accepted_fed42">Emergency breach accepted.</string>
     <string name="surface_emergency_breach_ce727">EMERGENCY BREACH</string>
     <string name="surface_episode_791bf">Episode: </string>
-    <string name="surface_episodes_223b9">%1$s episodes</string>
-    <string name="surface_episodes_e5e52">EPISODES</string>
     <string name="surface_equals_09b6a">Equals</string>
-    <string name="surface_error_0b99c">ERROR</string>
     <string name="surface_error_36baa">error: </string>
     <string name="surface_error_701e5">error: %1$s</string>
     <string name="surface_error_efc3d">
@@ -6245,7 +5930,6 @@ error: </string>
     <string name="surface_example_app_action_myapp_show_status_6_37779">example: app-action myapp "show status" 6</string>
     <string name="surface_example_app_add_radio_bash_retui_radio_sh_2f655">example: app-add radio bash ~/retui/radio.sh</string>
     <string name="surface_example_run_data_data_com_termux_files_home_retui_myscript_5e8ca">example: run /data/data/com.termux/files/home/retui/myscript.sh</string>
-    <string name="surface_exit_31533">exit: </string>
     <string name="surface_exit_66ea3">
 exit: </string>
     <string name="surface_exit_close_this_console_b8e51">exit    -&gt; close this console</string>
@@ -6255,7 +5939,6 @@ exit: </string>
 No output returned.</string>
     <string name="surface_exit_session_52cc0">EXIT SESSION</string>
     <string name="surface_feed_url_c2311">Feed URL</string>
-    <string name="surface_filtered_by_28f7e">Filtered by #%1$s</string>
     <string name="surface_focus_mode_9a2af">Focus mode</string>
     <string name="surface_focus_mode_active_f4757">FOCUS MODE ACTIVE</string>
     <string name="surface_fs_enumerating_behavior_xml_705a2">[FS  ] enumerating behavior.xml</string>
@@ -6278,11 +5961,6 @@ No output returned.</string>
     <string name="surface_i_o_reading_wallpaper_palette_cache_b75c8">[I/O ] reading wallpaper palette cache...</string>
     <string name="surface_if_android_asks_for_run_command_permission_allow_re_t_ui_a_ec158">If Android asks for RUN_COMMAND permission, allow Re:TUI and retry.</string>
     <string name="surface_if_android_shows_a_permission_prompt_allow_re_t_ui_and_ret_1eb39">If Android shows a permission prompt, allow Re:TUI and retry.</string>
-    <string name="surface_if_retui_workspace_shell_bash_then_tmux_retui_workspace_sh_4a152">if [ "${retui_workspace_shell##*/}" = "bash" ]; then
-  tmux %1$s "$retui_workspace_shell" --noprofile --norc
-else
-  tmux %2$s "$retui_workspace_shell"
-fi</string>
     <string name="surface_input_53073">input: %1$s</string>
     <string name="surface_install_termux_before_enabling_script_dispatch_89dce">Install Termux before enabling script dispatch.</string>
     <string name="surface_install_the_current_termux_build_from_f_droid_github_not_t_ee9d3">Install the current Termux build from F-Droid/GitHub, not the old Play Store build.</string>
@@ -6291,7 +5969,6 @@ fi</string>
     <string name="surface_key_9a5bb">key: %1$s</string>
     <string name="surface_launch_id_ab36f">:launch &lt;id&gt;</string>
     <string name="surface_launch_id_list_or_focus_create_a_launcher_213fa">:launch [id] - list or focus/create a launcher</string>
-    <string name="surface_launcher_id_is_empty_5730e">launcher id is empty</string>
     <string name="surface_launchers_c6320">launchers: </string>
     <string name="surface_layout_error_b5bcf">Layout error: %1$s</string>
     <string name="surface_layout_output_is_available_in_module_panels_use_ui_show_te_5ac8c">
@@ -6309,7 +5986,6 @@ Loading...</string>
     <string name="surface_locked_f6608">[locked] </string>
     <string name="surface_logged_to_ee37a">Logged to %1$s</string>
     <string name="surface_logs_bee4e">Logs: %1$s</string>
-    <string name="surface_long_press_an_episode_to_mark_it_played_6543c">%1$s · Long-press an episode to mark it played</string>
     <string name="surface_lua_app_34dd8">Lua App</string>
     <string name="surface_lua_error_24e66">
 Lua error: </string>
@@ -6321,8 +5997,6 @@ Lua error: </string>
     <string name="surface_manifest_sync_failed_fa58b">Manifest sync failed: %1$s</string>
     <string name="surface_manifest_sync_pending_termux_bridge_is_not_ready_1d5d0">Manifest sync pending: Termux bridge is not ready.</string>
     <string name="surface_manifest_synced_8a447">Manifest synced: %1$s</string>
-    <string name="surface_marked_played_2ba05">Marked played: %1$s</string>
-    <string name="surface_marked_unplayed_2cd47">Marked unplayed: %1$s</string>
     <string name="surface_mem_dumping_volatile_session_tokens_06915">[MEM ] dumping volatile session tokens...</string>
     <string name="surface_mem_scanning_clipboard_buffer_adbc9">[MEM ] scanning clipboard buffer...</string>
     <string name="surface_mem_scanning_keyboard_buffer_57074">[MEM ] scanning keyboard buffer...</string>
@@ -6340,8 +6014,6 @@ Lua error: </string>
     <string name="surface_module_add_server_termux_data_data_com_termux_files_home_r_226db">   module -add server termux:/data/data/com.termux/files/home/retui/server-health.sh</string>
     <string name="surface_module_refresh_server_e8d63">   module -refresh server</string>
     <string name="surface_module_refreshed_97f96">Module refreshed: %1$s</string>
-    <string name="surface_more_82fdf"> more
-</string>
     <plurals name="surface_more_count">
         <item quantity="one">... %1$d more</item>
         <item quantity="other">... %1$d more</item>
@@ -6352,10 +6024,6 @@ Lua error: </string>
     <string name="surface_net_tunneling_through_relay_07_37b98">[NET ] tunneling through relay-07...</string>
     <string name="surface_net_tunneling_through_relay_11_c3345">[NET ] tunneling through relay-11...</string>
     <string name="surface_new_name_prev_next_refresh_status_reconnect_home_6ee59">:new [name] :prev :next :refresh :status :reconnect :update :home</string>
-    <string name="surface_new_tmux_window_0b9e5">new tmux window: %1$s</string>
-    <string name="surface_new_tmux_window_6272b">new tmux window</string>
-    <string name="surface_newest_first_autoplay_42753">Newest first autoplay</string>
-    <string name="surface_newest_first_bca94">NEWEST FIRST</string>
     <string name="surface_no_a0509">NO</string>
     <string name="surface_no_actions_registered_112a4">No actions registered.</string>
     <string name="surface_no_config_surface_92c6f">No config surface: %1$s</string>
@@ -6371,9 +6039,6 @@ Open editor: notes</string>
     <string name="surface_no_output_returned_05405">no output returned.</string>
     <string name="surface_no_output_returned_a4db4">No output returned.</string>
     <string name="surface_no_playable_episodes_found_in_this_feed_fc157">No playable episodes found in this feed.</string>
-    <string name="surface_no_podcast_loaded_84fab">No podcast loaded</string>
-    <string name="surface_no_podcast_playing_4555b">No podcast playing</string>
-    <string name="surface_no_podcasts_match_this_tag_29076">No podcasts match this tag.</string>
     <string name="surface_no_readable_content_5d972">No readable content</string>
     <string name="surface_no_recent_podcast_episodes_yet_b17af">No recent podcast episodes yet.</string>
     <string name="surface_no_saved_launcher_removed_5af97">No saved launcher removed: %1$s</string>
@@ -6388,8 +6053,6 @@ Use + or type podcast add &lt;feed-url&gt;.</string>
     <string name="surface_not_enough_credits_try_an_emergency_breach_75d79">Not enough credits. Try an emergency breach?</string>
     <string name="surface_not_granted_1604a">not granted</string>
     <string name="surface_not_started_db2c4">Not started</string>
-    <string name="surface_note_b0893"> note</string>
-    <string name="surface_notes_90ee5"> notes</string>
     <plurals name="surface_notes_count">
         <item quantity="one">%1$d note</item>
         <item quantity="other">%1$d notes</item>
@@ -6400,14 +6063,11 @@ Use + or type podcast add &lt;feed-url&gt;.</string>
     <string name="surface_notification_group_row">%1$s [%2$d]  %3$s</string>
     <string name="surface_null_dereferencing_cinematic_stakes_7489a">[NULL] dereferencing cinematic stakes...</string>
     <string name="surface_null_recovering_from_fake_catastrophe_adc60">[NULL] recovering from fake catastrophe...</string>
-    <string name="surface_oldest_first_autoplay_d3909">Oldest first autoplay</string>
-    <string name="surface_oldest_first_da9dd">OLDEST FIRST</string>
     <string name="surface_open_a_notification_first">Open a notification from the list first.</string>
     <string name="surface_open_launch_the_termux_android_app_1789b">open    -&gt; launch the Termux Android app</string>
     <string name="surface_open_reminder_e9efa">%1$s
 Open: reminder</string>
     <string name="surface_open_termux_once_then_retry_from_this_console_7349c">Open Termux once, then retry from this console.</string>
-    <string name="surface_open_tmux_launcher_e4050">open tmux launcher: %1$s</string>
     <string name="surface_open_with_tmux_launch_or_3a10f">Open with: tmux launch %1$s  (or: %2$s)</string>
     <string name="surface_opened_termux_4f527">opened Termux.</string>
     <string name="surface_opening_9d1be">opening %1$s...</string>
@@ -6418,15 +6078,11 @@ Open: reminder</string>
     <string name="surface_ovrd_replacing_launcher_calmness_with_urgency_e58e2">[OVRD] replacing launcher calmness with urgency</string>
     <string name="surface_p_com_dvil_tui_renewed_e100d">  -p com.dvil.tui_renewed</string>
     <string name="surface_path_not_found_7e7ec">Path not found.</string>
-    <string name="surface_pause_9935d">PAUSE</string>
-    <string name="surface_pick_a_show_to_start_listening_7b228">Pick a show to start listening.</string>
     <string name="surface_ping_127_0_0_1_replied_in_0ms_8329b">[PING] 127.0.0.1 replied in 0ms</string>
     <string name="surface_pipe_rerouting_common_sense_to_dev_null_0de7e">[PIPE] rerouting common sense to /dev/null</string>
     <string name="surface_pipe_rerouting_stderr_to_dramatic_overlay_e9649">[PIPE] rerouting stderr to dramatic overlay...</string>
     <string name="surface_pipe_rerouting_stdout_to_dramatic_overlay_e0640">[PIPE] rerouting stdout to dramatic overlay...</string>
-    <string name="surface_play_42c5c">PLAY</string>
     <string name="surface_playback_speed_must_be_a_number_from_0_5_to_2_0_eca60">Playback speed must be a number from 0.5 to 2.0.</string>
-    <string name="surface_player_5055e">PLAYER</string>
     <string name="surface_podcast_added_49c22">Podcast added.</string>
     <string name="surface_podcast_feed_url_must_be_a_valid_https_address_75717">Podcast feed URL must be a valid https:// address.</string>
     <string name="surface_podcast_playback_speed_7a955">Podcast playback speed %1$s</string>
@@ -6437,7 +6093,6 @@ Open: reminder</string>
 </string>
     <string name="surface_pomodoro_terminated_credits_d6ff8">Pomodoro terminated. -%1$d credits.</string>
     <string name="surface_prefer_tmux_launch_mc_or_alias_mc_577ec">Prefer: tmux launch mc   or alias MC</string>
-    <string name="surface_press_enter_to_run_backspace_on_empty_command_to_cancel_8bac4">press Enter to run, Backspace on empty command to cancel</string>
     <string name="surface_proc_detaching_watchdog_threads_79bd4">[PROC] detaching watchdog threads...</string>
     <string name="surface_proc_escalating_pseudo_root_privileges_c36c9">[PROC] escalating pseudo-root privileges...</string>
     <string name="surface_proc_masking_shell_signature_9d67a">[PROC] masking shell signature...</string>
@@ -6450,9 +6105,6 @@ local commands: :help :refresh :restart :stop :detach :open%3$s</string>
     <string name="surface_re_t_ui_lua_app_dfb07">Re:TUI Lua app: %1$s</string>
     <string name="surface_re_t_ui_termux_console_341d4">Re:TUI Termux console</string>
     <string name="surface_re_t_ui_tmux_workspace_a062d">Re:TUI tmux workspace</string>
-    <string name="surface_recent_76eec">Recent</string>
-    <string name="surface_recent_shows_bf7cd">Recent shows</string>
-    <string name="surface_recents_1a978">RECENTS</string>
     <string name="surface_recovery_run_reconnect_then_refresh_if_the_pane_is_stale_af976">recovery: run :reconnect, then :refresh if the pane is stale</string>
     <string name="surface_refresh_selected_podcast_4b302">Refresh selected podcast</string>
     <string name="surface_refreshing_09866">Refreshing %1$s...</string>
@@ -6475,7 +6127,6 @@ local commands: :help :refresh :restart :stop :detach :open%3$s</string>
     <string name="surface_runcommand_bridge_a8081">RunCommand bridge: %1$s</string>
     <string name="surface_runcommand_permission_b2628">RunCommand permission: %1$s</string>
     <string name="surface_runcommand_permission_is_not_granted_yet_29f35">RunCommand permission is not granted yet.</string>
-    <string name="surface_runcommand_permission_is_not_granted_yet_allow_re_t_ui_and_dcbb9">RunCommand permission is not granted yet. Allow Re:TUI and retry.</string>
     <string name="surface_save_50815">SAVE</string>
     <string name="surface_save_id_command_c1052">:save &lt;id&gt; &lt;command&gt;</string>
     <string name="surface_save_id_command_save_a_launcher_85949">:save &lt;id&gt; &lt;command&gt; - save a launcher</string>
@@ -6489,15 +6140,9 @@ local commands: :help :refresh :restart :stop :detach :open%3$s</string>
     <string name="surface_script_39362">script: </string>
     <string name="surface_script_4bf42">script: %1$s</string>
     <string name="surface_script_is_not_a_lua_app_62b97">Script is not a Lua app: %1$s</string>
-    <string name="surface_search_2c5ea">Search %1$s</string>
-    <string name="surface_search_61550">SEARCH: %1$s</string>
-    <string name="surface_search_a62a7">SEARCH</string>
-    <string name="surface_search_episodes_b4c19">SEARCH EPISODES</string>
-    <string name="surface_search_episodes_in_da3a8">Search episodes in %1$s</string>
     <string name="surface_seed_generating_panic_checksum_8f_2c_91_79931">[SEED] generating panic checksum 8f-2c-91</string>
     <string name="surface_seed_generating_panic_checksum_8f_2c_92_78c06">[SEED] generating panic checksum 8f-2c-92</string>
     <string name="surface_seed_generating_panic_checksum_8f_2c_93_a69e4">[SEED] generating panic checksum 8f-2c-93</string>
-    <string name="surface_select_tmux_window_a51c6">select tmux window: %1$s</string>
     <string name="surface_selected_notification_cannot_be_cleared_20da0">Selected notification cannot be cleared.</string>
     <string name="surface_selected_notification_cannot_be_excluded_5df6b">Selected notification cannot be excluded.</string>
     <string name="surface_selected_notification_is_not_replyable_bind_the_app_with_r_0cf3e">This notification doesn't offer a reply.</string>
@@ -6513,18 +6158,10 @@ local commands: :help :refresh :restart :stop :detach :open%3$s</string>
     <string name="surface_shell_d4208">shell: %1$s</string>
     <string name="surface_show_06f63">Show       : </string>
     <string name="surface_show_modules_8f780">Show modules</string>
-    <string name="surface_shows_bd50a">SHOWS</string>
     <string name="surface_singer_e58b5">Singer      : </string>
     <string name="surface_skip_pomodoro_credits_b7376">SKIP POMODORO -%1$d CREDITS</string>
-    <string name="surface_slide_here_to_close_podcasts_bf03e">Slide here to close podcasts</string>
-    <string name="surface_socket_03b7c">socket: </string>
-    <string name="surface_socket_a559b">socket: %1$s</string>
-    <string name="surface_socket_bridge_error_5de4e">socket bridge error: %1$s</string>
     <string name="surface_socket_connected_d5ab4">socket connected: </string>
     <string name="surface_socket_name_cached_fcbbb">socket name cached: </string>
-    <string name="surface_sort_newest_first_tap_to_switch_to_oldest_first_6fbb3">Sort newest first. Tap to switch to oldest first.</string>
-    <string name="surface_sort_oldest_first_tap_to_switch_to_newest_first_d5645">Sort oldest first. Tap to switch to newest first.</string>
-    <string name="surface_speed_a23eb">[ SPEED %1$s ]</string>
     <string name="surface_square_root_47a32">Square root</string>
     <string name="surface_stage_6da98">Stage: %1$s</string>
     <string name="surface_stage_805fd">
@@ -6543,9 +6180,7 @@ status: %1$s</string>
 stderr:
 </string>
     <string name="surface_stderr_9ffd5">stderr: %1$s</string>
-    <string name="surface_stderr_cc628">stderr: </string>
     <string name="surface_stop_this_pomodoro_for_credits_ad296">Stop this Pomodoro for %1$d credits?</string>
-    <string name="surface_subscriptions_5697f">Subscriptions</string>
     <string name="surface_subscriptions_are_saved_tap_a_show_to_refresh_it_539d1">Subscriptions are saved.
 Tap a show to refresh it.</string>
     <string name="surface_switch_window_jump_to_a_tmux_window_index_name_d002c">:switch &lt;window&gt; - select an index/name; tmux switch &lt;window&gt; does the same from Launcher Home. Tap a window label or use :prev/:next for adjacent windows</string>
@@ -6554,9 +6189,6 @@ Tap a show to refresh it.</string>
     <string name="surface_sync_mirroring_quick_launch_slots_19159">[SYNC] mirroring quick launch slots...</string>
     <string name="surface_tags_848ee">Tags</string>
     <string name="surface_take_a_break_849f9">TAKE A BREAK</string>
-    <string name="surface_tap_a_row_to_resume_that_show_s_last_episode_abfac">Tap a row to resume that show's last episode.</string>
-    <string name="surface_tap_a_show_to_refresh_open_it_6f531">Tap a show to refresh/open it.</string>
-    <string name="surface_tap_the_terminal_toolbar_button_or_run_refresh_to_start_d129f">Tap the terminal toolbar button or run :refresh to start.</string>
     <string name="surface_task_assembling_unauthorized_vibes_4749e">[TASK] assembling unauthorized vibes...</string>
     <string name="surface_task_c6f9a">Task: %1$s</string>
     <string name="surface_task_marking_sequence_irreversible_2ffa6">[TASK] marking sequence irreversible...</string>
@@ -6585,10 +6217,7 @@ Tap a show to refresh it.</string>
 ::body Lua module source not found: %2$s</string>
     <string name="surface_title_e024d">Title: %1$s</string>
     <string name="surface_title_edd45">Title: </string>
-    <string name="surface_title_or_description_a127c">Title or description</string>
-    <string name="surface_tmux_2b42e">TMUX %1$s</string>
     <string name="surface_tmux_launchers_f581b">tmux launchers</string>
-    <string name="surface_tmux_window_09344">%1$s tmux window</string>
     <string name="surface_tmux_workspace_diagnostics_ca59b">tmux workspace diagnostics</string>
     <string name="surface_toolbar_shortcut_2e0fd">Toolbar shortcut %1$d: %2$s</string>
     <string name="surface_toolbar_shortcut_is_empty_fdada">Toolbar shortcut is empty.</string>
@@ -6608,7 +6237,6 @@ Tap a show to refresh it.</string>
     <string name="surface_unknown_lua_app_e937e">Unknown Lua app: %1$s</string>
     <string name="surface_unknown_podcast_command_try_add_https_feed_url_refresh_pla_74479">Unknown podcast command. Try: add &lt;https-feed-url&gt;, refresh, play, next, prev, rewind, forward, speed &lt;0.5-2.0&gt;, close</string>
     <string name="surface_unknown_termux_app_5f89c">Unknown Termux app: %1$s</string>
-    <string name="surface_unknown_tmux_command_try_tmux_launch_mc_or_tmux_switch_2_b2c6d">Unknown tmux command: %1$s. Try tmux launch mc or tmux switch 2.</string>
     <string name="surface_unknown_workspace_command_cddf8">Unknown workspace command: :%1$s</string>
     <string name="surface_updated_aea3f">
 Updated: </string>
@@ -6619,7 +6247,6 @@ Updated: </string>
     <string name="surface_usage_app_add_id_command_92855">usage: app-add &lt;id&gt; &lt;command&gt;</string>
     <string name="surface_usage_app_id_opens_tmux_workspace_launcher_018ce">usage: app &lt;id&gt;  (opens tmux workspace launcher)</string>
     <string name="surface_usage_app_rm_id_38cb8">usage: app-rm &lt;id&gt;</string>
-    <string name="surface_usage_rm_id_efe42">usage: :rm &lt;id&gt;</string>
     <string name="surface_usage_run_script_path_args_ed67b">usage: run &lt;script_path&gt; [args...]</string>
     <string name="surface_usage_save_id_command_21680">usage: :save &lt;id&gt; &lt;command&gt;</string>
     <string name="surface_usage_tmux_switch_window_or_switch_window_82893">usage: :switch &lt;window&gt; in the workspace or tmux switch &lt;window&gt; from Launcher Home; :prev/:next select adjacent windows</string>
@@ -6629,9 +6256,6 @@ Updated: </string>
     <string name="surface_vid_spoofing_viewport_overlays_cc228">[VID ] spoofing viewport overlays...</string>
     <string name="surface_warn_device_insists_everything_is_fine_4c272">[WARN] device insists everything is fine</string>
     <string name="surface_warn_firewall_politely_ignored_01d0b">[WARN] firewall politely ignored</string>
-    <string name="surface_window_201f5">WINDOW</string>
-    <string name="surface_window_8b80e">window: </string>
-    <string name="surface_windows_e3c67">windows: </string>
     <string name="surface_workdir_a61e2">Workdir: %1$s</string>
     <string name="surface_workout_travel_calming_5a511">workout, travel, calming</string>
     <string name="surface_workspace_launcher_saved_71ec1">Workspace launcher saved: %1$s</string>
@@ -6667,13 +6291,10 @@ Updated: </string>
     <string name="term_fetch_uptime">Uptime</string>
     <string name="term_now_alarm">Alarm</string>
     <string name="term_now_time">Date/Time</string>
-    <string name="term_settings_ascii">ASCII art</string>
     <string name="terminal_home_action_add">add</string>
     <string name="terminal_home_add">Add terminal</string>
     <string name="terminal_home_add_built_in">Built in · %1$d</string>
-    <string name="terminal_home_add_bundled">Bundled · %1$d</string>
     <string name="terminal_home_add_go">add</string>
-    <string name="terminal_home_add_lua">Lua widgets · %1$d</string>
     <string name="terminal_home_add_lua_hint">pick a face to see it · add drops it into the first free gap · drag its edges for any size up to 4×4</string>
     <string name="terminal_home_add_new">New · full width, 4 rows</string>
     <string name="terminal_home_add_no_termux">Sessions need Termux. Set it up, then come back here.</string>
@@ -6684,32 +6305,24 @@ Updated: </string>
     <string name="terminal_home_add_title">Add to home</string>
     <string name="terminal_home_add_widget_hint">add drops it into the first free gap · a built-in goes on home once</string>
     <string name="terminal_home_add_yours">Your Lua · %1$d</string>
-    <string name="terminal_home_arrange">Drag to move. Other panes move down to make room. Drag an edge handle to resize. Tap outside or Back to finish.</string>
     <string name="terminal_home_background_help">Termux is not responding. Open Termux once and allow background activity in Android settings, then tap here to reconnect.</string>
     <string name="terminal_home_bundled_permissions">uses %1$s</string>
     <string name="terminal_home_bundled_update">newer copy in this version</string>
     <string name="terminal_home_bundled_update_edited">updating replaces your edits</string>
-    <string name="terminal_home_custom">Custom command</string>
     <string name="terminal_home_disconnected">Disconnected · tap title to reconnect</string>
     <string name="terminal_home_edit_remove">remove</string>
     <string name="terminal_home_edit_settings">settings</string>
-    <string name="terminal_home_existing">Existing session</string>
     <string name="terminal_home_exited">Session ended · tap title to reconnect</string>
     <string name="terminal_home_face_pick">face: %1$s, tap to change</string>
     <string name="terminal_home_full">No room for another terminal. Resize or remove a tile.</string>
     <string name="terminal_home_hint">Tap a terminal to type. Hold anywhere in a pane for options. Scroll for more terminals.</string>
-    <string name="terminal_home_input">Terminal input</string>
     <string name="terminal_home_library_empty">No Lua widgets yet. Write one in the Lua editor and it shows up here.</string>
     <string name="terminal_home_location">Weather location (city)</string>
     <string name="terminal_home_lua_missing">Lua widget %1$s is gone</string>
     <string name="terminal_home_lua_settings_desc">Lua widget %1$s · edit it in the Lua editor</string>
     <string name="terminal_home_lua_untrusted">%1$s needs approval: open it in the Lua editor</string>
-    <string name="terminal_home_move_resize">Move / resize</string>
     <string name="terminal_home_pill_clock">Clock</string>
     <string name="terminal_home_pill_scene">Scene</string>
-    <string name="terminal_home_reconnect">Reconnect / restart</string>
-    <string name="terminal_home_remove">Remove tile (keep session)</string>
-    <string name="terminal_home_resize_hint">↔ Move · ◢ Resize</string>
     <string name="terminal_home_row_clock">big terminal clock</string>
     <string name="terminal_home_row_command">run anything, e.g. htop</string>
     <string name="terminal_home_row_dashboard">weather + system stats</string>
@@ -6717,7 +6330,6 @@ Updated: </string>
     <string name="terminal_home_row_setup_desc">install / update the Termux helper</string>
     <string name="terminal_home_row_shell">a fresh Termux shell</string>
     <string name="terminal_home_row_weather">forecast for a place</string>
-    <string name="terminal_home_search">Search ↑</string>
     <string name="terminal_home_settings">Settings</string>
     <string name="terminal_home_settings_actions">actions</string>
     <string name="terminal_home_settings_apply">apply</string>
@@ -6744,8 +6356,6 @@ Updated: </string>
     <string name="terminal_home_settings_title">%1$s settings</string>
     <string name="terminal_home_settings_widget">this widget</string>
     <string name="terminal_home_setup">Open Termux setup to install or update the helper and grant access. Tap here to reconnect.</string>
-    <string name="terminal_home_setup_button">Termux setup</string>
-    <string name="terminal_home_shell">New shell</string>
     <string name="terminal_home_tab_library">library</string>
     <string name="terminal_home_tab_session">session</string>
     <string name="terminal_home_tab_widget">widget</string>
@@ -6948,7 +6558,6 @@ TASKER       </string>
     <string name="tuixt_label">TUIXT</string>
     <string name="tuixt_saved">Saved</string>
     <string name="ui_about_device_view_show_modules">Show modules</string>
-    <string name="ui_android_widget_drawer_grid_4">grid 4</string>
     <string name="ui_android_widget_drawer_run">RUN</string>
     <string name="ui_android_widget_drawer_widgets_0">Widgets/ [0]</string>
     <string name="ui_apps_drawer_applications_s">Applications/ [s]</string>
@@ -6958,8 +6567,6 @@ TASKER       </string>
     <string name="ui_base_view_android_widgets">Android widgets</string>
     <string name="ui_base_view_termux_workspace">Termux workspace</string>
     <string name="ui_calculator_surface_calculator">CALCULATOR</string>
-    <string name="ui_calculator_surface_close_calculator">Close calculator</string>
-    <string name="ui_calculator_surface_expression">EXPRESSION</string>
     <string name="ui_color_picker_dialog_auto">AUTO</string>
     <string name="ui_color_picker_dialog_brightness_value">BRIGHTNESS (VALUE)</string>
     <string name="ui_color_picker_dialog_color_picker">COLOR PICKER</string>
@@ -6988,18 +6595,6 @@ TASKER       </string>
     <string name="ui_notification_module_next">[next]</string>
     <string name="ui_notification_module_notifications">NOTIFICATIONS</string>
     <string name="ui_notification_module_previous">[previous]</string>
-    <string name="ui_podcast_surface_add">ADD</string>
-    <string name="ui_podcast_surface_add_a_feed_then_play_a_show">Add a feed, then play a show.</string>
-    <string name="ui_podcast_surface_back_to_shows">Back to shows</string>
-    <string name="ui_podcast_surface_next">[ NEXT ]</string>
-    <string name="ui_podcast_surface_no_podcast_playing">No podcast playing</string>
-    <string name="ui_podcast_surface_play">[ PLAY ]</string>
-    <string name="ui_podcast_surface_podcast_artwork">Podcast artwork</string>
-    <string name="ui_podcast_surface_podcasts">PODCASTS</string>
-    <string name="ui_podcast_surface_prev">[ PREV ]</string>
-    <string name="ui_podcast_surface_recents">RECENTS</string>
-    <string name="ui_podcast_surface_refresh">REFRESH</string>
-    <string name="ui_podcast_surface_shows">SHOWS</string>
     <string name="ui_pomodoro_overlay_focus_mode_active">FOCUS MODE ACTIVE</string>
     <string name="ui_pomodoro_overlay_task_focus">Task: Focus</string>
     <string name="ui_pomodoro_overlay_terminate_session">TERMINATE SESSION</string>
@@ -7019,9 +6614,7 @@ TASKER       </string>
     <string name="ui_termux_console_ime">IME</string>
     <string name="ui_termux_console_output">OUTPUT</string>
     <string name="ui_termux_console_termux">TERMUX</string>
-    <string name="ui_termux_workspace_page_send">SEND</string>
     <string name="ui_termux_workspace_page_termux_workspace">TERMUX WORKSPACE</string>
-    <string name="ui_termux_workspace_page_window">WINDOW</string>
     <string name="ui_tuixt_row_off">OFF</string>
     <string name="unavailable_name">Name unavailable</string>
     <string name="unified_status_title">STATUS</string>
@@ -7045,7 +6638,6 @@ TASKER       </string>
     <string name="validation_backup_backupmanager_unable_to_create_restore_folder_89757">Unable to create restore folder</string>
     <string name="validation_backup_backupmanager_unable_to_open_backup_package_bdca3">Unable to open backup package</string>
     <string name="validation_backup_backupmanager_unable_to_restore_backup_folder_184df">Unable to restore backup folder</string>
-    <string name="validation_backup_backupmanager_unable_to_restore_folder_1b199">Unable to restore folder: %1$s</string>
     <string name="validation_backup_backupmanager_unsafe_backup_package_a3cb1">Unsafe backup package</string>
     <string name="validation_backup_backupmanager_unsupported_backup_schema_94afd">Unsupported backup schema</string>
     <string name="validation_backup_backupmanager_unsupported_shareable_configuration_sectio_c88e0">Unsupported shareable configuration sections</string>
@@ -7221,7 +6813,6 @@ TASKER       </string>
     <string name="widget_pane_fab_done">Done editing</string>
     <string name="widget_pane_no_matches">No matching widgets.</string>
     <string name="widget_pane_remove">Remove</string>
-    <string name="widget_pane_remove_description">Remove %1$s</string>
     <string name="widget_pane_resize_corner">Resize widget from %1$s corner</string>
     <string name="widget_pane_retry">Retry</string>
     <string name="widget_pane_search">Search widgets or apps</string>
@@ -7233,7 +6824,6 @@ TASKER       </string>
     <string name="workspace_bridge_input_not_sent">Input not sent · wait for Ready or reconnect</string>
     <string name="workspace_bridge_label">%2$s · %1$s</string>
     <string name="workspace_bridge_ready">Ready</string>
-    <string name="workspace_bridge_snapshot">Snapshot · refresh for updates</string>
     <string name="workspace_choose_window">Choose window</string>
     <string name="workspace_empty">No shell windows · add a new shell</string>
     <string name="workspace_focused_tile">Tile %1$d, focused</string>

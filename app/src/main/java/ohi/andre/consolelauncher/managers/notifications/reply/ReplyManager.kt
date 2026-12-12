@@ -22,11 +22,7 @@ import android.os.Bundle
 import android.service.notification.StatusBarNotification
 import androidx.core.app.NotificationCompat
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
-import org.w3c.dom.Node
-import org.w3c.dom.NodeList
 import java.util.ArrayList
-import java.util.HashSet
-import java.util.Set
 import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager
 import ohi.andre.consolelauncher.managers.xml.classes.XMLPrefsElement
@@ -589,25 +585,6 @@ class ReplyManager(context: Context) : XMLPrefsElement {
 
         Tuils.sendOutput(context!!, s)
     } //    private static class NotificationHolder {
-    //        BindedApp app;
-    //
-    //        List<RemoteInput> remoteInputs;
-    //        Bundle bundle;
-    //        PendingIntent pendingIntent;
-    //
-    //        public NotificationHolder(BindedApp app, List<RemoteInput> remoteInputs, Bundle bundle, PendingIntent pendingIntent) {
-    //            this.app = app;
-    //            this.remoteInputs = remoteInputs;
-    //            this.bundle = bundle;
-    //            this.pendingIntent = pendingIntent;
-    //        }
-    //
-    //        @Override
-    //        public boolean equals(Object obj) {
-    //            NotificationHolder h = (NotificationHolder) obj;
-    //            return h.app.equals(app);
-    //        }
-    //    }
 
     companion object {
         var PATH: String = "reply.xml"

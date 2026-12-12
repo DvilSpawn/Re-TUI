@@ -9,9 +9,6 @@ import ohi.andre.consolelauncher.managers.lua.LuaWidgetManager
 import java.util.Arrays
 import java.util.ArrayList
 import java.util.LinkedHashSet
-import java.util.Locale
-import java.util.Set
-import ohi.andre.consolelauncher.managers.net.RssManager
 import org.json.JSONArray
 import org.json.JSONObject
 

@@ -1,13 +1,11 @@
 package ohi.andre.consolelauncher.managers.widgets
 
-import android.app.Instrumentation
 import android.graphics.Bitmap
 import android.os.Build
 import android.view.View
 import android.view.WindowManager
 import androidx.test.platform.app.InstrumentationRegistry
 import ohi.andre.consolelauncher.R
-import ohi.andre.consolelauncher.commands.tuixt.TuixtTheme
 import ohi.andre.consolelauncher.managers.settings.ThemeColorResolver
 import ohi.andre.consolelauncher.managers.xml.options.Theme
 import org.junit.Assert.*

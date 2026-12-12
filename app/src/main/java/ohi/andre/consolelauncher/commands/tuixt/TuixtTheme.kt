@@ -40,9 +40,6 @@ object TuixtTheme {
     fun accentColor(): Int = color(Theme.settings_header_text_color)
 
     @JvmStatic
-    fun iconButtonBackgroundColor(): Int = color(Theme.icon_button_background_color)
-
-    @JvmStatic
     fun textColor(): Int = color(Theme.settings_panel_text_color)
 
     @JvmStatic

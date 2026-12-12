@@ -1,7 +1,6 @@
 package ohi.andre.consolelauncher.commands.tuixt
 
 import android.annotation.SuppressLint
-import android.app.Activity
 import android.content.Intent
 import android.content.pm.LauncherApps
 import android.content.pm.LauncherApps.PinItemRequest
@@ -34,9 +33,7 @@ import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager
 import ohi.andre.consolelauncher.tuils.LauncherSystemUi.applyFullscreen
 import ohi.andre.consolelauncher.tuils.LauncherSystemUi.requestNoTitleIfFullscreen
 import ohi.andre.consolelauncher.tuils.Tuils
-import android.content.Context
 import ohi.andre.consolelauncher.R
-import ohi.andre.consolelauncher.tuils.LauncherSystemUi
 
 @RequiresApi(Build.VERSION_CODES.O)
 class PinShortcutConfirmActivity : ohi.andre.consolelauncher.localization.LocalizedActivity() {

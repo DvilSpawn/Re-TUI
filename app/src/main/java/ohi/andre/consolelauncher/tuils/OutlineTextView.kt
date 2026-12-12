@@ -4,7 +4,6 @@ import android.content.Context
 import android.graphics.Canvas
 import android.util.AttributeSet
 import androidx.appcompat.widget.AppCompatTextView
-import androidx.annotation.Nullable
 
 class OutlineTextView : AppCompatTextView {
     internal var redrawPassesOverride: Int? = null

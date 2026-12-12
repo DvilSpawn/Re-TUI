@@ -32,9 +32,6 @@ import ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.dialogTextColor
 import ohi.andre.consolelauncher.tuils.LauncherSystemUi.applyFullscreen
 import ohi.andre.consolelauncher.tuils.Tuils
 import java.util.Locale
-import ohi.andre.consolelauncher.tuils.LauncherSystemUi
-import ohi.andre.consolelauncher.managers.settings.ThemeColorResolver
-import ohi.andre.consolelauncher.managers.xml.options.Theme
 
 object TuixtDialog {
     data class FormField(

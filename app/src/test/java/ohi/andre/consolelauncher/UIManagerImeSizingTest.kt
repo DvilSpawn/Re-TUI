@@ -31,14 +31,6 @@ class UIManagerImeSizingTest {
     }
 
     @Test
-    fun keepsModuleSuggestionsWithTheDuoModulePane() {
-        assertTrue(UIManager.duoModulePaneIsLeft(UIManager.DUO_LAYOUT_LEFT, false))
-        assertFalse(UIManager.duoModulePaneIsLeft(UIManager.DUO_LAYOUT_RIGHT, false))
-        assertFalse(UIManager.duoModulePaneIsLeft(UIManager.DUO_LAYOUT_LEFT, true))
-        assertTrue(UIManager.duoModulePaneIsLeft(UIManager.DUO_LAYOUT_RIGHT, true))
-    }
-
-    @Test
     fun clampsOutputAutoHideDuration() {
         assertEquals(1_000L, UIManager.outputAutoHideDelayMs(0))
         assertEquals(10_000L, UIManager.outputAutoHideDelayMs(10))

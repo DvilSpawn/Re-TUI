@@ -59,8 +59,6 @@
     <string name="journal_selection_note">→ note</string>
     <string name="journal_selection_noted">Added to quick notes</string>
     <string name="journal_selection_find">find</string>
-    <string name="journal_selection_link">Link</string>
-    <string name="journal_selection_tag">#tag</string>
     <string name="journal_selection_hide">redact</string>
     <string name="journal_redact_unavailable">Edit the entry to redact styled text</string>
     <string name="journal_hide_failed">Couldn\'t hide that text on this device</string>

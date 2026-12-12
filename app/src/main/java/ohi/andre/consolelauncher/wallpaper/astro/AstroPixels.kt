@@ -89,6 +89,5 @@ internal class AstroFrame(val w: Int, val h: Int) {
     companion object {
         const val MONO_GAIN = 1f
         const val MONO_WHITE = 0xFFFFFFFF.toInt()
-        const val MONO_BLACK = 0xFF000000.toInt()
     }
 }

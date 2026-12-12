@@ -45,7 +45,6 @@ object ThemeColorResolver {
     @JvmStatic
     fun blendPreservingAlpha(base: Int, overlay: Int, ratio: Float): Int {
         val amount = ratio.coerceIn(0f, 1f)
-        val inverse = 1f - amount
         val alpha = minOf(alpha(base), lerp(alpha(base), alpha(overlay), amount))
         return argb(
             alpha,

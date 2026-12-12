@@ -19,10 +19,7 @@ class LauncherSurfaceSessionStoreTest {
                 inputDraft = "curl ",
                 scrollY = 120,
                 appId = "retui",
-                appFnKeyMode = true,
-                workspaceFnKeyMode = true,
-                workspaceLocalCommandMode = true,
-                workspaceLocalCommandDraft = "switch 2"
+                appFnKeyMode = true
             )
         )
 
@@ -31,7 +28,7 @@ class LauncherSurfaceSessionStoreTest {
         assertEquals("output", session.termux.consoleBuffer)
         assertEquals("curl ", session.termux.inputDraft)
         assertEquals("retui", session.termux.appId)
-        assertEquals("switch 2", session.termux.workspaceLocalCommandDraft)
+        assertEquals(120, session.termux.scrollY)
     }
 
     @Test
