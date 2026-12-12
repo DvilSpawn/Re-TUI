@@ -22,7 +22,7 @@ class PanelBackdropIntegrationTest {
         org.junit.Assume.assumeTrue(Build.VERSION.SDK_INT >= 33 && shell("settings get secure navigation_mode") == "2")
         WidgetPaneIntegrationTest().fixture(systemBarsVisible = true) { home, drawer ->
             val root = drawer.javaClass.getDeclaredField("drawerRoot").apply { isAccessible = true }.get(drawer) as View
-            instrumentation.runOnMainSync { root.findViewById<View>(R.id.android_widget_command_toggle).performClick() }
+            instrumentation.runOnMainSync { WidgetPaneIntegrationTest().toggle(drawer, "commandsVisible") }
             fun gesture() {
                 val metrics = home.resources.displayMetrics
                 shell("input swipe 1 ${metrics.heightPixels / 2} ${metrics.widthPixels / 2} ${metrics.heightPixels / 2} 350")
