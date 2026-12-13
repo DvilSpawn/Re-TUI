@@ -285,14 +285,13 @@ class DotHomeView(context: Context) : PixelWallpaperView(context, GRID) {
         val r = musicOrbit
         val keys = Key.entries.map { it to keyAt(it, cx, cy, now) }
         val progress = tune.progress ?: 0f
-        for (y in (cy - r - 2).toInt()..(cy + r + 2).toInt()) for (x in (cx - r - 2).toInt()..(cx + r + 2).toInt()) {
-            val dx = x + 0.5f - cx
-            val dy = y + 0.5f - cy
-            val off = abs(hypot(dx, dy) - r)
-            if (off >= 1.3f || keys.any { (_, at) -> hypot(x - at.first, y - at.second) < 11.5f }) continue
-            var part = kotlin.math.atan2(dx, -dy) / (2f * Math.PI.toFloat())
-            if (part < 0f) part += 1f
-            if (part <= progress) tone(x, y, if (tune.playing) 1f else 0.62f) else if (off < 0.6f) tone(x, y, 0.34f)
+        onRing(cx, cy, r, 1.3f) { x, y, dx, dy ->
+            if (keys.none { (_, at) -> hypot(x - at.first, y - at.second) < 11.5f }) {
+                var part = kotlin.math.atan2(dx, -dy) / (2f * Math.PI.toFloat())
+                if (part < 0f) part += 1f
+                if (part <= progress) tone(x, y, if (tune.playing) 1f else 0.62f)
+                else if (abs(hypot(dx, dy) - r) < 0.6f) tone(x, y, 0.34f)
+            }
         }
         for ((key, at) in keys) {
             // What is under an icon gives way to it, as the ring does.
@@ -524,16 +523,36 @@ class DotHomeView(context: Context) : PixelWallpaperView(context, GRID) {
 
     /** A one-cell ring; [density] below 1 thins it evenly (ordered dither), for a ripple fading out. */
     private fun ring(cx: Float, cy: Float, r: Float, color: Int, dashed: Boolean, density: Float = 1f) {
-        val top = (cy - r - 1).toInt()
-        val bottom = (cy + r + 1).toInt()
-        val left = (cx - r - 1).toInt()
-        val right = (cx + r + 1).toInt()
-        for (y in top..bottom) for (x in left..right) {
-            if (abs(hypot(x + 0.5f - cx, y + 0.5f - cy) - r) >= 0.55f) continue
+        onRing(cx, cy, r, 0.55f) { x, y, dx, dy ->
             // Dashes are measured along the ring, so they stay even all the way round.
-            if (dashed && kotlin.math.floor(kotlin.math.atan2(y + 0.5f - cy, x + 0.5f - cx) * r / Z).toInt() % 2 != 0) continue
-            if (density < 1f && BAYER[(x and 3) + (y and 3) * 4] / 16f >= density) continue
-            set(x, y, color)
+            val gap = dashed && kotlin.math.floor(kotlin.math.atan2(dy, dx) * r / Z).toInt() % 2 != 0
+            if (!gap && (density >= 1f || BAYER[(x and 3) + (y and 3) * 4] / 16f < density)) set(x, y, color)
+        }
+    }
+
+    /**
+     * Calls [cell] for the cells on screen whose middle is within [half] of the circle, with their offset from its
+     * centre. Each row is entered only where the circle crosses it: a ripple spans some fifty thousand cells and
+     * lights a few hundred, many times a second.
+     */
+    private inline fun onRing(cx: Float, cy: Float, r: Float, half: Float, cell: (x: Int, y: Int, dx: Float, dy: Float) -> Unit) {
+        val near = maxOf(0f, r - half).let { it * it }
+        val far = (r + half) * (r + half)
+        for (y in maxOf(0, (cy - r - half).toInt())..minOf(gh - 1, (cy + r + half).toInt())) {
+            val dy = y + 0.5f - cy
+            val reach = far - dy * dy
+            if (reach <= 0f) continue
+            val last = minOf(gw - 1, (cx + kotlin.math.sqrt(reach)).toInt())
+            // Cells at or past this distance to either side of the middle are on the ring.
+            val hole = kotlin.math.sqrt(maxOf(0f, near - dy * dy))
+            var x = maxOf(0, (cx - kotlin.math.sqrt(reach)).toInt())
+            while (x <= last) {
+                val dx = x + 0.5f - cx
+                val square = dx * dx + dy * dy
+                if (square > near && square < far) cell(x, y, dx, dy)
+                else if (square <= near && dx < 0f) x = maxOf(x, (cx + hole).toInt() - 2)
+                x++
+            }
         }
     }
 
