@@ -3,8 +3,6 @@ package ohi.andre.consolelauncher.tuils
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
-import android.net.TrafficStats
-import android.os.SystemClock
 import android.util.AttributeSet
 import android.view.View
 import kotlin.math.max
@@ -18,16 +16,14 @@ class NetGraphView @JvmOverloads constructor(context: Context, attrs: AttributeS
     var onRate: ((down: Long, up: Long) -> Unit)? = null
 
     private val samples = ArrayDeque<Long>()
-    private var lastRx = -1L
-    private var lastTx = -1L
-    private var lastAt = 0L
+    private val traffic = TrafficRate(maxGapMs = PERIOD_MS * 3)
     private val bar = Paint(Paint.ANTI_ALIAS_FLAG)
     private val newest = Paint(Paint.ANTI_ALIAS_FLAG)
     private val baseline = Paint(Paint.ANTI_ALIAS_FLAG)
     private var sampling = false
 
     /** False on devices that do not report traffic; the pane then hides the strip. */
-    val supported: Boolean get() = TrafficStats.getTotalRxBytes() != TrafficStats.UNSUPPORTED.toLong()
+    val supported: Boolean get() = TrafficRate.supported
 
     fun setColors(ink: Int, accent: Int) {
         bar.color = withAlpha(ink, 0x55)
@@ -44,20 +40,11 @@ class NetGraphView @JvmOverloads constructor(context: Context, attrs: AttributeS
     }
 
     private fun sample() {
-        val rx = TrafficStats.getTotalRxBytes()
-        val tx = TrafficStats.getTotalTxBytes()
-        val now = SystemClock.elapsedRealtime()
-        if (rx < 0 || tx < 0) return
-        if (lastRx >= 0 && now > lastAt) {
-            val seconds = (now - lastAt) / 1000f
-            val down = ((rx - lastRx).coerceAtLeast(0) / seconds).toLong()
-            val up = ((tx - lastTx).coerceAtLeast(0) / seconds).toLong()
-            samples.addLast(down + up)
-            while (samples.size > BARS) samples.removeFirst()
-            onRate?.invoke(down, up)
-            invalidate()
-        }
-        lastRx = rx; lastTx = tx; lastAt = now
+        if (!traffic.sample()) return
+        samples.addLast(traffic.down + traffic.up)
+        while (samples.size > BARS) samples.removeFirst()
+        onRate?.invoke(traffic.down, traffic.up)
+        invalidate()
     }
 
     private fun updateSampling() {
@@ -65,11 +52,7 @@ class NetGraphView @JvmOverloads constructor(context: Context, attrs: AttributeS
         if (want == sampling) return
         sampling = want
         removeCallbacks(tick)
-        if (want) {
-            // A gap of more than a few seconds is not traffic history worth drawing against.
-            if (SystemClock.elapsedRealtime() - lastAt > PERIOD_MS * 3) lastRx = -1
-            post(tick)
-        }
+        if (want) post(tick)
     }
 
     override fun onAttachedToWindow() { super.onAttachedToWindow(); updateSampling() }

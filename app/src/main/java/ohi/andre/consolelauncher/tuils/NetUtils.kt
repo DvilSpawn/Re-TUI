@@ -9,6 +9,7 @@ import android.telephony.TelephonyManager
 import androidx.core.content.ContextCompat
 import java.io.IOException
 import java.net.HttpURLConnection
+import java.net.Inet6Address
 import java.net.InetAddress
 import java.net.NetworkInterface
 import java.net.URL
@@ -61,6 +62,14 @@ object NetUtils {
             "unknown"
         }
     }
+
+    /**
+     * The global (2a00:…) or link-local (fe80:…) IPv6 address among one network's [addresses], or "" when it has none.
+     * Private ones (fc00::/7) are neither.
+     */
+    fun ipv6(addresses: List<InetAddress>, linkLocal: Boolean): String = addresses.firstOrNull {
+        it is Inet6Address && if (linkLocal) it.isLinkLocalAddress else (it.address[0].toInt() and 0xE0) == 0x20
+    }?.hostAddress?.substringBefore('%').orEmpty()
 
     @JvmStatic
     fun getIPAddress(useIPv4: Boolean): String {
