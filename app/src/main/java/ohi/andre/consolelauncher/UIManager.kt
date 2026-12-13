@@ -3953,7 +3953,7 @@ class UIManager(
                     lastWeatherCondition = intent.getStringExtra(WEATHER_CONDITION)
                     lastWeatherDetails = intent.getStringExtra(WEATHER_DETAILS)
                     lastWeatherUpdateMillis = System.currentTimeMillis()
-                    s = Tuils.span(context, s, weatherColor, labelSizes[Label.weather.ordinal])
+                    s = Tuils.span(context, s, weatherColor, XMLPrefsManager.getInt(Ui.weather_size))
 
                     updateText(Label.weather, s)
 
@@ -7414,11 +7414,11 @@ class UIManager(
             if (view is ViewGroup) for (index in 0 until view.childCount) style(view.getChildAt(index))
         }
         style(root)
-        // Notes and weather keep their text and colour between updates; move both to the new theme too, or the
-        // next update (and the Settings preview, which copies these texts) brings the old colours back.
+        // Device, notes and weather keep their styled text between updates; move it to the new theme and size too, or
+        // the next update (and the Settings preview, which copies these texts) brings the old look back.
         weatherColor = next.color(Theme.weather_text_color)
         notesManager?.recolor(next.color(Theme.notes_text_color), next.color(Theme.locked_notes_text_color), next.color(Theme.link_text_color))
-        for ((label, roles) in arrayOf(Label.weather to arrayOf(Theme.weather_text_color),
+        for ((label, roles) in arrayOf(Label.device to arrayOf(Theme.device_text_color), Label.weather to arrayOf(Theme.weather_text_color),
                 Label.notes to arrayOf(Theme.notes_text_color, Theme.locked_notes_text_color, Theme.link_text_color))) {
             val text = labelTexts[label.ordinal] as? android.text.Spanned ?: continue
             val recoloured = android.text.SpannableString(text)
@@ -7427,6 +7427,13 @@ class UIManager(
                 val start = recoloured.getSpanStart(span); val end = recoloured.getSpanEnd(span); val flags = recoloured.getSpanFlags(span)
                 recoloured.removeSpan(span)
                 recoloured.setSpan(android.text.style.ForegroundColorSpan(next.color(role)), start, end, flags)
+            }
+            val size = ohi.andre.consolelauncher.presentation.StatusPresentation.descriptors[label.ordinal].size
+            val pixels = ohi.andre.consolelauncher.tuils.LauncherFontScale.spanPixels(mContext, next.number(size, 12f), next.number(Ui.font_size_offset).toInt())
+            for (span in recoloured.getSpans(0, recoloured.length, android.text.style.AbsoluteSizeSpan::class.java)) {
+                val start = recoloured.getSpanStart(span); val end = recoloured.getSpanEnd(span); val flags = recoloured.getSpanFlags(span)
+                recoloured.removeSpan(span)
+                recoloured.setSpan(android.text.style.AbsoluteSizeSpan(pixels), start, end, flags)
             }
             labelTexts[label.ordinal] = recoloured
         }

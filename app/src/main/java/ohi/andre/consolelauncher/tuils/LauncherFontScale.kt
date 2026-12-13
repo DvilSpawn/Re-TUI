@@ -25,6 +25,10 @@ object LauncherFontScale {
     internal fun scaledSp(baseSp: Float, offsetSp: Int): Float =
         (baseSp + offsetSp.coerceIn(MIN_OFFSET, MAX_OFFSET)).coerceAtLeast(1f)
 
+    /** Pixels for text sized by a span, which ignores its view's size and so needs the offset added here. */
+    fun spanPixels(context: android.content.Context, baseSp: Float, offset: Int = offsetSp()): Int =
+        UIUtils.convertSpToPixels(scaledSp(baseSp, offset), context)
+
     @JvmStatic
     fun applyRecursively(view: View?) {
         if (view == null || view is AsciiArtTextView || view is android.appwidget.AppWidgetHostView) return

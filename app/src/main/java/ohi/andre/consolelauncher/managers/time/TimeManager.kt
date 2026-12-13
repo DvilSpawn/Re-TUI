@@ -319,10 +319,7 @@ class TimeManager private constructor(
             if (segmentSize != Int.Companion.MAX_VALUE && context != null) {
                 builder.setSpan(
                     AbsoluteSizeSpan(
-                        Tuils.convertSpToPixels(
-                            segmentSize.toFloat(),
-                            context
-                        )
+                        ohi.andre.consolelauncher.tuils.LauncherFontScale.spanPixels(context, segmentSize.toFloat())
                     ), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
                 )
             }

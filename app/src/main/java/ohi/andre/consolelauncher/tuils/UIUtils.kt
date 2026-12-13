@@ -99,7 +99,7 @@ object UIUtils {
 
         if (size != Int.MAX_VALUE && context != null) {
             spannableString.setSpan(
-                AbsoluteSizeSpan(convertSpToPixels(size.toFloat(), context)),
+                AbsoluteSizeSpan(LauncherFontScale.spanPixels(context, size.toFloat())),
                 0,
                 safeText.length,
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE

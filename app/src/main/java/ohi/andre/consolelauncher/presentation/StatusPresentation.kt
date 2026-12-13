@@ -178,7 +178,8 @@ ohi.andre.consolelauncher.managers.status.StatusColors.apply(
             6->listOf(Theme.notes_text_color,Theme.locked_notes_text_color)
             else->listOf(d.color)
         }
-        if(!roles.any { appearance.changed(it,saved) } && !appearance.changed(d.size,saved)) return source
+        val resized=appearance.changed(d.size,saved) || appearance.changed(Ui.font_size_offset,saved)
+        if(!roles.any { appearance.changed(it,saved) } && !resized) return source
         val text=SpannableString(source)
         text.getSpans(0,text.length,ForegroundColorSpan::class.java).forEach { span ->
             val role=roles.firstOrNull { span.foregroundColor==saved.color(it) && appearance.changed(it,saved) }
@@ -187,10 +188,10 @@ ohi.andre.consolelauncher.managers.status.StatusColors.apply(
                 text.removeSpan(span);text.setSpan(ForegroundColorSpan(appearance.color(role)),start,end,flags)
             }
         }
-        if(appearance.changed(d.size,saved)) {
+        if(resized) {
             val spans=text.getSpans(0,text.length,AbsoluteSizeSpan::class.java)
             // Status formatters emit absolute pixel spans; preserve their formatting instead of inventing text.
-            val pixels=Tuils.convertSpToPixels(appearance.number(d.size,12f).coerceAtLeast(1f),view.context)
+            val pixels=LauncherFontScale.spanPixels(view.context,appearance.number(d.size,12f),appearance.number(Ui.font_size_offset).toInt())
             spans.forEach { span ->
                 val start=text.getSpanStart(span);val end=text.getSpanEnd(span);val flags=text.getSpanFlags(span)
                 text.removeSpan(span);text.setSpan(AbsoluteSizeSpan(pixels),start,end,flags)
