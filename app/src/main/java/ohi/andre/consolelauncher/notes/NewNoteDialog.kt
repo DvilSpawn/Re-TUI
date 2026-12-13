@@ -35,7 +35,7 @@ fun Activity.showNewNotePrompt(
         tag = "retui_input"
     }
     val directory = Spinner(this).apply {
-        setPopupBackgroundDrawable(panel(theme.inputBg, theme.panelBorder, theme.radius, theme,
+        setPopupBackgroundDrawable(panel(this@showNewNotePrompt, theme.inputBg, theme.panelBorder, theme.radius, theme,
             resources.displayMetrics.density))
         adapter = object : ArrayAdapter<String>(this@showNewNotePrompt, android.R.layout.simple_spinner_item, folderNames) {
             init { setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
