@@ -571,8 +571,7 @@ internal object HomeEditMode {
         SettingsPane.keepScroll((frame.findViewWithTag<View>("body") as? android.widget.ScrollView)?.scrollY)
         frame.removeAllViews()
         val k = HomeEditPopup.Kit(act)
-        val appearance = k.appearance
-        frame.bg = appearance.color(Theme.output_background_color) or (0xFF shl 24)
+        frame.bg = k.page
         frame.accent = k.accent
         frame.line = k.dim
         frame.ink = k.dim

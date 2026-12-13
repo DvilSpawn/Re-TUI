@@ -225,7 +225,7 @@ internal object SettingsPane {
         val act = body.context as? Activity ?: return@Runnable
         val k = HomeEditPopup.Kit(act)
         body.removeAllViews()
-        results(act, k, k.appearance.color(Theme.output_background_color) or (0xFF shl 24), body)
+        results(act, k, k.page, body)
     }
 
     private fun results(act: Activity, k: HomeEditPopup.Kit, bg: Int, body: LinearLayout) {

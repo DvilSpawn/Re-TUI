@@ -172,23 +172,18 @@ internal object HomeEditPopup {
     /** Shared look: a RETUI panel with a title in the accent colour, rows of glyph + name + controls. */
     internal class Kit(val context: Context) {
         val appearance = HomeAppearance.saved()
-        val ink = appearance.color(Theme.output_text_color)
-        val dim = (ink and 0x00FFFFFF) or (0x99 shl 24)
-        /** The page's own background: the output background, made opaque. */
-        val page = appearance.color(Theme.output_background_color) or (0xFF shl 24)
-        // The look's accent, unless it would not show on the page (a borderless look makes it clear): then the text
-        // colour, then black or white.
-        val accent = readable(appearance.color(Theme.accent_color), page) ?: readable(ink, page)
-            ?: if (androidx.core.graphics.ColorUtils.calculateContrast(0xFFFFFFFF.toInt(), page) >= 3.0) 0xFFFFFFFF.toInt() else 0xFF000000.toInt()
-
-        private fun readable(colour: Int, page: Int): Int? =
-            (colour or (0xFF shl 24)).takeIf { colour ushr 24 >= 0x80 && androidx.core.graphics.ColorUtils.calculateContrast(it, page) >= 3.0 }
+        private val colours = PagePalette(appearance.color(Theme.background_color), appearance.color(Theme.output_background_color),
+            appearance.color(Theme.output_text_color), appearance.color(Theme.input_text_color))
+        val page = colours.page
+        val ink = colours.ink
+        val dim = colours.dim
+        val accent = colours.accent
         val font = appearance.font(context)
         fun panel() = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             val pad = Tuils.dpToPx(context, 10)
             setPadding(pad, pad / 2, pad, pad / 2)
-            background = TerminalBorderRuntime.panelDrawablePx(context, appearance.color(Theme.output_background_color) or (0xFF shl 24), accent, 1.25f,
+            background = TerminalBorderRuntime.panelDrawablePx(context, page, accent, 1.25f,
                 Tuils.dpToPx(context, appearance.radius(Ui.module_corner_radius)).toFloat(), appearance.bool(Ui.enable_dashed_border),
                 false, true, true, FrameTarget.CONTROLS, appearance.borderStyle())
             minimumWidth = Tuils.dpToPx(context, 260)
@@ -256,34 +251,13 @@ internal object HomeEditPopup {
     }
 
     private fun build(context: Context, label: UIManager.Label): View {
-        val appearance = HomeAppearance.saved()
+        val k = Kit(context)
+        val appearance = k.appearance
         val d = StatusPresentation.descriptors[label.ordinal]
-        val ink = appearance.color(Theme.output_text_color)
-        val dim = (ink and 0x00FFFFFF) or (0x99 shl 24)
-        val accent = appearance.color(Theme.accent_color)
-        val font = appearance.font(context)
-        val pad = Tuils.dpToPx(context, 10)
-        val panel = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(pad, pad / 2, pad, pad / 2)
-            background = TerminalBorderRuntime.panelDrawablePx(context, appearance.color(Theme.output_background_color) or (0xFF shl 24), accent, 1.25f,
-                Tuils.dpToPx(context, appearance.radius(Ui.module_corner_radius)).toFloat(), appearance.bool(Ui.enable_dashed_border),
-                false, true, true, FrameTarget.CONTROLS, appearance.borderStyle())
-            minimumWidth = Tuils.dpToPx(context, 260)
-        }
-        fun text(s: CharSequence, color: Int = ink, bold: Boolean = false) = TextView(context).apply {
-            this.text = s; setTextColor(color); typeface = font; setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-            if (bold) paint.isFakeBoldText = true
-        }
-        fun button(s: CharSequence, description: CharSequence? = null, onTap: () -> Unit) = text(s, accent).apply {
-            val h = Tuils.dpToPx(context, 6)
-            setPadding(h * 2, h, h * 2, h)
-            minHeight = Tuils.dpToPx(context, 40); minWidth = Tuils.dpToPx(context, 40)
-            gravity = Gravity.CENTER
-            background = GradientDrawable().apply { setStroke(Tuils.dpToPx(context, 1), dim); setColor(Color.TRANSPARENT) }
-            contentDescription = description ?: s
-            setOnClickListener { onTap() }
-        }
+        val (ink, dim, accent) = Triple(k.ink, k.dim, k.accent)
+        val panel = k.panel()
+        fun text(s: CharSequence, color: Int = ink, bold: Boolean = false) = k.text(s, color, bold)
+        fun button(s: CharSequence, description: CharSequence? = null, onTap: () -> Unit) = k.button(s, description, onTap)
         fun row(glyph: String, name: Int, vararg items: View) = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
