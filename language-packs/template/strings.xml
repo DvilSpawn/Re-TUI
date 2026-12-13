@@ -105,6 +105,11 @@
 - After downloading a Community preset, Apply now applies it.
 - Applying a preset while in Mono tells you its colours show outside Mono.
 
+## Dot mode
+
+- While music plays, a ring around the dot fills with the track, with previous, play and next on it. Tap the dot and they move aside for the dial.
+- Hold the dot for your apps and double-tap it to search, as before.
+
 ## Pixel wallpapers
 
 All wallpapers are now part of the app, so there is nothing to download. New ones, drawn in LED dots or pixels:
@@ -147,6 +152,9 @@ All wallpapers are now part of the app, so there is nothing to download. New one
 - Setup ticks “make Re:TUI my home screen” for you.
 - Terminal mode's fetch lines no longer run into each other.
 - A typed command and Enter go to the command line, even with the keyboard closed or a hardware keyboard.
+- Enter on a hardware keyboard works in the calculator, the file console and the app drawer's filter.
+- Tapping below your notes opens the list instead of ticking the last note.
+- Language packs made for earlier versions still load; texts that no longer exist are skipped.
 - Nagomi's settings are kept only once you confirm the wallpaper on Android's page.</string>
     <string name="command_bluetooth_false_4603a">%1$s false</string>
     <string name="command_bluetooth_opening_bluetooth_settings_android_no_long_c4672">Opening Bluetooth settings. Android no longer allows third-party launchers to toggle Bluetooth directly.</string>
