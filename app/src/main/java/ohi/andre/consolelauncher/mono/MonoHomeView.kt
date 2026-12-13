@@ -989,7 +989,8 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
             panelState["page"] = page.toString()
             showDots()
             // The page now in view catches up once it has slid in.
-            handler?.let { it.removeCallbacks(tick); it.postDelayed(tick, PAGE_CATCH_UP_MS) }
+            // On the home's own handler, not this view's: elsewhere stop() cannot take it back, and it runs twice.
+            this@MonoHomeView.handler.let { it.removeCallbacks(tick); if (started) it.postDelayed(tick, PAGE_CATCH_UP_MS) }
             val to = page * width
             animator?.cancel()
             if (!animate || width == 0 || kit.reducedMotion()) { scrollTo(to, 0); return }

@@ -156,6 +156,8 @@ import ohi.andre.consolelauncher.tuils.TerminalTrayToggleView
 import ohi.andre.consolelauncher.tuils.LauncherPillStyle
 import ohi.andre.consolelauncher.tuils.frame.TuiWidgetDecorator
 import ohi.andre.consolelauncher.tuils.frame.TuiWidgetDecorator.decorateWidget
+import ohi.andre.consolelauncher.tuils.observeWindow
+import ohi.andre.consolelauncher.tuils.onWindowLayout
 import ohi.andre.consolelauncher.tuils.Tuils
 import ohi.andre.consolelauncher.tuils.UIUtils
 import ohi.andre.consolelauncher.tuils.interfaces.CommandExecuter
@@ -2456,13 +2458,13 @@ class UIManager(
     private fun setupHomeWidgetsPage(homePage: View) {
         moduleDockScroll = homePage.findViewById<View?>(R.id.module_dock_scroll)
         if (moduleDockScroll != null) {
-            moduleDockScroll!!.getViewTreeObserver()
-                .addOnScrollChangedListener(OnScrollChangedListener {
-                    val scrollX = currentModuleDockScrollX()
-                    if (scrollX > 0) {
-                        lastModuleDockScrollX = scrollX
-                    }
-                })
+            val scrolled = OnScrollChangedListener {
+                val scrollX = currentModuleDockScrollX()
+                if (scrollX > 0) {
+                    lastModuleDockScrollX = scrollX
+                }
+            }
+            moduleDockScroll!!.observeWindow({ it.addOnScrollChangedListener(scrolled) }, { it.removeOnScrollChangedListener(scrolled) })
         }
         moduleDock = homePage.findViewById<LinearLayout?>(R.id.module_dock)
         homeModulesContainer = homePage.findViewById<ViewGroup?>(R.id.home_modules_container)
@@ -4057,7 +4059,7 @@ class UIManager(
         setupResponsiveLandscapeLayout(rootView)
 
         //        Recalculate tray sizing after real layout changes; IME visibility comes from WindowInsets.
-        rootView.getViewTreeObserver().addOnGlobalLayoutListener(OnGlobalLayoutListener {
+        rootView.onWindowLayout(OnGlobalLayoutListener {
             val inputHeight = persistentBottomChromeHeight()
             if (inputHeight != lastPersistentInputHeight) {
                 lastPersistentInputHeight = inputHeight
@@ -4383,8 +4385,8 @@ class UIManager(
                 notesView.setEllipsize(TextUtils.TruncateAt.MARQUEE)
 
                 if (XMLPrefsManager.getBoolean(Ui.show_scroll_notes_message)) {
-                    notesView.getViewTreeObserver()
-                        .addOnGlobalLayoutListener(object : OnGlobalLayoutListener {
+                    notesView
+                        .onWindowLayout(object : OnGlobalLayoutListener {
                             var linesBefore: Int = Int.Companion.MIN_VALUE
 
                             override fun onGlobalLayout() {

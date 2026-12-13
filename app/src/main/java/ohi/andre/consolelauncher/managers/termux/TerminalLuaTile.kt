@@ -28,8 +28,8 @@ internal class TerminalLuaTile(
 ) : FrameLayout(context) {
     /** Only touched on [LuaWorker]'s thread, except for previews, which run where they are drawn. */
     private var engine: LuaWidgetEngine? = null
-    /** Bumped on release: work queued before it is dropped when it comes back. */
-    @Volatile private var generation = 0
+    /** Set for good on release: work queued before it is dropped, and a late redraw cannot start the widget again. */
+    @Volatile private var released = false
     private val canvas = LuaCanvasView(context).apply { onTouch = { x, y, kind -> call { it.touch(x, y, kind) } } }
     private val text = TextView(context).apply {
         gravity = Gravity.CENTER; setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
@@ -124,8 +124,7 @@ internal class TerminalLuaTile(
         val made = if (current != null && key == engineKey) current else {
             current?.dispose()
             engineKey = key
-            val gen = generation
-            val listener = LuaWidgetEngine.UpdateListener { _, result -> post { if (gen == generation) show(result) } }
+            val listener = LuaWidgetEngine.UpdateListener { _, result -> post { if (!released) show(result) } }
             (if (previewScript != null) LuaWidgetEngine(context, widgetId, previewScript, 0, listener, preview = true)
                 else LuaWidgetEngine(context, widgetId, LuaWidgetManager.readScript(widgetId), LuaWidgetManager.version(widgetId), listener,
                     callbackLooper = LuaWorker.looper))
@@ -150,7 +149,7 @@ internal class TerminalLuaTile(
     fun refreshTheme() { canvas.theme = theme(); canvas.invalidate(); text.setTextColor(canvas.theme.fg) }
 
     fun release() {
-        generation++
+        released = true
         started = false
         if (previewScript != null) { engine?.dispose(); engine = null }
         else LuaWorker.run { engine?.dispose(); engine = null; engineKey = "" }
@@ -162,14 +161,14 @@ internal class TerminalLuaTile(
      * and what it drew back here. A preview stays on this thread: its still is taken right after.
      */
     private fun call(op: (LuaWidgetEngine) -> LuaWidgetEngine.RenderResult) {
+        if (released) return
         started = true
         val host = host()
         if (previewScript != null) {
             show(runCatching { op(freshEngine(host)) }.getOrElse { LuaWidgetEngine.RenderResult.error(it.message) }); return
         }
-        val gen = generation
         LuaWorker.run {
-            if (gen != generation) return@run
+            if (released) return@run
             val outcome: Any = when {
                 !LuaWidgetManager.exists(widgetId) -> context.getString(R.string.terminal_home_lua_missing, widgetId)
                 !LuaWidgetManager.isEnabled(widgetId) || !LuaWidgetManager.isTrusted(widgetId) ->
@@ -177,7 +176,7 @@ internal class TerminalLuaTile(
                 else -> runCatching { op(freshEngine(host)) }.getOrElse { LuaWidgetEngine.RenderResult.error(it.message) }
             }
             post {
-                if (gen != generation) return@post
+                if (released) return@post
                 if (outcome is LuaWidgetEngine.RenderResult) show(outcome) else message(outcome as String)
             }
         }

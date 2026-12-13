@@ -8,6 +8,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.managers.termux.TerminalHomeView
+import ohi.andre.consolelauncher.tuils.onWindowLayout
 import ohi.andre.consolelauncher.tuils.Tuils
 
 /** Terminal mode: a live terminal as the home, with the search bar layout opening over it on demand. */
@@ -46,7 +47,7 @@ internal class TerminalHomeMode(private val host: HomeModeHost) : HomeMode {
         // in Terminal mode it only belongs on screen while searching and showing something (the list is invisible while
         // the bar is idle, e.g. after the keyboard went down), or the pane keeps its room blank.
         host.root?.findViewById<View>(R.id.search_mode_results_scroll)?.let { results ->
-            results.viewTreeObserver.addOnGlobalLayoutListener {
+            results.onWindowLayout {
                 val wanted = if (resultsShown()) View.VISIBLE else View.GONE
                 if (results.visibility != wanted) results.visibility = wanted
             }
@@ -226,7 +227,7 @@ internal class TerminalHomeMode(private val host: HomeModeHost) : HomeMode {
     }
 
     override fun dispose() {
-        home?.pause()
+        home?.dispose()
         home = null
     }
 }

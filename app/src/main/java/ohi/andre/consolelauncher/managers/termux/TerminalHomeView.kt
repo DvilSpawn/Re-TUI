@@ -383,6 +383,12 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         if (registered) LocalBroadcastManager.getInstance(context).unregisterReceiver(receiver)
         registered = false; main.removeCallbacksAndMessages(null); save()
     }
+    /** The home screen is going away for good: each widget's engine would otherwise keep this whole screen in memory. */
+    fun dispose() {
+        pause()
+        widgets.values.forEach { it.panel?.release(); it.panel = null }
+        luaTiles.values.forEach { it.view.release() }
+    }
     private fun connectTiles() { scheduleSync() }
     private fun openSsh(info: TermuxWorkspaceSshSetup.ConnectionInfo) {
         lateinit var client: TermuxWorkspaceSshConnection
