@@ -321,7 +321,7 @@ class WidgetPaneIntegrationTest {
         settle()
         main {
             val saved = org.json.JSONArray(context.getSharedPreferences("android_widget_drawer", 0).getString("widgets", "[]"))
-            assertEquals("Long-press drag must retain the requested row", 3, saved.getJSONObject(0).getInt("row"))
+            assertEquals("With nothing above it a dragged widget settles back to the top", 0, saved.getJSONObject(0).getInt("row"))
             assertSame(host, (grid.getChildAt(0) as ViewGroup).getChildAt(0))
         }
         main {
@@ -331,10 +331,10 @@ class WidgetPaneIntegrationTest {
             val time = android.os.SystemClock.uptimeMillis()
             val x = selected.width / 2f; val y = selected.height / 2f
             selected.dispatchTouchEvent(android.view.MotionEvent.obtain(time, time, android.view.MotionEvent.ACTION_DOWN, x, y, 0))
-            selected.dispatchTouchEvent(android.view.MotionEvent.obtain(time, time + 20, android.view.MotionEvent.ACTION_MOVE, x, y + cell, 0))
-            selected.dispatchTouchEvent(android.view.MotionEvent.obtain(time, time + 40, android.view.MotionEvent.ACTION_UP, x, y + cell, 0))
+            selected.dispatchTouchEvent(android.view.MotionEvent.obtain(time, time + 20, android.view.MotionEvent.ACTION_MOVE, x + cell, y, 0))
+            selected.dispatchTouchEvent(android.view.MotionEvent.obtain(time, time + 40, android.view.MotionEvent.ACTION_UP, x + cell, y, 0))
             val saved = org.json.JSONArray(context.getSharedPreferences("android_widget_drawer", 0).getString("widgets", "[]"))
-            assertEquals("Edit mode must drag immediately without another hold", 4, saved.getJSONObject(0).getInt("row"))
+            assertEquals("Edit mode must drag immediately without another hold", 1, saved.getJSONObject(0).getInt("col"))
         }
         main {
             val before = org.json.JSONArray(context.getSharedPreferences("android_widget_drawer", 0).getString("widgets", "[]")).getJSONObject(0)

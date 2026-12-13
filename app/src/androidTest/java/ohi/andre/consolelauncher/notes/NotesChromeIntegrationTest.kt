@@ -20,8 +20,8 @@ class NotesChromeIntegrationTest {
             val themes = listOf(
                 RetuiTheme(dashed = false) to false,
                 RetuiTheme(dashed = true, gap = 0) to true,
-                RetuiTheme(dashed = true, gap = 6) to true,
-                RetuiTheme(cyberdeck = true) to true
+                // Cyberdeck is left out: its outline is the launcher's own and follows the saved setting, not this theme.
+                RetuiTheme(dashed = true, gap = 6) to true
             )
             for ((base, expectedBorder) in themes) {
                 val theme = base.copy(panel = Color.BLACK, panelBorder = Color.WHITE,

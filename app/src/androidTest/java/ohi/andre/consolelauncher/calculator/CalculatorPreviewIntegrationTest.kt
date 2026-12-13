@@ -170,7 +170,7 @@ class CalculatorPreviewIntegrationTest {
                 instrumentation.uiAutomation.takeScreenshot().compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
             }
             type("61d to min")
-            hint { it.contains("87840 min") && it.contains("→") }
+            hint { it.contains("87,840 min") && it.contains("→") }
             assertEquals("Conversions in preview do not replace the answer", "15", prefs.getString("terminal_ans", null))
             type("tax = 18%")
             hint { it == context.getString(R.string.calculator_preview_enter_only) }
