@@ -252,11 +252,12 @@ class PresetManagerTest {
         assertFalse(xml.contains("weather_location"))
     }
 
-    @Test fun defaultBehaviorConsentRemainsPiSafe() {
+    @Test fun sharingStartsWithTheLookOnly() {
         val defaults = PresetManager.defaultShareableBehaviorLabels()
-        assertTrue("enable_cyberdeck_mode" in defaults)
-        assertFalse("status_time_format" in defaults)
-        assertFalse("double_tap_cmd" in defaults)
+        listOf("enable_cyberdeck_mode", "status_time_format", "device_format").forEach { assertTrue(it, it in defaults) }
+        listOf("home_path", "double_tap_cmd", "double_tap_lock", "enable_music", "back_button_enabled", "launcher_sounds",
+            "auto_show_keyboard", "swipe_up_apps_drawer", "songs_folder", "weather_location", "preferred_music_app",
+            "tui_notification_title", "tui_notification_click_cmd", "launcher_mode").forEach { assertFalse(it, it in defaults) }
     }
 
     @Test fun sanitizerMigratesLegacyPresetColors() {

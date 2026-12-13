@@ -322,6 +322,17 @@ object PresetManager {
     private val LOOK_BEHAVIOR: Set<XMLPrefsSave> = setOf(Behavior.enable_cyberdeck_mode, Behavior.enable_crt_filter,
         Behavior.ascii_animation, Behavior.ascii_animation_frame_delay_ms, Behavior.ascii_animation_max_file_kb,
         Behavior.ascii_effect, Behavior.ascii_effect_speed, Behavior.ascii_effect_loop_seconds)
+    /** What the picker for sharing starts with: how the home screen reads, never how its owner uses the phone. */
+    private val SHARED_BY_DEFAULT: Set<XMLPrefsSave> = LOOK_BEHAVIOR + setOf(
+        Behavior.status_time_format, Behavior.output_time_format, Behavior.time_format_separator,
+        Behavior.device_format, Behavior.ram_format, Behavior.battery_format, Behavior.storage_format,
+        Behavior.network_info_format, Behavior.session_info_format, Behavior.weather_format,
+        Behavior.unlock_counter_format, Behavior.unlock_time_divider, Behavior.unlock_time_order, Behavior.not_available_text,
+        Behavior.battery_progress_bar, Behavior.battery_progress_bar_symbol, Behavior.battery_progress_bar_length,
+        Behavior.input_format, Behavior.output_format, Behavior.output_header_mode, Behavior.output_tray_mode,
+        Behavior.app_launch_format, Behavior.app_installed_format, Behavior.app_updated_format, Behavior.app_uninstalled_format,
+        Behavior.alias_content_format, Behavior.show_module_dock, Behavior.show_tmux_workspace_button,
+        Behavior.show_android_widget_drawer_button, Behavior.tui_notification_time_text_color, Behavior.tui_notification_input_text_color)
 
     /**
      * The user's own value for [setting], or its default. Mono mode stands in its own colours, font and borders for
@@ -734,7 +745,27 @@ object PresetManager {
     internal fun shareableBehaviorXml(): String = shareableXml(XMLPrefsRoot.BEHAVIOR)
 
     internal fun defaultShareableBehaviorLabels(): Set<String> =
-        SHAREABLE_BEHAVIOR.mapNotNull { it.label() }.toSet()
+        SHARED_BY_DEFAULT.mapNotNull { it.label() }.toSet()
+
+    /** A setting a shared preset can carry, the part that carries it, and its value in the current setup or saved preset. */
+    internal class Shareable(val part: Part, val setting: XMLPrefsSave, val value: String)
+
+    /** Every setting sharing can carry, for its search. */
+    internal fun shareableSettings(presetName: String?): List<Shareable> {
+        val saved = presetName?.takeIf { it.isNotBlank() }?.let { name ->
+            val folder = getSavedPresetFolder(name)
+            listOf(XMLPrefsRoot.THEME to SHAREABLE_THEME, XMLPrefsRoot.SUGGESTIONS to SHAREABLE_SUGGESTIONS,
+                XMLPrefsRoot.UI to SHAREABLE_UI, XMLPrefsRoot.BEHAVIOR to Behavior.entries.toTypedArray())
+                .filter { File(folder, it.first.path).isFile }
+                .flatMap { (root, settings) -> readAllowed(File(folder, root.path), root, settings) { _, _ -> true }.entries }
+                .associate { it.key to it.value }
+        }
+        return Part.entries.flatMap { part -> settingsOf(part).mapNotNull { setting ->
+            if (ohi.andre.consolelauncher.managers.settings.SettingsMap.retired(setting)) return@mapNotNull null
+            val value = if (saved != null) saved[setting] ?: return@mapNotNull null else own(setting).orEmpty()
+            Shareable(part, setting, value)
+        } }
+    }
 
     internal fun shareableBehaviorValues(presetName: String?): Map<Behavior, String> {
         if (presetName.isNullOrBlank()) {

@@ -53,7 +53,7 @@
     <!-- bindKeyboardShortcutPanel -->
     <string name="themer_choose_app_8234e" formatted="false">"CHOOSE APP"</string>
     <!-- showShareableBehaviorPicker -->
-    <string name="themer_choose_which_behavior_values_to_include_the_existing_safe_56372" formatted="false">"Choose which behavior values to include. The existing safe set starts enabled. Optional values may contain locations, folders, API keys, notification text, or executable commands."</string>
+    <string name="themer_choose_which_behavior_values_to_include_the_existing_safe_56372" formatted="false">"Choose which behavior values to include. Only the ones that are part of the look start ticked, such as your status lines. Read their text before sharing, in case it has your name or anything private. The others are about how you use your phone, and may contain locations, folders, API keys, notification text, or commands."</string>
     <!-- showKeyboardShortcutAppPicker -->
     <string name="themer_clear_slot_e4ba8" formatted="false">"Clear slot"</string>
     <!-- showToolbarButtonCommandDialog -->

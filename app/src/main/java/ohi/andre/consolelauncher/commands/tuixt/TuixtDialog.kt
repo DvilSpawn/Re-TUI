@@ -92,13 +92,6 @@ object TuixtDialog {
         Handler(Looper.getMainLooper()).post {
             val dialog = createDialog(context)
             val content = createContent(context)
-            val search = EditText(context).apply {
-                this.hint = hint
-                inputType = InputType.TYPE_CLASS_TEXT
-                styleInput(context, this)
-                setSingleLine(true)
-            }
-
             fun render(query: String) {
                 content.removeAllViews()
                 matchingOptionIndices(items, query).forEach { index ->
@@ -126,16 +119,23 @@ object TuixtDialog {
                 }
             }
 
-            search.addTextChangedListener(object : TextWatcher {
-                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
-                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) =
-                    render(s?.toString().orEmpty().trim())
-                override fun afterTextChanged(s: Editable?) = Unit
-            })
+            val search = searchField(context, hint, ::render)
             render("")
             dialog.setContentView(wrap(context, title, content, search, false, true))
             show(dialog, heightFraction = 0.82f)
         }
+    }
+
+    internal fun searchField(context: Context, hint: String, onQuery: (String) -> Unit) = EditText(context).apply {
+        this.hint = hint
+        inputType = InputType.TYPE_CLASS_TEXT
+        styleInput(context, this)
+        setSingleLine(true)
+        addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = onQuery(s?.toString().orEmpty().trim())
+            override fun afterTextChanged(s: Editable?) = Unit
+        })
     }
 
     internal fun matchingOptionIndices(items: List<String?>, query: String): List<Int> =
@@ -327,11 +327,13 @@ object TuixtDialog {
         action: ConfirmAction,
         fillHeight: Boolean = false,
         heightFraction: Float? = null,
-        bottom: Boolean = false
+        bottom: Boolean = false,
+        onSearch: ((String) -> Unit)? = null
     ) {
         Handler(Looper.getMainLooper()).post(Runnable {
             val dialog = createDialog(context)
             val content = createContent(context)
+            val search = onSearch?.let { searchField(context, context.getString(R.string.settings_page_search), it) }
             content.addView(
                 customContent, LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
@@ -340,8 +342,13 @@ object TuixtDialog {
             )
 
             val buttons = buttons(context, dialog, positive, negative, action)
-            dialog.setContentView(wrap(context, title, content, buttons, false, fillHeight))
+            dialog.setContentView(wrap(context, title, content, buttons, false, fillHeight, search))
             show(dialog, if (bottom) 0f else 0.42f, heightFraction, bottom)
+            if (search != null) dialog.window?.apply {
+                setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN)
+                // Only a window that fills the screen shrinks for the keyboard, which keeps the buttons over it.
+                setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT)
+            }
         })
     }
 
@@ -405,7 +412,8 @@ object TuixtDialog {
         content: View?,
         buttons: View?,
         compact: Boolean,
-        fillHeight: Boolean = false
+        fillHeight: Boolean = false,
+        top: View? = null
     ): View {
         val root = FrameLayout(context)
         root.setPadding(
@@ -426,6 +434,10 @@ object TuixtDialog {
             dp(context, 14f)
         )
         styleDialogPanel(context, panel)
+
+        // Stays put while the list under it scrolls.
+        if (top != null) panel.addView(top, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(context, 8f) })
 
         val scrollView = ScrollView(context)
         scrollView.setFillViewport(false)

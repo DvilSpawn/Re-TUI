@@ -1,11 +1,13 @@
 package ohi.andre.consolelauncher.commands.tuixt
 
+import android.graphics.Rect
 import android.content.Context
 import android.content.res.ColorStateList
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
+import android.view.View
 import android.widget.CheckBox
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -13,6 +15,8 @@ import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.managers.preset.PresetManager
 import ohi.andre.consolelauncher.managers.preset.PresetManager.Part
 import ohi.andre.consolelauncher.managers.preset.PresetWallpaper
+import ohi.andre.consolelauncher.managers.settings.FormatTokens
+import ohi.andre.consolelauncher.managers.xml.classes.XMLPrefsSave
 import ohi.andre.consolelauncher.tuils.Tuils
 import java.util.Locale
 
@@ -24,7 +28,7 @@ import java.util.Locale
 object PresetPartsSheet {
     enum class Use { SAVE, SHARE, APPLY, RESET }
 
-    class Sheet(val view: LinearLayout, val chosen: MutableSet<Part>)
+    class Sheet(val view: LinearLayout, val chosen: MutableSet<Part>, internal val boxes: Map<Part, CheckBox>)
 
     fun label(part: Part): Int = when (part) {
         Part.COLOURS -> R.string.command_preset_part_colours
@@ -61,9 +65,11 @@ object PresetPartsSheet {
             setTextColor(text)
             setPadding(0, 0, 0, Tuils.dpToPx(context, 8))
         })
+        val boxes = LinkedHashMap<Part, CheckBox>()
         for (part in rows) {
             val offered = part in available || part in locked
             list.addView(CheckBox(context).apply {
+                boxes[part] = this
                 isChecked = part in chosen
                 isEnabled = offered && part !in locked
                 typeface = Tuils.getTypeface(context); textSize = 13f
@@ -85,7 +91,7 @@ object PresetPartsSheet {
             setTextColor(TuixtTheme.dialogErrorColor())
             setPadding(0, Tuils.dpToPx(context, 6), 0, 0)
         })
-        return Sheet(list, chosen)
+        return Sheet(list, chosen, boxes)
     }
 
     /** The part's name, then a dimmer line saying what the tick does in this place. */
@@ -103,14 +109,14 @@ object PresetPartsSheet {
             use == Use.SHARE && part == Part.LOOK && artBox -> R.string.preset_part_included_no_art
             else -> R.string.preset_part_included
         })
-        return hinted(context, context.getString(label(part)), hint)
+        return hinted(context.getString(label(part)), hint.lowercase(Locale.getDefault()))
     }
 
     /** A checklist label with a dimmer second line. */
-    private fun hinted(context: Context, label: String, hint: String): CharSequence {
+    private fun hinted(label: String, hint: String): CharSequence {
         val out = SpannableStringBuilder(label)
         val start = out.length
-        out.append('\n').append(hint.lowercase(Locale.getDefault()))
+        out.append('\n').append(hint)
         out.setSpan(RelativeSizeSpan(0.85f), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         out.setSpan(ForegroundColorSpan(ColorStateList.valueOf(TuixtTheme.textColor()).withAlpha(150).defaultColor),
             start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
@@ -178,7 +184,13 @@ object PresetPartsSheet {
             }
             false
         }
-        if (!extras) return Share(sheet, { picked })
+        fun pick(label: String, on: Boolean) {
+            val next = if (on) picked.orEmpty() + label else picked.orEmpty() - label
+            picked = next.takeIf { it.isNotEmpty() }
+            val box = sheet.boxes.getValue(Part.BEHAVIOUR)
+            if (box.isChecked != next.isNotEmpty()) { confirmed = next.isNotEmpty(); box.isChecked = next.isNotEmpty() }
+        }
+        if (!extras) return Share(sheet, { picked }).also { addSearch(context, presetName, sheet, { picked.orEmpty() }, ::pick) }
         val hasArt = runCatching { PresetManager.shareableAscii(presetName) }.getOrDefault(false)
         val artRow = CheckBox(context).apply {
             isChecked = false
@@ -188,18 +200,81 @@ object PresetPartsSheet {
             buttonTintList = ColorStateList.valueOf(TuixtTheme.accentColor())
             minHeight = Tuils.dpToPx(context, 44)
             alpha = if (hasArt) 1f else 0.45f
-            fun label(on: Boolean) = hinted(context, context.getString(R.string.preset_part_ascii), context.getString(when {
+            fun label(on: Boolean) = hinted(context.getString(R.string.preset_part_ascii), context.getString(when {
                 !hasArt -> R.string.preset_part_not_available
                 on -> R.string.preset_part_included
                 else -> R.string.preset_part_left_out
-            }))
+            }).lowercase(Locale.getDefault()))
             text = label(false)
             setOnCheckedChangeListener { _, on -> text = label(on) }
         }
         // Under the look, which it belongs to.
         sheet.view.addView(artRow, rows.indexOf(Part.LOOK) + (if (note != null) 1 else 0) + 1)
-        return Share(sheet, { picked }) { artRow.isChecked }
+        return Share(sheet, { picked }) { artRow.isChecked }.also { addSearch(context, presetName, sheet, { picked.orEmpty() }, ::pick) }
     }
+
+    /**
+     * A search over every setting the parts of [sheet] can carry. A behaviour setting is ticked on its own; any other
+     * travels with its whole part, so ticking it ticks that part.
+     */
+    private fun addSearch(context: Context, presetName: String?, sheet: Sheet, picked: () -> Set<String>, pick: (String, Boolean) -> Unit) {
+        val all by lazy { runCatching { PresetManager.shareableSettings(presetName) }.getOrDefault(emptyList()).map { it to searchText(context, it.setting, it.value) } }
+        val results = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
+        fun small(words: String) = TextView(context).apply {
+            text = words; typeface = Tuils.getTypeface(context); textSize = 12f; setTextColor(TuixtTheme.textColor())
+        }
+        fun render(query: String) {
+            results.removeAllViews()
+            val hits = all.filter { (_, text) -> matches(text, query) }.map { it.first }
+                .sortedBy { if (matches(it.setting.label().orEmpty().replace('_', ' '), query)) 0 else 1 }
+            results.addView(small(context.resources.getQuantityString(R.plurals.settings_page_found, hits.size, hits.size)))
+            val rows = ArrayList<Pair<PresetManager.Shareable, CheckBox>>()
+            fun ticked(hit: PresetManager.Shareable) =
+                if (hit.part == Part.BEHAVIOUR) hit.setting.label() in picked() else hit.part in sheet.chosen
+            var syncing = false
+            for (hit in hits.take(MAX_RESULTS)) {
+                val name = context.getString(label(hit.part)).substringBefore(':')
+                results.addView(CheckBox(context).apply {
+                    text = hinted(hit.setting.label().orEmpty().replace('_', ' ').uppercase(Locale.getDefault()), "$name · ${hit.value}")
+                    isChecked = ticked(hit)
+                    isEnabled = hit.part == Part.BEHAVIOUR || sheet.boxes[hit.part]?.isEnabled == true
+                    typeface = Tuils.getTypeface(context); textSize = 12f
+                    setTextColor(TuixtTheme.textColor())
+                    buttonTintList = ColorStateList.valueOf(TuixtTheme.accentColor())
+                    minHeight = Tuils.dpToPx(context, 44)
+                    rows += hit to this
+                    setOnCheckedChangeListener { _, on ->
+                        if (syncing) return@setOnCheckedChangeListener
+                        if (hit.part == Part.BEHAVIOUR) pick(hit.setting.label().orEmpty(), on) else sheet.boxes[hit.part]?.isChecked = on
+                        // The rest of a whole part is ticked or left out with it.
+                        syncing = true; rows.forEach { (other, box) -> box.isChecked = ticked(other) }; syncing = false
+                    }
+                })
+            }
+        }
+        val parts = (0 until sheet.view.childCount).map(sheet.view::getChildAt).associateWith { it.visibility }
+        val field = TuixtDialog.searchField(context, context.getString(R.string.settings_page_search)) { query ->
+            val searching = query.isNotBlank()
+            if (searching) render(query)
+            parts.forEach { (view, shown) -> view.visibility = if (searching) View.GONE else shown }
+            results.visibility = if (searching) View.VISIBLE else View.GONE
+            // Asking for more than fits puts the field at the top, so the results are not behind the keyboard.
+            if (searching) sheet.view.post { sheet.view.requestRectangleOnScreen(Rect(0, 0, sheet.view.width, sheet.view.rootView.height)) }
+        }
+        sheet.view.addView(field, 0)
+        sheet.view.addView(results, 1)
+    }
+
+    /** More than this is not a search yet. */
+    private const val MAX_RESULTS = 40
+
+    /** The words the settings page searches too, so "wifi" finds the network format. */
+    private fun searchText(context: Context, setting: XMLPrefsSave, value: String): String =
+        setting.label().orEmpty().replace('_', ' ') + " " + value + " " + runCatching { setting.info(context) }.getOrDefault("") + " " +
+            FormatTokens.of(setting).joinToString(" ") { it.meaning }
+
+    private fun matches(text: String, query: String): Boolean =
+        query.split(' ').filter { it.isNotBlank() }.all { text.contains(it, ignoreCase = true) }
 
     /** The one-by-one behaviour picker; settings that can hold personal text start unticked. */
     fun pickBehaviour(context: Context, presetName: String?, onDone: (Set<String>) -> Unit) {
@@ -210,6 +285,7 @@ object PresetPartsSheet {
         }
         val defaults = PresetManager.defaultShareableBehaviorLabels()
         val selected = LinkedHashSet<String>()
+        val rows = LinkedHashMap<CheckBox, String>()
         val content = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             addView(TextView(context).apply {
@@ -227,12 +303,15 @@ object PresetPartsSheet {
                     buttonTintList = ColorStateList.valueOf(TuixtTheme.accentColor())
                     minHeight = Tuils.dpToPx(context, 44)
                     setOnCheckedChangeListener { _, on -> if (on) selected.add(label) else selected.remove(label) }
+                    rows[this] = searchText(context, setting, value)
                 })
             }
         }
         TuixtDialog.showContent(context, context.getString(R.string.themer_behavior_sharing_441b1), content,
             context.getString(R.string.themer_continue_2e026), context.getString(R.string.themer_cancel_77dfd),
-            TuixtDialog.ConfirmAction { onDone(selected.toSet()) }, fillHeight = true, heightFraction = 0.88f)
+            TuixtDialog.ConfirmAction { onDone(selected.toSet()) }, fillHeight = true, heightFraction = 0.88f,
+            // Rows are hidden, not removed: what is ticked stays ticked.
+            onSearch = { query -> rows.forEach { (box, text) -> box.visibility = if (matches(text, query)) View.VISIBLE else View.GONE } })
     }
 
     /** What a finished apply or reset says: what changed, what was kept, what was left out, and how to undo. */

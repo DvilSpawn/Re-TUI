@@ -204,7 +204,7 @@ object BackupManager {
         context: android.content.Context,
         uri: android.net.Uri,
         presetName: kotlin.String? = null,
-        behaviorLabels: Set<String>? = PresetManager.defaultShareableBehaviorLabels(),
+        behaviorLabels: Set<String>? = null,
         layout: Boolean = true,
         ascii: Boolean = false,
         wallpaper: Boolean = false
