@@ -25,7 +25,7 @@ import ohi.andre.consolelauncher.tuils.frame.FrameTarget
 import ohi.andre.consolelauncher.tuils.Tuils
 
 object TuixtTheme {
-    private fun color(role: Theme): Int = SettingsColorSafety.color(role, ThemeColorResolver::color)
+    internal fun color(role: Theme): Int = SettingsColorSafety.color(role, ThemeColorResolver::color)
 
     @JvmStatic
     fun rowTextColor(): Int = color(Theme.settings_row_text_color)
@@ -49,14 +49,15 @@ object TuixtTheme {
     fun dialogErrorColor(): Int = SettingsColorSafety.readable(ThemeColorResolver.color(Theme.error_text_color), color(Theme.dialog_panel_background_color))
 
     @JvmStatic
-    fun surfaceColor(): Int = ThemeColorResolver.color(Theme.settings_panel_background_color)
+    fun surfaceColor(): Int = color(Theme.settings_panel_background_color)
 
     @JvmStatic
     fun overlayColor(): Int = color(Theme.settings_screen_color)
 
+    /** A full screen: solid, as it has words of its own outside its panels. Windows over the home use [overlayColor]. */
     @JvmStatic
     fun styleScreen(context: Context, view: View) {
-        view.setBackgroundColor(overlayColor())
+        view.setBackgroundColor(surfaceColor())
         if (AppearanceSettings.crtFilter()) {
             val overlay = CrtOverlayDrawable(context)
             overlay.setAccentColor(textColor())
@@ -148,11 +149,11 @@ object TuixtTheme {
         val text = color(Theme.settings_input_text_color)
         view.setTextColor(text)
         view.setHintTextColor(color(Theme.settings_input_hint_color))
-        view.highlightColor = color(Theme.selection_background_color)
+        view.highlightColor = (color(Theme.focus_color) and 0x00FFFFFF) or (0x55 shl 24)  // the selected text keeps its colour, so it must show through
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val cursor = (view.textCursorDrawable as? ohi.andre.consolelauncher.tuils.PaletteCursorDrawable)
                 ?: ohi.andre.consolelauncher.tuils.PaletteCursorDrawable(dp(context, 2f))
-            cursor.role = Theme.focus_color
+            cursor.colour = { color(Theme.focus_color) }
             if (view.textCursorDrawable !== cursor) {
                 view.textCursorDrawable = cursor
             }

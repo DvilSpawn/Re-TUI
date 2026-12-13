@@ -92,7 +92,7 @@ class AutoThemeIntegrationTest {
             instrumentation.runOnMainSync {
                 val control = TextView(context)
                 TuixtTheme.styleButton(context, control, false)
-                assertEquals(LauncherSettings.getColor(Theme.output_text_color), control.currentTextColor)
+                assertEquals(TuixtTheme.accentColor(), control.currentTextColor)
                 val intent = Intent()
                 RetuiThemeBridge.putLauncherThemeExtras(intent, context)
                 assertEquals(0xFF445566.toInt(), intent.getIntExtra(RetuiVisualContract.PANEL_TEXT, 0))

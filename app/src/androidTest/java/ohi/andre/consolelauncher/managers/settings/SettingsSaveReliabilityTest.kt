@@ -75,13 +75,13 @@ class SettingsSaveReliabilityTest {
             }
         } finally { folder.setWritable(true, true) }
     }
-    @Test fun dialogUsesItsOwnReadableTextAndHeaderColors() = fixture {
-        LauncherSettings.set(Theme.settings_panel_background_color, "#FF000000")
-        LauncherSettings.set(Theme.settings_panel_text_color, "#FFFFFFFF")
-        LauncherSettings.set(Theme.dialog_panel_background_color, "#FFFFFFFF")
-        LauncherSettings.set(Theme.dialog_panel_text_color, "#FF000000")
-        LauncherSettings.set(Theme.dialog_header_background_color, "#FFFFFFFF")
-        LauncherSettings.set(Theme.dialog_header_text_color, "#FF000000")
+    @Test fun dialogFollowsTheHomeColoursNotItsOwn() = fixture {
+        LauncherSettings.set(Theme.dialog_panel_background_color, "#FF000000")
+        LauncherSettings.set(Theme.dialog_panel_text_color, "#FFFF0000")
+        LauncherSettings.set(Theme.dialog_header_text_color, "#FFFF0000")
+        LauncherSettings.set(Theme.output_background_color, "#FFFFFFFF")
+        LauncherSettings.set(Theme.output_text_color, "#FF000000")
+        LauncherSettings.set(Theme.input_text_color, "#FF000000")
         val activity = i.startActivitySync(android.content.Intent(c, ohi.andre.consolelauncher.commands.tuixt.TuixtActivity::class.java)
             .putExtra(ohi.andre.consolelauncher.commands.tuixt.TuixtActivity.PATH, java.io.File(ohi.andre.consolelauncher.tuils.Tuils.getFolder(), "alias.txt").absolutePath)
             .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))

@@ -817,7 +817,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
                 val items = LinearLayout(context).apply {
                     orientation = VERTICAL; setPadding(0, dp(4), 0, dp(4))
                     background = ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.rect(context,
-                        ThemeColorResolver.color(Theme.dialog_panel_background_color), ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.borderColor(), 1.25f)
+                        ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.color(Theme.dialog_panel_background_color), ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.borderColor(), 1.25f)
                 }
                 val popup = android.widget.PopupWindow(items, maxOf(drop.width, dp(140)), ViewGroup.LayoutParams.WRAP_CONTENT, true)
                 faces.forEachIndexed { i, name ->

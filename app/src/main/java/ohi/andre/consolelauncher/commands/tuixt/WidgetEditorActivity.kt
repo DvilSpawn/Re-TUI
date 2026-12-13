@@ -41,7 +41,6 @@ import ohi.andre.consolelauncher.tuils.Tuils
 import java.io.File
 import java.io.FileInputStream
 import java.util.Arrays
-import ohi.andre.consolelauncher.managers.settings.ThemeColorResolver
 import ohi.andre.consolelauncher.managers.xml.options.Theme
 
 class WidgetEditorActivity : ohi.andre.consolelauncher.localization.LocalizedActivity() {
@@ -161,7 +160,7 @@ class WidgetEditorActivity : ohi.andre.consolelauncher.localization.LocalizedAct
         capabilityView!!.setSingleLine(false)
         capabilityView!!.setTextSize(11f)
         capabilityView!!.setTypeface(Tuils.getTypeface(this))
-        capabilityView!!.setTextColor(ohi.andre.consolelauncher.managers.settings.ThemeColorResolver.color(
+        capabilityView!!.setTextColor(TuixtTheme.color(
             ohi.andre.consolelauncher.managers.xml.options.Theme.muted_text_color))
         val capabilityParams = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
@@ -369,8 +368,8 @@ class WidgetEditorActivity : ohi.andre.consolelauncher.localization.LocalizedAct
     private fun showMatch(editor: EditText, match: Int, length: Int) {
         editor.setSelection(match, match + length)
         clearFindHighlight()
-        findHighlightBackground = BackgroundColorSpan(ThemeColorResolver.color(Theme.selection_background_color))
-        findHighlightForeground = ForegroundColorSpan(ThemeColorResolver.color(Theme.selection_text_color))
+        findHighlightBackground = BackgroundColorSpan(TuixtTheme.color(Theme.selection_background_color))
+        findHighlightForeground = ForegroundColorSpan(TuixtTheme.color(Theme.selection_text_color))
         editor.text.setSpan(findHighlightBackground, match, match + length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         editor.text.setSpan(findHighlightForeground, match, match + length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         editor.post {

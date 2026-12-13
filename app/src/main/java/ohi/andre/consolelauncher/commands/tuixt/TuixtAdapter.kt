@@ -78,8 +78,8 @@ class TuixtAdapter(
         LinkedHashMap<XMLPrefsSave?, String?>()
     private var expandedColorItem: XMLPrefsSave? = null
 
-    private fun rowColor(): Int = SettingsColorSafety.color(Theme.settings_row_background_color, ThemeColorResolver::color)
-    private fun rowBorderColor(): Int = SettingsColorSafety.color(Theme.settings_row_border_color, ThemeColorResolver::color)
+    private fun rowColor(): Int = TuixtTheme.color(Theme.settings_row_background_color)
+    private fun rowBorderColor(): Int = TuixtTheme.color(Theme.settings_row_border_color)
 
     init {
         this.rows = ArrayList<SettingsRow>(rows)

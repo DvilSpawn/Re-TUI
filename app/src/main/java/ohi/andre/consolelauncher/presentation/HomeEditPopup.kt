@@ -172,7 +172,7 @@ internal object HomeEditPopup {
     /** Shared look: a RETUI panel with a title in the accent colour, rows of glyph + name + controls. */
     internal class Kit(val context: Context) {
         val appearance = HomeAppearance.saved()
-        private val colours = PagePalette(appearance.color(Theme.background_color), appearance.color(Theme.output_background_color),
+        private val colours = PagePalette.of(appearance.color(Theme.background_color), appearance.color(Theme.output_background_color),
             appearance.color(Theme.output_text_color), appearance.color(Theme.input_text_color))
         val page = colours.page
         val ink = colours.ink

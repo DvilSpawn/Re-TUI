@@ -685,7 +685,7 @@ class StartupMenuActivity : ohi.andre.consolelauncher.localization.LocalizedComp
     private fun applyPreviewBorder(view: View, surface: BorderSurface) {
         val border = StartupMenuManager.border(this)
         fun drawable(fill: Theme, outline: Theme) = TerminalBorderDrawable(
-            ThemeColorResolver.color(fill), ThemeColorResolver.color(outline),
+            ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.color(fill), ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.color(outline),
             if (border == StartupMenuManager.BORDER_NONE) 0 else dp(this, StartupMenuManager.borderStroke(this)).coerceAtLeast(1),
             dp(this, AppearanceSettings.dashedBorderCornerRadius().toFloat()).toFloat(),
             border == StartupMenuManager.BORDER_DASHED,

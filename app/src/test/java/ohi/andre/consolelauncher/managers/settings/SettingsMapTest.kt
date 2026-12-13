@@ -82,4 +82,11 @@ class SettingsMapTest {
         /** Behaviour settings still waiting for a better section. */
         val KNOWN_LEFTOVER = setOf<String>()
     }
+
+    @Test
+    fun settingsNeverOffersColoursForItself() {
+        val shown = SettingsMap.Tab.entries.flatMap { SettingsMap.sections(it) }.flatMap { SettingsMap.at(it) }.map { it.label().orEmpty() }
+        assertTrue(shown.none { it.startsWith("settings_") || it.startsWith("dialog_") || it.startsWith("toggle_on") })
+        assertTrue("home_default_module" in shown && "accent_color" in shown && "toggle_output_state" in shown)
+    }
 }

@@ -8,7 +8,7 @@ import ohi.andre.consolelauncher.commands.tuixt.SettingsColorSafety.contrast
  * output text and its input text. Nothing here is a setting of its own, and a look whose colours clash (or are clear)
  * still gives a page that reads: a shade moves until it does, its hue kept.
  */
-internal class PagePalette(background: Int, output: Int, text: Int, input: Int) {
+internal class PagePalette(private val background: Int, private val output: Int, private val text: Int, private val input: Int) {
     /** The page's background, always solid. */
     val page: Int
     val ink: Int
@@ -44,12 +44,19 @@ internal class PagePalette(background: Int, output: Int, text: Int, input: Int) 
     private fun step(colour: Int, end: Int, reads: (Int) -> Boolean): Int =
         (0..20).map { composite((end and 0x00FFFFFF) or ((it * 255 / 20) shl 24), colour) }.let { steps -> steps.firstOrNull(reads) ?: steps.last() }
 
-    private companion object {
-        const val BLACK = -0x1000000
-        const val WHITE = -1
+    companion object {
+        @Volatile private var last: PagePalette? = null
+
+        /** A screen asks once per colour it draws, nearly always for the same look. */
+        fun of(background: Int, output: Int, text: Int, input: Int): PagePalette =
+            last?.takeIf { it.background == background && it.output == output && it.text == text && it.input == input }
+                ?: PagePalette(background, output, text, input).also { last = it }
+
+        private const val BLACK = -0x1000000
+        private const val WHITE = -1
         /** WCAG's contrast for small text (AA), and for body text meant to be read at length (AAA). */
-        const val SMALL = 4.5
-        const val BODY = 7.0
-        const val ALIKE = 1.5
+        private const val SMALL = 4.5
+        private const val BODY = 7.0
+        private const val ALIKE = 1.5
     }
 }

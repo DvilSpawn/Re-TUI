@@ -2,6 +2,7 @@ package ohi.andre.consolelauncher.managers.settings
 
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager.XMLPrefsRoot
 import ohi.andre.consolelauncher.managers.xml.classes.XMLPrefsSave
+import ohi.andre.consolelauncher.managers.xml.options.Theme
 
 /**
  * Where every setting lives in the settings page: a path such as `home/status/battery` or `more/notifications`.
@@ -118,8 +119,21 @@ object SettingsMap {
 
     fun tabOf(path: String): Tab = Tab.entries.firstOrNull { path == it.id || path.startsWith(it.id + "/") } ?: Tab.MORE
 
-    /** The settings at [path] exactly. */
-    fun at(path: String): List<XMLPrefsSave> = all.filter { pathOf(it) == path }
+    /**
+     * Colours kept only so older presets still load: settings, its windows and their controls take three colours from
+     * the home screen instead (PagePalette), so the page does not offer them.
+     */
+    fun retired(setting: XMLPrefsSave): Boolean = setting is Theme && setting.name.let { name ->
+        RETIRED_PREFIX.any(name::startsWith) || name in RETIRED
+    }
+
+    private val RETIRED_PREFIX = listOf("settings_", "dialog_", "disabled_", "pressed_", "toggle_", "slider_", "list_", "field_border", "field_background")
+    private val RETIRED = setOf("focus_color", "divider_color", "primary_button_border_color", "chip_text_color", "chip_border_color",
+        "tab_background_color", "tab_border_color", "overlay_scrim_color", "overlay_header_background_color",
+        "overlay_header_text_color", "overlay_header_border_color")
+
+    /** The settings the page shows at [path]. */
+    fun at(path: String): List<XMLPrefsSave> = all.filter { pathOf(it) == path && !retired(it) }
 
     /** The sections of a tab, in the order the page lists them; sections with no settings are left out unless they have tools. */
     fun sections(tab: Tab): List<String> {

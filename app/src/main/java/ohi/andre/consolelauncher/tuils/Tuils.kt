@@ -1284,7 +1284,7 @@ object Tuils {
             if (editText.textCursorDrawable !is PaletteCursorDrawable) {
                 editText.textCursorDrawable = PaletteCursorDrawable(dpToPx(editText.context, 2f).toInt().coerceAtLeast(1))
             }
-            (editText.textCursorDrawable as PaletteCursorDrawable).role = ohi.andre.consolelauncher.managers.xml.options.Theme.cursor_color
+            (editText.textCursorDrawable as PaletteCursorDrawable).colour = { ohi.andre.consolelauncher.managers.settings.ThemeColorResolver.color(ohi.andre.consolelauncher.managers.xml.options.Theme.cursor_color) }
             editText.textCursorDrawable?.invalidateSelf()
         }
     }

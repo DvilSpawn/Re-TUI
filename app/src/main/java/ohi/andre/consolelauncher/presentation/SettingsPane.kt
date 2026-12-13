@@ -232,7 +232,7 @@ internal object SettingsPane {
         val words = query.orEmpty().lowercase().split(' ').filter { it.isNotBlank() }
         if (words.isEmpty()) { body.addView(note(act, k, act.getString(R.string.settings_page_search_empty))); return }
         val hits = SettingsMap.all.filter { s ->
-            if (s.label() == "auto_color_pick") return@filter false  // a legacy migration flag, not a choice to offer
+            if (s.label() == "auto_color_pick" || SettingsMap.retired(s)) return@filter false  // a legacy migration flag, not a choice to offer
             val hay = (s.label().orEmpty().replace('_', ' ') + " " + settingDisplayLabel(act, s) + " " + SettingsMap.pathOf(s) + " " +
                 runCatching { s.info(act) }.getOrDefault("") + " " +
                 // What a format can show counts too: "wifi" finds the network format.
