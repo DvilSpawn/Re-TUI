@@ -80,6 +80,7 @@
 - Search finds any setting, or type a command in the same line. `set` and `style` do the same from the command line.
 - It works in every mode and fills the width when the phone is sideways.
 - Frames apply live, and eight example frame packs are ready to try in look/frames.
+- Settings and its windows take their colours from your home screen's background, output text and input text, and adjust them until they read well. There are no separate settings colours to theme any more.
 - The old settings screens are gone; everything they held is here.
 
 ## Widgets
@@ -102,6 +103,7 @@
 - Presets saved before V7 still work: their parts are worked out from their files, and your own notes header, font and names are kept.
 - Built-in presets reset every colour first, and Settings stays readable after them.
 - Sharing to Community and Create Shareable Configuration use the same checklist.
+- When you share your behaviour settings, only the ones that are part of the look start ticked. Your home folder, gestures, sounds and music settings stay out unless you add them. Search there finds any setting and shows which part carries it.
 - After downloading a Community preset, Apply now applies it.
 - Applying a preset while in Mono tells you its colours show outside Mono.
 
@@ -147,6 +149,8 @@ All wallpapers are now part of the app, so there is nothing to download. New one
 - Opening an app from Mono, Dot, search, the drawer or a shortcut plays the launch sound and says when the app can't open. Hidden apps stay out of groups.
 - Mono notifications open what they belong to and use your phone's 12 or 24-hour clock.
 - Restoring a backup keeps your downloaded wallpapers and calculator engines.
+- `font_size_offset` now resizes every status line, not only the battery.
+- The network line can show live speeds with `%rxrate` (download) and `%txrate` (upload), and the global or link-local IPv6 address of the network in use with `%ip6a` and `%ip6b`. Add them in `network_info_format`.
 - The weather line appears only with a location set, and at most once a minute.
 - Automatic colours keep the accent readable.
 - Setup ticks “make Re:TUI my home screen” for you.
@@ -4090,7 +4094,7 @@ settings clock format
 
 At Launcher Home this opens Settings with that search already filled in. settings on its own opens the hub as before.</string>
     <string name="offline_help_article_settings_search_title">Search every setting at once</string>
-    <string name="offline_help_article_share_retui_body">In Settings choose Create Shareable Configuration, then current active look or a saved local preset. Review selected behavior fields before exporting. The default behavior field set is restricted, but schema 3 explicitly permits user-selected behavior values, including text/commands. Do not call every export anonymous or safe to publish. UI excludes username, deviceName, font_file and legacy auto_color_pick; aliases, notes, notification/reply bindings and callback tokens are not sections of a shareable package.
+    <string name="offline_help_article_share_retui_body">In Settings choose Create Shareable Configuration, then current active look or a saved local preset. Review selected behavior fields before exporting. Only behavior values that are part of the look, such as status line formats, start ticked; read their text for names before sharing. Schema 3 explicitly permits user-selected behavior values, including text/commands. Do not call every export anonymous or safe to publish. UI excludes username, deviceName, font_file and legacy auto_color_pick; aliases, notes, notification/reply bindings and callback tokens are not sections of a shareable package.
 Save-document export writes and verifies a ZIP with manifest.txt and sanitized XML, naming it .retui with MIME application/vnd.retui+zip. Sharing afterward uses a privately cached content URI with temporary read permission. Third-party apps may drop the MIME; use the manual import picker if tap-to-open fails.
 Current export code emits theme, optional UI, suggestions and selected behavior; it does not add frame entries, although supported schema-1 imports can include frames. Custom frame packs are not included in this export route. Use this Settings action to export; preset -export is not supported.
 
@@ -6401,7 +6405,7 @@ Updated: </string>
     <string name="themer_choose_a_file_ending_in_retui_ui_zip_0571c">Choose a file ending in .retui_ui.zip.</string>
     <string name="themer_choose_a_ttf_or_otf_font_file_7d188">Choose a .ttf or .otf font file.</string>
     <string name="themer_choose_app_8234e">CHOOSE APP</string>
-    <string name="themer_choose_which_behavior_values_to_include_the_existing_safe_56372">Choose which behavior values to include. The existing safe set starts enabled. Optional values may contain locations, folders, API keys, notification text, or executable commands.</string>
+    <string name="themer_choose_which_behavior_values_to_include_the_existing_safe_56372">Choose which behavior values to include. Only the ones that are part of the look start ticked, such as your status lines. Read their text before sharing, in case it has your name or anything private. The others are about how you use your phone, and may contain locations, folders, API keys, notification text, or commands.</string>
     <string name="themer_clear_slot_e4ba8">Clear slot</string>
     <string name="themer_configuration_export_cancelled_92e07">Configuration export cancelled.</string>
     <string name="themer_configuration_export_failed_36f82">Configuration export failed.</string>
