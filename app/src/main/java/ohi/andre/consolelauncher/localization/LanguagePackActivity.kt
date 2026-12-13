@@ -1,6 +1,5 @@
 package ohi.andre.consolelauncher.localization
 
-import android.app.AlertDialog
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -10,7 +9,9 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import ohi.andre.consolelauncher.R
+import ohi.andre.consolelauncher.commands.tuixt.TuixtDialog
 import ohi.andre.consolelauncher.commands.tuixt.TuixtTheme
+import ohi.andre.consolelauncher.tuils.Tuils
 
 class LanguagePackActivity : LocalizedComponentActivity() {
     private var busy = false
@@ -37,7 +38,12 @@ class LanguagePackActivity : LocalizedComponentActivity() {
             toast(if (success) R.string.language_packs_exported else R.string.language_packs_failed)
         }
     }
-    override fun onCreate(state: Bundle?) { super.onCreate(state); render() }
+    override fun onCreate(state: Bundle?) {
+        super.onCreate(state)
+        // The screen colour is see-through, for pages shown over the home; this one stands on its own.
+        window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(TuixtTheme.surfaceColor()))
+        render()
+    }
     private fun toast(id: Int) = Toast.makeText(this, id, Toast.LENGTH_LONG).show()
     private fun render() {
         title = getString(R.string.language_packs_title)
@@ -46,11 +52,11 @@ class LanguagePackActivity : LocalizedComponentActivity() {
             val inset = TuixtTheme.dp(this@LanguagePackActivity, 16f)
             setPadding(inset, inset, inset, inset)
         }
-        TuixtTheme.styleScreen(this, content)
         fun label(text: String, header: Boolean = false) {
             content.addView(TextView(this).apply {
                 this.text = text
                 setTextColor(TuixtTheme.textColor())
+                typeface = Tuils.getTypeface(this@LanguagePackActivity)
                 if (header) TuixtTheme.styleHeader(this@LanguagePackActivity, this)
                 setPadding(0, 12, 0, 12)
             })
@@ -77,15 +83,15 @@ class LanguagePackActivity : LocalizedComponentActivity() {
             label(getString(R.string.language_packs_version, pack.nativeName, pack.version, pack.texts.size))
             button(getString(R.string.language_packs_use, pack.nativeName)) { LanguagePacks.select(pack.id); recreate() }
             button(getString(R.string.language_packs_remove, pack.nativeName)) {
-                AlertDialog.Builder(this).setMessage(getString(R.string.language_packs_remove_confirm, pack.nativeName))
-                    .setNegativeButton(R.string.language_packs_cancel, null)
-                    .setPositiveButton(getString(R.string.language_packs_remove, pack.nativeName)) { _, _ ->
-                        runCatching { LanguagePacks.remove(pack.id); recreate() }.onFailure { toast(R.string.language_packs_failed) }
-                    }.show()
+                TuixtDialog.showConfirm(this, getString(R.string.language_packs_title), getString(R.string.language_packs_remove_confirm, pack.nativeName),
+                    getString(R.string.language_packs_remove, pack.nativeName), getString(R.string.language_packs_cancel)) {
+                    runCatching { LanguagePacks.remove(pack.id); recreate() }.onFailure { toast(R.string.language_packs_failed) }
+                }
             }
         }
         setContentView(ScrollView(this).apply {
             addView(content)
+            TuixtTheme.styleScreen(this@LanguagePackActivity, this)
             androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
                 val bars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
                 view.setPadding(bars.left, bars.top, bars.right, bars.bottom)

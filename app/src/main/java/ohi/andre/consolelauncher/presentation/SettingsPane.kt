@@ -401,7 +401,7 @@ internal object SettingsPane {
                     })
             }
             SettingControls.Kind.COLOUR -> {
-                top.addView(k.text(value, k.dim).apply { setPadding(0, 0, dp(act, 8), 0); setOnClickListener { title.performClick() } })
+                top.addView(k.text(value, k.dim).apply { setPadding(dp(act, 8), 0, dp(act, 8), 0); setOnClickListener { title.performClick() } })
                 top.addView(swatch(act, k, LauncherSettings.getColor(s), true) { title.performClick() })
             }
             SettingControls.Kind.NUMBER -> {
@@ -414,8 +414,9 @@ internal object SettingsPane {
                 top.addView(k.button("+") { setNumber(act, s, (n + 1).coerceIn(range)) })
             }
             SettingControls.Kind.CHOICE -> if (SettingControls.CHOICES[name].orEmpty().size > 4)
-                top.addView(k.text(SettingControls.choiceName(name, value), k.ink).apply { setOnClickListener { title.performClick() } })
+                top.addView(k.text(SettingControls.choiceName(name, value), k.ink).apply { setPadding(dp(act, 8), 0, 0, 0); setOnClickListener { title.performClick() } })
             else -> top.addView(k.text(value.replace("\n", "⏎"), k.dim).apply {
+                setPadding(dp(act, 8), 0, 0, 0)
                 maxLines = 1; ellipsize = TextUtils.TruncateAt.END; maxWidth = dp(act, 140)
                 setOnClickListener { title.performClick() }
             })
