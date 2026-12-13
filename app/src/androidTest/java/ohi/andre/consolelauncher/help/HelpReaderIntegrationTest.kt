@@ -36,7 +36,7 @@ class HelpReaderIntegrationTest {
             val text = android.text.SpannableStringBuilder()
             HelpText.body(text, "## 見出し\n\n**bold** *emphasis* `help`\n\n- One\n1. Two\n\n```\ncalc 2 * (3 + 4)\n```\n\n>! Warning", 0xff303030.toInt(), 12)
             assertTrue(text.getSpans(0, text.length, android.text.style.StyleSpan::class.java).size >= 4)
-            assertTrue(text.getSpans(0, text.length, android.text.style.TypefaceSpan::class.java).size >= 2)
+            assertTrue(text.getSpans(0, text.length, android.text.style.BackgroundColorSpan::class.java).size >= 2)
             assertEquals("Code and warning are full-width native blocks", 2,
                 text.getSpans(0, text.length, android.text.style.LineBackgroundSpan::class.java).size)
             assertTrue(text.toString().contains("• One"))

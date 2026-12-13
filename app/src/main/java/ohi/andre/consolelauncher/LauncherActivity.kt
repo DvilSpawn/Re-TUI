@@ -671,7 +671,9 @@ class LauncherActivity : ohi.andre.consolelauncher.localization.LocalizedAppComp
         if (StartupMenuManager.isFirstInstallPending(this) || StartupMenuManager.hasPendingDefaultLauncher(this)) {
             return false
         }
-        if (startupMenuRequested || StartupMenuManager.isActive(this)) return false
+        // Window focus can arrive after the pause that opening the changelog causes. Asking again then would open a
+        // second one, and leave changelogRequested set for the return, which would skip resuming the home.
+        if (!launcherResumed || startupMenuRequested || StartupMenuManager.isActive(this)) return false
         if (!changelogRequested) changelogRequested = ohi.andre.consolelauncher.managers.ChangelogManager.maybeOpen(this)
         return changelogRequested
     }
