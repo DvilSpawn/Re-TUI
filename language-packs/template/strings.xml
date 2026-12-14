@@ -159,7 +159,7 @@ All wallpapers are now part of the app, so there is nothing to download. New one
 - Restoring a backup keeps your downloaded wallpapers and calculator engines.
 - `font_size_offset` now resizes every status line, not only the battery.
 - The network line can show live speeds with `%rxrate` (download) and `%txrate` (upload), and the global or link-local IPv6 address of the network in use with `%ip6a` and `%ip6b`. Add them in `network_info_format`.
-- The weather line appears only with a location set, and at most once a minute.
+- Without a location set, the weather line tells you how to set one: `tuiweather -set_location London`. To hide the line, turn off `show_weather`.
 - Automatic colours keep the accent readable.
 - Setup ticks “make Re:TUI my home screen” for you.
 - Terminal mode's fetch lines no longer run into each other.
