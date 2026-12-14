@@ -40,4 +40,21 @@ class CommandLineWordsTest {
         assertEquals(emptyList<Any>(), parts(""))
         assertEquals(emptyList<Any>(), parts("   "))
     }
+
+    private fun colour(wanted: Long, text: Long, bar: Long) =
+        CommandLineWords.readableOr(wanted.toInt(), text.toInt(), bar.toInt())
+
+    @Test fun aColourThatCannotBeReadFallsBackToTheText() {
+        val text = 0xFF7AA2F7
+        // A borderless theme: the accent follows a transparent border.
+        assertEquals(text.toInt(), colour(0x00A45BCF, text, 0xFF1A1B26))
+        assertEquals(text.toInt(), colour(0xFF000000, text, 0xFF1A1B26))
+        assertEquals(text.toInt(), colour(0xFF000000, text, 0x00000000))
+        assertEquals(0xFF222222.toInt(), colour(0xFFF5F5F5, 0xFF222222, 0x00000000))
+    }
+
+    @Test fun aReadableColourStays() {
+        assertEquals(0xFF00E5FF.toInt(), colour(0xFF00E5FF, 0xFFFFFFFF, 0xFF101418))
+        assertEquals(0xFF00E5FF.toInt(), colour(0xFF00E5FF, 0xFFFFFFFF, 0x00000000))
+    }
 }

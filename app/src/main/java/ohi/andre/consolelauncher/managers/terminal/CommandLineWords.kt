@@ -1,7 +1,13 @@
 package ohi.andre.consolelauncher.managers.terminal
 
+import ohi.andre.consolelauncher.commands.tuixt.SettingsColorSafety
+
 /** Splits a command line into the parts that are drawn in their own colour. */
 internal object CommandLineWords {
+    private const val MIN_CONTRAST = 3.0
+    private const val BLACK = -0x1000000
+    private const val WHITE = -1
+
     enum class Kind { KNOWN, UNKNOWN, QUIET }
 
     data class Part(val start: Int, val end: Int, val kind: Kind)
@@ -44,5 +50,16 @@ internal object CommandLineWords {
             if (close > 0 || c == '-' && i - start > 1) parts.add(Part(start, i, Kind.QUIET))
         }
         return parts
+    }
+
+    /**
+     * [wanted] where it can be read on the bar, otherwise the bar's own [text] colour: a borderless theme's accent is
+     * transparent. A see-through bar counts as the wallpaper its text was chosen for, dark under light text.
+     */
+    fun readableOr(wanted: Int, text: Int, bar: Int): Int {
+        val behind = if (SettingsColorSafety.contrast(text, BLACK) >= SettingsColorSafety.contrast(text, WHITE)) BLACK else WHITE
+        val background = SettingsColorSafety.composite(bar, behind)
+        val shown = SettingsColorSafety.composite(wanted, background)
+        return if (SettingsColorSafety.contrast(shown, background) >= MIN_CONTRAST) wanted else text
     }
 }

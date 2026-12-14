@@ -95,8 +95,8 @@ internal class CommandLineAssist(
         val name = name(line)?.takeUnless { !it.known && mayBeMeant(line) }
         for (part in CommandLineWords.parts(line, name)) {
             s.setSpan(PartSpan(when (part.kind) {
-                CommandLineWords.Kind.KNOWN -> ThemeColorResolver.color(Theme.accent_color)
-                CommandLineWords.Kind.UNKNOWN -> ThemeColorResolver.color(Theme.error_text_color)
+                CommandLineWords.Kind.KNOWN -> readable(Theme.accent_color)
+                CommandLineWords.Kind.UNKNOWN -> readable(Theme.error_text_color)
                 CommandLineWords.Kind.QUIET -> dimmed(input.currentTextColor)
             }), part.start, part.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
@@ -105,6 +105,9 @@ internal class CommandLineAssist(
     /** Words that are no command here can still be a search, or something for Android's shell. */
     private fun mayBeMeant(line: String) =
         plainWordsSearch || shellWithoutPrefix && !WebSearchFallback.looksLikeSearch(line, true)
+
+    private fun readable(role: Theme) = CommandLineWords.readableOr(ThemeColorResolver.color(role), input.currentTextColor,
+        ThemeColorResolver.color(Theme.input_background_color))
 
     private fun dimmed(color: Int) = Color.argb(Color.alpha(color) * 5 / 6, Color.red(color), Color.green(color), Color.blue(color))
 }
