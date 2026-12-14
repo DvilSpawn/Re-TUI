@@ -3,7 +3,13 @@ package ohi.andre.consolelauncher.tuils
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.text.Layout
+import android.text.TextPaint
+import android.text.TextUtils
 import android.util.AttributeSet
+import android.view.KeyEvent
+import android.view.MotionEvent
+import android.view.ViewConfiguration
 import androidx.appcompat.widget.AppCompatEditText
 import android.os.SystemClock
 import java.util.Collections
@@ -51,7 +57,60 @@ class OutlineEditText : AppCompatEditText {
         for (c in 0 until drawTimes) {
             super.draw(canvas)
         }
+        drawCompletion(canvas)
         drawIdleCursor(canvas)
+    }
+
+    private val completionPaint = TextPaint()
+    private var completionStart = 0f
+
+    /** The rest of an earlier command, drawn dimmed after the text; empty for none. */
+    var completion: String = ""
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+        }
+
+    /** True while the completion is on screen, so only what can be seen can be taken. */
+    private fun completionShown(): Boolean {
+        val length = text?.length ?: 0
+        return completion.isNotEmpty() && length > 0 && selectionStart == length && selectionEnd == length
+    }
+
+    private fun drawCompletion(canvas: Canvas) {
+        completionStart = Float.MAX_VALUE
+        val layout = layout ?: return
+        if (!completionShown() || layout.getParagraphDirection(0) != Layout.DIR_LEFT_TO_RIGHT) return
+        completionPaint.set(paint)
+        completionPaint.clearShadowLayer()
+        completionPaint.color = currentTextColor
+        completionPaint.alpha = completionPaint.alpha * COMPLETION_ALPHA / 255
+        val left = compoundPaddingLeft + layout.getLineRight(0)
+        val room = scrollX + width - compoundPaddingRight - left
+        val shown = TextUtils.ellipsize(completion, completionPaint, room, TextUtils.TruncateAt.END)
+        if (shown.isEmpty()) return
+        completionStart = left - scrollX
+        canvas.drawText(shown, 0, shown.length, left, baseline.toFloat(), completionPaint)
+    }
+
+    fun acceptCompletion(): Boolean {
+        if (!completionShown()) return false
+        append(completion)
+        setSelection(text?.length ?: 0)
+        return true
+    }
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean =
+        keyCode == KeyEvent.KEYCODE_DPAD_RIGHT && event.hasNoModifiers() && acceptCompletion() || super.onKeyDown(keyCode, event)
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        val taken = event.actionMasked == MotionEvent.ACTION_UP && event.eventTime - event.downTime < ViewConfiguration.getLongPressTimeout() &&
+            completionShown() && event.x >= completionStart
+        val handled = super.onTouchEvent(event)
+        // The tap also puts the cursor at the end, where it already was.
+        if (taken) acceptCompletion()
+        return handled
     }
 
     fun setIdleCursorVisible(visible: Boolean) {
@@ -113,6 +172,7 @@ class OutlineEditText : AppCompatEditText {
     }
 
     companion object {
+        private const val COMPLETION_ALPHA = 105
         private const val IDLE_CURSOR_BLINK_MS = 500L
         internal const val IDLE_CURSOR_LIMIT_MS = 30_000L
         private val attached: MutableSet<OutlineEditText> = Collections.newSetFromMap(WeakHashMap())

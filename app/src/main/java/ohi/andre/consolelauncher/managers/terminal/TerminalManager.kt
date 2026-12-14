@@ -72,7 +72,6 @@ class TerminalManager(
     data class State(
         val input: String,
         val output: CharSequence,
-        val commands: List<String>,
         val historyPosition: Int,
         val root: Boolean,
         val selectionStart: Int = input.length,
@@ -81,7 +80,6 @@ class TerminalManager(
     )
 
     private val SCROLL_DELAY = 200
-    private val CMD_LIST_SIZE = 40
 
     private var lastEnter: Long = 0
 
@@ -95,8 +93,12 @@ class TerminalManager(
     private val mPrefix: TextView?
     private var suMode = false
 
-    private val cmdList: MutableList<String> = ArrayList<String>(CMD_LIST_SIZE)
+    private val history = CommandHistoryStore.history
     private var howBack = -1
+
+    /** What was typed before stepping through the history; only lines that start with it come up. */
+    private var howBackStart = Tuils.EMPTYSTRING
+    private val assist: CommandLineAssist
 
     /** The newest line is showing, so it should stay showing when the box changes size (keyboard, status lines). */
     private var atEnd = true
@@ -194,10 +196,7 @@ class TerminalManager(
 
             writeToView(input, CATEGORY_INPUT)
 
-            if (cmdList.size == CMD_LIST_SIZE) {
-                cmdList.removeAt(0)
-            }
-            cmdList.add(cmdList.size, cmd)
+            assist.remember(input.toString())
             howBack = -1
         }
 
@@ -239,31 +238,30 @@ class TerminalManager(
         get() = mTerminalView!!.getText().toString()
 
     fun onBackPressed() {
-        if (cmdList.size > 0) {
-            if (howBack == -1) {
-                howBack = cmdList.size
-            } else if (howBack == 0) {
-                return
-            }
-            howBack--
-
-            this.input = cmdList.get(howBack)
-        }
+        val stepping = isStepping()
+        val start = if (stepping) howBackStart else this.input
+        val at = history.before(if (stepping) howBack else Int.MAX_VALUE, start)
+        if (at < 0) return
+        howBackStart = start
+        howBack = at
+        this.input = history.at(at)!!
     }
 
+    /** The line still shows what the history put there; once edited, it counts as typed. */
+    private fun isStepping(): Boolean = howBack >= 0 && history.at(howBack) == this.input
+
     fun onNextPressed() {
-        if (howBack != -1 && howBack < cmdList.size) {
-            howBack++
-
-            val input: String
-            if (howBack == cmdList.size) {
-                input = Tuils.EMPTYSTRING
-            } else {
-                input = cmdList.get(howBack)
-            }
-
-            this.input = input
+        if (!isStepping()) {
+            assist.complete()
+            return
         }
+        howBack = history.after(howBack, howBackStart)
+        this.input = history.at(howBack) ?: howBackStart
+    }
+
+    /** See [CommandLineAssist.plainWordsSearch]. */
+    fun setPlainWordsSearch(search: Boolean) {
+        assist.plainWordsSearch = search
     }
 
     init {
@@ -382,6 +380,7 @@ class TerminalManager(
         this.mInputView!!.setInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)
         Tuils.setCursorDrawableColor(this.mInputView!!, XMLPrefsManager.getColor(Theme.cursor_color))
         this.mInputView!!.setHighlightColor(Color.TRANSPARENT)
+        this.assist = CommandLineAssist(context, inputView, mainPack) { defaultHint }
         this.mInputView!!.setOnEditorActionListener(OnEditorActionListener { v1: TextView?, actionId: Int, event: KeyEvent? ->
             if (!mInputView!!.hasFocus()) mInputView!!.requestFocus()
             //                physical enter
@@ -579,7 +578,6 @@ class TerminalManager(
 
     fun clear() {
         mTerminalView!!.post(Runnable { mTerminalView!!.setText(Tuils.EMPTYSTRING) })
-        cmdList.clear()
         clearCmdsCount = 0
     }
 
@@ -587,7 +585,6 @@ class TerminalManager(
         input,
         SpannableString(TextUtils.concat(mTerminalView?.text ?: Tuils.EMPTYSTRING,
             *synchronized(unwritten) { unwritten.toTypedArray() })),
-        cmdList.toList(),
         howBack,
         suMode,
         mInputView?.selectionStart ?: input.length,
@@ -599,9 +596,8 @@ class TerminalManager(
         mTerminalView?.text = ThemeColorSpan.refresh(state.output)
         input = state.input
         mInputView?.setSelection(state.selectionStart.coerceIn(0, state.input.length), state.selectionEnd.coerceIn(0, state.input.length))
-        cmdList.clear()
-        cmdList.addAll(state.commands)
-        howBack = state.historyPosition.coerceIn(-1, cmdList.size)
+        howBack = state.historyPosition
+        howBackStart = Tuils.EMPTYSTRING
         if (state.root) onRoot() else onStandard()
         mScrollView.removeCallbacks(mScrollRunnable)
         mScrollView.post { mScrollView.scrollTo(0, state.scrollY) }

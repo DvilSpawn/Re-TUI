@@ -107,6 +107,14 @@
 - After downloading a Community preset, Apply now applies it.
 - Applying a preset while in Mono tells you its colours show outside Mono.
 
+## Command line
+
+- As you type, the rest of an earlier command shows dimmed after the cursor. Tap it, or press the right arrow or the toolbar's next button, to use it. Enter only runs what you typed. The idea comes from Luna-Davis' fork of T-UI.
+- Commands, aliases and apps take your accent colour, and a first word that matches nothing takes your error colour. In modes where the bar searches, plain words keep their colour.
+- Back and next step only through commands that start with what you typed.
+- Your last 200 commands are still there after a restart. They stay on this phone and out of backups and presets. Replies, webhook commands, hidden apps and anything typed after a space are not saved.
+- `clear` no longer forgets your commands; `clear -history` does. Each part has its own switch in home/input.
+
 ## Dot mode
 
 - While music plays, a ring around the dot fills with the track, with previous, play and next on it. Tap the dot and they move aside for the dial.
@@ -159,11 +167,13 @@ All wallpapers are now part of the app, so there is nothing to download. New one
 - Enter on a hardware keyboard works in the calculator, the file console and the app drawer's filter.
 - Tapping below your notes opens the list instead of ticking the last note.
 - Language packs made for earlier versions still load; texts that no longer exist are skipped.
+- The ongoing notification no longer risks closing the launcher when Android refuses to show it.
 - Nagomi's settings are kept only once you confirm the wallpaper on Android's page.</string>
     <string name="command_bluetooth_false_4603a">%1$s false</string>
     <string name="command_bluetooth_opening_bluetooth_settings_android_no_long_c4672">Opening Bluetooth settings. Android no longer allows third-party launchers to toggle Bluetooth directly.</string>
     <string name="command_bluetooth_true_630fa">%1$s true</string>
     <string name="command_breach_opening_breach_192de">Opening breach...</string>
+    <string name="command_clear_history_cleared">Command history cleared.</string>
     <string name="command_cntcts_id_f63a6">ID: </string>
     <string name="command_config_path_e8427">Path: %1$s</string>
     <string name="command_config_type_default_75261">Type:%1$s%2$s%3$sDefault:%4$s%5$s%6$s%7$s</string>
@@ -996,7 +1006,11 @@ $ cd [folder]
 $ cd .. 
 $ cd /sdcard/Download</string>
     <string name="help_changelog">Show the changelog of the current version</string>
-    <string name="help_clear">Clear the screen</string>
+    <string name="help_clear">Clear the screen. The command history stays.
+
+Usage:
+$ clear
+$ clear -history -&gt; forget every command you ran</string>
     <string name="help_cntcts">-ls -&gt; list your contacts 
 -l [contactName] -&gt; show details about a contact 
 -add -&gt; create a new contact 
@@ -5091,7 +5105,10 @@ Disabling this option hides Re:TUI access; it does not lock Private Space. Save 
     <string name="setting_behavior_home_default_module_description">A module that opens by itself on the home, such as notifications: when the launcher starts and when you press Home with no module open. Empty opens none</string>
     <string name="setting_behavior_home_path_description">The path to your home directory</string>
     <string name="setting_behavior_htmlextractor_default_format_description">The default format used by htmlextract -use</string>
+    <string name="setting_behavior_input_colours_description">Colour the command line as you type: known commands, aliases and apps, and first words that match nothing</string>
+    <string name="setting_behavior_input_completion_description">Show the rest of an earlier command after the cursor. Tap it, or press the right arrow or the toolbar's next button, to use it</string>
     <string name="setting_behavior_input_format_description">Define the input format </string>
+    <string name="setting_behavior_input_save_history_description">Keep the last 200 commands after a restart, on this phone only. Messages you send, webhook commands, hidden apps and commands typed after a space are never saved</string>
     <string name="setting_behavior_launcher_mode_description">Launcher layout mode: classic, search, terminal, dot, or mono</string>
     <string name="setting_behavior_launcher_sounds_description">If true, Re:TUI will play its bundled launcher sound pack</string>
     <string name="setting_behavior_location_update_mindistance_description">The minimum distance (in meters) to get a location update</string>

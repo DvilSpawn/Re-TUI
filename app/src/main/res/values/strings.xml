@@ -392,7 +392,8 @@
     <string name="help_bluetooth">Toggle Bluetooth on older Android versions, or open Bluetooth settings on modern Android versions where direct toggles are restricted.</string>
     <string name="help_brightness">Set the brightness of your device
         \n$ brightness [0-100]</string>
-    <string name="help_clear">Clear the screen</string>
+    <string name="help_clear">Clear the screen. The command history stays.\n\nUsage:\n$ clear\n$ clear -history -> forget every command you ran</string>
+    <string name="command_clear_history_cleared">Command history cleared.</string>
     <string name="help_calc">Open the calculator with calc, or evaluate an expression with calc 2 * (3 + 4).
 Enable qalculate in Settings → behavior.xml for units and symbolic maths, e.g. calc 5 km to miles. Expressions always use the calc command.</string>
     <string name="help_call">Call someone

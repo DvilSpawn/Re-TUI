@@ -99,6 +99,8 @@ object PresetManager {
         Behavior.ascii_effect_loop_seconds,
         Behavior.clear_after_cmds,
         Behavior.clear_input_after_command,
+        Behavior.input_completion,
+        Behavior.input_colours,
         Behavior.clear_after_seconds,
         Behavior.max_lines,
         Behavior.time_format_separator,

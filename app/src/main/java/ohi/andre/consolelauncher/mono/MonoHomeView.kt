@@ -141,7 +141,7 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
     }
 
     /** The input line; the launcher wires its suggestions and commands to these. */
-    val input = android.widget.EditText(context).apply {
+    val input = ohi.andre.consolelauncher.tuils.OutlineEditText(context).apply {
         background = null
         isSingleLine = true
         includeFontPadding = false

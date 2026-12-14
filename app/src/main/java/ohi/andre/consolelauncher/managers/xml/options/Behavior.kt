@@ -484,6 +484,45 @@ enum class Behavior : XMLPrefsSave {
             return XMLPrefsSave.BOOLEAN
         }
     },
+    input_completion {
+        override fun defaultValue(): String? {
+            return "true"
+        }
+
+        override fun infoRes(): Int {
+            return R.string.setting_behavior_input_completion_description
+        }
+
+        override fun type(): String? {
+            return XMLPrefsSave.BOOLEAN
+        }
+    },
+    input_colours {
+        override fun defaultValue(): String? {
+            return "true"
+        }
+
+        override fun infoRes(): Int {
+            return R.string.setting_behavior_input_colours_description
+        }
+
+        override fun type(): String? {
+            return XMLPrefsSave.BOOLEAN
+        }
+    },
+    input_save_history {
+        override fun defaultValue(): String? {
+            return "true"
+        }
+
+        override fun infoRes(): Int {
+            return R.string.setting_behavior_input_save_history_description
+        }
+
+        override fun type(): String? {
+            return XMLPrefsSave.BOOLEAN
+        }
+    },
     clear_after_seconds {
         override fun defaultValue(): String? {
             return "-1"

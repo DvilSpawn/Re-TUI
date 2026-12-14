@@ -1131,6 +1131,10 @@ class AppsManager(context: Context) : XMLPrefsElement {
         return ArrayList(hiddenApps?.filter { !it.isPrivateProfile } ?: emptyList())
     }
 
+    /** Names that must not turn up by themselves: hidden apps, and every Private Space app known so far. */
+    fun unlistedLabels(): List<String> =
+        (hiddenApps.orEmpty() + privateShownApps + privateHiddenApps).mapNotNull { it.publicLabel }
+
     fun hasPrivateSpace(): Boolean = XMLPrefsManager.getBoolean(Behavior.enable_private_command) &&
         privateProfile != null && privateSpaceAccessAllowed()
 

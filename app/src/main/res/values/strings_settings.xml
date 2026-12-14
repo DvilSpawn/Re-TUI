@@ -61,6 +61,12 @@
     <string name="setting_behavior_ascii_effect_speed_description" formatted="false">"How fast the ASCII effect plays: slow (half speed), normal or fast (double speed)."</string>
     <!-- Behavior.kt: clear_after_cmds -->
     <string name="setting_behavior_clear_after_cmds_description" formatted="false">"Auto-clear after n commands (if -1, this feature will be disabled)"</string>
+    <!-- Behavior.kt: input_completion -->
+    <string name="setting_behavior_input_completion_description" formatted="false">"Show the rest of an earlier command after the cursor. Tap it, or press the right arrow or the toolbar\'s next button, to use it"</string>
+    <!-- Behavior.kt: input_colours -->
+    <string name="setting_behavior_input_colours_description" formatted="false">"Colour the command line as you type: known commands, aliases and apps, and first words that match nothing"</string>
+    <!-- Behavior.kt: input_save_history -->
+    <string name="setting_behavior_input_save_history_description" formatted="false">"Keep the last 200 commands after a restart, on this phone only. Messages you send, webhook commands, hidden apps and commands typed after a space are never saved"</string>
     <!-- Behavior.kt: clear_input_after_command -->
     <string name="setting_behavior_clear_input_after_command_description" formatted="false">"Clear the launcher input and refresh suggestions after running a command"</string>
     <!-- Behavior.kt: clear_after_seconds -->

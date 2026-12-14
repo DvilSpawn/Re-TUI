@@ -129,7 +129,7 @@ class OfflineHelpIntegrationTest {
             manager.clickSuggestion(generic)
             assertEquals(count, dispatched.size)
             assertEquals("help ", terminal.input)
-            terminal.restoreState(ohi.andre.consolelauncher.managers.terminal.TerminalManager.State("launcher draft", "launcher output", listOf("help apps"), 0, false))
+            terminal.restoreState(ohi.andre.consolelauncher.managers.terminal.TerminalManager.State("launcher draft", "launcher output", 0, false))
             val saved = terminal.snapshotState()
             val prefsBefore = guide.all.toMap()
             activity.findViewById<EditText>(R.id.offline_help_input).setText("1")
@@ -137,7 +137,6 @@ class OfflineHelpIntegrationTest {
             activity.onBackPressedDispatcher.onBackPressed()
             assertEquals(saved.input, terminal.input)
             assertEquals(saved.output.toString(), terminal.snapshotState().output.toString())
-            assertEquals(saved.commands, terminal.snapshotState().commands)
             assertEquals(saved.historyPosition, terminal.snapshotState().historyPosition)
             assertEquals(prefsBefore, guide.all)
         } finally {

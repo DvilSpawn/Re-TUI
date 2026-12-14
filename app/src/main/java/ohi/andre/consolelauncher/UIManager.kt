@@ -1107,7 +1107,7 @@ class UIManager(
             mContext,
             mainPack,
             mExecuter
-        )
+        ).also { it.setPlainWordsSearch(searchOnlyMode) }
         styleToolbarButtonChrome(
             backView,
             nextView,
