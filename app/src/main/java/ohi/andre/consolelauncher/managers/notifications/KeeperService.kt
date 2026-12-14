@@ -1,8 +1,6 @@
 package ohi.andre.consolelauncher.managers.notifications
 
 import ohi.andre.consolelauncher.BuildConfig
-import android.annotation.SuppressLint
-import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -10,13 +8,11 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
-import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.RemoteInput
-import androidx.core.content.ContextCompat
+import androidx.core.app.ServiceCompat
 import android.text.SpannableString
 import android.text.TextUtils
 import ohi.andre.consolelauncher.R
@@ -74,7 +70,6 @@ class KeeperService : android.app.Service() {
         return null
     }
 
-    @SuppressLint("MissingPermission")
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (!initialized) {
             XMLPrefsManager.loadCommons(this)
@@ -103,61 +98,41 @@ class KeeperService : android.app.Service() {
             if (priority > 2) priority = 2
             if (priority < -2) priority = -2
 
-            val path = resolvePath(intent)
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                startForeground(
-                    KeeperService.Companion.ONGOING_NOTIFICATION_ID,
-                    KeeperService.Companion.buildNotification(
-                        getApplicationContext(), title, subtitle, Tuils.getHint(path),
-                        clickCmd, showHome, lastCommands, upDown, priority
-                    ),
-                    android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
-                )
-            } else {
-                startForeground(
-                    KeeperService.Companion.ONGOING_NOTIFICATION_ID,
-                    KeeperService.Companion.buildNotification(
-                        getApplicationContext(), title, subtitle, Tuils.getHint(path),
-                        clickCmd, showHome, lastCommands, upDown, priority
-                    )
-                )
-            }
-
             val lastCmdSize: Int =
                 XMLPrefsManager.getInt(ohi.andre.consolelauncher.managers.xml.options.Behavior.tui_notification_lastcmds_size)
             if (lastCmdSize > 0) {
                 lastCommands = kotlin.arrayOfNulls<kotlin.CharSequence>(lastCmdSize)
             }
             initialized = true
-        } else {
-//            new cmd
-//            update the list
+        }
 
-            if (lastCommands != null) intent?.getStringExtra(CMD_KEY)?.let(::updateCmds)
+        if (lastCommands != null) intent?.getStringExtra(CMD_KEY)?.let(::updateCmds)
 
-            val path = resolvePath(intent)
-
-            if (canPostNotifications()) {
-                NotificationManagerCompat.from(getApplicationContext()).notify(
-                    KeeperService.Companion.ONGOING_NOTIFICATION_ID,
-                    KeeperService.Companion.buildNotification(
-                        getApplicationContext(), title, subtitle, Tuils.getHint(path),
-                        clickCmd, showHome, lastCommands, upDown, priority
-                    )
-                )
-            }
+        if (!showNotification(resolvePath(intent))) {
+            // The next command starts the service again, this time with the launcher in front.
+            stopSelf()
+            return START_NOT_STICKY
         }
 
         return START_STICKY
     }
 
-    private fun canPostNotifications(): kotlin.Boolean {
-        return Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-                ContextCompat.checkSelfPermission(
-                    this,
-                    android.Manifest.permission.POST_NOTIFICATIONS
-                ) == PackageManager.PERMISSION_GRANTED
+    /** False when Android refuses: it can when it restarts this service with the launcher in the background. */
+    private fun showNotification(path: kotlin.String): kotlin.Boolean = try {
+        ServiceCompat.startForeground(
+            this,
+            ONGOING_NOTIFICATION_ID,
+            buildNotification(
+                getApplicationContext(), title, subtitle, Tuils.getHint(path),
+                clickCmd, showHome, lastCommands, upDown, priority
+            ),
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+                android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
+        )
+        true
+    } catch (e: java.lang.RuntimeException) {
+        Tuils.log(e)
+        false
     }
 
     //    0 = most recent
