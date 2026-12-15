@@ -319,7 +319,9 @@ class AsciiArtTextView : AppCompatTextView {
         val scale = fitScale(availableWidth, availableHeight)
         val contentWidth = cellWidth * contentBounds.width() * scale
         val contentHeight = lineHeight * contentBounds.height() * scale
-        val offsetX = horizontalOffset(availableWidth.toFloat(), contentWidth)
+        // Art as wide as the screen sits centred with a small margin, so it never touches either edge.
+        val offsetX = if (availableWidth - contentWidth <= sideInsetPx() * 2 + 1f) (availableWidth - contentWidth) / 2f
+            else horizontalOffset(availableWidth.toFloat(), contentWidth)
         val offsetY = max(0f, (availableHeight - contentHeight) / 2f)
 
         if (cellWidth * scale < MIN_FIT_GLYPH_PX || lineHeight * scale < MIN_FIT_GLYPH_PX) {
@@ -547,8 +549,11 @@ class AsciiArtTextView : AppCompatTextView {
         return max(minTextSizePx(), baseTextSizePx() * scale)
     }
 
+    /** The side margin a full-width picture keeps: block characters draw right up to their cell's edge. */
+    private fun sideInsetPx(): Float = max(FIT_INSET_PX, 8f * resources.displayMetrics.density)
+
     private fun fitScale(availableWidth: Int, availableHeight: Int): Float {
-        val fitWidth = max(1f, availableWidth - FIT_INSET_PX * 2)
+        val fitWidth = max(1f, availableWidth - sideInsetPx() * 2)
         val fitHeight = max(1f, availableHeight - FIT_INSET_PX * 2)
         val widthScale = fitWidth / max(1f, contentBounds.width() * cellWidthPx())
         val heightScale = fitHeight / max(1f, contentBounds.height() * lineHeightPx())
