@@ -71,7 +71,7 @@ class PresetImportActivity : LocalizedComponentActivity() {
             setText(R.string.portable_preset_confirm)
             isEnabled = false
             TuixtTheme.styleButton(this@PresetImportActivity, this, true)
-            setOnClickListener { savePreset() }
+            setOnClickListener { askAndSave() }
         }
         layout.addView(confirm)
         chooseFile = Button(this).apply {
@@ -142,7 +142,7 @@ class PresetImportActivity : LocalizedComponentActivity() {
         confirm.visibility = View.VISIBLE
         confirm.isEnabled = false
         confirm.setText(R.string.portable_preset_confirm)
-        confirm.setOnClickListener { savePreset() }
+        confirm.setOnClickListener { askAndSave() }
         chooseFile.visibility = View.GONE
         preview.setText(R.string.portable_preset_inspecting)
         worker.execute {
@@ -182,13 +182,21 @@ class PresetImportActivity : LocalizedComponentActivity() {
         }
     }
 
-    private fun savePreset() {
+    /** A preset of the same name is already saved: ask whether to replace it or keep both. */
+    private fun askAndSave() {
+        val result = staged ?: return
+        ohi.andre.consolelauncher.tuils.Tuils.init(applicationContext)
+        val existing = PresetManager.existingFor(null, shownName(result))
+        if (existing != null) PresetPartsSheet.askReplace(this, existing) { savePreset(it) } else savePreset(null)
+    }
+
+    private fun savePreset(replace: String?) {
         confirm.isEnabled = false
         saving = true
         worker.execute {
             try {
                 ohi.andre.consolelauncher.tuils.Tuils.init(applicationContext)
-                val saved = requireNotNull(staged).let { it.save(fileName?.takeIf { _ -> !it.hasOwnName }) }
+                val saved = requireNotNull(staged).let { it.save(replace ?: fileName?.takeIf { _ -> !it.hasOwnName }, replace != null) }
                 runOnUiThread {
                     // Opened from the settings page: back to it, where the new preset's apply sheet opens.
                     if (!leaving && ohi.andre.consolelauncher.presentation.HomeEditMode.isOn()) {

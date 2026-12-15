@@ -126,6 +126,16 @@ object PresetPartsSheet {
     /** Over the settings page, the sheet takes the pane's half and leaves the preview above it in view. */
     private const val PAGE_SHEET = 0.5f
 
+    /**
+     * A download or import matches saved preset [existing]: [install] with it to replace it, or with null to keep
+     * both and save a copy beside it.
+     */
+    fun askReplace(context: Context, existing: String, install: (String?) -> Unit) {
+        TuixtDialog.showChoice(context, existing, context.getString(R.string.preset_exists_message, existing),
+            context.getString(R.string.preset_exists_replace), context.getString(R.string.preset_exists_keep_both),
+            TuixtDialog.ConfirmAction { install(existing) }, TuixtDialog.ConfirmAction { install(null) })
+    }
+
     /** Asks which parts of preset [name] to apply, then [onApply] with them. */
     fun askApply(context: Context, name: String, overPage: Boolean = false, onApply: (Set<Part>) -> Unit) {
         val available = runCatching { PresetManager.partsFor(name) }.getOrElse { onApply(Part.entries.toSet()); return }

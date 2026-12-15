@@ -114,9 +114,10 @@ object CommunityPresets {
         }
     }
 
+    /** [replace]: the saved preset to overwrite (see [PresetManager.existingFor]); null saves a new one. */
     @Synchronized
     fun install(context: Context, item: Item, withWallpaper: Boolean, cancelled: () -> Boolean, progress: (Int) -> Unit,
-                withAscii: Boolean = true): String {
+                withAscii: Boolean = true, replace: String? = null): String {
         val bytes = PresetMarketplace.download(item.presetUrl, MAX_PRESET, cancelled, progress)
         val wallpaper = if (withWallpaper && item.wallpaperUrl != null)
             PresetMarketplace.download(item.wallpaperUrl, MAX_IMAGE, cancelled) {}.also {
@@ -130,7 +131,8 @@ object CommunityPresets {
         Tuils.init(context)
         return BackupManager.inspectPreset(bytes.inputStream(), File(context.cacheDir, "preset-community")).use { staged ->
             if (cancelled()) throw CancellationException()
-            val name = staged.save(item.name)
+            val name = staged.save(replace ?: item.name, replace != null)
+            PresetManager.markSource(name, item.id)
             if (wallpaper != null) PresetManager.saveWallpaper(name, wallpaper)
             if (ascii != null) PresetManager.saveAscii(name, ascii)
             name

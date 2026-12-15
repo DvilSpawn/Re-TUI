@@ -276,6 +276,17 @@ object TuixtDialog {
         declined: () -> Unit
     ) = confirm(context, title, message, positive, negative, action, declined)
 
+    /** Two equal choices: [negative] runs [other], [positive] runs [action]; closing the dialog any other way runs neither. */
+    fun showChoice(
+        context: Context,
+        title: String,
+        message: String?,
+        positive: String,
+        negative: String,
+        action: ConfirmAction,
+        other: ConfirmAction
+    ) = confirm(context, title, message, positive, negative, action, null, other)
+
     private fun confirm(
         context: Context,
         title: String,
@@ -283,7 +294,8 @@ object TuixtDialog {
         positive: String,
         negative: String,
         action: ConfirmAction,
-        declined: (() -> Unit)?
+        declined: (() -> Unit)?,
+        other: ConfirmAction? = null
     ) {
         Handler(Looper.getMainLooper()).post(Runnable {
             val dialog = createDialog(context)
@@ -312,7 +324,7 @@ object TuixtDialog {
                 )
             )
 
-            val buttons = buttons(context, dialog, positive, negative, ConfirmAction { confirmed = true; action.onConfirm() }, true)
+            val buttons = buttons(context, dialog, positive, negative, ConfirmAction { confirmed = true; action.onConfirm() }, true, other)
             dialog.setContentView(wrap(context, title, content, buttons))
             show(dialog)
         })
@@ -508,7 +520,8 @@ object TuixtDialog {
         positive: String,
         negative: String,
         action: ConfirmAction,
-        dismissOnConfirm: Boolean
+        dismissOnConfirm: Boolean,
+        other: ConfirmAction? = null
     ): LinearLayout {
         val row = LinearLayout(context)
         row.setOrientation(LinearLayout.HORIZONTAL)
@@ -518,7 +531,7 @@ object TuixtDialog {
         val cancel = TextView(context)
         cancel.setText(negative.uppercase(Locale.getDefault()))
         styleButton(context, cancel, false)
-        cancel.setOnClickListener(View.OnClickListener { dialog.dismiss() })
+        cancel.setOnClickListener(View.OnClickListener { dialog.dismiss(); other?.onConfirm() })
         row.addView(
             cancel, LinearLayout.LayoutParams(
                 0,

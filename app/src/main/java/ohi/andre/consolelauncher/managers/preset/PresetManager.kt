@@ -260,6 +260,8 @@ object PresetManager {
         require(!containsIgnoreCase(listAllPresetNames(), targetName)) { "Preset already exists" }
         val target = File(presetsDir, targetName)
         copyPresetFolder(source, target)
+        // A copy is the user's own, not the download a later re-download would replace.
+        File(target, SOURCE_FILE).delete()
         PresetWallpaper.duplicate(sourceName, targetName)
         return targetName
     }
@@ -279,14 +281,37 @@ object PresetManager {
         return importExtractedFolder(name, source, null)
     }
 
+    /**
+     * The saved preset a download would replace: the one installed from site preset [sourceId], else one named [name].
+     * Built-in presets are never replaced.
+     */
+    fun existingFor(sourceId: String?, name: String): String? {
+        val saved = listSavedPresetFolders().filterNotNull().filterNot { it.startsWith(".") }
+        if (sourceId != null) saved.firstOrNull { File(File(presetsDir, it), SOURCE_FILE).let { file ->
+            file.isFile && file.length() < 256 && file.readText().trim() == sourceId } }?.let { return it }
+        val clean = cleanPresetPackageName(name)
+        return saved.firstOrNull { it.equals(clean, ignoreCase = true) }
+    }
+
+    /** Remembers which site preset [name] came from, so downloading it again offers to replace it. */
+    internal fun markSource(name: String, sourceId: String) {
+        File(getSavedPresetFolder(name), SOURCE_FILE).writeText(sourceId)
+    }
+
+    /** [replace]: overwrite the saved preset called [name] instead of saving a " (2)" copy beside it. */
     @Synchronized
     internal fun importExtractedFolder(
         name: kotlin.String,
         source: File,
-        behaviorLabels: Set<String>?
+        behaviorLabels: Set<String>?,
+        replace: Boolean = false
     ): kotlin.String {
         validatePresetFolder(source)
         val base = cleanPresetPackageName(name)
+        // The old copy is set aside, not deleted, until the new one is in place.
+        val kept = File(presetsDir, base).takeIf { replace && it.isDirectory }?.let { old ->
+            File(presetsDir, ".$base.replaced").also { it.deleteRecursively(); check(old.renameTo(it)) { "Unable to replace preset" } }
+        }
         var cleanName = base
         var suffix = 2
         val existing = listAllPresetNames()
@@ -295,17 +320,19 @@ object PresetManager {
             suffix++
         }
         val presetFolder = File(presetsDir, cleanName)
-        check(presetFolder.mkdirs()) { "Unable to create preset folder" }
         try {
+            check(presetFolder.mkdirs()) { "Unable to create preset folder" }
             copySanitizedXmlFiles(source, presetFolder, behaviorLabels)
             FrameManager.copyPortableState(source, presetFolder)
             // A shared preset may carry its ASCII art and an image wallpaper; both were checked when it was unpacked.
             copyAscii(File(source, ASCII_FILE), File(presetFolder, ASCII_FILE))
+            if (kept != null) PresetWallpaper.remove(cleanName)
             File(source, SHARED_WALLPAPER_ENTRY).takeIf { it.isFile }?.let { saveWallpaper(cleanName, it.readBytes()) }
+            kept?.deleteRecursively()
             return cleanName
         } catch (error: Exception) {
             presetFolder.deleteRecursively()
-            PresetWallpaper.remove(cleanName)
+            if (kept != null) kept.renameTo(File(presetsDir, base)) else PresetWallpaper.remove(cleanName)
             throw error
         }
     }
@@ -426,6 +453,8 @@ object PresetManager {
         Ui.font_file, Ui.username, Ui.deviceName)
     private const val UNDO_FOLDER = ".preset-undo"
     internal const val ASCII_FILE = "ascii.txt"
+    /** The id of the site preset a saved preset was downloaded from. */
+    private const val SOURCE_FILE = "source.txt"
     /** A shared preset's image wallpaper inside the package. */
     internal const val SHARED_WALLPAPER_ENTRY = "wallpaper"
     internal const val MAX_ASCII_BYTES = 256 * 1024

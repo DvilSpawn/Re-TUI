@@ -28,6 +28,7 @@ import ohi.andre.consolelauncher.LauncherActivity
 import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.localization.LocalizedActivity
 import ohi.andre.consolelauncher.managers.backup.BackupManager
+import ohi.andre.consolelauncher.managers.preset.PresetManager
 import ohi.andre.consolelauncher.managers.settings.LauncherSettings
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager
 import ohi.andre.consolelauncher.tuils.LauncherSystemUi
@@ -139,10 +140,13 @@ class PresetMarketplaceActivity : LocalizedActivity() {
         val status = label("").apply { accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
         val cancel = button(getString(R.string.portable_preset_cancel)) { cancellation?.set(true) }.apply { visibility = View.GONE }
         val download = button(getString(R.string.preset_market_download)) {
-            TuixtDialog.showConfirm(this, entry.name, getString(R.string.preset_market_intro), getString(R.string.preset_market_download),
-                getString(R.string.portable_preset_cancel), TuixtDialog.ConfirmAction {
-                    runInstall(card, status, cancel, entry.bytes) { token, progress -> PresetMarketplace.install(this, entry, token::get, progress) }
-                })
+            val start = { replace: String? ->
+                runInstall(card, status, cancel, entry.bytes) { token, progress -> PresetMarketplace.install(this, entry, token::get, progress, replace) }
+            }
+            val existing = PresetMarketplace.existing(this, entry)
+            if (existing != null) PresetPartsSheet.askReplace(this, existing, start)
+            else TuixtDialog.showConfirm(this, entry.name, getString(R.string.preset_market_intro), getString(R.string.preset_market_download),
+                getString(R.string.portable_preset_cancel), TuixtDialog.ConfirmAction { start(null) })
         }
         downloads += download
         card.addView(status); card.addView(download); card.addView(cancel)
@@ -311,9 +315,14 @@ class PresetMarketplaceActivity : LocalizedActivity() {
         val download = button(getString(R.string.preset_market_download)) {
             val withWallpaper = wallpaperBox?.isChecked == true
             val withAscii = asciiBox?.isChecked == true
-            runInstall(card, status, cancel, item.presetBytes) { token, progress ->
-                CommunityPresets.install(this, item, withWallpaper, token::get, progress, withAscii)
+            val start = { replace: String? ->
+                runInstall(card, status, cancel, item.presetBytes) { token, progress ->
+                    CommunityPresets.install(this, item, withWallpaper, token::get, progress, withAscii, replace)
+                }
             }
+            Tuils.init(this)
+            val existing = PresetManager.existingFor(item.id, item.name)
+            if (existing != null) PresetPartsSheet.askReplace(this, existing, start) else start(null)
         }.apply { TuixtTheme.styleButton(this@PresetMarketplaceActivity, this, true) }
         downloads += download; downloads += back
         card.addView(pair(back, download)); card.addView(status); card.addView(cancel)
