@@ -1108,7 +1108,65 @@ class LuaWidgetEngine(
             LuaValue.valueOf(app?.command() ?: "")
         }))
         apps.set("button", UiFunction(UiAction { args: Varargs -> this.addAppButton(args) }))
+        // A launcher app group (the `group` command's), in the order its apps were added: a list the user picks.
+        apps.set("group", ValueFunction(ValueAction { args: Varargs ->
+            requirePermission("apps")
+            val table = LuaTable()
+            launcherApps()?.groupInOrder(stringArg(args).trim())?.forEachIndexed { i, info ->
+                table.set(i + 1, LuaTable().also {
+                    it.set("id", LuaValue.valueOf(info.write()))
+                    it.set("label", LuaValue.valueOf(info.publicLabel.orEmpty()))
+                    it.set("name", LuaValue.valueOf(info.publicLabel.orEmpty()))
+                    it.set("package", LuaValue.valueOf(info.componentName?.packageName.orEmpty()))
+                })
+            }
+            table
+        }))
+        // Opens an app by its id (from apps.group), package, component or name, counted as a launch.
+        apps.set("open", ValueFunction(ValueAction { args: Varargs ->
+            requirePermission("apps")
+            val target = stringArg(args).trim()
+            val am = launcherApps()
+            val info = am?.let { launchInfoFor(it, target) }
+            if (am == null || info == null) return@ValueAction LuaValue.FALSE
+            mainHandler.post { am.open(context, info) }
+            LuaValue.TRUE
+        }))
+        // apps.group_add / group_remove / group_move(group, app[, places]) change a group as the `group` command does.
+        apps.set("group_add", ValueFunction(ValueAction { args: Varargs ->
+            groupChange(args) { am, group, info -> if (Tuils.find(group, am.groups) == -1) am.createGroup(group); am.addAppToGroup(group, info) }
+        }))
+        apps.set("group_remove", ValueFunction(ValueAction { args: Varargs ->
+            groupChange(args) { am, group, info -> am.removeAppFromGroup(group, info) }
+        }))
+        apps.set("group_move", ValueFunction(ValueAction { args: Varargs ->
+            val delta = numberAt(args, 3, 0.0).toInt()
+            groupChange(args) { am, group, info -> am.moveAppInGroup(group, info, delta) }
+        }))
         return apps
+    }
+
+    private fun launcherApps(): ohi.andre.consolelauncher.managers.apps.AppsManager? =
+        ohi.andre.consolelauncher.managers.apps.AppsManager.instance as? ohi.andre.consolelauncher.managers.apps.AppsManager
+
+    /** The launcher's own record of an app, by its group id, or else by package, component or name. */
+    private fun launchInfoFor(am: ohi.andre.consolelauncher.managers.apps.AppsManager, target: String) =
+        am.findLaunchInfo(target) ?: resolveLaunchableApp(target)?.let { app ->
+            runCatching { am.shownApps().firstOrNull { it.currentProfile && it.componentName == app.component } }.getOrNull()
+        }
+
+    private fun groupChange(
+        args: Varargs,
+        change: (ohi.andre.consolelauncher.managers.apps.AppsManager, String, ohi.andre.consolelauncher.managers.apps.AppsManager.LaunchInfo) -> Unit
+    ): LuaValue {
+        requirePermission("apps")
+        val group = stringAt(args, 1, "").trim()
+        val target = stringAt(args, 2, "").trim()
+        val am = launcherApps()
+        if (group.isEmpty() || group.contains(' ') || am == null) return LuaValue.FALSE
+        val info = launchInfoFor(am, target) ?: return LuaValue.FALSE
+        mainHandler.post { runCatching { change(am, group, info) } }
+        return LuaValue.TRUE
     }
 
     private fun appEntryTable(app: AppEntry): LuaTable {

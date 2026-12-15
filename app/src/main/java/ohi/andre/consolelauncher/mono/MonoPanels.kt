@@ -138,6 +138,19 @@ class MonoKit(
     /** Ink while at rest, paper while the view (or the one it sits in) is pressed. */
     val pressedInk = ColorStateList(arrayOf(intArrayOf(android.R.attr.state_pressed), intArrayOf()), intArrayOf(paper, ink))
 
+    /** An app as a chip with its name; it inverts while pressed. */
+    fun chip(label: CharSequence) = text(label).apply {
+        maxLines = 1
+        ellipsize = TextUtils.TruncateAt.END
+        maxWidth = context.resources.displayMetrics.widthPixels / 2
+        gravity = Gravity.CENTER_VERTICAL
+        val sh = max(2, dp(2))
+        setPadding(dp(8), dp(4), dp(8) + sh, dp(4) + sh)
+        background = shadowed()
+        setTextColor(pressedInk)
+        isClickable = true
+    }
+
     /** A chip's frame with a dim shadow cast down and right; pressed, it drops onto the shadow, inverted. */
     fun shadowed(): StateListDrawable {
         val sh = max(2, dp(2))
@@ -519,58 +532,13 @@ private class AppsPanel(kit: MonoKit, host: MonoPanelHost) : MonoPanel(kit, host
                 addView(kit.text(tab.name, MonoKit.SMALL_SP, kit.dim))
                 addView(View(kit.context).apply { setBackgroundColor(kit.dim) }, LinearLayout.LayoutParams(0, kit.line, 1f).apply { marginStart = dp(6) })
             }, LinearLayout.LayoutParams(-1, -2).apply { if (index > 0) topMargin = dp(10) })
-            sections.addView(Flow(kit.context, dp(6)).apply {
+            sections.addView(ChipFlow(kit.context, dp(6)).apply {
                 tab.apps.forEach { app -> addView(chip(app)) }
             }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
         }
     }
 
-    /** An app as a chip with its name; it inverts while pressed. */
-    private fun chip(app: MonoHomeView.Action) = kit.text(app.label).apply {
-        maxLines = 1
-        ellipsize = TextUtils.TruncateAt.END
-        maxWidth = kit.context.resources.displayMetrics.widthPixels / 2
-        gravity = Gravity.CENTER_VERTICAL
-        val sh = max(2, dp(2))
-        setPadding(dp(8), dp(4), dp(8) + sh, dp(4) + sh)
-        background = kit.shadowed()
-        setTextColor(kit.pressedInk)
-        isClickable = true
-        setOnClickListener { app.run() }
-    }
-
-    /** Lays its children out left to right, wrapping to a new line when one would not fit. */
-    private class Flow(context: Context, private val gap: Int) : ViewGroup(context) {
-        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-            val width = MeasureSpec.getSize(widthMeasureSpec)
-            val inner = width - paddingLeft - paddingRight
-            var x = 0
-            var y = 0
-            var line = 0
-            for (i in 0 until childCount) {
-                val child = getChildAt(i)
-                child.measure(MeasureSpec.makeMeasureSpec(inner, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
-                if (x > 0 && x + child.measuredWidth > inner) { x = 0; y += line + gap; line = 0 }
-                x += child.measuredWidth + gap
-                line = max(line, child.measuredHeight)
-            }
-            setMeasuredDimension(width, y + line + paddingTop + paddingBottom)
-        }
-
-        override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
-            val inner = r - l - paddingLeft - paddingRight
-            var x = 0
-            var y = 0
-            var line = 0
-            for (i in 0 until childCount) {
-                val child = getChildAt(i)
-                if (x > 0 && x + child.measuredWidth > inner) { x = 0; y += line + gap; line = 0 }
-                child.layout(paddingLeft + x, paddingTop + y, paddingLeft + x + child.measuredWidth, paddingTop + y + child.measuredHeight)
-                x += child.measuredWidth + gap
-                line = max(line, child.measuredHeight)
-            }
-        }
-    }
+    private fun chip(app: MonoHomeView.Action) = kit.chip(app.label).apply { setOnClickListener { app.run() } }
 
     companion object {
         const val RECHECK_MS = 5_000L
@@ -1226,6 +1194,7 @@ internal class LuaPanel(kit: MonoKit, host: MonoPanelHost, item: MonoLayout.Item
         font = kit.face
         textSp = MonoKit.SMALL_SP
         fitCells = true
+        chipKit = { kit }
         options = item.options
     }
     private val script = ohi.andre.consolelauncher.managers.lua.LuaWidgetManager.readScript(item.widget).orEmpty()
@@ -1269,6 +1238,39 @@ internal class LuaPanel(kit: MonoKit, host: MonoPanelHost, item: MonoLayout.Item
             val least = SIZE.find(script.orEmpty())?.groupValues?.let { it[1].toInt() to it[2].toInt() } ?: (2 to 2)
             return MonoLayout.Kind.LUA.sizes.filter { it.first >= least.first && it.second >= least.second }
                 .ifEmpty { listOf(MonoLayout.Kind.LUA.sizes.last()) }
+        }
+    }
+}
+
+/** Lays its children out left to right, wrapping to a new line when one would not fit. */
+internal class ChipFlow(context: Context, private val gap: Int) : ViewGroup(context) {
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val width = MeasureSpec.getSize(widthMeasureSpec)
+        val inner = width - paddingLeft - paddingRight
+        var x = 0
+        var y = 0
+        var line = 0
+        for (i in 0 until childCount) {
+            val child = getChildAt(i)
+            child.measure(MeasureSpec.makeMeasureSpec(inner, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
+            if (x > 0 && x + child.measuredWidth > inner) { x = 0; y += line + gap; line = 0 }
+            x += child.measuredWidth + gap
+            line = max(line, child.measuredHeight)
+        }
+        setMeasuredDimension(width, y + line + paddingTop + paddingBottom)
+    }
+
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        val inner = r - l - paddingLeft - paddingRight
+        var x = 0
+        var y = 0
+        var line = 0
+        for (i in 0 until childCount) {
+            val child = getChildAt(i)
+            if (x > 0 && x + child.measuredWidth > inner) { x = 0; y += line + gap; line = 0 }
+            child.layout(paddingLeft + x, paddingTop + y, paddingLeft + x + child.measuredWidth, paddingTop + y + child.measuredHeight)
+            x += child.measuredWidth + gap
+            line = max(line, child.measuredHeight)
         }
     }
 }

@@ -71,7 +71,7 @@
     <string name="changelog_continue">Continue to Launcher</string>
     <string name="changelog_pane_title">CHANGELOG</string>
     <string name="changelog_release_heading">Re:TUI V.%1$s · Build %2$d</string>
-    <string name="changelog_release_highlights">Re:TUI 7 makes presets do what they say: you pick which parts to apply, two presets never mix, and one command undoes the last change. It also brings a new settings page that shows your home screen as you change it, 24 widgets for Terminal and Mono, and new pixel wallpapers. The app is now called Re:TUI everywhere.
+    <string name="changelog_release_highlights">Re:TUI 7 makes presets do what they say: you pick which parts to apply, two presets never mix, and one command undoes the last change. It also brings a new settings page that shows your home screen as you change it, 25 widgets for Terminal and Mono, and new pixel wallpapers. The app is now called Re:TUI everywhere.
 
 ## Settings page
 
@@ -86,7 +86,8 @@
 ## Widgets
 
 - Terminal mode's home is a grid: tap + to add sessions, panels and widgets, and hold one to resize, move or set it up.
-- 24 widgets come with the app and work in Terminal and Mono. Some have several faces to choose from.
+- 25 widgets come with the app and work in Terminal and Mono. Some have several faces to choose from.
+- My apps shows only the apps you choose, as chips. Use + add to pick them by letter, and hold one to move or remove it. They are kept in an app group, `home` unless you choose another.
 - On the phone: clock, system, calendar, now playing, notifications, year, habits, focus and koi.
 - Online: weather, scores, feeds, markets, quote or word of the day, picture of the day and departures.
 - With Termux: coding agents, Tailscale, SSH server, server status, scripts, notes, offline wiki and yt-dlp.

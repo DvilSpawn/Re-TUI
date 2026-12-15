@@ -6,6 +6,11 @@
       "description": "digits, analog, words, binary or world clock"
     },
     {
+      "id": "retui_myapps",
+      "name": "My apps",
+      "description": "only the apps you pick, in your order"
+    },
+    {
       "id": "retui_system",
       "name": "System",
       "description": "bars, rings, battery or dashboard"

@@ -1049,6 +1049,33 @@ class AppsManager(context: Context) : XMLPrefsElement {
         return null
     }
 
+    /** A group's shown apps in the order they were added (or moved), whatever the group's sort setting. */
+    fun groupInOrder(group: String?): List<LaunchInfo> {
+        val index = Tuils.find(group, groups)
+        if (index == -1) return emptyList()
+        return groups[index].shown().sortedBy { it.initialIndex }
+    }
+
+    /** Moves [app] [delta] places within [group]'s saved list; the group's own sort still decides other views. */
+    fun moveAppInGroup(group: String?, app: LaunchInfo?, delta: Int): String? {
+        if (app == null || delta == 0) return null
+        val o = try { XMLPrefsManager.buildDocument(file, null) } catch (e: Exception) { return e.toString() }
+        if (o == null) { Tuils.sendXMLParseError(context, PATH); return null }
+        val node = XMLPrefsManager.findNode(o[1] as Element?, group) as? Element ?: return context.getString(R.string.output_groupnotfound)
+        val items = node.getAttribute(APPS_ATTRIBUTE).split(APPS_SEPARATOR).filter { it.isNotEmpty() }.toMutableList()
+        val from = items.indexOfFirst { app.`is`(it) }
+        if (from == -1) return null
+        val to = (from + delta).coerceIn(0, items.lastIndex)
+        if (to == from) return null
+        items.add(to, items.removeAt(from))
+        node.setAttribute(APPS_ATTRIBUTE, items.joinToString(APPS_SEPARATOR))
+        XMLPrefsManager.writeTo(o[0] as Document?, file)
+        val index = Tuils.find(group, groups)
+        if (index != -1) groups[index].apps.forEach { member -> items.indexOfFirst { member.`is`(it) }.takeIf { it >= 0 }?.let { member.initialIndex = it } }
+        if (index != -1) groups[index].sort()
+        return null
+    }
+
     fun listGroup(group: String?): String? {
         val o: Array<Any?>?
         try {

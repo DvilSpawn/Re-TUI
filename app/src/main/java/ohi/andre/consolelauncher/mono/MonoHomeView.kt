@@ -1062,6 +1062,12 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
             return true
         }
 
+        // A child with a hold of its own (a widget's chip) asks for the touch: the panel's hold stands aside.
+        override fun requestDisallowInterceptTouchEvent(disallow: Boolean) {
+            if (disallow) removeCallbacks(fire)
+            super.requestDisallowInterceptTouchEvent(disallow)
+        }
+
         override fun onDetachedFromWindow() { removeCallbacks(fire); super.onDetachedFromWindow() }
     }
 

@@ -923,6 +923,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
                 listOf(context.getString(R.string.terminal_home_action_add) to { if (ready()) { dialog.dismiss(); addLua(id, options, cols, rows) } }) + extra) { p ->
                 val tile = TerminalLuaTile(context, id, script) { luaTheme() }
                 tile.options = options
+                tile.chipKit = { kit }
                 p.frame.addView(kit?.takeIf { !bare }?.let { named(it, name, tile) } ?: tile, FrameLayout.LayoutParams(-1, -1))
                 tile.start(cols, rows)
                 p.release = { tile.release() }
@@ -1055,7 +1056,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         layout.settle(); renderLua(tile, widgetId, options); placeTiles(); save()
     }
     private fun renderLua(tile: TerminalHomeLayout.Tile, widgetId: String, options: Map<String, String> = emptyMap()) {
-        val l = LuaRuntime(tile, TerminalLuaTile(context, widgetId, null) { luaTheme() }.also { it.options = options })
+        val l = LuaRuntime(tile, TerminalLuaTile(context, widgetId, null) { luaTheme() }.also { it.options = options; it.chipKit = { kit } })
         luaTiles[tile.id] = l
         board.addView(l.box)
         dressLua(l)

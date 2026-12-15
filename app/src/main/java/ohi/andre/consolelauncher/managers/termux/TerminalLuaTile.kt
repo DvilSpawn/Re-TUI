@@ -252,6 +252,14 @@ internal class TerminalLuaTile(
                     mixed.addView(row, android.widget.LinearLayout.LayoutParams(-1, -2))
                 }
                 "text" -> mixed.addView(line(node, theme).also { actions(it, node) }, android.widget.LinearLayout.LayoutParams(-1, -2))
+                "chips" -> {
+                    val items = node.optJSONArray("items")?.let { a -> (0 until a.length()).mapNotNull { a.optJSONObject(it) } }.orEmpty()
+                    val kit = chipKit()
+                    if (kit == null) items.forEach { item -> mixed.addView(line(item, theme).also { actions(it, item) }, android.widget.LinearLayout.LayoutParams(-1, -2)) }
+                    else mixed.addView(ohi.andre.consolelauncher.mono.ChipFlow(context, kit.dp(6)).apply {
+                        items.forEach { item -> addView(kit.chip(item.optString("text")).also { actions(it, item) }) }
+                    }, android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = kit.dp(4); bottomMargin = kit.dp(6) })
+                }
             }
         }
         mixed.visibility = VISIBLE; text.visibility = GONE
@@ -265,6 +273,9 @@ internal class TerminalLuaTile(
         typeface = font ?: ohi.andre.consolelauncher.tuils.Tuils.getTypeface(context) ?: android.graphics.Typeface.MONOSPACE
         setTextColor(ink(node.optString("color", "fg"), theme))
     }
+
+    /** The host's panel kit, for app-name chips drawn like the built-in Apps widget's; without one they are text. */
+    var chipKit: () -> ohi.andre.consolelauncher.mono.MonoKit? = { null }
 
     /** The font text rows use; Mono hands in its own. */
     var font: android.graphics.Typeface? = null
@@ -282,21 +293,40 @@ internal class TerminalLuaTile(
         else -> runCatching { android.graphics.Color.parseColor(name) }.getOrDefault(theme.fg)
     }
 
-    /** A row's tap sends its action to on_action; a sideways swipe sends its swipe action. */
+    /** A row's tap sends its action to on_action; a sideways swipe sends its swipe action, a long press its hold action. */
     private fun actions(view: android.view.View, node: JSONObject) {
         val tap = node.optString("action").takeIf { it.isNotEmpty() }
         val swipe = node.optString("swipe").takeIf { it.isNotEmpty() }
-        if (tap == null && swipe == null) return
+        val hold = node.optString("hold").takeIf { it.isNotEmpty() }
+        if (tap == null && swipe == null && hold == null) return
         var downX = 0f
+        var downY = 0f
+        var held = false
+        val slop = android.view.ViewConfiguration.get(context).scaledTouchSlop
         val far = resources.displayMetrics.density * 56
+        val press = Runnable { held = true; view.alpha = 1f; view.isPressed = false; view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS); hold?.let { value -> call { it.action(value) } } }
         view.setOnTouchListener { v, e ->
             when (e.actionMasked) {
-                android.view.MotionEvent.ACTION_DOWN -> { downX = e.x; v.alpha = 0.6f; true }
-                android.view.MotionEvent.ACTION_CANCEL -> { v.alpha = 1f; true }
+                android.view.MotionEvent.ACTION_DOWN -> {
+                    downX = e.x; held = false; if (v.background != null) v.isPressed = true else v.alpha = 0.6f
+                    // The hold is this row's: the tile's own hold (size, move) stands aside, until the finger travels.
+                    if (hold != null) { v.parent?.requestDisallowInterceptTouchEvent(true); v.postDelayed(press, android.view.ViewConfiguration.getLongPressTimeout().toLong()) }
+                    downY = e.y
+                    true
+                }
+                android.view.MotionEvent.ACTION_MOVE -> {
+                    if (hold != null && !held && kotlin.math.hypot(e.x - downX, e.y - downY) > slop) {
+                        v.removeCallbacks(press); v.parent?.requestDisallowInterceptTouchEvent(false)
+                    }
+                    true
+                }
+                android.view.MotionEvent.ACTION_CANCEL -> { v.removeCallbacks(press); v.alpha = 1f; v.isPressed = false; true }
                 android.view.MotionEvent.ACTION_UP -> {
-                    v.alpha = 1f
-                    val sent = if (kotlin.math.abs(e.x - downX) > far) swipe else tap
-                    sent?.let { value -> call { it.action(value) } }
+                    v.removeCallbacks(press); v.alpha = 1f; v.isPressed = false
+                    if (!held) {
+                        val sent = if (kotlin.math.abs(e.x - downX) > far) swipe else tap
+                        sent?.let { value -> call { it.action(value) } }
+                    }
                     true
                 }
                 else -> true
@@ -307,7 +337,7 @@ internal class TerminalLuaTile(
     private companion object {
         /** Each Mono panel size's real cell shape (height over width per cell), kept across home rebuilds. */
         val KNOWN_ASPECT = HashMap<String, Float>()
-        val TEXT_TYPES = setOf("text", "row", "spacer")
+        val TEXT_TYPES = setOf("text", "row", "spacer", "chips")
     }
 
     private fun message(value: String) {
