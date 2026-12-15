@@ -379,10 +379,32 @@ object TuixtTheme {
     private fun lightButton(context: Context, view: TextView) {
         view.typeface = Tuils.getTypeface(context)
         view.isAllCaps = false
+        view.text = buttonCase(view.text.toString())
         view.textSize = 14f
         view.gravity = Gravity.CENTER
         view.setPadding(dp(context, 12f), dp(context, 6f), dp(context, 12f), dp(context, 6f))
         view.minHeight = dp(context, 40f); view.minimumHeight = dp(context, 40f)
+    }
+
+    private val acronyms = setOf("QR", "ID", "OK", "URL", "CRT", "ASCII", "SSH", "PIN", "APK", "JSON", "UI", "TUI", "IRC", "CSV", "TXT", "PDF", "GPU", "CPU", "RSS", "API", "USB", "GIF")
+
+    /**
+     * Many older labels are written in capitals. Buttons read like the settings page's, so a label written
+     * all in capitals is shown in sentence case; acronyms keep their capitals, and mixed-case labels are left alone.
+     */
+    internal fun buttonCase(label: String): String {
+        if (label.none { it.isLetter() } || label.any { it.isLowerCase() }) return label
+        var first = true
+        return Regex("[\\p{L}][\\p{L}:]*").replace(label) { m ->
+            val word = m.value
+            val out = when {
+                word.trimEnd(':') in acronyms || word.startsWith("RE:") -> word
+                first -> word.take(1) + word.drop(1).lowercase()
+                else -> word.lowercase()
+            }
+            first = false
+            out
+        }
     }
 
     @JvmStatic

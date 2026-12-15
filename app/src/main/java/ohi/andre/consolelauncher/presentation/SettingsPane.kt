@@ -765,6 +765,11 @@ internal object SettingsPane {
         val face = k.swatch(colour, on, size)
         // A see-through colour over a checkerboard, so 50% black and clear do not look alike.
         background = if (colour ushr 24 == 0xFF) face else android.graphics.drawable.LayerDrawable(arrayOf(checker(context, k), face))
+        // The checkerboard is square; clip it to the swatch's rounded corners.
+        outlineProvider = object : android.view.ViewOutlineProvider() {
+            override fun getOutline(view: View, outline: android.graphics.Outline) = outline.setRoundRect(0, 0, view.width, view.height, kotlin.math.min(k.corner, size / 4f))
+        }
+        clipToOutline = true
         contentDescription = hex(colour)
         setOnClickListener { onTap() }
     }
