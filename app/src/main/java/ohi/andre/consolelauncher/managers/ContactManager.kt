@@ -32,13 +32,15 @@ class ContactManager(private val context: Context) {
             .unregisterReceiver(receiver)
     }
 
-    fun refreshContacts(context: Context) {
+    /** Reads the contacts again. Only [ask] (the refresh command) asks for the permission: reading for suggestions
+     *  while typing stays quiet, so the command that needs contacts is the one place that asks. */
+    fun refreshContacts(context: Context, ask: Boolean = false) {
         if (ContextCompat.checkSelfPermission(
                 context,
                 Manifest.permission.READ_CONTACTS
             ) != PackageManager.PERMISSION_GRANTED
         ) {
-            ActivityCompat.requestPermissions(
+            if (ask) ActivityCompat.requestPermissions(
                 context as Activity,
                 arrayOf<String>(Manifest.permission.READ_CONTACTS),
                 LauncherActivity.COMMAND_SUGGESTION_REQUEST_PERMISSION
@@ -152,9 +154,7 @@ class ContactManager(private val context: Context) {
 
         val c: MutableList<String?> = ArrayList<String?>()
 
-        for (count in contacts!!.indices) {
-            val cnt = contacts!!.get(count)
-
+        for (cnt in contacts.orEmpty()) {
             val b = StringBuilder()
             b.append(cnt.string)
 
@@ -291,8 +291,7 @@ class ContactManager(private val context: Context) {
     fun findNumber(name: kotlin.String?): kotlin.String? {
         if (contacts == null) refreshContacts(context)
 
-        for (count in contacts!!.indices) {
-            val c = contacts!!.get(count)
+        for (c in contacts.orEmpty()) {
             if (c.string.equals(name, ignoreCase = true)) {
                 if (c.numbers.size > 0) return c.numbers.get(0)
             }

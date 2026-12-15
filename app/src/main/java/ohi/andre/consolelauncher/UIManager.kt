@@ -7354,6 +7354,7 @@ class UIManager(
         if (isAndroidWidgetDrawerOpen) hideAndroidWidgetDrawer()
         if (isAppsDrawerOpen) hideAppsDrawer()
         if (isTermuxConsoleVisible) closeTermuxConsole()
+        if (profilePaneController?.visible == true) closeProfileSurface()
         homeModes.active.onHome()
         restoreDefaultModule()
     }

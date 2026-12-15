@@ -87,6 +87,8 @@ class PresetImportActivity : LocalizedComponentActivity() {
             setOnClickListener { if (!saving) finish() }
         })
         setContentView(layout)
+        // As in the marketplace: the inset listener alone can leave no margin, so start with it.
+        layout.setPadding(dp(12), dp(12), dp(12), dp(12))
         ViewCompat.setOnApplyWindowInsetsListener(layout) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             view.setPadding(bars.left + dp(12), bars.top + dp(12), bars.right + dp(12), bars.bottom + dp(12))

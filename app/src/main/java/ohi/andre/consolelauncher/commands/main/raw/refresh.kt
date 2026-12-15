@@ -11,7 +11,7 @@ class refresh : CommandAbstraction {
         info.appsManager.fill()
         info.aliasManager.reload()
         info.player?.refresh()
-        info.contacts.refreshContacts(info.context)
+        info.contacts.refreshContacts(info.context, ask = true)
         info.rssManager!!.refresh()
 
         return info.res.getString(R.string.output_refresh)

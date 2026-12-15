@@ -88,6 +88,8 @@ class PresetMarketplaceActivity : LocalizedActivity() {
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         root.addView(button(getString(R.string.portable_preset_done)) { finish() })
         setContentView(root)
+        // The window already keeps the bars out of the way here, so the inset listener alone left no margin at all.
+        root.setPadding(dp(12), dp(12), dp(12), dp(12))
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime())
             view.setPadding(bars.left + dp(12), bars.top + dp(12), bars.right + dp(12), bars.bottom + dp(12)); insets
