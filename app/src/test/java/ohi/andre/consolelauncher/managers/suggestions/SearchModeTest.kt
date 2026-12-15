@@ -195,6 +195,29 @@ class SearchModeTest {
         assertEquals(emptyList<String>(), SuggestionsManager.modeTargets("f"))
     }
 
+    @Test
+    fun anAppNamedByEveryTypedWordComesFirstEvenWithASlip() {
+        val apps = listOf("FUTO Keyboard" to "org.futo.inputmethod.latin.playstore", "Amazon Pay" to "in.amazon.mShop.android.shopping",
+            "HP PAY" to "com.hp.pay", "V-Appstore" to "com.vivo.appstore", "Play Store" to "com.android.vending",
+            "Google Pay" to "com.google.android.apps.nbu.paisa.user", "Maps" to "com.google.android.apps.maps",
+            "Settings" to "com.android.settings").map { (label, pkg) ->
+            SuggestionsManager.SearchResult(label, pkg, SuggestionsManager.SearchResult.TYPE_APP, null, "$label $pkg")
+        }
+        // The default suggestions_algorithm (13), so the guesses run as they do on a phone.
+        val alg = it.andreuzzi.comparestring2.AlgMap.NormSimAlg.JAROWRINKLER
+        val instance = alg.buildAlg(13)
+        fun first(query: String) = SuggestionsManager.rankSearchResults(query, apps, 5, 0f, instance, alg)
+            .first { it.type == SuggestionsManager.SearchResult.TYPE_APP }.title
+        assertEquals("Play Store", first("pay store"))
+        assertEquals("Play Store", first("play strore"))
+        assertEquals("Play Store", first("play"))
+        assertEquals("Play Store", first("store"))
+        assertEquals("Amazon Pay", first("amazon"))
+        assertEquals("Google Pay", first("google pay"))
+        // One word alone is not forgiven that much: "pay" is the Pay apps, not Play Store.
+        assertEquals(false, SuggestionsManager.rankSearchResults("pay", apps, 5, 0f, instance, alg).any { it.title == "Play Store" })
+    }
+
     private fun result(title: String, type: Int) = SuggestionsManager.SearchResult(
         title,
         "SOURCE",

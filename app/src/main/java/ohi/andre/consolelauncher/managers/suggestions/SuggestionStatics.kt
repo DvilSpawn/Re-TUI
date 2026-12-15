@@ -4,6 +4,7 @@ import android.content.Context
 import it.andreuzzi.comparestring2.AlgMap.Alg
 import it.andreuzzi.comparestring2.CompareObjects
 import it.andreuzzi.comparestring2.algs.interfaces.Algorithm
+import ohi.andre.consolelauncher.managers.apps.ForgivingAppNames
 import ohi.andre.consolelauncher.managers.settings.LauncherMode
 import ohi.andre.consolelauncher.managers.suggestions.SuggestionsManager.SearchResult
 import ohi.andre.consolelauncher.managers.suggestions.SuggestionsManager.Suggestion
@@ -153,6 +154,9 @@ internal object SuggestionStatics {
         else -> name.replace('_', ' ').replaceFirstChar { it.titlecase(Locale.getDefault()) }
     }
 
+    /** Fuzzy guesses rank after every direct match and every app named word by word. */
+    private const val FUZZY_RANK = 1000
+
     internal fun rankSearchResults(
         query: String,
         candidates: List<SearchResult>,
@@ -178,8 +182,18 @@ internal object SuggestionStatics {
             ).take(perCategory)
         }
         val ranked = directResults.values.flatten().toMutableList()
-        if (ranked.isEmpty() && query.trim().length >= 2) {
-            for ((_, category) in categories) {
+        val noDirect = ranked.isEmpty()
+        // Several words, each in an app's name, one perhaps with a slip: "pay store" is Play Store. These come before
+        // the guesses below, which also read package names (FUTO Keyboard's ends in .playstore).
+        val named = if (query.trim().contains(' ')) categories[SearchResult.TYPE_APP].orEmpty()
+            .filter { app -> ranked.none { it.type == app.type && it.title == app.title } }
+            .mapNotNull { app -> ForgivingAppNames.score(query, app.title)?.let { app.copy(rank = 4 + it) } }
+            .sortedBy { it.rank }.take(perCategory) else emptyList()
+        ranked.addAll(named)
+        if (noDirect && query.trim().length >= 2) {
+            for ((type, category) in categories) {
+            val left = perCategory - named.count { it.type == type }
+            if (left <= 0) continue
             val fuzzy = fuzzyMatchesOrNone { CompareObjects.topMatchesWithDeadline<SearchResult?>(
                 SearchResult::class.java,
                 query,
@@ -191,9 +205,8 @@ internal object SuggestionStatics {
                 algorithm,
                 algorithmType
             ) }
-            fuzzy.filterNotNull().forEachIndexed { index, result ->
-                ranked.add(result.copy(rank = 4 + index))
-            }
+            fuzzy.filterNotNull().filter { result -> named.none { it.type == result.type && it.title == result.title } }
+                .take(left).forEachIndexed { index, result -> ranked.add(result.copy(rank = FUZZY_RANK + index)) }
             }
         }
         return ranked.sortedWith(

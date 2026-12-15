@@ -8,20 +8,15 @@ import kotlin.math.abs
  * "maps goo". Adapted from InstalledAppNameMatcher in mcographics' Netrunner-Launcher (MIT), made stricter so a
  * near miss never opens the wrong app:
  * - only app names count, not package names;
- * - each typed word must be the start of a word in the name, or (from four letters) one letter off from one;
+ * - each typed word must be the start of a word in the name, or (from four letters, or three when several words
+ *   are typed: "pay store") one letter off from one;
  * - an app is chosen only when it matches better than every other app. A tie opens nothing.
  */
 internal object ForgivingAppNames {
     fun <T> find(query: String, apps: List<T>, label: (T) -> String?, uses: (T) -> Int = { 0 }): T? {
         val typed = words(query)
         if (typed.isEmpty() || typed.joinToString("").length < 3) return null
-        val scored = apps.mapNotNull { app ->
-            val name = label(app).orEmpty()
-            val nameWords = (words(name, splitCamelCase = true) + words(name).joinToString("")).distinct()
-            var score = 0
-            for (word in typed) score += nameWords.mapNotNull { wordScore(word, it) }.minOrNull() ?: return@mapNotNull null
-            app to score
-        }.sortedBy { it.second }
+        val scored = apps.mapNotNull { app -> score(typed, label(app).orEmpty())?.let { app to it } }.sortedBy { it.second }
         val best = scored.firstOrNull() ?: return null
         val tied = scored.filter { it.second == best.second }
         // Equal matches: the one used far more often wins; otherwise opening one would be a guess.
@@ -30,12 +25,25 @@ internal object ForgivingAppNames {
         return byUse[0].first.takeIf { uses(it) > 0 && uses(it) >= 3 * uses(byUse[1].first).coerceAtLeast(1) }
     }
 
-    private fun wordScore(typed: String, word: String): Int? = when {
+    /** How well [query] fits app name [name], lower is closer; null when a typed word is in no word of the name. */
+    fun score(query: String, name: String): Int? = score(words(query), name)
+
+    private fun score(typed: List<String>, name: String): Int? {
+        if (typed.isEmpty()) return null
+        val nameWords = (words(name, splitCamelCase = true) + words(name).joinToString("")).distinct()
+        // With every word to match, a three-letter slip is safe enough: "pay store" can only be Play Store.
+        val slip = if (typed.size > 1) 3 else 4
+        var score = 0
+        for (word in typed) score += nameWords.mapNotNull { wordScore(word, it, slip) }.minOrNull() ?: return null
+        return score
+    }
+
+    private fun wordScore(typed: String, word: String, slip: Int): Int? = when {
         word == typed -> 0
         word.startsWith(typed) -> 4
-        typed.length >= 4 && word.length >= 4 && oneEditApart(typed, word) -> 24
+        typed.length >= slip && word.length >= slip && oneEditApart(typed, word) -> 24
         // A slip early in a name typed only partly: "whatap" for WhatsApp.
-        typed.length >= 4 && word.length > typed.length &&
+        typed.length >= slip && word.length > typed.length &&
             (oneEditApart(typed, word.take(typed.length)) || oneEditApart(typed, word.take(typed.length + 1))) -> 28
         else -> null
     }
