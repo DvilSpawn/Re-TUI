@@ -772,6 +772,16 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
                 setOnLongClickListener { dots.performLongClick() }
             }, LinearLayout.LayoutParams(dp(22), -1).apply { marginEnd = dp(2) })
         }
+        // A new page at the end, and straight to it.
+        dots.addView(FrameLayout(context).apply {
+            addView(kit.icon(MonoKit.Icons.PLUS, android.content.res.ColorStateList.valueOf(kit.dim)), FrameLayout.LayoutParams(dp(12), dp(12), Gravity.CENTER))
+            contentDescription = context.getString(R.string.mono_page_add)
+            setOnClickListener {
+                panelState["page"] = pages.size.toString()
+                save(MonoLayout.addPage(pages, pages.lastIndex))
+            }
+            setOnLongClickListener { dots.performLongClick() }
+        }, LinearLayout.LayoutParams(dp(22), -1))
     }
 
     /** The dashed slot at the end of a page that adds a panel to it. */
