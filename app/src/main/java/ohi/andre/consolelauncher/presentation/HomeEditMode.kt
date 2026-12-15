@@ -632,11 +632,14 @@ internal object HomeEditMode {
         val top = insets?.systemWindowInsetTop ?: 0
         val margin = Tuils.dpToPx(frame.context, 14).toFloat()
         val titleH = Tuils.dpToPx(frame.context, 48)
-        // What isn't under the navigation bar or the keyboard.
+        // What isn't under the navigation bar or the keyboard. The visible frame still counts the gesture bar as
+        // visible, so the bar also keeps the home's own bottom room: the navigation bar or keyboard plus the margin.
         val visible = android.graphics.Rect().also { frame.getWindowVisibleDisplayFrame(it) }
         val origin = IntArray(2).also { frame.getLocationInWindow(it) }
-        val usable = (visible.bottom - origin[1]).coerceIn(titleH * 3, frame.height)
-        val typing = frame.height - usable > Tuils.dpToPx(frame.context, 160)
+        val seen = (visible.bottom - origin[1]).coerceIn(titleH * 3, frame.height)
+        val typing = frame.height - seen > Tuils.dpToPx(frame.context, 160)
+        val homeBottom = frame.height - (LauncherActivity.instance?.uiManager?.bottomBarInset ?: 0)
+        val usable = minOf(seen, homeBottom).coerceAtLeast(titleH * 3)
         // Half the screen for the pane; nearly all of what is left while typing, so the field stays in view.
         // A section that does not change the home gets a short strip in place of the preview, and the room goes to the pane.
         val strip = Tuils.dpToPx(frame.context, 64)

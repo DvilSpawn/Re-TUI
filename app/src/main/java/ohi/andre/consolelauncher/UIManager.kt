@@ -967,6 +967,9 @@ class UIManager(
     private var systemInsetBottom = 0
     private var imeBottomOffset = 0
     private var imeInsetVisible = false
+    /** How far the home's command bar sits off the window's bottom edge: the navigation bar (or keyboard) plus the bottom margin. */
+    var bottomBarInset = 0
+        private set
 
     private var margins: Array<IntArray?>
 
@@ -1987,6 +1990,7 @@ class UIManager(
         mRootView.setPadding(systemInsetLeft + ohi.andre.consolelauncher.presentation.DualScreen.rootPadLeft, 0,
             systemInsetRight + ohi.andre.consolelauncher.presentation.DualScreen.rootPadRight, systemInsetBottom)
         val metrics = mContext!!.getResources().getDisplayMetrics()
+        bottomBarInset = systemInsetBottom + imeBottomOffset + Tuils.mmToPx(metrics, bottomMargins[3])
         applySectionDisplayMargins(mainContainer, topMargins, metrics,
             if (duoTopPanesSwapped) Tuils.dpToPx(mContext, 84) + imeBottomOffset else 0, systemInsetTop)
         if (duoLayoutActive) {
