@@ -122,6 +122,7 @@ internal class DotHomeMode(private val host: HomeModeHost) : HomeMode {
 
     private fun wire(view: DotHomeView) {
         dot = view
+        view.doubleTap = host.doubleTap
         view.rings = {
             HomeApps.picks(host.pack.appsManager).map { app ->
                 DotHomeView.Ring(app.publicLabel?.lowercase(Locale.getDefault()).orEmpty()) { host.pack.appsManager.open(host.context, app) }

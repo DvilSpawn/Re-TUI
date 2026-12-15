@@ -92,6 +92,9 @@ internal interface HomeModeHost {
     fun appDrawer()
     fun notificationShade()
     fun widgetDrawer()
+
+    /** Double taps on the mode's own surface: the launcher's double-tap command and lock. */
+    val doubleTap: HomeDoubleTap
     fun configureSearchLayout(closeDrawers: Boolean)
     fun activateInput()
     fun refreshSuggestions()

@@ -856,6 +856,7 @@ class UIManager(
         override fun appDrawer() = showAppsDrawer()
         override fun notificationShade() { openNotificationShade() }
         override fun widgetDrawer() = showAndroidWidgetDrawer()
+        override val doubleTap get() = homeDoubleTap
         override fun configureSearchLayout(closeDrawers: Boolean) = configureSearchOnlyLayout(closeDrawers)
         override fun activateInput() = activateTerminalInput(true)
         override fun refreshSuggestions() = refreshStockSuggestions()
@@ -981,6 +982,9 @@ class UIManager(
         terminalView = terminalPage.findViewById<View?>(R.id.terminal_view) as TextView?
         terminalView!!.setOnTouchListener(this)
         (terminalView!!.getParent().getParent() as View).setOnTouchListener(this)
+        // The search results fill the screen above the bar and take its touches; a double tap on their free space is
+        // the home's, as on the output.
+        mRootView?.findViewById<View?>(R.id.search_mode_results_scroll)?.setOnTouchListener(this)
 
         ohi.andre.consolelauncher.presentation.HomeChromePresentation.styleSurface(terminalOutputBorder!!,appearance)
         terminalView!!.addTextChangedListener(object : TextWatcher {
@@ -4140,16 +4144,7 @@ class UIManager(
                 }
 
                 override fun onDoubleTap(e: MotionEvent): Boolean {
-                    val cmd = doubleTapCmd
-                    if (!cmd.isNullOrEmpty()) {
-                        val input = mTerminalAdapter!!.input
-                        mTerminalAdapter!!.setInput(cmd, null)
-                        mTerminalAdapter!!.simulateEnter()
-                        mTerminalAdapter!!.setInput(input, null)
-                    }
-
-                    if (lockOnDbTap) lockScreen()
-
+                    onHomeDoubleTap()
                     return true
                 }
             })
@@ -7901,7 +7896,7 @@ class UIManager(
     override fun onTouch(v: View, event: MotionEvent): Boolean {
         onLauncherInteraction()
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
-            gestureStartedOnOutput = v === terminalView || v === terminalView?.parent?.parent
+            gestureStartedOnOutput = v === terminalView || v === terminalView?.parent?.parent || v.id == R.id.search_mode_results_scroll
             touchStartedOnAscii = v is AsciiArtTextView
         }
         val handled = gestureDetector?.onTouchEvent(event) == true
@@ -7995,6 +7990,23 @@ class UIManager(
                 }
             }
         }
+    }
+
+    /** Double tap on the home's surface, in any mode: the double-tap command, then the lock, as each is set. */
+    private fun onHomeDoubleTap() {
+        val cmd = doubleTapCmd
+        val adapter = mTerminalAdapter
+        if (!cmd.isNullOrEmpty() && adapter != null) {
+            val input = adapter.input
+            adapter.setInput(cmd, null)
+            adapter.simulateEnter()
+            adapter.setInput(input, null)
+        }
+        if (lockOnDbTap) lockScreen()
+    }
+
+    private val homeDoubleTap by lazy {
+        ohi.andre.consolelauncher.managers.modes.HomeDoubleTap(wanted = { lockOnDbTap || !doubleTapCmd.isNullOrEmpty() }, run = ::onHomeDoubleTap)
     }
 
     /**

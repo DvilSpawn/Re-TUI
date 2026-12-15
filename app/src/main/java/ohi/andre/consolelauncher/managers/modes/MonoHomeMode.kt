@@ -25,7 +25,7 @@ internal class MonoHomeMode(private val host: HomeModeHost) : HomeMode {
 
     override fun install() {
         val root = host.root ?: return
-        val view = mono ?: MonoHomeView(host.context, source()).also { mono = it; wireSearch(it) }
+        val view = mono ?: MonoHomeView(host.context, source()).also { mono = it; it.doubleTap = host.doubleTap; wireSearch(it) }
         if (view.parent == null) root.addView(view, FrameLayout.LayoutParams(-1, -1))
         view.bringToFront()
         coverClassic(root, true)

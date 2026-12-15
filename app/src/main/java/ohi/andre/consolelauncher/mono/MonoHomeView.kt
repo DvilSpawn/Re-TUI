@@ -31,6 +31,14 @@ import kotlin.math.roundToInt
  */
 @SuppressLint("ViewConstructor")
 class MonoHomeView(context: Context, private val source: Source) : FrameLayout(context) {
+    /** The launcher's double tap, for double taps on the home's free space (gaps, display-only panels, the status line). */
+    var doubleTap: ohi.andre.consolelauncher.managers.modes.HomeDoubleTap? = null
+
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        doubleTap?.watch(this, ev)
+        return super.dispatchTouchEvent(ev)
+    }
+
     /** What the home shows and what its keys do, supplied by the launcher. */
     class Source(
         val directory: () -> String,

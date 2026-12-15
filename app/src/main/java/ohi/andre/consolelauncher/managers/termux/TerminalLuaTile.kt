@@ -305,6 +305,7 @@ internal class TerminalLuaTile(
         val slop = android.view.ViewConfiguration.get(context).scaledTouchSlop
         val far = resources.displayMetrics.density * 56
         val press = Runnable { held = true; view.alpha = 1f; view.isPressed = false; view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS); hold?.let { value -> call { it.action(value) } } }
+        ohi.andre.consolelauncher.managers.modes.HomeDoubleTap.markControl(view)
         view.setOnTouchListener { v, e ->
             when (e.actionMasked) {
                 android.view.MotionEvent.ACTION_DOWN -> {

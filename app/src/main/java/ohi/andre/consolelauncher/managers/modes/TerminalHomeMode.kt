@@ -28,6 +28,7 @@ internal class TerminalHomeMode(private val host: HomeModeHost) : HomeMode {
         val parent = tray.parent as? FrameLayout ?: return
         val home = TerminalHomeView(host.context)
         this.home = home
+        home.doubleTap = host.doubleTap
         parent.addView(home, parent.indexOfChild(tray), FrameLayout.LayoutParams(-1, -1))
         // The pane opens with the launcher's own fetch; the sessions follow below it.
         val fetch = TerminalFetchView(host.context, apps = { runCatching { host.pack.appsManager.shownApps().size }.getOrDefault(0) }, now = ::nowLines)

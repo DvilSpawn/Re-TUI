@@ -38,6 +38,7 @@ class LuaCanvasView(context: Context) : PixelWallpaperView(context, 32f) {
     var allowNetwork = false
     /** Taps (and drags, when the node asks for them) in canvas cells: kind is tap, drag or release. */
     var onTouch: ((x: Int, y: Int, kind: String) -> Unit)? = null
+        set(value) { field = value; if (value != null) ohi.andre.consolelauncher.managers.modes.HomeDoubleTap.markControl(this) }
 
     private var cw = 32
     private var ch = 32

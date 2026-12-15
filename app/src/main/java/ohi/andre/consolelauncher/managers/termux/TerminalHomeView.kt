@@ -36,6 +36,14 @@ import kotlin.math.roundToInt
  * size; widgets are Mono's panels and come in the sizes their kind allows.
  */
 class TerminalHomeView(context: Context) : LinearLayout(context) {
+    /** The launcher's double tap, for double taps on the pane's free space (gaps, the fetch, display-only widgets). */
+    var doubleTap: ohi.andre.consolelauncher.managers.modes.HomeDoubleTap? = null
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        doubleTap?.watch(this, ev)
+        return super.dispatchTouchEvent(ev)
+    }
+
     internal companion object {
         const val COLS = 4
         /** Every pill on the pane, sessions' and widgets' alike: small, so the names mark tiles without crowding them. */
@@ -1213,6 +1221,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
                 override fun onSingleTapUp(e: MotionEvent): Boolean { tap(); return true }
                 override fun onLongPress(e: MotionEvent) { if (editOnLongPress) arrange(r.tile.id) }
             })
+            ohi.andre.consolelauncher.managers.modes.HomeDoubleTap.markControl(view)
             view.setOnTouchListener { _, event ->
                 detector.onTouchEvent(event)
                 true

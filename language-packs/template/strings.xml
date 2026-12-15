@@ -154,6 +154,7 @@ All wallpapers are now part of the app, so there is nothing to download. New one
 
 - Much less stutter: widgets run off the main thread, and Mono swipes between pages smoothly.
 - Double-tap lock on Android 9 and later locks like the power button, so fingerprint and face unlock keep working. The first double tap explains the accessibility service it uses, which only locks the screen. Device admin is still there if you prefer it.
+- Double-tap lock and the double-tap command work in every mode: a double tap on empty space or on a widget that only shows something counts, in Search, Terminal and Mono too, and on the black around the dot in Dot mode. Buttons, chips, the command line and widgets you tap keep their own taps.
 - Apps named after a command open properly: `open ` still offers Open Camera, and tapping an app's line in the output opens that app.
 - Photos in the journal and notes use far less memory.
 - ASCII effects keep your art's colour, and Community presets bring their ASCII art.
