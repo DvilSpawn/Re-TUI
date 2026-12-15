@@ -2,7 +2,6 @@ package ohi.andre.consolelauncher.presentation
 
 import android.app.Activity
 import android.content.Context
-import android.graphics.drawable.GradientDrawable
 import android.text.InputType
 import android.text.TextUtils
 import android.util.TypedValue
@@ -349,7 +348,7 @@ internal object SettingsPane {
                 orientation = LinearLayout.VERTICAL
                 val pad = dp(act, 8)
                 setPadding(pad, pad / 2, pad, pad)
-                background = GradientDrawable().apply { setStroke(dp(act, if (on) 2 else 1), if (on) k.accent else k.dim) }
+                background = k.box(if (on) k.accent else k.dim, heavier = on)
                 minimumWidth = dp(act, 120)
                 contentDescription = act.getString(R.string.settings_page_card, card.name)
                 setOnClickListener { applyCard(act, part, card) }
@@ -649,7 +648,7 @@ internal object SettingsPane {
         // The way out sits with the way back, at the thumb, rather than across the screen in the title.
         row.addView(slim(act, k.button("[d]one", act.getString(R.string.home_edit_done)) { HomeEditMode.exit() }).apply {
             setTextColor(bg)
-            background = GradientDrawable().apply { setColor(k.accent) }
+            background = k.box(null, k.accent)
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(act, 4) })
         return row
     }
@@ -754,7 +753,7 @@ internal object SettingsPane {
 
     /** Reverse video: the accent behind, the background colour in front. */
     internal fun <T : TextView> reverse(view: T, on: Boolean, k: HomeEditPopup.Kit): T = view.apply {
-        if (on) background = GradientDrawable().apply { setColor(k.accent) }
+        if (on) background = k.box(null, k.accent)
     }
 
     internal fun note(context: Context, k: HomeEditPopup.Kit, s: String) = k.text(s, k.dim).apply { setPadding(0, dp(context, 6), 0, dp(context, 4)) }
@@ -763,7 +762,7 @@ internal object SettingsPane {
         val size = dp(context, 28)
         layoutParams = LinearLayout.LayoutParams(size, size)
         minimumWidth = size; minimumHeight = size
-        val face = GradientDrawable().apply { setColor(colour); setStroke(dp(context, if (on) 3 else 1), if (on) k.ink else k.dim) }
+        val face = k.swatch(colour, on, size)
         // A see-through colour over a checkerboard, so 50% black and clear do not look alike.
         background = if (colour ushr 24 == 0xFF) face else android.graphics.drawable.LayerDrawable(arrayOf(checker(context, k), face))
         contentDescription = hex(colour)
@@ -828,7 +827,7 @@ internal object SettingsPane {
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
         isSingleLine = true; imeOptions = EditorInfo.IME_ACTION_DONE
         inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
-        background = GradientDrawable().apply { setStroke(dp(context, 1), k.dim) }
+        background = k.box()
         val pad = dp(context, 8); setPadding(pad, pad / 2, pad, pad / 2)
         setOnEditorActionListener { v, action, event ->
             if (action == EditorInfo.IME_ACTION_DONE || event?.keyCode == KeyEvent.KEYCODE_ENTER) {

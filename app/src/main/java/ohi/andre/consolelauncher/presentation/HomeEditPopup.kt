@@ -130,7 +130,7 @@ internal object HomeEditPopup {
                     palette(k.appearance).forEach { c ->
                         val size = Tuils.dpToPx(context, 30)
                         swatches.addView(View(context).apply {
-                            background = GradientDrawable().apply { setColor(c); setStroke(Tuils.dpToPx(context, if (c == current) 3 else 1), if (c == current) k.ink else k.dim) }
+                            background = k.swatch(c, c == current, size)
                             contentDescription = String.format("#%06X", c and 0xFFFFFF)
                             setOnClickListener { change(mapOf(row.key to String.format("#%08X", c))) }
                         }, LinearLayout.LayoutParams(size, size).apply { marginEnd = Tuils.dpToPx(context, 6) })
@@ -179,6 +179,25 @@ internal object HomeEditPopup {
         val dim = colours.dim
         val accent = colours.accent
         val font = appearance.font(context)
+        private val border = appearance.borderStyle()
+        /** The home screen's corner radius; Cyberdeck draws square. */
+        val corner = if (border.cyberdeck) 0f else Tuils.dpToPx(context, appearance.radius(Ui.module_corner_radius)).toFloat()
+        private val dashed = appearance.bool(Ui.enable_dashed_border) && !border.cyberdeck && border.dash >= 1f && border.gap >= 1f
+        /**
+         * Every box on these pages, drawn like the home screen's frames: the user's corners, line width and dashes.
+         * The line is always drawn, even with home borders off, so a box still reads as something to tap.
+         */
+        fun box(line: Int? = dim, fill: Int = Color.TRANSPARENT, heavier: Boolean = false, radius: Float = corner) = GradientDrawable().apply {
+            cornerRadius = radius
+            setColor(fill)
+            if (line != null) {
+                val width = max(1, Tuils.dpToPx(context, border.stroke + if (heavier) 1.5f else 0f).toInt())
+                if (dashed) setStroke(width, line, Tuils.dpToPx(context, border.dash), Tuils.dpToPx(context, border.gap))
+                else setStroke(width, line)
+            }
+        }
+        /** A colour swatch: the same box, with corners kept small enough that the square still shows its colour. */
+        fun swatch(colour: Int, on: Boolean, size: Int) = box(if (on) ink else dim, colour, on, min(corner, size / 4f))
         fun panel() = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             val pad = Tuils.dpToPx(context, 10)
@@ -197,7 +216,7 @@ internal object HomeEditPopup {
             setPadding(h * 2, h, h * 2, h)
             minHeight = Tuils.dpToPx(context, 40); minWidth = Tuils.dpToPx(context, 40)
             gravity = Gravity.CENTER
-            background = GradientDrawable().apply { setStroke(Tuils.dpToPx(context, 1), dim); setColor(Color.TRANSPARENT) }
+            background = box()
             contentDescription = description ?: s
             setOnClickListener { onTap() }
         }
@@ -283,9 +302,7 @@ internal object HomeEditPopup {
         palette(appearance).forEach { c ->
             val size = Tuils.dpToPx(context, 30)
             swatches.addView(View(context).apply {
-                background = GradientDrawable().apply {
-                    setColor(c); setStroke(Tuils.dpToPx(context, if (c == current) 3 else 1), if (c == current) ink else dim)
-                }
+                background = k.swatch(c, c == current, size)
                 contentDescription = String.format("#%06X", c and 0xFFFFFF)
                 setOnClickListener { change(mapOf(d.color to String.format("#%08X", c))) }
             }, LinearLayout.LayoutParams(size, size).apply { marginEnd = Tuils.dpToPx(context, 6) })

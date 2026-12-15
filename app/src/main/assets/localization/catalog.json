@@ -15466,7 +15466,7 @@
   "preset_community_extras": {
     "formatted": true,
     "forms": {
-      "other": "EXTRAS"
+      "other": "Extras"
     },
     "type": "string"
   },
@@ -15557,21 +15557,21 @@
   "preset_community_share_mine": {
     "formatted": true,
     "forms": {
-      "other": "+ SHARE MINE"
+      "other": "+ Share mine"
     },
     "type": "string"
   },
   "preset_community_sort_new": {
     "formatted": true,
     "forms": {
-      "other": "NEW"
+      "other": "New"
     },
     "type": "string"
   },
   "preset_community_sort_popular": {
     "formatted": true,
     "forms": {
-      "other": "POPULAR"
+      "other": "Popular"
     },
     "type": "string"
   },
@@ -15592,7 +15592,7 @@
   "preset_community_what_changes": {
     "formatted": true,
     "forms": {
-      "other": "WHAT IT CHANGES"
+      "other": "What it changes"
     },
     "type": "string"
   },
@@ -15669,14 +15669,14 @@
   "preset_market_tab_community": {
     "formatted": true,
     "forms": {
-      "other": "COMMUNITY"
+      "other": "Community"
     },
     "type": "string"
   },
   "preset_market_tab_terminal": {
     "formatted": true,
     "forms": {
-      "other": "TERMINAL"
+      "other": "Terminal"
     },
     "type": "string"
   },
@@ -21689,7 +21689,7 @@
   "share_description": {
     "formatted": true,
     "forms": {
-      "other": "DESCRIPTION"
+      "other": "Description"
     },
     "type": "string"
   },
@@ -21703,7 +21703,7 @@
   "share_font": {
     "formatted": true,
     "forms": {
-      "other": "CUSTOM FONT LINK"
+      "other": "Custom font link"
     },
     "type": "string"
   },
@@ -21766,7 +21766,7 @@
   "share_name": {
     "formatted": true,
     "forms": {
-      "other": "NAME"
+      "other": "Name"
     },
     "type": "string"
   },
@@ -21780,7 +21780,7 @@
   "share_screenshot": {
     "formatted": true,
     "forms": {
-      "other": "SCREENSHOT"
+      "other": "Screenshot"
     },
     "type": "string"
   },
@@ -21808,7 +21808,7 @@
   "share_tags": {
     "formatted": true,
     "forms": {
-      "other": "TAGS"
+      "other": "Tags"
     },
     "type": "string"
   },
@@ -21822,7 +21822,7 @@
   "share_title": {
     "formatted": true,
     "forms": {
-      "other": "SHARE MY SETUP"
+      "other": "Share my setup"
     },
     "type": "string"
   },
@@ -21843,14 +21843,14 @@
   "share_what": {
     "formatted": true,
     "forms": {
-      "other": "WHAT TO SHARE"
+      "other": "What to share"
     },
     "type": "string"
   },
   "share_your_name": {
     "formatted": true,
     "forms": {
-      "other": "YOUR NAME"
+      "other": "Your name"
     },
     "type": "string"
   },

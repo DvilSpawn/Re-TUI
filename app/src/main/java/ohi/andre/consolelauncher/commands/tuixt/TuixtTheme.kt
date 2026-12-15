@@ -125,8 +125,8 @@ object TuixtTheme {
                 if (selected) Theme.list_selected_text_color else Theme.settings_row_text_color
             )
         )
-        view.setTypeface(Tuils.getTypeface(context), Typeface.BOLD)
-        view.textSize = 15f
+        view.typeface = Tuils.getTypeface(context)
+        view.textSize = 14f
         view.gravity = Gravity.CENTER_VERTICAL
         view.setPadding(dp(context, 14f), dp(context, 12f), dp(context, 14f), dp(context, 12f))
         view.minHeight = dp(context, 48f)
@@ -158,8 +158,8 @@ object TuixtTheme {
                 view.textCursorDrawable = cursor
             }
         }
-        view.setTypeface(Tuils.getTypeface(context), Typeface.BOLD)
-        view.textSize = 13f
+        view.typeface = Tuils.getTypeface(context)
+        view.textSize = 14f
         view.setSingleLine(false)
         view.setPadding(dp(context, 10f), dp(context, 8f), dp(context, 10f), dp(context, 8f))
         view.background = framedRect(
@@ -188,10 +188,7 @@ object TuixtTheme {
                 color(textRole)
             )
         ))
-        view.setTypeface(Tuils.getTypeface(context), Typeface.BOLD)
-        view.textSize = 13f
-        view.gravity = Gravity.CENTER
-        view.setPadding(dp(context, 14f), dp(context, 8f), dp(context, 14f), dp(context, 8f))
+        lightButton(context, view)
         val normal = if (primary && FrameManager.isActive(context, FrameTarget.BUTTON_PRIMARY)) {
             FrameTarget.BUTTON_PRIMARY
         } else {
@@ -227,10 +224,7 @@ object TuixtTheme {
         val textRole = if (checked) Theme.toggle_on_text_color else Theme.toggle_off_text_color
         val borderRole = if (checked) Theme.toggle_on_border_color else Theme.toggle_off_border_color
         view.setTextColor(color(textRole))
-        view.setTypeface(Tuils.getTypeface(context), Typeface.BOLD)
-        view.textSize = 13f
-        view.gravity = Gravity.CENTER
-        view.setPadding(dp(context, 18f), dp(context, 9f), dp(context, 18f), dp(context, 9f))
+        lightButton(context, view)
         view.minWidth = dp(context, 76f)
         val role = if (checked) FrameTarget.TOGGLE_ON else FrameTarget.TOGGLE_OFF
         view.background = framedRect(
@@ -259,7 +253,7 @@ object TuixtTheme {
             shape = GradientDrawable.RECTANGLE
             cornerRadius = dp(context, 4f).toFloat()
             setColor(color)
-            setStroke(dp(context, 1.25f).coerceAtLeast(1), borderColor())
+            setStroke(dp(context, AppearanceSettings.dashedBorderStrokeWidthDp()).coerceAtLeast(1), borderColor())
         }
     }
 
@@ -350,31 +344,45 @@ object TuixtTheme {
 
     @JvmStatic
     fun rect(context: Context, fill: Int, stroke: Int, strokeDp: Float): Drawable =
-        rect(context, fill, stroke, strokeDp, AppearanceSettings.dashedBorderCornerRadius())
+        rect(context, fill, stroke, strokeDp, AppearanceSettings.moduleCornerRadius())
 
     @JvmStatic
     fun rect(context: Context, fill: Int, stroke: Int, strokeDp: Float, radiusDp: Int): Drawable {
         return framedRect(context, FrameTarget.SETTINGS, fill, stroke, strokeDp, radiusDp)
     }
 
+    /**
+     * Every frame in these windows, drawn like the home screen's: the user's line width and module corners.
+     * The weights callers ask for only mark a selection now; a selected frame is a touch heavier, never a different style.
+     */
     private fun framedRect(
         context: Context,
         target: FrameTarget,
         fill: Int,
         stroke: Int,
         strokeDp: Float,
-        radiusDp: Int = AppearanceSettings.dashedBorderCornerRadius()
+        radiusDp: Int = AppearanceSettings.moduleCornerRadius()
     ): Drawable {
         return TerminalBorderRuntime.panelDrawable(
             context,
             fill,
             stroke,
-            strokeDp,
+            if (strokeDp > 1.5f) 2.25f else 1.5f,
             radiusDp,
             AppearanceSettings.dashedBorders(),
             cyberdeckNotch = false,
             target = target
         )
+    }
+
+    /** The settings page's button: regular weight, the words as written, tight padding. */
+    private fun lightButton(context: Context, view: TextView) {
+        view.typeface = Tuils.getTypeface(context)
+        view.isAllCaps = false
+        view.textSize = 14f
+        view.gravity = Gravity.CENTER
+        view.setPadding(dp(context, 12f), dp(context, 6f), dp(context, 12f), dp(context, 6f))
+        view.minHeight = dp(context, 40f); view.minimumHeight = dp(context, 40f)
     }
 
     @JvmStatic

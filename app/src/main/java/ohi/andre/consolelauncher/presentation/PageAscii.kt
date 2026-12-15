@@ -79,7 +79,7 @@ internal object PageAscii {
                 inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
                 setHorizontallyScrolling(true); gravity = Gravity.TOP or Gravity.START
                 minLines = 4; maxLines = 14
-                background = android.graphics.drawable.GradientDrawable().apply { setStroke(dp(1), k.dim) }
+                background = k.box()
                 setPadding(dp(8), dp(6), dp(8), dp(6))
                 addTextChangedListener(object : TextWatcher {
                     override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit

@@ -1,7 +1,6 @@
 package ohi.andre.consolelauncher.presentation
 
 import android.app.Activity
-import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
 import android.view.View
 import android.widget.LinearLayout
@@ -37,7 +36,7 @@ internal object FormatEditor {
         col.addView(k.text(act.getString(R.string.settings_page_format_shows), k.dim).apply { setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f) })
         col.addView(k.text(FormatTokens.sample(value, tokens).ifEmpty { "—" }, k.ink).apply {
             val pad = dp(act, 8); setPadding(pad, pad / 2, pad, pad / 2)
-            background = GradientDrawable().apply { setStroke(dp(act, 1), k.dim) }
+            background = k.box()
         })
 
         // The pieces, in order.
@@ -51,7 +50,7 @@ internal object FormatEditor {
             flow.addView(SettingsPane.reverse(k.text(label, if (on) bg else if (isText) k.ink else k.accent), on, k).apply {
                 val pad = dp(act, 6); setPadding(pad, pad, pad, pad)
                 minHeight = dp(act, 36)
-                if (!on) background = GradientDrawable().apply { setStroke(dp(act, 1), if (isText) k.dim else k.accent) }
+                if (!on) background = k.box(if (isText) k.dim else k.accent)
                 contentDescription = label
                 setOnClickListener { selected = if (on) null else name to i; HomeEditMode.repaint() }
             })
