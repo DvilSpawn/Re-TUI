@@ -832,6 +832,11 @@ class UIManager(
 
     private class PagerViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView)
 
+    // Declared before modeHost and the init blocks: the modes read it while the launcher is still being built.
+    private val homeDoubleTap by lazy {
+        ohi.andre.consolelauncher.managers.modes.HomeDoubleTap(wanted = { lockOnDbTap || !doubleTapCmd.isNullOrEmpty() }, run = ::onHomeDoubleTap)
+    }
+
     private val modeHost = object : ohi.andre.consolelauncher.managers.modes.HomeModeHost {
         override val context: Context get() = mContext
         override val root: ViewGroup? get() = mRootView as? ViewGroup
@@ -8003,10 +8008,6 @@ class UIManager(
             adapter.setInput(input, null)
         }
         if (lockOnDbTap) lockScreen()
-    }
-
-    private val homeDoubleTap by lazy {
-        ohi.andre.consolelauncher.managers.modes.HomeDoubleTap(wanted = { lockOnDbTap || !doubleTapCmd.isNullOrEmpty() }, run = ::onHomeDoubleTap)
     }
 
     /**
