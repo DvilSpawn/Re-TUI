@@ -164,6 +164,8 @@ import ohi.andre.consolelauncher.tuils.interfaces.CommandExecuter
 import ohi.andre.consolelauncher.tuils.interfaces.OnRedirectionListener
 import ohi.andre.consolelauncher.tuils.interfaces.OnTextChanged
 import ohi.andre.consolelauncher.tuils.stuff.PolicyReceiver
+import ohi.andre.consolelauncher.tuils.stuff.LockService
+import ohi.andre.consolelauncher.commands.tuixt.TuixtDialog
 import ohi.andre.consolelauncher.wallpaper.RetuiWallpaperService
 import java.io.File
 import java.io.FileOutputStream
@@ -4071,6 +4073,8 @@ class UIManager(
         })
 
         lockOnDbTap = XMLPrefsManager.getBoolean(Behavior.double_tap_lock)
+        // Turning double-tap lock on again shows the accessibility guide again.
+        if (!lockOnDbTap && preferences!!.contains(LOCK_GUIDE_PREF)) preferences!!.edit().remove(LOCK_GUIDE_PREF).apply()
         doubleTapCmd = XMLPrefsManager.get(Behavior.double_tap_cmd)
         swipeDownNotifications = XMLPrefsManager.getBoolean(Behavior.swipe_down_notifications)
         swipeUpAppsDrawer = XMLPrefsManager.getBoolean(Behavior.swipe_up_apps_drawer)
@@ -4144,19 +4148,7 @@ class UIManager(
                         mTerminalAdapter!!.setInput(input, null)
                     }
 
-                    if (lockOnDbTap) {
-                        val admin = policy!!.isAdminActive(component!!)
-
-                        if (!admin) {
-                            val i = Tuils.requestAdmin(
-                                component,
-                                mContext!!.getString(R.string.admin_permission)
-                            )
-                            mContext!!.startActivity(i)
-                        } else {
-                            policy!!.lockNow()
-                        }
-                    }
+                    if (lockOnDbTap) lockScreen()
 
                     return true
                 }
@@ -8005,7 +7997,38 @@ class UIManager(
         }
     }
 
+    /**
+     * Double-tap lock. The accessibility lock acts like the power button, so fingerprint and face unlock still work;
+     * the first time it is not on (Android 9+), say what it does and offer to turn it on. Device admin's lockNow(),
+     * which asks for the PIN next time, is the fallback, also when the phone has stopped the service.
+     */
+    private fun lockScreen() {
+        if (LockService.lock()) return
+        val context = mContext ?: return
+        val prefs = preferences
+        if (LockService.supported && prefs != null && !prefs.getBoolean(LOCK_GUIDE_PREF, false)) {
+            prefs.edit().putBoolean(LOCK_GUIDE_PREF, true).apply()
+            TuixtDialog.showChoice(context, context.getString(R.string.lock_service_title),
+                context.getString(R.string.lock_service_disclosure), context.getString(R.string.lock_service_open),
+                context.getString(R.string.lock_service_admin),
+                TuixtDialog.ConfirmAction {
+                    runCatching { context.startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+                },
+                TuixtDialog.ConfirmAction { lockWithAdmin(context) })
+            return
+        }
+        lockWithAdmin(context)
+    }
+
+    private fun lockWithAdmin(context: Context) {
+        val policy = policy ?: return
+        val component = component ?: return
+        if (policy.isAdminActive(component)) policy.lockNow()
+        else context.startActivity(Tuils.requestAdmin(component, context.getString(R.string.admin_permission)))
+    }
+
     companion object {
+        private const val LOCK_GUIDE_PREF = "double_tap_lock_guide_shown"
         /** Whether the unified pane's modules were last open, kept across rebuilds of the home. */
         private var modulesShownLast = true
         const val NEXT_UNLOCK_CYCLE_RESTART: String = "nextUnlockRestart"

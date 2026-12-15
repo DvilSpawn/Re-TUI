@@ -17,7 +17,7 @@
     <!-- Apps.kt: app_groups_sorting -->
     <string name="setting_apps_app_groups_sorting_description" formatted="false">"0 = time up-&gt;down; 1 = time down-&gt;up; 2 = alphabetical up-&gt;down; 3 = alphabetical down-&gt;up; 4 = most used up-&gt;down; 5 = most used down-&gt;up"</string>
     <!-- Behavior.kt: double_tap_lock -->
-    <string name="setting_behavior_double_tap_lock_description" formatted="false">"If true, Re:TUI will lock the screen on double tap"</string>
+    <string name="setting_behavior_double_tap_lock_description" formatted="false">"If true, Re:TUI will lock the screen on double tap. On Android 9 and later it uses an accessibility service that only locks, so fingerprint and face unlock keep working; otherwise device admin, which asks for your PIN on the next unlock"</string>
     <!-- Behavior.kt: double_tap_cmd -->
     <string name="setting_behavior_double_tap_cmd_description" formatted="false">"The command that will run when you touch two times the screen quickly"</string>
     <!-- Behavior.kt: random_play -->

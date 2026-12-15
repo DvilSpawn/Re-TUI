@@ -11,6 +11,12 @@
     <string name="output_rate">Thank you!</string>
     <string name="start_notification">Re:TUI started</string>
     <string name="admin_permission">Lock the screen on double tap</string>
+    <string name="lock_service_label">Re:TUI double-tap lock</string>
+    <string name="lock_service_description">Locks the screen when you double-tap the Re:TUI home screen, like pressing the power button, so fingerprint and face unlock keep working. It does nothing else: it does not read the screen, what you type or any other app, and it collects and shares no data.</string>
+    <string name="lock_service_title">Double-tap lock</string>
+    <string name="lock_service_disclosure">Re:TUI can lock the screen like the power button does, so you can unlock with your fingerprint or face. This uses Android\'s accessibility service for one thing only: locking the screen when you double-tap the home screen.\n\nIt does not read the screen, what you type or any other app, and Re:TUI collects and shares no data through it.\n\nTo turn it on, open Accessibility, choose Re:TUI double-tap lock and switch it on. If Android says it is a restricted setting, allow it first in App info, menu, Allow restricted settings.\n\nOr keep using device admin: it also locks, but the next unlock asks for your PIN.</string>
+    <string name="lock_service_open">Open settings</string>
+    <string name="lock_service_admin">Use device admin</string>
     <string name="tui_reset">Re:TUI reset to default settings</string>
     <string name="copied">Copied:</string>
     <string name="cd_submit_command">Submit command</string>

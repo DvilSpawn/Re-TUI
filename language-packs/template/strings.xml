@@ -152,6 +152,7 @@ All wallpapers are now part of the app, so there is nothing to download. New one
 ## Fixes
 
 - Much less stutter: widgets run off the main thread, and Mono swipes between pages smoothly.
+- Double-tap lock on Android 9 and later locks like the power button, so fingerprint and face unlock keep working. The first double tap explains the accessibility service it uses, which only locks the screen. Device admin is still there if you prefer it.
 - Apps named after a command open properly: `open ` still offers Open Camera, and tapping an app's line in the output opens that app.
 - Photos in the journal and notes use far less memory.
 - ASCII effects keep your art's colour, and Community presets bring their ASCII art.
@@ -1934,6 +1935,18 @@ Leaving this pane disconnects every network. Networks that were connected reconn
     <string name="launcher_mode_status">Launcher mode: %1$s</string>
     <string name="launcher_storage_required">Storage permission is required for Re:TUI to function.</string>
     <string name="location_label">Location:</string>
+    <string name="lock_service_admin">Use device admin</string>
+    <string name="lock_service_description">Locks the screen when you double-tap the Re:TUI home screen, like pressing the power button, so fingerprint and face unlock keep working. It does nothing else: it does not read the screen, what you type or any other app, and it collects and shares no data.</string>
+    <string name="lock_service_disclosure">Re:TUI can lock the screen like the power button does, so you can unlock with your fingerprint or face. This uses Android's accessibility service for one thing only: locking the screen when you double-tap the home screen.
+
+It does not read the screen, what you type or any other app, and Re:TUI collects and shares no data through it.
+
+To turn it on, open Accessibility, choose Re:TUI double-tap lock and switch it on. If Android says it is a restricted setting, allow it first in App info, menu, Allow restricted settings.
+
+Or keep using device admin: it also locks, but the next unlock asks for your PIN.</string>
+    <string name="lock_service_label">Re:TUI double-tap lock</string>
+    <string name="lock_service_open">Open settings</string>
+    <string name="lock_service_title">Double-tap lock</string>
     <string name="lua_approve_app_instruction">
 Use lua -approve %1$s to allow this app.</string>
     <string name="lua_approve_module_instruction">
@@ -5091,7 +5104,7 @@ Disabling this option hides Re:TUI access; it does not lock Private Space. Save 
     <string name="setting_behavior_dot_rings_description">Dot mode: what a tap on the dot shows, comma separated: clock, battery, temperature, date, alarm.</string>
     <string name="setting_behavior_dot_ripples_description">Dot mode: while music plays, ripples pulse out from the music ring.</string>
     <string name="setting_behavior_double_tap_cmd_description">The command that will run when you touch two times the screen quickly</string>
-    <string name="setting_behavior_double_tap_lock_description">If true, Re:TUI will lock the screen on double tap</string>
+    <string name="setting_behavior_double_tap_lock_description">If true, Re:TUI will lock the screen on double tap. On Android 9 and later it uses an accessibility service that only locks, so fingerprint and face unlock keep working; otherwise device admin, which asks for your PIN on the next unlock</string>
     <string name="setting_behavior_duo_mode_description">If true, enables the Duo command for manually switching landscape into a single portrait-style pane on the left or right screen</string>
     <string name="setting_behavior_duo_swap_top_panes_description">Swap Duo top panes: keep statuses with input/output and move the module dock and open module to the secondary screen. Only applies in Duo mode.</string>
     <string name="setting_behavior_edge_pill_length_description">How long the screen-edge pills are, in percent: the sidebar tab and the timer, stopwatch and podcast pills. 100 is the default (50 to 300)</string>
@@ -5752,7 +5765,7 @@ Download Music Pictures
     <string name="startup_auto_theme">Auto-theme</string>
     <string name="startup_back">Back</string>
     <string name="startup_basic">BASIC</string>
-    <string name="startup_basic_description">Basic keeps weather, unlock count, and double-tap lock on. Locking needs Android device-admin access on first use. Optional drawers, integrations, notifications, sounds, and visual effects stay off.</string>
+    <string name="startup_basic_description">Basic keeps weather, unlock count, and double-tap lock on. Locking asks for Android access on first use. Optional drawers, integrations, notifications, sounds, and visual effects stay off.</string>
     <string name="startup_boot_action_timer_and_reminder_sounds">Boot, action, timer, and reminder sounds.</string>
     <string name="startup_border">BORDER</string>
     <string name="startup_border_gap">Gap between dashes: %1$s dp</string>
@@ -5799,7 +5812,7 @@ settings → customize your launcher</string>
     <string name="startup_launcher_sounds">Launcher sounds</string>
     <string name="startup_layer_cyberdeck_chrome_over_the_classic_base">Layer cyberdeck chrome over the classic base.</string>
     <string name="startup_layer_scanline_and_crt_effects_over_the_classic_base">Layer scanline and CRT effects over the classic base.</string>
-    <string name="startup_lock_requires_access">Lock with a double tap. Android device-admin access is requested on first use.</string>
+    <string name="startup_lock_requires_access">Lock with a double tap. Android access is asked for on first use; on Android 9 and later fingerprint unlock keeps working.</string>
     <string name="startup_module_dock">Module dock</string>
     <string name="startup_none">NONE</string>
     <string name="startup_notifications_and_media">Notifications and media</string>
