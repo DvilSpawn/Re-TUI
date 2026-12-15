@@ -191,9 +191,16 @@ internal object HomeEditMode {
 
     fun isOn() = overlay != null
 
+    /**
+     * The page is still marked open but its frame belongs to a launcher screen Android has since replaced (a
+     * wallpaper applied while a tool was in front recreates the launcher behind it): nothing shows, yet the page
+     * counts as open, so the gear would only refresh the lost frame.
+     */
+    private fun stale(act: Activity) = overlay?.parent == null || activity !== act
+
     fun enter(activity: Activity, part: Part? = null): Boolean {
         if (part != null) { selected = part; SettingsPane.go(pathOf(part), part.row) }
-        if (isOn()) { refresh(); return true }
+        if (isOn()) { if (!stale(activity)) { refresh(); return true }; detach() }
         if (part == null && SettingsPane.path.isEmpty()) SettingsPane.go(firstPath())
         this.activity = activity
         val content = activity.findViewById<ViewGroup>(android.R.id.content) ?: return false
@@ -389,6 +396,8 @@ internal object HomeEditMode {
     /** The launcher is back in front; opens the page if something asked for it while the launcher was behind. */
     fun onLauncherResumed(act: Activity) {
         toolInFront = false
+        // Kept through a tool, but the launcher was recreated meanwhile: put the page on the new screen.
+        if (isOn() && !rebuilding && stale(act)) { detach(); enter(act) }
         // A preset was imported or downloaded from the page: back to the presets, where its apply sheet opens.
         if (SettingsPane.offer != null && isOn() && pending == null) act.window.decorView.post { go("look/presets") }
         val want = pending ?: return
