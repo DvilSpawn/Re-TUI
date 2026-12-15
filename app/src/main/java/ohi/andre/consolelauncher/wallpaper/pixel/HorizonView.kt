@@ -3,6 +3,7 @@ package ohi.andre.consolelauncher.wallpaper.pixel
 import android.content.Context
 import android.view.MotionEvent
 import ohi.andre.consolelauncher.wallpaper.RetuiWallpaperSettings
+import ohi.andre.consolelauncher.wallpaper.WallpaperScenes
 import ohi.andre.consolelauncher.wallpaper.astro.AstroPixels
 import ohi.andre.consolelauncher.wallpaper.astro.AstroPixels.dither
 import ohi.andre.consolelauncher.wallpaper.astro.AstroPixels.mix
@@ -25,7 +26,7 @@ import kotlin.math.sqrt
  * edges; mountains break that line as they come over the rim, then slide down under the viewer. Clouds drift above
  * the ground and a glow of atmosphere sits along the horizon. Dragging sideways banks and steers.
  */
-class HorizonView(context: Context) : PixelWallpaperView(context, GRID), InkChoice {
+class HorizonView(context: Context) : PixelWallpaperView(context, GRID), InkChoice, LookChoice {
     companion object {
         const val SCENE = "horizon"
         const val DAY = "day"
@@ -48,12 +49,12 @@ class HorizonView(context: Context) : PixelWallpaperView(context, GRID), InkChoi
         private const val BLACK = AstroPixels.OPAQUE
     }
 
-    var look = RetuiWallpaperSettings.pixelLook(context, SCENE)?.takeIf { it in LOOKS } ?: DAY
+    override var look: String = WallpaperScenes.look(context, SCENE)
         set(value) { field = value; invalidate() }
-    override var color = RetuiWallpaperSettings.inkColor(context, SCENE, WorldInks.WORLD)
+    override var color: String = WallpaperScenes.ink(context, SCENE)
         set(value) { field = value; invalidate() }
     override val inkColor: Int get() = WorldInks.ink(color, palette.day)
-    override val extraChoices: List<String> get() = WorldInks.EXTRAS
+    override val extraChoices: List<String> get() = WallpaperScenes.inkExtras(SCENE)
     var seed = RetuiWallpaperSettings.sceneSeed(context, SCENE, 0)
         private set
     val worldName: String get() = palette.name
@@ -70,8 +71,8 @@ class HorizonView(context: Context) : PixelWallpaperView(context, GRID), InkChoi
     private var top = IntArray(0); private var cloudTop = IntArray(0)
 
     override fun loadSettings() {
-        look = RetuiWallpaperSettings.pixelLook(context, SCENE)?.takeIf { it in LOOKS } ?: DAY
-        color = RetuiWallpaperSettings.inkColor(context, SCENE, WorldInks.WORLD)
+        look = WallpaperScenes.look(context, SCENE)
+        color = WallpaperScenes.ink(context, SCENE)
         seed = RetuiWallpaperSettings.sceneSeed(context, SCENE, 0)
         build()
     }

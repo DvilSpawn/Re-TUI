@@ -61,6 +61,7 @@ import ohi.andre.consolelauncher.wallpaper.pixel.CircuitView
 import ohi.andre.consolelauncher.wallpaper.pixel.FluidView
 import ohi.andre.consolelauncher.wallpaper.pixel.IronFilingsView
 import ohi.andre.consolelauncher.wallpaper.pixel.InkChoice
+import ohi.andre.consolelauncher.wallpaper.pixel.LookChoice
 import ohi.andre.consolelauncher.wallpaper.pixel.PixelInks
 import ohi.andre.consolelauncher.wallpaper.pixel.ShorelineView
 import ohi.andre.consolelauncher.wallpaper.astro.AstroWorld
@@ -308,7 +309,7 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
         (preview as? NagomiView)?.setResumed(true)
     }
 
-    private fun availableScenes(): List<String> = (WallpaperLibrary.SCENES + scene).distinct()
+    private fun availableScenes(): List<String> = (WallpaperScenes.ORDERED + scene).distinct()
 
     override fun onPause() {
         resumed = false
@@ -419,6 +420,9 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
             try { picked.inputStream().use { it.copyTo(output) }; staged.finishWrite(output) } catch (e: Exception) { staged.failWrite(output); throw e }
         }
         RetuiWallpaperSettings.saveScene(target, scene)
+        // Looks and inks are stored as the wall tab reads them.
+        (preview as? LookChoice)?.let { if (WallpaperScenes.looks(scene) != null) WallpaperScenes.setLook(target, scene, it.look) }
+        (preview as? InkChoice)?.let { if (preview !is AstroChartView) WallpaperScenes.setInk(target, scene, it.color) }
         when (val current = preview) {
             is BlackHoleView -> {
                 RetuiWallpaperSettings.save(target, current.offsetX, current.offsetY, current.sceneScale,
@@ -428,11 +432,7 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
                 RetuiWallpaperSettings.saveBlackHolePalette(target, current.paletteName)
                 RetuiWallpaperSettings.saveBlackHoleSeed(target, current.seed)
             }
-            is TopoView -> {
-                RetuiWallpaperSettings.savePixelWallpaper(target, scene, current.look)
-                RetuiWallpaperSettings.saveInkColor(target, scene, current.color)
-                RetuiWallpaperSettings.saveTopoSeed(target, current.seed)
-            }
+            is TopoView -> RetuiWallpaperSettings.saveTopoSeed(target, current.seed)
             is PixelDreamView -> RetuiWallpaperSettings.savePixelDream(target, current.paletteName, current.currentSeed(),
                 current.color(0), current.color(1), current.color(2), current.color(3),
                 current.color(4), current.color(5)
@@ -443,55 +443,15 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
                 RetuiWallpaperSettings.saveAstroSeed(target, current.seed, current.color == WorldInks.MONO)
                 RetuiWallpaperSettings.saveInkColor(target, scene, current.color)
             }
-            is BzView -> {
-                RetuiWallpaperSettings.savePixelWallpaper(target, scene, current.look)
-                RetuiWallpaperSettings.saveInkColor(target, scene, current.color)
-                RetuiWallpaperSettings.saveSceneSeed(target, scene, current.seed)
-            }
-            is CrownShynessView -> {
-                RetuiWallpaperSettings.saveInkColor(target, scene, current.color)
-                RetuiWallpaperSettings.saveSceneSeed(target, scene, current.seed)
-            }
-            is StormView -> {
-                RetuiWallpaperSettings.savePixelWallpaper(target, scene, current.look)
-                RetuiWallpaperSettings.saveInkColor(target, scene, current.color)
-                RetuiWallpaperSettings.saveSceneSeed(target, scene, current.seed)
-            }
-            is HorizonView -> {
-                RetuiWallpaperSettings.savePixelWallpaper(target, scene, current.look)
-                RetuiWallpaperSettings.saveInkColor(target, scene, current.color)
-                RetuiWallpaperSettings.saveSceneSeed(target, scene, current.seed)
-            }
+            is BzView -> RetuiWallpaperSettings.saveSceneSeed(target, scene, current.seed)
+            is CrownShynessView -> RetuiWallpaperSettings.saveSceneSeed(target, scene, current.seed)
+            is StormView -> RetuiWallpaperSettings.saveSceneSeed(target, scene, current.seed)
+            is HorizonView -> RetuiWallpaperSettings.saveSceneSeed(target, scene, current.seed)
             is MatrixRainView -> RetuiWallpaperSettings.saveMatrix(target, current.styleName, current.charSet.name)
             is PhotoDitherView -> RetuiWallpaperSettings.savePixelWallpaper(target, scene, current.look.id, current.ripples, current.offset)
             is RipplesView -> RetuiWallpaperSettings.savePixelWallpaper(target, scene, current.style)
-            is TouchGrassView -> RetuiWallpaperSettings.savePixelWallpaper(target, scene, current.look)
-            is NumeralView -> {
-                RetuiWallpaperSettings.savePixelWallpaper(target, scene, current.look)
-                RetuiWallpaperSettings.saveInkColor(target, scene, current.color)
-            }
-            is IronFilingsView -> {
-                RetuiWallpaperSettings.savePixelWallpaper(target, scene, current.look)
-                RetuiWallpaperSettings.saveInkColor(target, scene, current.color)
-            }
-            is NightSkyView -> {
-                RetuiWallpaperSettings.savePixelWallpaper(target, scene, current.look)
-                RetuiWallpaperSettings.saveInkColor(target, scene, current.color)
-            }
-            is FluidView -> {
-                RetuiWallpaperSettings.savePixelWallpaper(target, scene, current.look)
-                RetuiWallpaperSettings.saveInkColor(target, scene, current.color)
-            }
-            is CircuitView -> {
-                RetuiWallpaperSettings.savePixelWallpaper(target, scene, current.look)
-                RetuiWallpaperSettings.saveInkColor(target, scene, current.color)
-                RetuiWallpaperSettings.saveCircuitSeed(target, current.seed)
-            }
-            is BlossomsView -> {
-                RetuiWallpaperSettings.savePixelWallpaper(target, scene, current.look)
-                RetuiWallpaperSettings.saveInkColor(target, scene, current.color)
-                RetuiWallpaperSettings.saveBlossomsSeed(target, current.seed)
-            }
+            is CircuitView -> RetuiWallpaperSettings.saveCircuitSeed(target, current.seed)
+            is BlossomsView -> RetuiWallpaperSettings.saveBlossomsSeed(target, current.seed)
             is DoomFireView -> {
                 RetuiWallpaperSettings.savePixelWallpaper(target, scene, current.styleName)
                 RetuiWallpaperSettings.saveDoomFireColors(target, current.customColors())
@@ -599,23 +559,16 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
         is PhotoDitherView -> PixelLook.entries.map { it.id }.let { names -> spinner(names, names.indexOf(current.look.id)) { current.look = PixelLook.of(it) } }
         is ShorelineView -> PixelLook.entries.map { it.id }.let { names -> spinner(names, names.indexOf(current.look.id)) { current.look = PixelLook.of(it) } }
         is RipplesView -> spinner(RipplesView.STYLES, RipplesView.STYLES.indexOf(current.style).coerceAtLeast(0)) { current.style = it }
-        is TouchGrassView -> spinner(TouchGrassView.LOOKS, TouchGrassView.LOOKS.indexOf(current.look).coerceAtLeast(0)) { current.look = it }
-        is NumeralView -> spinner(NumeralView.LOOKS, NumeralView.LOOKS.indexOf(current.look).coerceAtLeast(0)) { current.look = it }
-        is IronFilingsView -> spinner(IronFilingsView.LOOKS, IronFilingsView.LOOKS.indexOf(current.look).coerceAtLeast(0)) { current.look = it }
-        is NightSkyView -> spinner(NightSkyView.LOOKS, NightSkyView.LOOKS.indexOf(current.look).coerceAtLeast(0)) { current.look = it }
-        is CircuitView -> spinner(CircuitView.LOOKS, CircuitView.LOOKS.indexOf(current.look).coerceAtLeast(0)) { current.look = it }
-        is BlossomsView -> spinner(BlossomsView.LOOKS, BlossomsView.LOOKS.indexOf(current.look).coerceAtLeast(0)) { current.look = it }
-        is FluidView -> spinner(FluidView.LOOKS, FluidView.LOOKS.indexOf(current.look).coerceAtLeast(0)) { current.look = it }
         is MatrixRainView -> spinner(MatrixRainView.STYLE_NAMES, MatrixRainView.STYLE_NAMES.indexOf(current.styleName).coerceAtLeast(0), current::setStyle)
         is CloudsView -> CloudsView.sceneNames(this).let { names ->
             spinner(names, current.sceneNumber - 1) { current.setScene(names.indexOf(it) + 1) }
         }
         is BlackHoleView -> spinner(BlackHoleView.PALETTE_NAMES, BlackHoleView.PALETTE_NAMES.indexOf(current.paletteName).coerceAtLeast(0), current::setPalette)
-        is TopoView -> spinner(TopoView.LOOKS, TopoView.LOOKS.indexOf(current.look).coerceAtLeast(0)) { current.look = it }
-        is BzView -> spinner(BzView.LOOKS, BzView.LOOKS.indexOf(current.look).coerceAtLeast(0)) { current.look = it }
         is CrownShynessView -> spinner(listOf("aerial"), 0) { }
-        is StormView -> spinner(StormView.LOOKS, StormView.LOOKS.indexOf(current.look).coerceAtLeast(0)) { current.look = it }
-        is HorizonView -> spinner(HorizonView.LOOKS, HorizonView.LOOKS.indexOf(current.look).coerceAtLeast(0)) { current.look = it }
+        // The pixel scenes' looks, as the wall tab lists them.
+        is LookChoice -> (WallpaperScenes.looks(scene) ?: listOf(current.look)).let { looks ->
+            spinner(looks, looks.indexOf(current.look).coerceAtLeast(0)) { current.look = it }
+        }
         is PixelDreamView -> spinner(PixelDreamThemes.names, PixelDreamThemes.indexOf(current.paletteName)) {
             val id = PixelDreamThemes.idAt(PixelDreamThemes.names.indexOf(it))
             if (id != PixelDreamView.CUSTOM) {
@@ -662,16 +615,10 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
         // The shoreline moves the time (and its waves) every way.
         if (scene == ShorelineView.SCENE) positionControls.forEach { it.visibility = View.VISIBLE }
         tuningControls.forEach { it.visibility = visibility }
-        if ((astro || matrix || scene == CircuitView.SCENE || scene == BlossomsView.SCENE || scene == TopoView.SCENE || scene == PixelDreamView.SCENE || newScene)) regrowRow.visibility = View.VISIBLE  // Astro: a new world; Matrix: the next glyph set
+        if (astro || matrix || scene == PixelDreamView.SCENE || WallpaperScenes.regrowLabel(scene) != null) regrowRow.visibility = View.VISIBLE  // Astro: a new world; Matrix: the next glyph set
         regrowButton.text = when {
             astro -> getString(R.string.wallpaper_astro_reseed)
-            scene == CircuitView.SCENE -> getString(R.string.wallpaper_circuit_new_board)
-            scene == BlossomsView.SCENE -> getString(R.string.wallpaper_blossoms_new_branch)
-            scene == TopoView.SCENE -> getString(R.string.wallpaper_topo_new_map)
-            scene == BzView.SCENE -> getString(R.string.wallpaper_bz_new_dish)
-            scene == CrownShynessView.SCENE -> getString(R.string.wallpaper_crown_new_canopy)
-            scene == StormView.SCENE -> getString(R.string.wallpaper_storm_new_storm)
-            scene == HorizonView.SCENE -> getString(R.string.wallpaper_horizon_new_world)
+            WallpaperScenes.regrowLabel(scene) != null -> getString(WallpaperScenes.regrowLabel(scene)!!)
             matrix -> getString(R.string.wallpaper_matrix_glyphs, (preview as? MatrixRainView)?.charSet?.name ?: "")
             else -> getString(R.string.editor_retuiwallpaperactivity_regenerate_e63ad)
         }

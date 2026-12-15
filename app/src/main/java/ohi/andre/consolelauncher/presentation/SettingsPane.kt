@@ -102,12 +102,13 @@ internal object SettingsPane {
 
     fun saveTyped() { val save = unsaved; unsaved = null; save?.invoke() }
 
-    fun reset() { unsaved = null; query = null; open = null; piece = -1; typing = false; scroll = 0; said = ""; confirming = false }
+    fun reset() { unsaved = null; query = null; open = null; piece = -1; typing = false; scroll = 0; said = ""; confirming = false
+        wallSource = null; wallScene = null; wallMenu = null }
 
     /** Moves to [newPath], keeping it as that tab's last place. */
     fun go(newPath: String, openRow: String? = null) {
         saveTyped()
-        if (newPath != path) { open = null; piece = -1; scroll = 0; fresh = true }
+        if (newPath != path) { open = null; piece = -1; scroll = 0; fresh = true; wallMenu = null }
         if (openRow != null) {
             open = openRow; jump = openRow
             // A row jumped to shows, whatever group it sits in.
@@ -525,50 +526,168 @@ internal object SettingsPane {
 
     // ── the wallpaper tab's own actions ───────────────────────────────────
 
-    private fun wallActions(act: Activity, k: HomeEditPopup.Kit, bg: Int, body: LinearLayout) {
-        wallScenes(act, k, bg, body)
-        body.addView(k.action("▣ " + act.getString(R.string.home_edit_retui_wallpaper)) {
-                HomeEditMode.startTool(act, android.content.Intent(act, ohi.andre.consolelauncher.wallpaper.RetuiWallpaperActivity::class.java))
-            })
-        body.addView(k.action("▤ " + act.getString(R.string.settings_page_system_wallpaper)) {
-                HomeEditMode.startTool(act, android.content.Intent.createChooser(android.content.Intent(android.content.Intent.ACTION_SET_WALLPAPER), null))
-            })
-        body.addView(k.action("≋ " + act.getString(R.string.settings_page_live_wallpaper)) {
-            HomeEditMode.startTool(act, android.content.Intent(android.app.WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER))
-        })
-    }
+    private const val SOURCE_RETUI = "Re:TUI"
+    private const val SOURCE_SYSTEM = "system"
+    private const val SOURCE_LIVE = "live"
+    /** The source and scene picked on the wall tab; null follows what the phone shows. */
+    private var wallSource: String? = null
+    private var wallScene: String? = null
+    /** The wall tab's open dropdown: "source", "scene" or none. */
+    private var wallMenu: String? = null
 
     /**
-     * Re:TUI's wallpaper scenes, switched in place while it is the running wallpaper so the preview shows each one
-     * (undo switches back). Otherwise, and for scenes that need more (a photo, Nagomi's own service), a tap opens the
-     * wallpaper screen at that scene, which goes through Android's apply page.
+     * Source (Re:TUI, a system picture or any live wallpaper), then for Re:TUI a scene with its settings inline and
+     * a preview button that opens the full-screen wallpaper screen at it. While Re:TUI is the running wallpaper a
+     * scene or setting changes it in place, and undo takes it back.
      */
-    private fun wallScenes(act: Activity, k: HomeEditPopup.Kit, bg: Int, body: LinearLayout) {
-        val service = ohi.andre.consolelauncher.wallpaper.RetuiWallpaperService::class.java.name
-        val running = runCatching { android.app.WallpaperManager.getInstance(act).wallpaperInfo?.component?.className }.getOrNull() == service
-        val current = ohi.andre.consolelauncher.wallpaper.RetuiWallpaperSettings.scene(act)
-        body.addView(note(act, k, act.getString(if (running) R.string.settings_page_wall_scenes_on else R.string.settings_page_wall_scenes_off)))
-        val flow = FlowLayout(act, dp(act, 6))
-        for (scene in ohi.andre.consolelauncher.wallpaper.WallpaperLibrary.SCENES) {
-            val on = running && scene == current
-            flow.addView(reverse(k.button(scene) {
-                val inPlace = running && scene != ohi.andre.consolelauncher.wallpaper.pixel.PhotoDitherView.SCENE &&
-                    scene != ohi.andre.consolelauncher.wallpaper.nagomi.NagomiView.SCENE
-                if (!inPlace) {
-                    HomeEditMode.startTool(act, android.content.Intent(act, ohi.andre.consolelauncher.wallpaper.RetuiWallpaperActivity::class.java)
-                        .putExtra("preview_scene", scene))
-                    return@button
-                }
-                if (scene == current) return@button
-                fun show(name: String) {
-                    ohi.andre.consolelauncher.wallpaper.RetuiWallpaperSettings.saveScene(act, name)
-                    ohi.andre.consolelauncher.wallpaper.RetuiWallpaperService.applyStaged(act)
-                }
-                show(scene)
-                changed("wallpaper " + quote(scene)) { show(current) }
-            }.apply { if (on) setTextColor(bg) }, on, k))
+    private fun wallActions(act: Activity, k: HomeEditPopup.Kit, bg: Int, body: LinearLayout) {
+        val wallpapers = android.app.WallpaperManager.getInstance(act)
+        val live = runCatching { wallpapers.wallpaperInfo?.component?.className }.getOrNull()
+        val running = live == ohi.andre.consolelauncher.wallpaper.RetuiWallpaperService::class.java.name
+        val source = wallSource ?: if (live != null && !running) SOURCE_LIVE else SOURCE_RETUI
+        body.addView(dropdown(act, k, act.getString(R.string.settings_page_wall_source), source, "source"))
+        if (wallMenu == "source") body.addView(menu(act, k, bg, listOf(SOURCE_RETUI, SOURCE_SYSTEM, SOURCE_LIVE), source) {
+            wallSource = it; wallMenu = null; HomeEditMode.repaint()
+        })
+        when (source) {
+            SOURCE_SYSTEM -> {
+                body.addView(note(act, k, act.getString(R.string.settings_page_wall_system_note)))
+                body.addView(k.action("▤ " + act.getString(R.string.settings_page_system_wallpaper)) {
+                    HomeEditMode.startTool(act, android.content.Intent.createChooser(android.content.Intent(android.content.Intent.ACTION_SET_WALLPAPER), null))
+                })
+            }
+            SOURCE_LIVE -> {
+                body.addView(note(act, k, act.getString(R.string.settings_page_wall_live_note)))
+                body.addView(k.action("≋ " + act.getString(R.string.settings_page_live_wallpaper)) {
+                    HomeEditMode.startTool(act, android.content.Intent(android.app.WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER))
+                })
+            }
+            else -> wallScenes(act, k, bg, body, running)
         }
-        body.addView(flow)
+    }
+
+    private fun wallScenes(act: Activity, k: HomeEditPopup.Kit, bg: Int, body: LinearLayout, running: Boolean) {
+        val scenes = ohi.andre.consolelauncher.wallpaper.WallpaperScenes
+        val current = ohi.andre.consolelauncher.wallpaper.RetuiWallpaperSettings.scene(act)
+        val scene = wallScene ?: current
+        if (!running) body.addView(note(act, k, act.getString(R.string.settings_page_wall_off)))
+        body.addView(dropdown(act, k, act.getString(R.string.settings_page_wall_scene), scene, "scene"))
+        if (wallMenu == "scene") {
+            val box = LinearLayout(act).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(act, 8), dp(act, 4), dp(act, 8), dp(act, 6))
+                background = k.box()
+            }
+            val pick = { name: String -> pickScene(act, name, current, running) }
+            box.addView(k.text(act.getString(R.string.settings_page_wall_recommended), k.dim).apply { setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f) })
+            box.addView(menu(act, k, bg, scenes.RECOMMENDED, scene, framed = false, onPick = pick))
+            val rest = scenes.ORDERED.drop(scenes.RECOMMENDED.size)
+            box.addView(k.text(act.getString(R.string.settings_page_wall_all, scenes.ORDERED.size), k.dim).apply {
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f); setPadding(0, dp(act, 6), 0, 0)
+            })
+            box.addView(menu(act, k, bg, rest, scene, framed = false, onPick = pick))
+            body.addView(box, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(act, 4) })
+        }
+
+        val choices = scenes.choices(act, scene)
+        val key = "wall#settings"
+        val isOpen = folded[key] ?: true
+        if (choices.isNotEmpty()) {
+            body.addView(groupHeading(act, k, act.getString(R.string.settings_page_wall_settings, scene), choices.size, isOpen) {
+                folded[key] = !isOpen; HomeEditMode.repaint()
+            })
+        } else body.addView(note(act, k, act.getString(R.string.settings_page_wall_preview_note)))
+        val preview = {
+            HomeEditMode.startTool(act, android.content.Intent(act, ohi.andre.consolelauncher.wallpaper.RetuiWallpaperActivity::class.java)
+                .putExtra("preview_scene", scene))
+        }
+        // Shown on the running wallpaper only when it is this scene; otherwise saved for when it is used.
+        val refresh = { c: Context ->
+            if (running && ohi.andre.consolelauncher.wallpaper.RetuiWallpaperSettings.scene(c) == scene)
+                c.sendBroadcast(android.content.Intent(ohi.andre.consolelauncher.wallpaper.RetuiWallpaperService.ACTION_REFRESH).setPackage(c.packageName))
+        }
+        if (isOpen) for (choice in choices) {
+            val label = act.getString(choice.label).lowercase(java.util.Locale.getDefault())
+            body.addView(k.text(label, k.dim).apply { setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f); setPadding(0, dp(act, 6), 0, 0) })
+            val value = choice.get(act)
+            val flow = FlowLayout(act, dp(act, 6))
+            for (option in choice.values) {
+                val on = option == value
+                flow.addView(reverse(k.button(option) {
+                    // A colour of your own is picked on the full-screen screen.
+                    if (option == choice.custom) { preview(); return@button }
+                    if (on) return@button
+                    choice.set(act, option); refresh(act)
+                    changed("wallpaper " + quote(scene) + " " + label + " " + quote(option)) { c -> choice.set(c, value); refresh(c) }
+                }, on, k).apply { setTextColor(if (on) bg else k.dim) })
+            }
+            body.addView(flow)
+        }
+
+        // The scene's "new …" and preview: equal halves, or preview alone.
+        val buttons = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(act, 8), 0, 0) }
+        scenes.regrowLabel(scene)?.let { label ->
+            buttons.addView(k.button("↻ " + act.getString(label).lowercase(java.util.Locale.getDefault())) {
+                scenes.regrow(act, scene); refresh(act)
+                changed("wallpaper " + quote(scene) + " new") { c -> scenes.regrow(c, scene, -1); refresh(c) }
+            }.apply { gravity = Gravity.CENTER_VERTICAL or Gravity.START },
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(act, 8) })
+        }
+        buttons.addView(k.button("▣ " + act.getString(R.string.settings_page_wall_preview)) { preview() }
+            .apply { gravity = Gravity.CENTER_VERTICAL or Gravity.START },
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        body.addView(buttons)
+    }
+
+    /** Picks [name] on the wall tab; while Re:TUI is the wallpaper it switches there too (undo switches back). */
+    private fun pickScene(act: Activity, name: String, current: String, running: Boolean) {
+        wallScene = name; wallMenu = null
+        // A photo and Nagomi (its own service) need the full-screen screen and Android's apply page.
+        val inPlace = running && name != ohi.andre.consolelauncher.wallpaper.pixel.PhotoDitherView.SCENE &&
+            name != ohi.andre.consolelauncher.wallpaper.nagomi.NagomiView.SCENE
+        if (inPlace && name != current) {
+            fun show(scene: String) {
+                ohi.andre.consolelauncher.wallpaper.RetuiWallpaperSettings.saveScene(act, scene)
+                ohi.andre.consolelauncher.wallpaper.RetuiWallpaperService.applyStaged(act)
+            }
+            show(name)
+            changed("wallpaper " + quote(name)) { show(current); wallScene = current }
+        }
+        HomeEditMode.repaint()
+    }
+
+    /** A dropdown's closed row: its name, and its value in a box that opens the list. */
+    private fun dropdown(act: Activity, k: HomeEditPopup.Kit, name: String, value: String, id: String): View {
+        val isOpen = wallMenu == id
+        val flip = { wallMenu = if (isOpen) null else id; HomeEditMode.repaint() }
+        return LinearLayout(act).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; minimumHeight = dp(act, 44)
+            addView(k.text((if (isOpen) "▾ " else "▸ ") + name, if (isOpen) k.accent else k.ink, bold = isOpen).apply {
+                setOnClickListener { flip() }
+            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            addView(k.button(value + "  " + if (isOpen) "▴" else "▾", act.getString(R.string.settings_page_wall_choose, name, value)) { flip() }.apply {
+                gravity = Gravity.CENTER_VERTICAL or Gravity.START
+                minWidth = dp(act, 150)
+                if (isOpen) background = k.box(k.accent)
+            })
+        }
+    }
+
+    /** A dropdown's open list: one row per value, the chosen one reversed. */
+    private fun menu(act: Activity, k: HomeEditPopup.Kit, bg: Int, values: List<String>, chosen: String,
+                     framed: Boolean = true, onPick: (String) -> Unit): View {
+        val list = LinearLayout(act).apply {
+            orientation = LinearLayout.VERTICAL
+            if (framed) { setPadding(dp(act, 8), dp(act, 4), dp(act, 8), dp(act, 4)); background = k.box() }
+        }
+        for (value in values) {
+            val on = value == chosen
+            list.addView(reverse(k.text(" $value", if (on) bg else k.ink, bold = on), on, k).apply {
+                minHeight = dp(act, 36); gravity = Gravity.CENTER_VERTICAL
+                setOnClickListener { onPick(value) }
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
+        return list
     }
 
     // ── presets ───────────────────────────────────────────────────────────

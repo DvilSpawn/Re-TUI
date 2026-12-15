@@ -9,6 +9,7 @@ import android.util.TypedValue
 import android.view.MotionEvent
 import ohi.andre.consolelauncher.managers.settings.MonoMode
 import ohi.andre.consolelauncher.wallpaper.RetuiWallpaperSettings
+import ohi.andre.consolelauncher.wallpaper.WallpaperScenes
 import java.util.Calendar
 import java.util.Locale
 import kotlin.math.abs
@@ -26,7 +27,7 @@ import kotlin.random.Random
  * into dust; let go and they spring home. At midnight the old number bursts and the new one forms. Drawn only while
  * dots move, so a still date costs a check a minute.
  */
-class NumeralView(context: Context) : PixelWallpaperView(context, 120f), InkChoice {
+class NumeralView(context: Context) : PixelWallpaperView(context, 120f), InkChoice, LookChoice {
     companion object {
         const val SCENE = "numeral"
         const val SERIF = "serif"
@@ -50,7 +51,7 @@ class NumeralView(context: Context) : PixelWallpaperView(context, 120f), InkChoi
         )
     }
 
-    var look = RetuiWallpaperSettings.pixelLook(context, SCENE)?.takeIf { it in LOOKS } ?: SERIF
+    override var look: String = WallpaperScenes.look(context, SCENE)
         set(value) { if (field != value) { field = value; rebuild(BURST) } }
 
     private class Dot(var x: Float, var y: Float, var hx: Float, var hy: Float, var tone: Float) {
@@ -64,7 +65,7 @@ class NumeralView(context: Context) : PixelWallpaperView(context, 120f), InkChoi
     private var restless = true
     private val pointers = HashMap<Int, FloatArray>()
     private var down: FloatArray? = null
-    override var color = RetuiWallpaperSettings.inkColor(context, SCENE)
+    override var color: String = WallpaperScenes.ink(context, SCENE)
         set(value) { field = value; ink = PixelInks.ink(value); palette = PixelLook.THEME.colors(ink); invalidate() }
     override val inkColor: Int get() = ink
     private var ink = PixelInks.ink(color)
@@ -76,8 +77,8 @@ class NumeralView(context: Context) : PixelWallpaperView(context, 120f), InkChoi
     }
 
     override fun loadSettings() {
-        color = RetuiWallpaperSettings.inkColor(context, SCENE)
-        look = RetuiWallpaperSettings.pixelLook(context, SCENE)?.takeIf { it in LOOKS } ?: SERIF
+        color = WallpaperScenes.ink(context, SCENE)
+        look = WallpaperScenes.look(context, SCENE)
         invalidate()
     }
 

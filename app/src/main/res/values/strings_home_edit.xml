@@ -96,8 +96,6 @@ edit done        leave edit mode"</string>
     <string name="settings_page_ascii_save">save</string>
     <string name="settings_page_ascii_cancel">cancel</string>
     <string name="settings_page_ascii_too_big">ascii.txt is too big to edit here, so it opens in the editor.</string>
-    <string name="settings_page_wall_scenes_on">Tap a scene to switch to it; undo switches back. Re:TUI wallpapers… tunes it.</string>
-    <string name="settings_page_wall_scenes_off">Re:TUI\'s wallpaper isn\'t on: a scene opens it, then Android asks to apply it.</string>
     <string name="settings_page_edit_file">edit %1$s</string>
     <string name="settings_page_presets_none_saved">No saved presets to remove.</string>
     <string name="settings_page_community">community</string>
@@ -125,6 +123,17 @@ edit done        leave edit mode"</string>
     <string name="settings_page_clock_add">Add to the clock (tap the name above to reset):</string>
     <string name="settings_page_system_wallpaper">system wallpaper</string>
     <string name="settings_page_live_wallpaper">live wallpapers</string>
+    <string name="settings_page_wall_source">source</string>
+    <string name="settings_page_wall_scene">scene</string>
+    <string name="settings_page_wall_choose">%1$s: %2$s. Tap to choose another.</string>
+    <string name="settings_page_wall_recommended">recommended</string>
+    <string name="settings_page_wall_all">all scenes · %1$d</string>
+    <string name="settings_page_wall_settings">%1$s settings</string>
+    <string name="settings_page_wall_preview">preview</string>
+    <string name="settings_page_wall_preview_note">This scene is set up on its preview screen.</string>
+    <string name="settings_page_wall_off">Re:TUI\'s wallpaper isn\'t on. Pick a scene and set it up here, then preview and Use on phone to apply it.</string>
+    <string name="settings_page_wall_system_note">A picture of your own, set through Android\'s picker.</string>
+    <string name="settings_page_wall_live_note">Any live wallpaper on the phone, from Android\'s list.</string>
     <string name="settings_page_undo_ask">undo %1$s?</string>
     <string name="settings_page_prompt">Type a command: set, style, cd, search, undo, done</string>
     <string name="settings_page_prompt_hint" formatted="false">set battery_format "%v%" · style clock day · cd look</string>

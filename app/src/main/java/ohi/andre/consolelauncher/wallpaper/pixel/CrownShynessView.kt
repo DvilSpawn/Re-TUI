@@ -3,6 +3,7 @@ package ohi.andre.consolelauncher.wallpaper.pixel
 import android.content.Context
 import android.view.MotionEvent
 import ohi.andre.consolelauncher.wallpaper.RetuiWallpaperSettings
+import ohi.andre.consolelauncher.wallpaper.WallpaperScenes
 import ohi.andre.consolelauncher.wallpaper.astro.AstroPixels
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -41,11 +42,11 @@ class CrownShynessView(context: Context) : PixelWallpaperView(context, (COLS * P
         private val TONES = arrayOf(intArrayOf(1, 0, 0, -1), intArrayOf(2, 1, 0, -1), intArrayOf(3, 2, 1, 0), intArrayOf(3, 3, 2, 1))
     }
 
-    override var color = RetuiWallpaperSettings.inkColor(context, SCENE, FOREST)
+    override var color: String = WallpaperScenes.ink(context, SCENE)
         set(value) { field = value; ink = inkOf(value); invalidate() }
     private var ink = inkOf(color)
     override val inkColor: Int get() = ink
-    override val extraChoices: List<String> get() = listOf(FOREST)
+    override val extraChoices: List<String> get() = WallpaperScenes.inkExtras(SCENE)
     var seed = RetuiWallpaperSettings.sceneSeed(context, SCENE)
         private set
 
@@ -62,7 +63,7 @@ class CrownShynessView(context: Context) : PixelWallpaperView(context, (COLS * P
     private var fingerX = Float.NaN; private var fingerY = Float.NaN
 
     override fun loadSettings() {
-        color = RetuiWallpaperSettings.inkColor(context, SCENE, FOREST)
+        color = WallpaperScenes.ink(context, SCENE)
         seed = RetuiWallpaperSettings.sceneSeed(context, SCENE)
         build()
     }

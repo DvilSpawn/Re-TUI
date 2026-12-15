@@ -16,6 +16,11 @@ object PixelInks {
         ?: PixelLook.themeInk()
 }
 
+/** A wallpaper with looks to choose from; [WallpaperScenes] lists them. */
+interface LookChoice {
+    var look: String
+}
+
 /** A wallpaper whose ink the picker can set. */
 interface InkChoice {
     /** "theme", a preset name, or a custom colour as #AARRGGBB. */

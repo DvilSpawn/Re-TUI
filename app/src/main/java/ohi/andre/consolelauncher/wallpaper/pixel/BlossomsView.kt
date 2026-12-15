@@ -3,6 +3,7 @@ package ohi.andre.consolelauncher.wallpaper.pixel
 import android.content.Context
 import android.view.MotionEvent
 import ohi.andre.consolelauncher.wallpaper.RetuiWallpaperSettings
+import ohi.andre.consolelauncher.wallpaper.WallpaperScenes
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -21,7 +22,7 @@ import kotlin.random.Random
  * tumble. Now and then a petal lets go of a flower. A swipe blows the petals along; brushing the branch shakes flowers
  * and knocks petals loose. The "still" look has no falling petals until touched.
  */
-class BlossomsView(context: Context) : PixelWallpaperView(context, 140f), InkChoice {
+class BlossomsView(context: Context) : PixelWallpaperView(context, 140f), InkChoice, LookChoice {
     companion object {
         const val SCENE = "blossoms"
         const val STILL = "still"
@@ -30,6 +31,8 @@ class BlossomsView(context: Context) : PixelWallpaperView(context, 140f), InkCho
         val LOOKS = listOf(STILL, DRIFTING, FLURRY)
         const val LAVENDER = "lavender"
         private val OWN_INKS = linkedMapOf(LAVENDER to 0xFFB2A4F6.toInt(), "sakura" to 0xFFFFA8C8.toInt(), "white plum" to 0xFFECE8F6.toInt())
+        /** Its own inks, offered before the shared ones. */
+        val INKS: List<String> = OWN_INKS.keys.toList()
         private const val GOLD = 0xFFE2B648.toInt()
         private const val GOLD_DIM = 0xFF967028.toInt()
         private const val SKY_TOP = 0xFF1A1126.toInt()
@@ -40,13 +43,13 @@ class BlossomsView(context: Context) : PixelWallpaperView(context, 140f), InkCho
         private const val MAX_PETALS = 900
     }
 
-    var look = RetuiWallpaperSettings.pixelLook(context, SCENE)?.takeIf { it in LOOKS } ?: DRIFTING
+    override var look: String = WallpaperScenes.look(context, SCENE)
         set(value) { field = value; refill(); wake(); invalidate() }
-    override var color = RetuiWallpaperSettings.inkColor(context, SCENE, LAVENDER)
+    override var color: String = WallpaperScenes.ink(context, SCENE)
         set(value) { field = value; ink = inkOf(value); makeShades(); invalidate() }
     private var ink = inkOf(color)
     override val inkColor: Int get() = ink
-    override val extraChoices: List<String> get() = OWN_INKS.keys.toList()
+    override val extraChoices: List<String> get() = WallpaperScenes.inkExtras(SCENE)
     var seed = RetuiWallpaperSettings.blossomsSeed(context)
         private set
 
@@ -68,8 +71,8 @@ class BlossomsView(context: Context) : PixelWallpaperView(context, 140f), InkCho
     init { makeShades() }
 
     override fun loadSettings() {
-        look = RetuiWallpaperSettings.pixelLook(context, SCENE)?.takeIf { it in LOOKS } ?: DRIFTING
-        color = RetuiWallpaperSettings.inkColor(context, SCENE, LAVENDER)
+        look = WallpaperScenes.look(context, SCENE)
+        color = WallpaperScenes.ink(context, SCENE)
         val saved = RetuiWallpaperSettings.blossomsSeed(context)
         if (saved != seed) { seed = saved; if (gw > 0) build() }
     }

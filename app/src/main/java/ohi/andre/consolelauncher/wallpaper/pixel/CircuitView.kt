@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.SystemClock
 import android.view.MotionEvent
 import ohi.andre.consolelauncher.wallpaper.RetuiWallpaperSettings
+import ohi.andre.consolelauncher.wallpaper.WallpaperScenes
 import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.max
@@ -16,7 +17,7 @@ import kotlin.random.Random
  * finger, every pad they reach lights up and passes the signal on, and chips hand it to their other pins. Left alone
  * (the "still" look) the board is dark and nothing is drawn; "trickle" and "busy" fire pads on their own.
  */
-class CircuitView(context: Context) : PixelWallpaperView(context, 120f), InkChoice {
+class CircuitView(context: Context) : PixelWallpaperView(context, 120f), InkChoice, LookChoice {
     companion object {
         const val SCENE = "circuit"
         const val STILL = "still"
@@ -34,9 +35,9 @@ class CircuitView(context: Context) : PixelWallpaperView(context, 120f), InkChoi
         private const val P = 3
     }
 
-    var look = RetuiWallpaperSettings.pixelLook(context, SCENE)?.takeIf { it in LOOKS } ?: STILL
+    override var look: String = WallpaperScenes.look(context, SCENE)
         set(value) { field = value; nextAmbient = 0L; wake(); invalidate() }
-    override var color = RetuiWallpaperSettings.inkColor(context, SCENE)
+    override var color: String = WallpaperScenes.ink(context, SCENE)
         set(value) { field = value; ink = PixelInks.ink(value); invalidate() }
     private var ink = PixelInks.ink(color)
     override val inkColor: Int get() = ink
@@ -58,8 +59,8 @@ class CircuitView(context: Context) : PixelWallpaperView(context, 120f), InkChoi
 
 
     override fun loadSettings() {
-        look = RetuiWallpaperSettings.pixelLook(context, SCENE)?.takeIf { it in LOOKS } ?: STILL
-        color = RetuiWallpaperSettings.inkColor(context, SCENE)
+        look = WallpaperScenes.look(context, SCENE)
+        color = WallpaperScenes.ink(context, SCENE)
         val saved = RetuiWallpaperSettings.circuitSeed(context)
         if (saved != seed) { seed = saved; if (bw > 0) build() }
     }

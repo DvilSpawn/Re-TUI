@@ -8,6 +8,7 @@ import android.view.MotionEvent
 import ohi.andre.consolelauncher.managers.settings.MonoMode
 import ohi.andre.consolelauncher.managers.status.WeatherManager
 import ohi.andre.consolelauncher.wallpaper.RetuiWallpaperSettings
+import ohi.andre.consolelauncher.wallpaper.WallpaperScenes
 import org.json.JSONObject
 import java.util.TimeZone
 import kotlin.math.PI
@@ -30,7 +31,7 @@ import kotlin.math.tan
  * over a constellation draws its figure and name; over a planet, its colour and name. They fade back a few seconds
  * later. The moon is always drawn, in its real phase.
  */
-class NightSkyView(context: Context) : PixelWallpaperView(context, (COLS * P).toFloat()), InkChoice {
+class NightSkyView(context: Context) : PixelWallpaperView(context, (COLS * P).toFloat()), InkChoice, LookChoice {
     companion object {
         const val SCENE = "night sky"
         const val SLATE = "slate"
@@ -85,9 +86,9 @@ class NightSkyView(context: Context) : PixelWallpaperView(context, (COLS * P).to
         Planet("saturn", "Saturn", "♄", 0xFFFFC478.toInt(), false)
     )
 
-    var look = RetuiWallpaperSettings.pixelLook(context, SCENE)?.takeIf { it in LOOKS } ?: SLATE
+    override var look: String = WallpaperScenes.look(context, SCENE)
         set(value) { field = value; invalidate() }
-    override var color = RetuiWallpaperSettings.inkColor(context, SCENE)
+    override var color: String = WallpaperScenes.ink(context, SCENE)
         set(value) { field = value; ink = PixelInks.ink(value); invalidate() }
     private var ink = PixelInks.ink(color)
     override val inkColor: Int get() = ink
@@ -109,8 +110,8 @@ class NightSkyView(context: Context) : PixelWallpaperView(context, (COLS * P).to
     private fun paper() = if (look == BLACK) 0xFF000000.toInt() else 0xFF0E1116.toInt()
 
     override fun loadSettings() {
-        look = RetuiWallpaperSettings.pixelLook(context, SCENE)?.takeIf { it in LOOKS } ?: SLATE
-        color = RetuiWallpaperSettings.inkColor(context, SCENE)
+        look = WallpaperScenes.look(context, SCENE)
+        color = WallpaperScenes.ink(context, SCENE)
     }
     override fun signatureColors(): IntArray = intArrayOf(paper(), PixelDither.mix(paper(), ink, 0.5f), ink)
     override val animated: Boolean get() = fingerDown || reveal.any { it > 0f } || planets.any { it.reveal > 0f }

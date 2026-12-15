@@ -3,6 +3,7 @@ package ohi.andre.consolelauncher.wallpaper.pixel
 import android.content.Context
 import android.view.MotionEvent
 import ohi.andre.consolelauncher.wallpaper.RetuiWallpaperSettings
+import ohi.andre.consolelauncher.wallpaper.WallpaperScenes
 import ohi.andre.consolelauncher.wallpaper.astro.AstroPixels
 import kotlin.math.floor
 import kotlin.math.hypot
@@ -21,7 +22,7 @@ import kotlin.random.Random
  * little, so the background floods in blotches; cells still recovering from a ring skip the flood.
  * Runs at half speed and ten frames a second to go easy on the battery. A tap adds a centre.
  */
-class BzView(context: Context) : PixelWallpaperView(context, (COLS * P).toFloat()), InkChoice {
+class BzView(context: Context) : PixelWallpaperView(context, (COLS * P).toFloat()), InkChoice, LookChoice {
     companion object {
         const val SCENE = "bz reaction"
         const val CALM = "calm"
@@ -38,13 +39,13 @@ class BzView(context: Context) : PixelWallpaperView(context, (COLS * P).toFloat(
         private const val PACE = 0.5f
     }
 
-    var look = RetuiWallpaperSettings.pixelLook(context, SCENE)?.takeIf { it in LOOKS } ?: CALM
+    override var look: String = WallpaperScenes.look(context, SCENE)
         set(value) { if (field != value) { field = value; reset() }; invalidate() }
-    override var color = RetuiWallpaperSettings.inkColor(context, SCENE, CHEMISTRY)
+    override var color: String = WallpaperScenes.ink(context, SCENE)
         set(value) { field = value; ink = inkOf(value); invalidate() }
     private var ink = inkOf(color)
     override val inkColor: Int get() = ink
-    override val extraChoices: List<String> get() = listOf(CHEMISTRY)
+    override val extraChoices: List<String> get() = WallpaperScenes.inkExtras(SCENE)
     var seed = RetuiWallpaperSettings.sceneSeed(context, SCENE)
         private set
 
@@ -55,8 +56,8 @@ class BzView(context: Context) : PixelWallpaperView(context, (COLS * P).toFloat(
     private var pending = 0f
 
     override fun loadSettings() {
-        look = RetuiWallpaperSettings.pixelLook(context, SCENE)?.takeIf { it in LOOKS } ?: CALM
-        color = RetuiWallpaperSettings.inkColor(context, SCENE, CHEMISTRY)
+        look = WallpaperScenes.look(context, SCENE)
+        color = WallpaperScenes.ink(context, SCENE)
         seed = RetuiWallpaperSettings.sceneSeed(context, SCENE)
         reset()
     }

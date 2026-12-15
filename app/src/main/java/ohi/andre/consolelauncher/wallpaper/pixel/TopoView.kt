@@ -8,6 +8,7 @@ package ohi.andre.consolelauncher.wallpaper.pixel
 import android.content.Context
 import android.view.MotionEvent
 import ohi.andre.consolelauncher.wallpaper.RetuiWallpaperSettings
+import ohi.andre.consolelauncher.wallpaper.WallpaperScenes
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.floor
@@ -22,7 +23,7 @@ import kotlin.math.sign
  * The land slowly reshapes itself unless the look is a still one. A finger on low ground raises a hill, on high ground
  * sinks a hollow; a stroke keeps the way it started, and the land settles back once let go.
  */
-class TopoView(context: Context) : PixelWallpaperView(context, (COLS * P).toFloat()), InkChoice {
+class TopoView(context: Context) : PixelWallpaperView(context, (COLS * P).toFloat()), InkChoice, LookChoice {
     companion object {
         const val SCENE = "topo noise"
         const val TERRAIN = "terrain"
@@ -42,13 +43,13 @@ class TopoView(context: Context) : PixelWallpaperView(context, (COLS * P).toFloa
         private const val MAX_BUMPS = 40
     }
 
-    var look = RetuiWallpaperSettings.pixelLook(context, SCENE)?.takeIf { it in LOOKS } ?: TERRAIN
+    override var look: String = WallpaperScenes.look(context, SCENE)
         set(value) { field = value; wake(); invalidate() }
-    override var color = RetuiWallpaperSettings.inkColor(context, SCENE, YELLOW)
+    override var color: String = WallpaperScenes.ink(context, SCENE)
         set(value) { field = value; ink = inkOf(value); invalidate() }
     private var ink = inkOf(color)
     override val inkColor: Int get() = ink
-    override val extraChoices: List<String> get() = listOf(YELLOW)
+    override val extraChoices: List<String> get() = WallpaperScenes.inkExtras(SCENE)
     var seed = RetuiWallpaperSettings.topoSeed(context)
         private set
 
@@ -64,8 +65,8 @@ class TopoView(context: Context) : PixelWallpaperView(context, (COLS * P).toFloa
     private var fingerX = Float.NaN; private var fingerY = Float.NaN; private var fingerDir = 0f
 
     override fun loadSettings() {
-        look = RetuiWallpaperSettings.pixelLook(context, SCENE)?.takeIf { it in LOOKS } ?: TERRAIN
-        color = RetuiWallpaperSettings.inkColor(context, SCENE, YELLOW)
+        look = WallpaperScenes.look(context, SCENE)
+        color = WallpaperScenes.ink(context, SCENE)
         seed = RetuiWallpaperSettings.topoSeed(context)
     }
 

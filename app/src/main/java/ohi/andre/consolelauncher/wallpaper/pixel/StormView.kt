@@ -3,6 +3,7 @@ package ohi.andre.consolelauncher.wallpaper.pixel
 import android.content.Context
 import android.view.MotionEvent
 import ohi.andre.consolelauncher.wallpaper.RetuiWallpaperSettings
+import ohi.andre.consolelauncher.wallpaper.WallpaperScenes
 import ohi.andre.consolelauncher.wallpaper.astro.AstroPixels
 import kotlin.math.abs
 import kotlin.math.cos
@@ -23,7 +24,7 @@ import kotlin.random.Random
  * the stronger absorbs the weaker. Holding a finger spins up a new low that follows it, and it drifts off and fades
  * once let go. Thickness is glyph density in one ink, or the infrared scale: blue, white, green, yellow, red.
  */
-class StormView(context: Context) : PixelWallpaperView(context, (COLS * P).toFloat()), InkChoice {
+class StormView(context: Context) : PixelWallpaperView(context, (COLS * P).toFloat()), InkChoice, LookChoice {
     companion object {
         const val SCENE = "storm"
         const val CYCLONE = "cyclone"
@@ -44,13 +45,13 @@ class StormView(context: Context) : PixelWallpaperView(context, (COLS * P).toFlo
         private const val RENEW = 24f
     }
 
-    var look = RetuiWallpaperSettings.pixelLook(context, SCENE)?.takeIf { it in LOOKS } ?: CYCLONE
+    override var look: String = WallpaperScenes.look(context, SCENE)
         set(value) { if (field != value) { field = value; build() }; invalidate() }
-    override var color = RetuiWallpaperSettings.inkColor(context, SCENE, INFRARED)
+    override var color: String = WallpaperScenes.ink(context, SCENE)
         set(value) { field = value; ink = inkOf(value); invalidate() }
     private var ink = inkOf(color)
     override val inkColor: Int get() = ink
-    override val extraChoices: List<String> get() = listOf(INFRARED)
+    override val extraChoices: List<String> get() = WallpaperScenes.inkExtras(SCENE)
     var seed = RetuiWallpaperSettings.sceneSeed(context, SCENE)
         private set
 
@@ -62,8 +63,8 @@ class StormView(context: Context) : PixelWallpaperView(context, (COLS * P).toFlo
     private var fingerX = Float.NaN; private var fingerY = Float.NaN
 
     override fun loadSettings() {
-        look = RetuiWallpaperSettings.pixelLook(context, SCENE)?.takeIf { it in LOOKS } ?: CYCLONE
-        color = RetuiWallpaperSettings.inkColor(context, SCENE, INFRARED)
+        look = WallpaperScenes.look(context, SCENE)
+        color = WallpaperScenes.ink(context, SCENE)
         seed = RetuiWallpaperSettings.sceneSeed(context, SCENE)
         build()
     }

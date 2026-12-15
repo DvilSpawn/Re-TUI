@@ -3,6 +3,7 @@ package ohi.andre.consolelauncher.wallpaper.pixel
 import android.content.Context
 import android.view.MotionEvent
 import ohi.andre.consolelauncher.wallpaper.RetuiWallpaperSettings
+import ohi.andre.consolelauncher.wallpaper.WallpaperScenes
 import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -20,7 +21,7 @@ import kotlin.random.Random
  * magnet. The bar points the way the finger moves; two fingers are two magnets whose fields meet. Lift, and the filings
  * fade back into the plate. Nothing is drawn while the plate is empty.
  */
-class IronFilingsView(context: Context) : PixelWallpaperView(context, 180f), InkChoice {
+class IronFilingsView(context: Context) : PixelWallpaperView(context, 180f), InkChoice, LookChoice {
     companion object {
         const val SCENE = "iron filings"
         const val BLACK = "black"
@@ -39,9 +40,9 @@ class IronFilingsView(context: Context) : PixelWallpaperView(context, 180f), Ink
         private const val LIGHT_PAPER = 0xFFE8E3D7.toInt()
     }
 
-    var look = RetuiWallpaperSettings.pixelLook(context, SCENE)?.takeIf { it in LOOKS } ?: BLACK
+    override var look: String = WallpaperScenes.look(context, SCENE)
         set(value) { field = value; invalidate() }
-    override var color = RetuiWallpaperSettings.inkColor(context, SCENE)
+    override var color: String = WallpaperScenes.ink(context, SCENE)
         set(value) { field = value; ink = PixelInks.ink(value); invalidate() }
     private var ink = PixelInks.ink(color)
     override val inkColor: Int get() = ink
@@ -59,8 +60,8 @@ class IronFilingsView(context: Context) : PixelWallpaperView(context, 180f), Ink
     private fun paper() = if (look == PAPER) LIGHT_PAPER else BLACK_PAPER
 
     override fun loadSettings() {
-        look = RetuiWallpaperSettings.pixelLook(context, SCENE)?.takeIf { it in LOOKS } ?: BLACK
-        color = RetuiWallpaperSettings.inkColor(context, SCENE)
+        look = WallpaperScenes.look(context, SCENE)
+        color = WallpaperScenes.ink(context, SCENE)
     }
     override fun signatureColors(): IntArray = intArrayOf(paper(), PixelDither.mix(paper(), ink, 0.5f), ink)
     override val animated: Boolean get() = magnets.isNotEmpty()

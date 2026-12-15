@@ -80,6 +80,7 @@
 - Search finds any setting, or type a command in the same line. `set` and `style` do the same from the command line.
 - It works in every mode and fills the width when the phone is sideways.
 - Frames apply live, and eight example frame packs are ready to try in look/frames.
+- The wall tab picks where the wallpaper comes from: Re:TUI, a picture or a live wallpaper. For Re:TUI, choose a scene (six recommended ones come first) and change its look, colour and more right there. Preview opens it full screen with the same settings.
 - Settings and its windows take their colours from your home screen's background, output text and input text, and adjust them until they read well. There are no separate settings colours to theme any more.
 - The old settings screens are gone; everything they held is here.
 
@@ -5721,8 +5722,17 @@ Download Music Pictures
     <string name="settings_page_unknown_place">no section called %1$s</string>
     <string name="settings_page_unknown_setting">no setting called %1$s</string>
     <string name="settings_page_unknown_style">no style %1$s</string>
-    <string name="settings_page_wall_scenes_off">Re:TUI's wallpaper isn't on: a scene opens it, then Android asks to apply it.</string>
-    <string name="settings_page_wall_scenes_on">Tap a scene to switch to it; undo switches back. Re:TUI wallpapers… tunes it.</string>
+    <string name="settings_page_wall_all">all scenes · %1$d</string>
+    <string name="settings_page_wall_choose">%1$s: %2$s. Tap to choose another.</string>
+    <string name="settings_page_wall_live_note">Any live wallpaper on the phone, from Android's list.</string>
+    <string name="settings_page_wall_off">Re:TUI's wallpaper isn't on. Pick a scene and set it up here, then preview and Use on phone to apply it.</string>
+    <string name="settings_page_wall_preview">preview</string>
+    <string name="settings_page_wall_preview_note">This scene is set up on its preview screen.</string>
+    <string name="settings_page_wall_recommended">recommended</string>
+    <string name="settings_page_wall_scene">scene</string>
+    <string name="settings_page_wall_settings">%1$s settings</string>
+    <string name="settings_page_wall_source">source</string>
+    <string name="settings_page_wall_system_note">A picture of your own, set through Android's picker.</string>
     <string name="share_ascii">Include my ASCII art with the look (ascii.txt, %1$s)</string>
     <string name="share_ascii_none">ASCII art (no ascii.txt to share)</string>
     <string name="share_back_to_community">Back to Community</string>
@@ -6794,6 +6804,7 @@ TASKER       </string>
     <string name="wallpaper_ink_pick_color">Pick colour</string>
     <string name="wallpaper_iron_filings">iron filings</string>
     <string name="wallpaper_matrix_glyphs">GLYPHS: %1$s</string>
+    <string name="wallpaper_matrix_glyphs_label">Glyphs</string>
     <string name="wallpaper_matrix_rain">Matrix Rain</string>
     <string name="wallpaper_matrix_style_label">Style</string>
     <string name="wallpaper_night_sky">night sky</string>

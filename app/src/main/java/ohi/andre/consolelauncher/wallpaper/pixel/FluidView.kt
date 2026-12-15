@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.SystemClock
 import android.view.MotionEvent
 import ohi.andre.consolelauncher.wallpaper.RetuiWallpaperSettings
+import ohi.andre.consolelauncher.wallpaper.WallpaperScenes
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -23,7 +24,7 @@ import kotlin.random.Random
  * screen stops drawing. The "gentle" and "lively" looks add puffs on their own. Colour is rainbow (each puff a new hue,
  * speckled) or one ink.
  */
-class FluidView(context: Context) : PixelWallpaperView(context, (COLS * P).toFloat()), InkChoice {
+class FluidView(context: Context) : PixelWallpaperView(context, (COLS * P).toFloat()), InkChoice, LookChoice {
     companion object {
         const val SCENE = "fluid"
         const val STILL = "still"
@@ -37,13 +38,13 @@ class FluidView(context: Context) : PixelWallpaperView(context, (COLS * P).toFlo
         private const val BLACK = 0xFF000000.toInt()
     }
 
-    var look = RetuiWallpaperSettings.pixelLook(context, SCENE)?.takeIf { it in LOOKS } ?: STILL
+    override var look: String = WallpaperScenes.look(context, SCENE)
         set(value) { field = value; nextPuff = 0L; wake(); invalidate() }
-    override var color = RetuiWallpaperSettings.inkColor(context, SCENE, RAINBOW)
+    override var color: String = WallpaperScenes.ink(context, SCENE)
         set(value) { field = value; ink = PixelInks.ink(value); invalidate() }
     private var ink = PixelInks.ink(color)
     override val inkColor: Int get() = ink
-    override val extraChoices: List<String> get() = listOf(RAINBOW)
+    override val extraChoices: List<String> get() = WallpaperScenes.inkExtras(SCENE)
     private val rainbow get() = color == RAINBOW
 
     private var w = 0; private var h = 0; private var n = 0
@@ -57,8 +58,8 @@ class FluidView(context: Context) : PixelWallpaperView(context, (COLS * P).toFlo
     private var fingerX = Float.NaN; private var fingerY = Float.NaN; private var fingerHue = 0f; private var fingerTravel = 0f
 
     override fun loadSettings() {
-        look = RetuiWallpaperSettings.pixelLook(context, SCENE)?.takeIf { it in LOOKS } ?: STILL
-        color = RetuiWallpaperSettings.inkColor(context, SCENE, RAINBOW)
+        look = WallpaperScenes.look(context, SCENE)
+        color = WallpaperScenes.ink(context, SCENE)
     }
     override fun signatureColors(): IntArray = intArrayOf(BLACK, PixelDither.mix(BLACK, ink, 0.5f), ink)
     override val animated: Boolean get() = energy > 0.003f || look != STILL || !fingerX.isNaN()
