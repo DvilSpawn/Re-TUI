@@ -921,7 +921,7 @@ Timer paused.</string>
     <string name="guide_guide_reset">Guide reset.</string>
     <string name="guide_help_starts_with_the_workstation_quickstart_and_then_lists_every_comma">Help opens the offline manual. Browse numbered topics, then use 0 or Back to return to the launcher.</string>
     <string name="guide_inspect_modules">Inspect modules</string>
-    <string name="guide_learn_the_command_surface_app_list_settings_hub_and_module_dock">Learn the command surface, app list, settings hub, and module dock.</string>
+    <string name="guide_learn_the_command_surface_app_list_settings_hub_and_module_dock">Learn the command surface, app list, settings page, and module dock.</string>
     <string name="guide_list_modules">List modules</string>
     <string name="guide_list_presets">List presets</string>
     <string name="guide_lua_modules_can_render_text_buttons_actions_app_intents_and_shortcuts">Lua modules can render text, buttons, actions, app intents, and shortcuts.</string>
@@ -995,7 +995,7 @@ Usage:
 $ breach</string>
     <string name="help_brightness">Set the brightness of your device 
 $ brightness [0-100]</string>
-    <string name="help_calc">Open the calculator with calc, or evaluate an expression with calc 2 * (3 + 4). Enable qalculate in Settings → behavior.xml for units and symbolic maths, e.g. calc 5 km to miles. Expressions always use the calc command.</string>
+    <string name="help_calc">Open the calculator with calc, or evaluate an expression with calc 2 * (3 + 4). Turn on qalculate in settings (more › calculator) for units and symbolic maths, e.g. calc 5 km to miles. Expressions always use the calc command.</string>
     <string name="help_call">Call someone 
 
 Usage: 
@@ -1316,7 +1316,7 @@ $ post https://httpbin.org/post hello world</string>
 -market -&gt; open the external Re:TUI preset marketplace (network) 
 -rm [name] -&gt; remove a saved or imported preset 
 Local saved presets are not sanitized portable exports or personal backups. 
-To share a look, use Settings &gt; System &amp; Support &gt; Create Shareable Configuration.</string>
+To share a look, open settings more, then system, and choose Create Shareable Configuration.</string>
     <string name="help_private">-ls -&gt; list Private Space apps 
 -open &lt;app&gt; -&gt; launch an unlocked Private Space app 
 -lock -&gt; lock Private Space 
@@ -4180,7 +4180,7 @@ Rehearse the required startup without applying choices.
 settings
 ```
 
-Open the Settings Hub for later changes.</string>
+Open the settings page for later changes.</string>
     <string name="offline_help_article_startup_setup_title">Choose a first-launch setup without surprises</string>
     <string name="offline_help_article_status_reference_body">Battery, RAM, storage, network, time, unlock count and notes are launcher status labels with configurable visibility/format/row indices. RAM is an ActivityManager readout, not a RAM-cleaning optimizer. Storage can omit unavailable removable volumes. Network labels can have redacted/unavailable Wi-Fi SSID. Unlock count reflects launcher observations and saved cycle state, not an authoritative device security log.
 Use time for configured clock output; timer and stopwatch are different commands. flash toggles the available camera torch, requests camera permission if needed and can fail on hardware/access constraints. This is not an emergency-light service with delivery guarantees.
@@ -4500,7 +4500,7 @@ help -topic &lt;id&gt; → open a manual category or article</string>
     <string name="offline_help_previous_page">Previous page</string>
     <string name="offline_help_private_space_body">## Enable on a supported device
 
-In Settings → Behaviour, enable the private command and read the compatibility notice. Re:TUI must be the default launcher. Android Private Space support depends on the device implementation; authentication alone does not guarantee that a manufacturer allows another launcher to open private apps.
+In settings (more › commands), turn on enable_private_command and read the compatibility notice. Re:TUI must be the default launcher. Android Private Space support depends on the device implementation; authentication alone does not guarantee that a manufacturer allows another launcher to open private apps.
 
 ## Unlock and launch
 
@@ -4793,7 +4793,7 @@ Apply it later through preset -apply. Active settings have not changed.</string>
     <string name="preset_community_detail_note">The file is checked before import. Your current look stays until you run preset -apply.</string>
     <string name="preset_community_empty">No community presets yet. Be the first: + SHARE MINE.</string>
     <string name="preset_community_extras">Extras</string>
-    <string name="preset_community_font_link">Uses a custom font. Open the link in your browser, then import it with Settings › Fonts.</string>
+    <string name="preset_community_font_link">Uses a custom font. Open the link in your browser, then import it in settings › look › fonts.</string>
     <string name="preset_community_font_none">No custom font.</string>
     <string name="preset_community_has_ascii">ASCII art</string>
     <string name="preset_community_has_font">font link</string>
@@ -5565,7 +5565,7 @@ Disabling this option hides Re:TUI access; it does not lock Private Space. Save 
     <string name="setting_ui_ram_index_description">Changing to a whole-number position inserts a row and shifts that row and later rows down when saved. Decimal positions join a row in left-to-right order: 4.1 and 4.2 share row 4. Existing decimal groups stay together when shifted. ASCII always uses its own row.</string>
     <string name="setting_ui_ram_size_description">The ram label font size</string>
     <string name="setting_ui_ram_status_alignment_description">RAM status line alignment (&lt;0 = left, =0 = center, &gt;0 = right)</string>
-    <string name="setting_ui_shadow_params_description">[Shadow X offset],[Shadow Y offset],[Shadow blur radius] in pixels. Shared by input, output, status lines, suggestions and module text; set their shadow colors in Themer.</string>
+    <string name="setting_ui_shadow_params_description">[Shadow X offset],[Shadow Y offset],[Shadow blur radius] in pixels. Shared by input, output, status lines, suggestions and module text; set their shadow colours in look/colours.</string>
     <string name="setting_ui_show_app_installed_description">If true, you will receive a message when you install an app</string>
     <string name="setting_ui_show_app_uninstalled_description">If true, you will receive a message when you uninstall an app</string>
     <string name="setting_ui_show_ascii_description">Show the ASCII art from ascii.txt. WARNING: wide art may overflow or wrap on small screens.</string>

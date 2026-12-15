@@ -5192,7 +5192,7 @@
   "guide_learn_the_command_surface_app_list_settings_hub_and_module_dock": {
     "formatted": false,
     "forms": {
-      "other": "Learn the command surface, app list, settings hub, and module dock."
+      "other": "Learn the command surface, app list, settings page, and module dock."
     },
     "type": "string"
   },
@@ -5465,7 +5465,7 @@
   "help_calc": {
     "formatted": true,
     "forms": {
-      "other": "Open the calculator with calc, or evaluate an expression with calc 2 * (3 + 4). Enable qalculate in Settings → behavior.xml for units and symbolic maths, e.g. calc 5 km to miles. Expressions always use the calc command."
+      "other": "Open the calculator with calc, or evaluate an expression with calc 2 * (3 + 4). Turn on qalculate in settings (more › calculator) for units and symbolic maths, e.g. calc 5 km to miles. Expressions always use the calc command."
     },
     "type": "string"
   },
@@ -5766,7 +5766,7 @@
   "help_preset": {
     "formatted": true,
     "forms": {
-      "other": "-save [name] -> save the current setup as a local preset; a checklist asks what it keeps: colours, look (ui.xml, frames, effects), mode, Mono, the rest of behavior.xml, and the wallpaper. What is left out stays as it is when the preset is applied. Saved in Mono, a preset keeps your own colours and fonts, not Mono's \n-apply [name] -> apply a saved or built-in preset. Each part it holds (colours, look, mode, Mono) replaces yours whole, so nothing from an earlier preset is left mixed in; parts it does not hold stay as they are; behaviour settings are added on top \n-undo -> put back the setup from before the last -apply or -reset; run it again to swap back \n-reset -> set colours, look and Mono colours back to Re:TUI's defaults; -undo brings them back \n-duplicate [saved name] -> copy a saved preset and prompt for its new name \n-ls -> list saved and built-in presets \n-market -> open the external Re:TUI preset marketplace (network) \n-rm [name] -> remove a saved or imported preset \nLocal saved presets are not sanitized portable exports or personal backups. \nTo share a look, use Settings > System & Support > Create Shareable Configuration."
+      "other": "-save [name] -> save the current setup as a local preset; a checklist asks what it keeps: colours, look (ui.xml, frames, effects), mode, Mono, the rest of behavior.xml, and the wallpaper. What is left out stays as it is when the preset is applied. Saved in Mono, a preset keeps your own colours and fonts, not Mono's \n-apply [name] -> apply a saved or built-in preset. Each part it holds (colours, look, mode, Mono) replaces yours whole, so nothing from an earlier preset is left mixed in; parts it does not hold stay as they are; behaviour settings are added on top \n-undo -> put back the setup from before the last -apply or -reset; run it again to swap back \n-reset -> set colours, look and Mono colours back to Re:TUI's defaults; -undo brings them back \n-duplicate [saved name] -> copy a saved preset and prompt for its new name \n-ls -> list saved and built-in presets \n-market -> open the external Re:TUI preset marketplace (network) \n-rm [name] -> remove a saved or imported preset \nLocal saved presets are not sanitized portable exports or personal backups. \nTo share a look, open settings more, then system, and choose Create Shareable Configuration."
     },
     "type": "string"
   },
@@ -13344,7 +13344,7 @@
   "offline_help_article_startup_setup_body": {
     "formatted": false,
     "forms": {
-      "other": "## A required first-launch introduction\n\nNew installs start with three pages: a quick guide to apps, suggestion chips and commands; Basic or Advanced configuration; then a thank-you page for this independent project. Complete startup before using the launcher. Back revisits earlier pages, but there is no Later or Skip. Closing or restarting preserves your page and choices. Existing completed installations are not asked to configure again.\n\n## Stage, review, build\n\nConfiguration choices stay staged until Build my launcher on the final page. Display-only pseudo-code prints your chosen configuration line by line as a visible progress bar advances. The sequence prepares the theme, applies your selections and reveals the launcher. Basic enables weather/unlock-count labels and double-tap lock; optional drawers, module dock, integrations, notification display, sounds and effects stay off. Advanced exposes those switches separately. Double-tap lock requests Android device-admin access on first use. Integration switches do not install Termux/Tasker or grant permissions. All choices can be changed later in Settings.\n\n## Appearance defaults\n\nAuto-theme applies the current wallpaper palette once, with system fallback, not a permanent link to future wallpapers. The startup pane itself previews the selected border. Dashed exposes live stroke-width and gap sliders; these stay staged until Build. Solid sets the gap to zero, and None disables generated borders. Classic remains the renderer beneath independent Cyberdeck/CRT effects. Basic and Advanced are startup defaults, not Classic versus Search launcher mode.\n\n## Rehearse without applying\n\nUse guide -startup-test to preview all three pages and the build animation. Preview uses a separate draft and does not change real onboarding progress or launcher settings. End Preview on the first page closes it; Finish Preview rehearses the final sequence.\n\n## Examples\n\n```\nguide -startup-test\n```\n\nRehearse the required startup without applying choices.\n\n```\nsettings\n```\n\nOpen the Settings Hub for later changes."
+      "other": "## A required first-launch introduction\n\nNew installs start with three pages: a quick guide to apps, suggestion chips and commands; Basic or Advanced configuration; then a thank-you page for this independent project. Complete startup before using the launcher. Back revisits earlier pages, but there is no Later or Skip. Closing or restarting preserves your page and choices. Existing completed installations are not asked to configure again.\n\n## Stage, review, build\n\nConfiguration choices stay staged until Build my launcher on the final page. Display-only pseudo-code prints your chosen configuration line by line as a visible progress bar advances. The sequence prepares the theme, applies your selections and reveals the launcher. Basic enables weather/unlock-count labels and double-tap lock; optional drawers, module dock, integrations, notification display, sounds and effects stay off. Advanced exposes those switches separately. Double-tap lock requests Android device-admin access on first use. Integration switches do not install Termux/Tasker or grant permissions. All choices can be changed later in Settings.\n\n## Appearance defaults\n\nAuto-theme applies the current wallpaper palette once, with system fallback, not a permanent link to future wallpapers. The startup pane itself previews the selected border. Dashed exposes live stroke-width and gap sliders; these stay staged until Build. Solid sets the gap to zero, and None disables generated borders. Classic remains the renderer beneath independent Cyberdeck/CRT effects. Basic and Advanced are startup defaults, not Classic versus Search launcher mode.\n\n## Rehearse without applying\n\nUse guide -startup-test to preview all three pages and the build animation. Preview uses a separate draft and does not change real onboarding progress or launcher settings. End Preview on the first page closes it; Finish Preview rehearses the final sequence.\n\n## Examples\n\n```\nguide -startup-test\n```\n\nRehearse the required startup without applying choices.\n\n```\nsettings\n```\n\nOpen the settings page for later changes."
     },
     "type": "string"
   },
@@ -13666,7 +13666,7 @@
   "offline_help_private_space_body": {
     "formatted": false,
     "forms": {
-      "other": "## Enable on a supported device\n\nIn Settings → Behaviour, enable the private command and read the compatibility notice. Re:TUI must be the default launcher. Android Private Space support depends on the device implementation; authentication alone does not guarantee that a manufacturer allows another launcher to open private apps.\n\n## Unlock and launch\n\nRun `private -unlock` and authenticate in Android. `private -ls` lists private apps alphabetically. Type an app name at Home to launch an unlocked private app when no personal app matches, or use `private -open <app name>` to explicitly choose the private copy. Replace the placeholder with the full app name. Locked private apps cannot launch; private apps are kept out of general suggestions.\n\n## Lock, hide and settings\n\n`private -lock` locks the space. `private -hide` hides its drawer entry; hiding is not the same as locking. `private -show` restores the entry. `private -settings` asks Android to open the profile settings when supported. If authentication succeeds but apps still do not open, check the device’s own Private Space interface; some manufacturer implementations are incompatible.\n\n## Example\n\n```\nprivate -unlock\nprivate -ls\nprivate -open Example App\nprivate -lock\n```"
+      "other": "## Enable on a supported device\n\nIn settings (more › commands), turn on enable_private_command and read the compatibility notice. Re:TUI must be the default launcher. Android Private Space support depends on the device implementation; authentication alone does not guarantee that a manufacturer allows another launcher to open private apps.\n\n## Unlock and launch\n\nRun `private -unlock` and authenticate in Android. `private -ls` lists private apps alphabetically. Type an app name at Home to launch an unlocked private app when no personal app matches, or use `private -open <app name>` to explicitly choose the private copy. Replace the placeholder with the full app name. Locked private apps cannot launch; private apps are kept out of general suggestions.\n\n## Lock, hide and settings\n\n`private -lock` locks the space. `private -hide` hides its drawer entry; hiding is not the same as locking. `private -show` restores the entry. `private -settings` asks Android to open the profile settings when supported. If authentication succeeds but apps still do not open, check the device’s own Private Space interface; some manufacturer implementations are incompatible.\n\n## Example\n\n```\nprivate -unlock\nprivate -ls\nprivate -open Example App\nprivate -lock\n```"
     },
     "type": "string"
   },
@@ -15473,7 +15473,7 @@
   "preset_community_font_link": {
     "formatted": true,
     "forms": {
-      "other": "Uses a custom font. Open the link in your browser, then import it with Settings › Fonts."
+      "other": "Uses a custom font. Open the link in your browser, then import it in settings › look › fonts."
     },
     "type": "string"
   },
@@ -20755,7 +20755,7 @@
   "setting_ui_shadow_params_description": {
     "formatted": false,
     "forms": {
-      "other": "[Shadow X offset],[Shadow Y offset],[Shadow blur radius] in pixels. Shared by input, output, status lines, suggestions and module text; set their shadow colors in Themer."
+      "other": "[Shadow X offset],[Shadow Y offset],[Shadow blur radius] in pixels. Shared by input, output, status lines, suggestions and module text; set their shadow colours in look/colours."
     },
     "type": "string"
   },

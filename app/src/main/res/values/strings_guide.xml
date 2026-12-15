@@ -1,7 +1,7 @@
 <resources>
     <!-- Walkthrough prose. Keep command names, flags, path IDs and examples unchanged. -->
     <string name="guide_basics" formatted="false">"Basics"</string>
-    <string name="guide_learn_the_command_surface_app_list_settings_hub_and_module_dock" formatted="false">"Learn the command surface, app list, settings hub, and module dock."</string>
+    <string name="guide_learn_the_command_surface_app_list_settings_hub_and_module_dock" formatted="false">"Learn the command surface, app list, settings page, and module dock."</string>
     <string name="guide_print_the_map" formatted="false">"Open the offline manual"</string>
     <string name="guide_help_starts_with_the_workstation_quickstart_and_then_lists_every_comma" formatted="false">"Help opens the offline manual. Browse numbered topics, then use 0 or Back to return to the launcher."</string>
     <string name="guide_open_the_app_list" formatted="false">"Open the app list"</string>

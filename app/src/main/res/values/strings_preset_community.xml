@@ -24,7 +24,7 @@
     <string name="preset_community_ascii_option">Also download its ASCII art (%1$s) and show it when you apply this preset; your current art is kept as ascii.txt.bak</string>
     <string name="preset_community_wallpaper_option">Also download its wallpaper (%1$s) and set it when you apply this preset</string>
     <string name="preset_community_font_none">No custom font.</string>
-    <string name="preset_community_font_link">Uses a custom font. Open the link in your browser, then import it with Settings › Fonts.</string>
+    <string name="preset_community_font_link">Uses a custom font. Open the link in your browser, then import it in settings › look › fonts.</string>
     <string name="preset_community_open_font">Open font link</string>
     <string name="preset_community_detail_note">The file is checked before import. Your current look stays until you run preset -apply.</string>
     <string name="preset_community_back">Back</string>

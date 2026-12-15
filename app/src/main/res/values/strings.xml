@@ -310,7 +310,7 @@
         \n-market -> open the external Re:TUI preset marketplace (network)
         \n-rm [name] -> remove a saved or imported preset
         \nLocal saved presets are not sanitized portable exports or personal backups.
-        \nTo share a look, use Settings > System &amp; Support > Create Shareable Configuration.
+        \nTo share a look, open settings more, then system, and choose Create Shareable Configuration.
     </string>
     <string name="help_space">-ls -> list Spaces
         \n-current -> show the active Space
@@ -395,7 +395,7 @@
     <string name="help_clear">Clear the screen. The command history stays.\n\nUsage:\n$ clear\n$ clear -history -> forget every command you ran</string>
     <string name="command_clear_history_cleared">Command history cleared.</string>
     <string name="help_calc">Open the calculator with calc, or evaluate an expression with calc 2 * (3 + 4).
-Enable qalculate in Settings → behavior.xml for units and symbolic maths, e.g. calc 5 km to miles. Expressions always use the calc command.</string>
+Turn on qalculate in settings (more › calculator) for units and symbolic maths, e.g. calc 5 km to miles. Expressions always use the calc command.</string>
     <string name="help_call">Call someone
         \n\nUsage:
         \n$ call [number] OR [contactName]

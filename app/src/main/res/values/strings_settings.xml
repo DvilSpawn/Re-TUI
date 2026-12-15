@@ -888,7 +888,7 @@
     <!-- Ui.kt: statusbar_light_icons -->
     <string name="setting_ui_statusbar_light_icons_description" formatted="false">"If true, your status bar icons will be white. Dark otherwise"</string>
     <!-- Ui.kt: shadow_params -->
-    <string name="setting_ui_shadow_params_description" formatted="false">"[Shadow X offset],[Shadow Y offset],[Shadow blur radius] in pixels. Shared by input, output, status lines, suggestions and module text; set their shadow colors in Themer."</string>
+    <string name="setting_ui_shadow_params_description" formatted="false">"[Shadow X offset],[Shadow Y offset],[Shadow blur radius] in pixels. Shared by input, output, status lines, suggestions and module text; set their shadow colours in look/colours."</string>
     <!-- Ui.kt: text_redraw_times -->
     <string name="setting_ui_text_redraw_times_description" formatted="false">"A greater value will produce a bigger outline. Limited to 1–8 drawing passes."</string>
     <!-- Ui.kt: status_lines_margins -->
