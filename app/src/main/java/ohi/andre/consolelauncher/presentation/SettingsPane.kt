@@ -98,10 +98,16 @@ internal object SettingsPane {
     /** Shows [command] on the prompt as what the last action amounts to. */
     fun say(command: String) { said = command }
 
-    fun reset() { query = null; open = null; piece = -1; typing = false; scroll = 0; said = ""; confirming = false }
+    /** Saves what is typed in an open raw box but not yet confirmed, before the page closes or moves away. */
+    private var unsaved: (() -> Unit)? = null
+
+    fun saveTyped() { val save = unsaved; unsaved = null; save?.invoke() }
+
+    fun reset() { unsaved = null; query = null; open = null; piece = -1; typing = false; scroll = 0; said = ""; confirming = false }
 
     /** Moves to [newPath], keeping it as that tab's last place. */
     fun go(newPath: String, openRow: String? = null) {
+        saveTyped()
         if (newPath != path) { open = null; piece = -1; scroll = 0; fresh = true }
         if (openRow != null) {
             open = openRow; jump = openRow
@@ -468,10 +474,19 @@ internal object SettingsPane {
             else -> {}
         }
         // The raw value, for anyone who knows exactly what they want.
-        val raw = field(act, k, value, s.defaultValue().orEmpty()) { text ->
-            if (kind == SettingControls.Kind.NUMBER) setNumber(act, s, text.trim().toIntOrNull() ?: return@field)
+        fun save(text: String) {
+            if (kind == SettingControls.Kind.NUMBER) setNumber(act, s, text.trim().toIntOrNull() ?: return)
             else change(act, mapOf(s to text), "set $name ${quote(text)}")
         }
+        val raw = field(act, k, value, s.defaultValue().orEmpty()) { text -> unsaved = null; save(text) }
+        raw.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(t: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(t: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(t: android.text.Editable?) {
+                val text = t?.toString().orEmpty()
+                unsaved = if (text == value) null else ({ save(text) })
+            }
+        })
         if (kind == SettingControls.Kind.NUMBER) raw.inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_SIGNED
         col.addView(k.line(k.text("raw", k.dim), raw.apply { minWidth = dp(act, 180) }))
         col.addView(k.line(k.button("↺ " + act.getString(R.string.settings_page_default, s.defaultValue().orEmpty().ifEmpty { "—" })) {

@@ -219,6 +219,8 @@ internal object HomeEditMode {
     }
 
     fun exit() {
+        // [d]one, Back or Home: what was typed in a box and not yet confirmed still counts.
+        SettingsPane.saveTyped()
         HomeEditPopup.dismiss()
         manual = Float.NaN
         detach()
