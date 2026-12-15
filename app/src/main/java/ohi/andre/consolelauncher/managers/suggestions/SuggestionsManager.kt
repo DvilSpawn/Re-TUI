@@ -3399,7 +3399,7 @@ class SuggestionsManager(
                 )
             }
         } else {
-            val counter = quickCompare(
+            var counter = quickCompare(
                 afterLastSpace,
                 apps,
                 suggestions,
@@ -3409,6 +3409,13 @@ class SuggestionsManager(
                 Suggestion.Companion.TYPE_APP,
                 canClickToLaunch && clickToLaunch
             )
+            // Longer text skips quickCompare; a name that starts with it still comes before the guesses: "play" is Play Store, not HP PAY.
+            if (counter == 0) for (app in SuggestionStatics.namesStartingWith(afterLastSpace, apps) { it.publicLabel }.take(canInsert)) {
+                suggestions.add(Suggestion(beforeLastSpace, app.publicLabel!!, canClickToLaunch && clickToLaunch,
+                    Suggestion.Companion.TYPE_APP, if (canClickToLaunch && clickToLaunch) app else null))
+                apps.remove(app)
+                counter++
+            }
             if (canInsert - counter <= 0) return
 
             val infos = fuzzyMatchesOrNone { CompareObjects.topMatchesWithDeadline<LaunchInfo?>(

@@ -218,6 +218,14 @@ class SearchModeTest {
         assertEquals(false, SuggestionsManager.rankSearchResults("pay", apps, 5, 0f, instance, alg).any { it.title == "Play Store" })
     }
 
+    @Test
+    fun classicPutsANameStartingWithTheTextBeforeOneLetterSlips() {
+        val apps = listOf("HP PAY", "GPay", "OnePlus Store", "Play Store", "Google Play Games")
+        assertEquals(listOf("Play Store"), SuggestionStatics.namesStartingWith("play", apps) { it })
+        assertEquals(listOf("Play Store"), SuggestionStatics.namesStartingWith("PLAY S", apps) { it })
+        assertEquals(emptyList<String>(), SuggestionStatics.namesStartingWith(" ", apps) { it })
+    }
+
     private fun result(title: String, type: Int) = SuggestionsManager.SearchResult(
         title,
         "SOURCE",

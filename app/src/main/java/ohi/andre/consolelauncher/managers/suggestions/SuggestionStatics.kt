@@ -154,6 +154,10 @@ internal object SuggestionStatics {
         else -> name.replace('_', ' ').replaceFirstChar { it.titlecase(Locale.getDefault()) }
     }
 
+    /** Apps whose name starts with what was typed, for Classic past suggestions_quickcompare_n: "play" is Play Store. */
+    internal fun <T> namesStartingWith(typed: String, apps: List<T>, label: (T) -> String?): List<T> =
+        if (typed.isBlank()) emptyList() else apps.filter { label(it)?.startsWith(typed, ignoreCase = true) == true }
+
     /** Fuzzy guesses rank after every direct match and every app named word by word. */
     private const val FUZZY_RANK = 1000
 

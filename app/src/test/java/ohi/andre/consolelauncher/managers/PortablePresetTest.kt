@@ -147,6 +147,9 @@ class PortablePresetTest {
 
             // Keep both: the same download beside it as a copy.
             assertEquals("Mine (2)", PresetManager.importExtractedFolder("Mine", source, null))
+            // Keep both of the copy: the next free number, not "Mine (2) (2)".
+            assertEquals("Mine (3)", PresetManager.importExtractedFolder("Mine (2)", source, null))
+            assertEquals("Mine (2)", PresetManager.importExtractedFolder("Mine (2)", source, null, replace = true))
             // A duplicate made on the phone is the user's own, not the download.
             PresetManager.markSource("Mine", "site-1")
             PresetManager.duplicate("Mine", "Copy")

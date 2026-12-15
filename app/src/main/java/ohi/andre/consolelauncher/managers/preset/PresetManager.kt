@@ -313,10 +313,13 @@ object PresetManager {
             File(presetsDir, ".$base.replaced").also { it.deleteRecursively(); check(old.renameTo(it)) { "Unable to replace preset" } }
         }
         var cleanName = base
-        var suffix = 2
+        // A copy of "SkyNet (2)" is "SkyNet (3)", not "SkyNet (2) (2)".
+        val numbered = Regex("^(.*) \\((\\d{1,3})\\)$").find(base)
+        val stem = numbered?.groupValues?.get(1) ?: base
+        var suffix = numbered?.groupValues?.get(2)?.toInt()?.plus(1) ?: 2
         val existing = listAllPresetNames()
         while (containsIgnoreCase(existing, cleanName) || File(presetsDir, cleanName).exists() || packageFile(cleanName).exists()) {
-            cleanName = "$base ($suffix)"
+            cleanName = "$stem ($suffix)"
             suffix++
         }
         val presetFolder = File(presetsDir, cleanName)

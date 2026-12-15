@@ -937,7 +937,7 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
                 NagomiView.SCENE -> getString(R.string.nagomi_title)
                 "solid" -> getString(R.string.wallpaper_solid)
                 else -> it
-            }
+            }.lowercase(java.util.Locale.getDefault()) // as on the wall tab
         })
         setSelection(selected)
         setBackgroundColor(Color.argb(150, 30, 22, 40))
