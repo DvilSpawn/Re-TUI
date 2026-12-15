@@ -47,5 +47,8 @@ class SettingModesTest {
         assertEquals(all, SettingModes.of(Behavior.launcher_mode))
         assertEquals(setOf(LauncherMode.CLASSIC, LauncherMode.MONO, LauncherMode.DOT), SettingModes.of(Behavior.duo_mode))
         assertEquals(setOf(LauncherMode.CLASSIC, LauncherMode.MONO, LauncherMode.DOT), SettingModes.of(Behavior.weather_location))
+        // The result cards' own outline is for the search bar homes; Classic's chips keep suggestions_border_color.
+        assertEquals(setOf(LauncherMode.SEARCH, LauncherMode.TERMINAL, LauncherMode.DOT), SettingModes.of(SurfaceBorderOption.search_results_border_color))
+        assertTrue(LauncherMode.CLASSIC in SettingModes.of(SurfaceBorderOption.suggestions_border_color))
     }
 }

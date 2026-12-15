@@ -45,7 +45,7 @@ object SettingModes {
         listOf(Behavior.duo_swap_top_panes, Ui.split_duo_launcher, Ui.show_ascii_landscape, Ui.display_margin_landscape_mm)
             .forEach { put(it, CLASSIC) }
         // The search bar homes.
-        listOf(Behavior.search_category_tabs).forEach { put(it, SEARCH_HOMES) }
+        listOf(Behavior.search_category_tabs, SurfaceBorderOption.search_results_border_color).forEach { put(it, SEARCH_HOMES) }
         // The old switch between Classic and Search, read only while launcher_mode is empty: launcher_mode sets the
         // mode now, so only the search home's own section shows it.
         put(Behavior.search_only_mode, setOf(LauncherMode.SEARCH))

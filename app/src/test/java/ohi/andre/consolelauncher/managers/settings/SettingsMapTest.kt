@@ -33,6 +33,7 @@ class SettingsMapTest {
         assertEquals("home/status/battery", SettingsMap.pathOf("battery_text_high", null))
         assertEquals("home/status/battery", SettingsMap.pathOf("show_battery", null))
         assertEquals("home/status/battery", SettingsMap.pathOf("enable_battery_status", null))
+        assertEquals("home/search", SettingsMap.pathOf("search_results_border_color", null))
         assertEquals("home/status/memory", SettingsMap.pathOf("ram_format", null))
         assertEquals("home/status/clock", SettingsMap.pathOf("status_time_format", null))
         assertEquals("home/output", SettingsMap.pathOf("output_time_format", null))

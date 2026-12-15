@@ -170,7 +170,7 @@ object SettingsMap {
         "home/terminal" to listOf("launcher_mode", "terminal_border_color", "terminal_window_background_color",
             "terminal_header_background_color", "terminal_header_border_color", "time_text_color", "username", "deviceName", "ascii_text_color", "ascii_pane_height_rows",
             "input_text_color", "output_text_color", "workspace_output_text_color", "workspace_output_background_color",
-            "weather_location", "weather_temperature_measure", "weather_update_time"),
+            "weather_location", "weather_temperature_measure", "weather_update_time", "search_results_border_color"),
         // Everything the search home draws: the results (styled like suggestion chips), the clock tab and its border.
         "home/search" to listOf("launcher_mode", "default_search", "suggestions_size", "suggestions_background_color",
             "transparent_suggestions", "default_text_color", "default_background_color", "apps_text_color", "apps_background_color",

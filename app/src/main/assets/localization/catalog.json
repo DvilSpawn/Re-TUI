@@ -18561,6 +18561,13 @@
     },
     "type": "string"
   },
+  "setting_surfaceborders_search_results_border_color_description": {
+    "formatted": false,
+    "forms": {
+      "other": "Outline of the search result cards in Search, Terminal and Dot mode. Classic's suggestion chips keep suggestions_border_color. auto uses suggestions_border_color."
+    },
+    "type": "string"
+  },
   "setting_surfaceborders_storage_border_color_description": {
     "formatted": false,
     "forms": {

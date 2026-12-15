@@ -429,6 +429,8 @@
     <string name="setting_surfaceborders_suggestions_border_enabled_description" formatted="false">"Show suggestion surface borders"</string>
     <!-- SurfaceBorders.kt: suggestions_border_color -->
     <string name="setting_surfaceborders_suggestions_border_color_description" formatted="false">"Suggestion border color; AUTO inherits the active accent"</string>
+    <!-- SurfaceBorders.kt: search_results_border_color -->
+    <string name="setting_surfaceborders_search_results_border_color_description" formatted="false">"Outline of the search result cards in Search, Terminal and Dot mode. Classic's suggestion chips keep suggestions_border_color. auto uses suggestions_border_color."</string>
     <!-- Theme.kt: background_color -->
     <string name="setting_theme_background_color_description" formatted="false">"Launcher background color when system wallpaper is disabled"</string>
     <!-- Theme.kt: wallpaper_overlay_color -->

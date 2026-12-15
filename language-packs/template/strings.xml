@@ -5252,6 +5252,7 @@ Disabling this option hides Re:TUI access; it does not lock Private Space. Save 
     <string name="setting_surfaceborders_output_border_enabled_description">Show the output surface border</string>
     <string name="setting_surfaceborders_ram_border_color_description">RAM border color; AUTO inherits the active accent</string>
     <string name="setting_surfaceborders_ram_border_enabled_description">Show the RAM surface border</string>
+    <string name="setting_surfaceborders_search_results_border_color_description">Outline of the search result cards in Search, Terminal and Dot mode. Classic's suggestion chips keep suggestions_border_color. auto uses suggestions_border_color.</string>
     <string name="setting_surfaceborders_storage_border_color_description">Storage border color; AUTO inherits the active accent</string>
     <string name="setting_surfaceborders_storage_border_enabled_description">Show the storage surface border</string>
     <string name="setting_surfaceborders_suggestions_border_color_description">Suggestion border color; AUTO inherits the active accent</string>
