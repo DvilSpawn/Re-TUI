@@ -35,6 +35,14 @@ object WebSearchFallback {
         return first !in SHELL_BUILTINS && !isExecutable(first)
     }
 
+    /** True when [input] could be meant for the shell: shell syntax, or a builtin or program name when the shell needs no prefix. */
+    fun mayBeShell(input: String, shellWithoutPrefix: Boolean): Boolean {
+        if (SHELL_SYNTAX.containsMatchIn(input)) return true
+        if (!shellWithoutPrefix) return false
+        val first = input.trim().split(Regex("\\s+")).firstOrNull()?.lowercase() ?: return false
+        return first in SHELL_BUILTINS || onPath(first)
+    }
+
     fun looksLikeSearch(input: String, shellWithoutPrefix: Boolean): Boolean =
         looksLikeSearch(input, shellWithoutPrefix, ::onPath)
 

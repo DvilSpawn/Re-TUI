@@ -111,6 +111,7 @@
 
 - As you type, the rest of an earlier command shows dimmed after the cursor. Tap it, or press the right arrow or the toolbar's next button, to use it. Enter only runs what you typed. The idea comes from Luna-Davis' fork of T-UI.
 - Commands, aliases and apps take your accent colour, and a first word that matches nothing takes your error colour. In modes where the bar searches, plain words keep their colour.
+- A name typed with a slip or only partly, such as `play strore` or `whatsap`, opens the app when one app clearly fits. If several could, nothing opens. The idea comes from mcographics' Netrunner-Launcher.
 - Back and next step only through commands that start with what you typed.
 - Your last 200 commands are still there after a restart. They stay on this phone and out of backups and presets. Replies, webhook commands, hidden apps and anything typed after a space are not saved.
 - `clear` no longer forgets your commands; `clear -history` does. Each part has its own switch in home/input.

@@ -618,6 +618,7 @@ class MainManager(private val mContext: LauncherActivity) {
             // Check if input exactly matches an app label or component
             val i = appsManager.findLaunchInfoWithLabel(input, AppsManager.SHOWN_APPS)
                 ?: appsManager.findPrivateApp(input)
+                ?: forgivingApp(input)
             if (i != null) {
                 // If it matches exactly, and we have arguments, maybe it's NOT an app launch but a command with same name
                 // But TuiCommandTrigger should have caught it first.
@@ -626,6 +627,14 @@ class MainManager(private val mContext: LauncherActivity) {
             }
             return false
         }
+    }
+
+    /** A name typed with a slip, or only partly, when one app clearly fits; never what could be a shell command. */
+    private fun forgivingApp(input: String): AppsManager.LaunchInfo? {
+        if (ohi.andre.consolelauncher.managers.net.WebSearchFallback.mayBeShell(input,
+                !XMLPrefsManager.getBoolean(Behavior.shell_requires_prefix))) return null
+        return ohi.andre.consolelauncher.managers.apps.ForgivingAppNames.find(input, appsManager.shownApps(),
+            { it.publicLabel }, { it.launchedTimes })
     }
 
     private inner class TermuxWorkspaceLauncherTrigger : CmdTrigger {
