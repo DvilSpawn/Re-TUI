@@ -195,7 +195,7 @@ class config : ParamCommand() {
 
                 if (name.equals(RssManager.PATH, ignoreCase = true)) {
                     val strings: MutableList<String?> =
-                        ArrayList(NotificationManager.instance!!.getValues()!!.values())
+                        ArrayList(RssManager.instance?.getValues()?.values().orEmpty())
                     Tuils.addPrefix(strings, Tuils.DOUBLE_SPACE)
                     strings.add(0, RssManager.PATH)
                     return Tuils.toPlanString(strings, Tuils.NEWLINE)
