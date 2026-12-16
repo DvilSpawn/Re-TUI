@@ -162,7 +162,8 @@ All wallpapers are now part of the app, so there is nothing to download. New one
 - The notes module shows your quick notes, leaving out hidden and redacted ones. Mono's notes panel hides redaction marks.
 - Opening an app from Mono, Dot, search, the drawer or a shortcut plays the launch sound and says when the app can't open. Hidden apps stay out of groups.
 - Mono notifications open what they belong to and use your phone's 12 or 24-hour clock.
-- Restoring a backup keeps your downloaded wallpapers and calculator engines.
+- Restoring a backup keeps your wallpaper pictures and calculator engines.
+- When Re:TUI Files is not installed, files, ls, open, share and cd say so and where to get it.
 - `font_size_offset` now resizes every status line, not only the battery.
 - The network line can show live speeds with `%rxrate` (download) and `%txrate` (upload), and the global or link-local IPv6 address of the network in use with `%ip6a` and `%ip6b`. Add them in `network_info_format`.
 - Without a location set, the weather line tells you how to set one: `tuiweather -set_location London`. To hide the line, turn off `show_weather`.
@@ -1316,13 +1317,13 @@ $ post https://httpbin.org/post hello world</string>
     <string name="help_preset">-save [name] -&gt; save the current setup as a local preset; a checklist asks what it keeps: colours, look (ui.xml, frames, effects), mode, Mono, the rest of behavior.xml, and the wallpaper. What is left out stays as it is when the preset is applied. Saved in Mono, a preset keeps your own colours and fonts, not Mono's 
 -apply [name] -&gt; apply a saved or built-in preset. Each part it holds (colours, look, mode, Mono) replaces yours whole, so nothing from an earlier preset is left mixed in; parts it does not hold stay as they are; behaviour settings are added on top 
 -undo -&gt; put back the setup from before the last -apply or -reset; run it again to swap back 
--reset -&gt; set colours, look and Mono colours back to Re:TUI's defaults; -undo brings them back 
+-reset -&gt; set the parts you tick (colours, look and Mono start ticked) back to Re:TUI's defaults; -undo brings them back 
 -duplicate [saved name] -&gt; copy a saved preset and prompt for its new name 
 -ls -&gt; list saved and built-in presets 
 -market -&gt; open the external Re:TUI preset marketplace (network) 
 -rm [name] -&gt; remove a saved or imported preset 
 Local saved presets are not sanitized portable exports or personal backups. 
-To share a look, open settings more, then system, and choose Create Shareable Configuration.</string>
+To share a look, open settings presets and choose Create Shareable Configuration.</string>
     <string name="help_private">-ls -&gt; list Private Space apps 
 -open &lt;app&gt; -&gt; launch an unlocked Private Space app 
 -lock -&gt; lock Private Space 
@@ -1590,7 +1591,8 @@ mode:
 	* silent -&gt; 0 
 	* vibrate -&gt; 1 
 	* normal -&gt; 2</string>
-    <string name="help_wallpaper">-static -&gt; open the static wallpaper picker 
+    <string name="help_wallpaper">settings wall -&gt; the wall tab: one of Re:TUI's 23 built-in scenes, a picture or a live wallpaper 
+-static -&gt; open the static wallpaper picker 
 -live -&gt; open the live wallpaper picker 
 -auto -&gt; apply home wallpaper colors once; use the system palette if unavailable. Explicit advanced colors are preserved. 
 (no args) -&gt; open the wallpaper picker</string>
@@ -1617,15 +1619,17 @@ $ webhook [name] [args...]
 Example: 
 $ webhook -add myhook https://example.com/post {"status":"%1"} 
 $ webhook myhook active</string>
-    <string name="help_widget">widget is retired.
+    <string name="help_widget">Home widgets are Lua widgets. 25 come with Re:TUI, and they work in Terminal and Mono.
 
-Dock Lua scripts use the module command:
-$ module -ls
+Terminal: tap + on the input bar, then the library tab.
+Mono: tap the add panel slot at the end of a page.
+
+Write your own as a Lua module; it shows up with them:
 $ module -new lua counter
 $ module -edit counter
-$ module -show counter
 
-Android AppWidgets use the widgets pane (toolbar button), not this command.</string>
+Android AppWidgets use the widgets pane (toolbar button).
+More: help -topic lua-widgets</string>
     <string name="help_wifi">Toggle Wi-Fi on older Android versions, or open Wi-Fi settings on modern Android versions where direct toggles are restricted.</string>
     <string name="hint_file_console_input">Enter file command</string>
     <string name="hint_termux_input">Enter command</string>
@@ -1731,7 +1735,7 @@ Android AppWidgets use the widgets pane (toolbar button), not this command.</str
     <string name="integration_reminderreceiver_reminder_b87a1">Reminder</string>
     <string name="integration_reminderreceiver_reminder_notifications_created_by_re_t_ui_f0999">Reminder notifications created by Re:TUI modules.</string>
     <string name="integration_retuifilescontract_re_t_ui_files_could_not_be_opened_6c7b3">Re:TUI Files could not be opened.</string>
-    <string name="integration_retuifilescontract_re_t_ui_files_is_not_installed_fb10e">Re:TUI Files is not installed.</string>
+    <string name="integration_retuifilescontract_re_t_ui_files_is_not_installed_fb10e">Re:TUI Files is not installed. files, ls, open, share and cd hand off to it: a separate free file manager from the Re:TUI team. Get it at github.com/DvilSpawn/Re-TUI-FM/releases</string>
     <string name="integration_retuithemebridge_unable_to_create_frame_share_folder_ea7a1">Unable to create frame share folder.</string>
     <string name="integration_retuithemebridge_unable_to_publish_shared_frame_image_70d8d">Unable to publish shared frame image.</string>
     <string name="integration_terminaltraytoggleview_output_9dd6b">OUTPUT ^</string>
@@ -2602,7 +2606,7 @@ Unable to read Android Calendar.</string>
     <string name="notes_storage_error_4">Missing note file</string>
     <string name="notification_reader">Re:TUI notification reader</string>
     <string name="notification_settings">Notification settings</string>
-    <string name="offline_help_appearance_body">Fonts, colors, the Mono home, floating tools and optional idle fade. Choose a numbered topic. Use 0 to return to the launcher.</string>
+    <string name="offline_help_appearance_body">The settings page, wallpapers, widgets, fonts, colors, the Mono home, floating tools and optional idle fade. Choose a numbered topic. Use 0 to return to the launcher.</string>
     <string name="offline_help_appearance_title">Appearance</string>
     <string name="offline_help_apps_body">Choose a numbered topic. Use 0 to return to the launcher.</string>
     <string name="offline_help_apps_title">Apps</string>
@@ -2639,7 +2643,7 @@ shell pwd
 Explicitly request launcher shell working directory, not Termux home.</string>
     <string name="offline_help_article_alias_workflow_title">Save an alias without confusing shell scopes</string>
     <string name="offline_help_article_android_shortcuts_body">Pinned shortcut handles begin with @ and retain package, shortcut ID and user-profile identity. They launch through Android LauncherApps, so the source app must still expose the shortcut. A label is not sufficient to restore a removed or disabled shortcut.
-Use shortcut -ls to discover published/pinned shortcuts and shortcut -use with a chosen handle/ID using completion. The Settings keyboard-shortcut panel is separate: it maps letters a-z to at most two app shortcuts each for the Re:TUI keyboard companion. Those mappings are token-authorized and pass icon content URIs to that package; installing the launcher alone does not install the keyboard.
+Use shortcut -ls to discover published/pinned shortcuts and shortcut -use with a chosen handle/ID using completion. The keyboard-shortcut grid (settings page, more, then integrations) is separate: it maps letters a-z to at most two app shortcuts each for the Re:TUI keyboard companion. Those mappings are token-authorized and pass icon content URIs to that package; installing the launcher alone does not install the keyboard.
 Neither shortcut feature is a shell alias. Use aliases for launcher command shortcuts, pinned handles for Android shortcuts, and keyboard mappings for companion-keyboard app launches.
 
 App shortcuts require Android API 25 or later. shortcut -ls lists shortcuts and accepted pinned aliases; adding an app name narrows the list. shortcut -use accepts an ID, an index with an app name, or an @handle already accepted by the launcher. Check the list before running a shortcut: a shortcut may perform an app-specific action. The old -cp option is not implemented.
@@ -2653,10 +2657,10 @@ shortcut -ls
 Inspect available shortcuts and pinned aliases.
 
 ```
-settings
+settings integrations
 ```
 
-Open keyboard-shortcut configuration from the Hub.</string>
+Open the keyboard-shortcut grid.</string>
     <string name="offline_help_article_android_shortcuts_title">Use app shortcuts and companion-keyboard mappings</string>
     <string name="offline_help_article_android_widgets_body">Open the Android widgets pane from the toolbar. Its local input accepts add, show, resize and remove. add opens provider picker, then Android binding/configuration when required. show lists the assigned w_id codes; use those displayed codes, not Android’s raw AppWidget ID. resize takes height then width in grid cells, subject to provider minima/resizability and launcher grid bounds. Remove deletes the hosted widget, not its source app.
 Long-press/edit exposes drag movement and edge-resize controls; outside touch cancels edit mode. Adding needs an installed widget provider and may open that app’s configuration screen. Widget content can depend on the provider app, Android access and network.
@@ -2808,11 +2812,11 @@ Change displayed prompt labels; quotes keep each label together.</string>
     <string name="offline_help_article_argument_shapes_title">Enter names, text, colors, and booleans</string>
     <string name="offline_help_article_ascii_effects_body">## Type text as ASCII
 
-Open Settings, then Personalization, ASCII Settings, Type text as ASCII. Type a word or a short line and pick a font: small, standard, slant, mini or shadow. The preview shows the art as the ASCII pane will, shrunk to fit. Save to ascii.txt replaces the art and turns the ASCII pane on; the previous ascii.txt is kept as ascii.txt.bak, so an imported drawing is never lost.
+Open the ascii section of the settings page with settings ascii. Type a word or a short line and pick a style: the fonts small, standard, slant, mini, shadow, big, lean, script and smslant, or blocks, half blocks and shade. The preview shows the art. A style or done writes it to ascii.txt and shows it on the home; [u]ndo brings the old art back. The same section edits ascii.txt in place and imports a .txt or .html file.
 
 ## Effects
 
-An effect animates the ASCII art each time Home appears, then leaves it still: print, decrypt, slide, wipe, rain, waves, beams, burn, middleout, colorshift or glitch. Choose one in the sheet (tap the preview to replay it) or with ascii_effect in ASCII Settings. Effects work on any ascii.txt: typed, imported or coloured. Art with its own ::frame animation keeps that animation instead.
+An effect animates the ASCII art each time Home appears, then leaves it still: print, decrypt, slide, wipe, rain, waves, beams, burn, middleout, colorshift or glitch. Choose one with ascii_effect in the same ascii section. Effects work on any ascii.txt: typed, imported or coloured. Art with its own ::frame animation keeps that animation instead.
 
 - ascii_effect_speed plays the effect slow, normal or fast.
 - ascii_effect_loop_seconds plays it again after resting that many seconds; 0 plays it once each time Home appears.
@@ -2827,7 +2831,7 @@ config -get ascii_effect
 config -get ascii_effect_speed
 ```
 
-These only show the current values. To change them, use ASCII Settings or an explicit config -set.</string>
+These only show the current values. To change them, use the ascii section of the settings page or set, for example set ascii_effect rain.</string>
     <string name="offline_help_article_ascii_effects_title">Type text as ASCII art and animate it</string>
     <string name="offline_help_article_calculator_editing_limits_body">Tap the calculator input to position the cursor or select text. Function and square-root keys wrap selected text, or insert parentheses with the cursor inside. Backspace deletes the selection or previous character. ABC uses staggered QWERTY rows within the same keypad-height budget as 123, and long input scrolls horizontally. Expressions are limited to 1024 characters. Calculations have a timeout so a long-running expression cannot block the interface indefinitely. Cancel targets the active calculation and late results are ignored. The floating pane enforces minimum sizing for the input, hint and keypad; Calculator stays expanded in landscape. Larger fonts and a smaller screen can reduce the available floating resize range.
 
@@ -3085,6 +3089,38 @@ help calc
 
 Read the calculator command reference.</string>
     <string name="offline_help_article_command_basics_title">Choose a launcher command, alias, or shell</string>
+    <string name="offline_help_article_command_line_assist_body">## Completion from history
+
+As you type, the rest of an earlier command shows dimmed after the cursor. Tap it, press the right arrow or the toolbar's next button to use it. input_completion turns this off.
+
+## Colours
+
+The command line colours what you type: known commands, aliases and apps take your accent colour, and a first word that matches nothing takes the error colour. input_colours turns this off.
+
+## History that lasts
+
+The last 200 commands survive a restart. They stay on this phone, out of backups and presets. Messages you send, webhook commands, hidden apps and commands typed after a space are never saved. input_save_history turns this off.
+
+## Forgiving app names
+
+When what you type is no command and no app's exact name, a slip or a partial name still opens the app when one app clearly fits, such as play strore or whatsap. Each typed word must start a word of the app's name, or be one letter off from one. When two apps fit equally, nothing opens, unless you open one of them far more often. Text that could be a shell command is left alone.
+
+In Search mode, an app whose name holds every typed word comes before guesses: pay store shows Play Store first.
+
+## Examples
+
+```
+clear -history
+```
+
+Forget the saved commands.
+
+```
+set input_completion false
+```
+
+Stop offering the rest of earlier commands.</string>
+    <string name="offline_help_article_command_line_assist_title">Complete commands and open apps with a slip</string>
     <string name="offline_help_article_command_reference_body">At the launcher prompt, enter help for this offline manual, tutorial for Getting started, or help &lt;command&gt; for bundled syntax and configured priority without running that command. help -topic &lt;id&gt; opens a known category/article. Topic suggestions match IDs, titles and body text and open the selected topic directly. Hidden compatibility names are omitted from the ordinary command list; commands without reference text show a fallback, not invented syntax.
 
 Lists show up to seven choices with 8/9 for previous/next pages when available. Tap an entry or enter its number and press ↵. Within an article, 1 returns to its list and 2/3 move between topics when shown. Android Back or 0 closes the manual. Bare help restores the previous article/page and reading position; explicit topic links open the requested topic. Use 1 for Topics within an article and 10 Help home from any article or list to return directly to the first page of the main directory. Examples are text, not executable buttons. The calculator help tab opens the dedicated offline reader. Online tutorial options and companion/network services do not become offline because this manual is bundled.
@@ -3127,7 +3163,7 @@ Open known behavior options for editing; saving alters configuration.</string>
     <string name="offline_help_article_configuration_editor_title">Edit known configuration files</string>
     <string name="offline_help_article_configuration_workflow_body">## Inspect before editing
 
-Use settings for the visual Hub, config -ls for file/option discovery, config -info for an option's type/default/description and config -get for its stored value. -set persists, -erase empties a value, -reset restores its default and -append concatenates text without a list separator. There is no -setr operation. Back up before broad edits. config -ls rss.xml currently returns notification values; use RSS commands or its editor for feed settings.
+Use settings for the settings page, config -ls for file/option discovery, config -info for an option's type/default/description and config -get for its stored value. -set persists, -erase empties a value, -reset restores its default and -append concatenates text without a list separator. There is no -setr operation. Back up before broad edits. config -ls rss.xml currently returns notification values; use RSS commands or its editor for feed settings.
 
 ## Refresh and restart
 
@@ -3135,7 +3171,7 @@ The LauncherSettings snapshot keeps runtime reads consistent, but refresh routes
 
 ## Preview versus apply
 
-The appearance editors show compact, swipeable Status, Terminal, Music, Help and Calculator previews. Draft appearance updates are shown before Save. Preview controls do not run commands or launch apps. Cancel discards the draft; nonvisual Behaviour changes take effect only after Save. Startup and frame editors keep their own staged controls. Command-line config writes persist immediately; the Settings preview does not undo those writes. Follow each editor's Save/Apply and Cancel controls rather than assuming all previews are unsaved trials.
+The settings page applies each change at once and shows it on the live preview of your home; [u]ndo takes the last change back. Tapping a part of the preview opens its settings; it does not run commands or launch apps. Command-line config and set writes persist immediately too, and undo on the page covers only changes made on the page.
 
 ## Examples
 
@@ -3249,6 +3285,36 @@ retuitoken -status
 
 Inspect callback authorization without token disclosure.</string>
     <string name="offline_help_article_diagnostics_and_reload_title">Diagnose a missing feature before resetting configuration</string>
+    <string name="offline_help_article_double_tap_lock_body">## Turn it on
+
+Set double_tap_lock to true on the settings page under more, then gestures. double_tap_cmd runs a command on the same double tap.
+
+## Where it works
+
+A double tap on empty space on the home locks the phone in every mode: Classic, Search, Terminal, Mono and Dot. In Dot, double-tap the black around the dot; a double tap on the dot still searches. Controls keep their own taps: buttons, chips, the command line and anything else you can tap.
+
+## Fingerprint and face unlock
+
+On Android 9 and later Re:TUI locks through a small accessibility service, Re:TUI double-tap lock. It locks the way the power button does, so fingerprint and face unlock keep working. It does nothing else: it does not read the screen, what you type or any other app.
+
+The first time it is not on, Re:TUI explains it and offers Open settings or Use device admin. In Accessibility, choose Re:TUI double-tap lock and switch it on. If Android says it is a restricted setting, allow it first in App info, menu, Allow restricted settings.
+
+Device admin is the fallback: on Android 8 and older, when you choose it, or when the phone has stopped the service. It also locks, but the next unlock asks for your PIN.
+
+## Examples
+
+```
+set double_tap_lock true
+```
+
+Lock on a double tap.
+
+```
+settings gestures
+```
+
+Open the gesture settings.</string>
+    <string name="offline_help_article_double_tap_lock_title">Lock the screen with a double tap</string>
     <string name="offline_help_article_duo_layout_not_display_launch_body">duo controls a companion layout within a sufficiently wide landscape launcher window. It requires duo_mode to be enabled and offers on/off/left/right/toggle plus status. It does not select a physical external display for an app launch. A connected display alone does not guarantee a split launcher layout: window width, orientation and the saved layout mode matter.
 
 ## Examples
@@ -3459,35 +3525,35 @@ config -get breath_out_seconds
 
 These commands at Launcher Home only inspect the current values. To change them, use Settings or an explicit config -set. The two settings can be included in shareable presets.</string>
     <string name="offline_help_article_idle_fade_title">Optional idle fade to your wallpaper</string>
-    <string name="offline_help_article_image_frame_packs_body">Settings Frames stages frame selections/assignments in an edit session. Choose an element or apply-to-all, import an asset/package, inspect original PNG preview and choose a frame pack. Saving current, creating new or replacing an existing user pack persists the complete staged setup and applies it. Built-in packs cannot be replaced or deleted. Switching/deleting with unsaved edits has a discard-confirmation flow.
+    <string name="offline_help_article_image_frame_packs_body">Frames sit on the settings page under look, then frames. Turn custom frames on, tap one of the example packs to put it on every panel at once, or pick or import a frame for one surface or for all of them and tune its slices. Each change applies at once and [u]ndo takes it back. Save as pack keeps the whole setup as a pack. Built-in packs cannot be replaced or deleted. Switching/deleting with unsaved edits has a discard-confirmation flow.
 Frame bundles use .retui-frame; UI packages are .retui_ui.zip, distinct from shareable .retui and personal .retui-backup. Frame import validates names/manifest/PNG and size bounds. The editor’s PNG preview is not a full screenshot simulation of the launcher. Custom frames can change how generated-border settings appear.
 Local preset save includes current frame state, while current .retui share export does not actually emit frame files. Use supported frame-specific controls rather than promising all frame assets travel with every shared theme.
 
 ## Examples
 
 ```
-settings
+settings frames
 ```
 
-Open Frames in the Hub; use its staged save/apply controls.</string>
+Open frames on the settings page.</string>
     <string name="offline_help_article_image_frame_packs_title">Edit a frame pack, not a theme preset</string>
-    <string name="offline_help_article_import_retui_body">Open/share a correctly typed .retui to Re:TUI, or use Import Re:TUI Preset in Settings. The public importer accepts readable content URIs, not arbitrary filesystem paths or private app providers. Manual document selection accepts the custom MIME plus ZIP/binary types when the sender lost metadata.
-The file is copied to bounded private staging before inspection. You see name, sections, producer version, supported schema and included behavior XML. This is textual inspection, not a rendered screenshot or proof that commands are harmless. Import revalidates the private captured archive, saves a uniquely named preset, and tells you the saved name. Cancel leaves active settings and saved presets unchanged. Import does not run included commands, apply a theme or restore personal data.
+    <string name="offline_help_article_import_retui_body">Open/share a correctly typed .retui to Re:TUI, or use Import Re:TUI Preset under presets on the settings page. The public importer accepts readable content URIs, not arbitrary filesystem paths or private app providers. Manual document selection accepts the custom MIME plus ZIP/binary types when the sender lost metadata.
+The file is copied to bounded private staging before inspection. You see name, sections, producer version, supported schema and included behavior XML. This is textual inspection, not a rendered screenshot or proof that commands are harmless. Import revalidates the private captured archive, saves the preset, and tells you the saved name. If you already have a preset by that name, it asks Replace or Keep both; Keep both saves a numbered copy. Cancel leaves active settings and saved presets unchanged. Import does not run included commands, apply a theme or restore personal data.
 Use preset -ls afterward; apply the displayed saved name only when you intend to change settings. Type is determined by validated manifest, not extension. Personal backups renamed .retui remain rejected; supported old shared packages with a .retui-backup filename can still be shareable by their manifest.
 
 ## Examples
 
 ```
-settings
+settings presets
 ```
 
-Open explicit preset-import picker from the Hub.
+Open presets, then choose Import Re:TUI Preset.
 
 ```
 preset -ls
 ```
 
-Find uniquely saved imported name before choosing apply.</string>
+Find the saved imported name before choosing apply.</string>
     <string name="offline_help_article_import_retui_title">Inspect a shared preset without applying it</string>
     <string name="offline_help_article_irc_accounts_privacy_body">## Remember this device
 
@@ -3551,9 +3617,11 @@ Messages appear immediately with their confirmation state. Server echo confirms 
 
 - classic: the command terminal.
 - search: categorized results and inline output around the search field. It still runs commands; it is a layout, not a sandbox.
-- terminal: a scrolling grid of Termux panes. It needs the Termux setup.
-- dot: a black screen with one dot. Hold the dot for a ring of apps, slide to one and lift to open it. Tap the dot for a clock, battery and temperature; double-tap it to search.
-- mono: the classic layout in one ink on one paper, with a panel home. Read Arrange the Mono home in Appearance.
+- terminal: one pane. A fetch with your ASCII art and device details sits at the top, and a grid of tiles below it. Tap + on the input bar to add Termux sessions, panels and Lua widgets; hold a tile to resize, move, set up or remove it. Sessions need the Termux setup. Read Add widgets to Terminal and Mono in Appearance.
+- dot: a black screen with one dot. Hold the dot for a ring of apps, slide to one and lift to open it. Tap the dot for a clock, battery and temperature; double-tap it to search. While music plays, a ring around the dot fills with the track, with previous, play and next on it; tap the dot and they move aside.
+- mono: the classic layout in one ink on one paper, with a panel home. The page numbers sit in the status strip, and the + after them adds a page. Read Arrange the Mono home in Appearance.
+
+Every mode opens the same settings page: the ⚙ tab on the input bar in Classic, Search and Terminal, Mono's Settings soft key, or `settings`. It opens at the current mode's section. A double tap on empty space runs double-tap lock and the double-tap command in every mode; read Lock the screen with a double tap in Tools.
 
 A mode change refreshes the launcher and keeps your settings; Mono's colours apply only while it is on. An active command guide can take over the suggestion row; use guide -off to get normal suggestions back.
 
@@ -3564,6 +3632,12 @@ mode
 ```
 
 Show the current mode and suggest the others.
+
+```
+mode terminal
+```
+
+Switch to Terminal and its tile grid.
 
 ```
 mode mono
@@ -3669,6 +3743,46 @@ module -info counter
 
 Inspect a saved Lua module without executing its render function.</string>
     <string name="offline_help_article_lua_module_maintenance_title">Inspect module trust and control its panel</string>
+    <string name="offline_help_article_lua_widgets_body">## Widgets that come with Re:TUI
+
+25 Lua widgets ship inside the app. They work as tiles on Terminal's grid and as panels on the Mono home. Some have several faces.
+
+- On the phone: clock, system, calendar, now playing, notifications, year, habits, focus, koi and My apps.
+- Online: weather, scores, feed, markets, daily (a quote or word of the day), picture of the day and departures.
+- With Termux: agents, Tailscale, SSH server, server status, scripts, notes, an offline wiki and downloads with yt-dlp.
+
+Before you add one, its card lists what it uses, such as apps, the network or Termux.
+
+## Terminal
+
+Tap + on the input bar. The add pane fills the screen and has three tabs: session for Termux sessions, widget for the built-in panels, and library for Lua widgets, Re:TUI's first and then your own. Each card shows a live preview; pick a face from its dropdown, then add drops it into the first free gap. Hold a tile to resize or move it, open its settings or remove it.
+
+## Mono
+
+Tap the add panel slot at the end of a page. Its list of widgets holds the same Lua widgets and your own. Any can go on the home more than once, each with its own options. Hold a panel to change its size, move it or remove it.
+
+## My apps
+
+My apps shows only the apps you pick, as chips, in your order. Tap a chip to open the app, use + add to pick apps by letter, and hold a chip to move or remove it. The apps are kept in an app group, home unless you set another in the widget's options, so group -add home &lt;app&gt; fills it too.
+
+## Write your own
+
+Widgets run on Lua 5.4. A Lua module you write appears in Terminal's library and in Mono's add slot. Lua can draw on a canvas and read system.memory, system.storage and system.snapshot. termux.run and termux.status need the Termux permission you allow. Read Create a local Lua app or a dock panel in Apps.
+
+## Examples
+
+```
+module -new lua counter
+```
+
+Write a Lua module; it shows up with the widgets.
+
+```
+mode terminal
+```
+
+Switch to Terminal, then tap + on the input bar.</string>
+    <string name="offline_help_article_lua_widgets_title">Add widgets to Terminal and Mono</string>
     <string name="offline_help_article_manual_security_contract_body">## Read-only help
 
 The bundled manual contains topic text and command reference. Choose a numbered entry or topic link to read it; examples do not execute from the article. Reading instructions is different from typing an example into the launcher prompt, where permission requests, settings changes, sending data or running scripts may occur.
@@ -3720,17 +3834,18 @@ Home is a handheld frame: a status strip with signal, time and battery, panels o
 - quick: note, timer, clipboard, reminder, calc and read.
 - tasks, next and alerts: notes, what is coming up, and notifications.
 - read: the book you are reading and the last book of each other kind.
+- lua widgets: the widgets that come with Re:TUI, such as My apps, weather or now playing, and the Lua modules you write. Any can go on the home more than once, each with its own options. Read Add widgets to Terminal and Mono.
 - term: one window of the tmux workspace. Tap it and it fills the screen above the keyboard, with the terminal keys under it; hold text there to copy it, or hold empty space to paste. Back puts the keyboard away, Back again or done puts the panel back. Add as many as you like, in three sizes.
 
-Panels sit on pages: swipe left and right between them, away from the screen's edges. The squares above the command line show the page; hold them to add or remove a page. The command line stays put on every page. Set mono_layout_style to scroll to put every panel on one page that scrolls down instead.
+Panels sit on pages: swipe left and right between them, away from the screen's edges. The page numbers in the status strip show where you are, the current one in an inverted block; tap a number to go to that page. The + after them adds a page at the end and takes you there. Hold the numbers to add a page after this one or remove this one. The command line stays put on every page. Set mono_layout_style to scroll to put every panel on one page that scrolls down instead.
 
-Hold a panel to change its size, move it up or down the page, swap it for another or remove it; hold a terminal to change its size or window. Each panel takes the first free spot its size fits, so a tall read:2x4 can have two small panels stacked beside it. The add panel slot at the end of a page adds one. The order is kept in mono_layout, comma separated, with a | between pages; panels fill rows left to right.
+Hold a panel to change its size, move it up or down the page, swap it for another or remove it; hold a terminal to change its size or window. Each panel takes the first free spot its size fits, so a tall read:2x4 can have two small panels stacked beside it. The add panel slot at the end of a page adds one: a built-in panel, another terminal or a Lua widget. The order is kept in mono_layout, comma separated, with a | between pages; panels fill rows left to right.
 
 ```
 config -set mono_layout scene,clock,apps,media,quick,tasks|term:4x4,read,term:2x2
 ```
 
-Panels only run while Home is in front. The Settings soft key opens the settings that shape this home: mode, colour preset, layout, CRT filter, vignette and weather. All settings opens the full hub.</string>
+Panels only run while Home is in front. The Settings soft key opens the settings page at Mono's section, with everything that shapes this home: mode, colour preset, layout, CRT filter, vignette and weather. The other tabs and sections are a tap away. Read Use the settings page.</string>
     <string name="offline_help_article_mono_home_title">Arrange the Mono home</string>
     <string name="offline_help_article_music_and_podcasts_body">Local music needs enable_music and readable MediaStore tracks or configured folders, potentially with Android media/storage access. music -ls lists known tracks. Without a local player, next/previous/play/stop fall back to Android media key events, but listing/selection/info/seek require the local player. Notification Access provides external media sessions; preferred_music_app can filter their package. Local music enablement does not grant that access.
 
@@ -3771,6 +3886,19 @@ This manual is bundled with Launcher and can be read offline. IRC and network se
 - Appearance: app-drawer category/alphabet rails have independent normal and selected colors. The default font is JetBrains Mono Nerd Font Regular; custom/system font controls remain available.
 - Idle fade: optionally fade Home and the Termux workspace to the wallpaper. It is off by default. Read Idle fade in Appearance.
 
+## New in Re:TUI 7 (Build 900)
+
+- Settings page: one page with your home live at the top. Tap a part of the preview to change it; [u]ndo takes it back. settings, the ⚙ tab on the input bar or Mono's Settings soft key opens it, and / searches every setting. The old Settings hub is gone. Read Use the settings page in Appearance.
+- edit: outlines every part of the home you can change; tap a name to change that part where it is.
+- Terminal: the home is a grid. Tap + on the input bar to add Termux sessions, panels and widgets; hold a tile to resize, move or set it up.
+- Widgets: 25 Lua widgets come with Re:TUI, on Terminal's grid and as Mono panels, including My apps. Widgets run on Lua 5.4 and can draw on a canvas. Read Add widgets to Terminal and Mono in Appearance.
+- Mono: the page numbers sit in the status strip, and the + after them adds a page.
+- Dot: while music plays, a ring around the dot fills with the track, with previous, play and next on it.
+- Wallpapers: all 23 scenes are built in, with nine new pixel scenes (numeral, iron filings, night sky, circuit, fluid, bz reaction, crown shyness, storm and horizon). Blossoms replaces Sakura. Read Pick a wallpaper on the wall tab in Appearance.
+- Presets: applying one asks which parts to use; preset -undo puts your setup back; preset -reset sets the parts you tick back to a fresh install's look; a preset you already have asks Replace or Keep both. Read Save a local look, then apply it deliberately in Presets.
+- Command line: the rest of an earlier command shows as you type, the last 200 commands survive a restart, and a slip in an app name still opens it when one app clearly fits. Read Complete commands and open apps with a slip in Commands.
+- Double-tap lock works on empty space in every mode, and keeps fingerprint unlock on Android 9 and later. Read Lock the screen with a double tap in Tools.
+
 ## Recent updates
 
 - Build 808: colour tags show in the Settings preview and work in the time format, the edge sidebar drops cleanly, `music -info` reports your other music app, and autofill pop-ups no longer cover the command line. Build 807: Terminal mode is one pane with its own fetch and your sessions below it, Dot mode plays music with ripples and shows notification pips, shared presets can include your ASCII art, the Music widget controls your other music app when the built-in player is off, `battery_size` sizes the battery bar, and the Mono clock no longer jumps on home. Build 806: Mono on a phone held sideways shows each page in one frame, split into a left and right half, and fits beside the camera cutout. Build 805: in Terminal mode the search backdrop reaches under the navigation bar. Build 804: backups work again, Mono and Dot use both screens on foldables and the Duo, and Settings show the current mode's settings first. Build 803: switching to a moving wallpaper no longer closes the launcher, `music` commands control your other music app when the built-in player is off, and Mono panels you remove stay removed. Build 802: status formats take colour tags such as `[#FF0088]`; `home_default_module` keeps a module such as notifications open on the home; the edge sidebar has its own bezel colour, text colour and opacity; and Appearance, Behavior and the other Settings sections each have their own search box.
@@ -3779,16 +3907,15 @@ This manual is bundled with Launcher and can be read offline. IRC and network se
 - Live TV: import M3U channels in the media player's TV tab, and watch them in Mono's media panel. Read Watch live TV channels in Tools.
 - Modes: `mode` on its own suggests the other modes, and Dot mode shows how to search.
 - Presets and backups: `preset -save` asks what a preset keeps, and personal backups are a full snapshot of the launcher. Read Keep personal backup separate in Presets.
-- Touch Grass: a downloadable wallpaper you can part with a finger. Find it under Get more wallpapers in the wallpaper picker.
-- Pixel wallpapers: shoreline (time, date or your own words with waves washing over them), dither photo, ripples and doom fire, in Settings, Personalization, Re:TUI Wallpaper.
+- Touch Grass: a wallpaper you can part with a finger. Pick it on the settings page's wall tab.
+- Pixel wallpapers: shoreline (time, date or your own words with waves washing over them), dither photo, ripples and doom fire, on the settings page's wall tab.
 - ASCII art: type text as ASCII art in a choice of fonts, and animate any ASCII art with effects such as decrypt, rain or glitch. Read ASCII art and effects in Appearance.
-- Settings search: find any setting by name or description from the Settings hub, or with settings &lt;words&gt;. Read Settings search in Appearance.
+- Settings search: find any setting by name or description with the / button on the settings page, or with settings &lt;words&gt;. Read Use the settings page in Appearance.
 - App drawer: REC, NEW and TOP tabs under the groups order the drawer by recently opened, newest installed or most used.
 - Astro Chart: choose monochrome in the World list for a black sky and a planet dithered to black and white.
 - Help home: use 10 from any article or topic list to return directly to the main directory.
 - Notes: the library and editor share the terminal pane styling and background blur. Read Notes in Tools.
-- Settings: swipe through Status, Terminal, Music, Help and Calculator previews before saving appearance changes. Read Configuration workflow in Appearance.
-- Private Space: enable the private command in Behaviour on supported devices, unlock, then use `private -open &lt;app name&gt;`. Read Private Space in Apps.
+- Private Space: turn on enable_private_command (settings, more, then commands) on supported devices, unlock, then use `private -open &lt;app name&gt;`. Read Private Space in Apps.
 - Calculator: basic arithmetic is ready immediately; advanced Qalculate is downloaded and installed after confirmation.
 
 ## Find an article directly
@@ -3917,18 +4044,18 @@ Switch to classic launcher layout.</string>
     <string name="offline_help_article_permissions_and_flavors_title">Grant only the access needed by the feature</string>
     <string name="offline_help_article_personal_backup_body">## What a backup holds
 
-Settings, Export Backup creates a .retui-backup personal archive: a snapshot of the whole launcher, to restore on this phone or a new one. It holds:
+Backup, on the settings page under more, then system, creates a .retui-backup personal archive: a snapshot of the whole launcher, to restore on this phone or a new one. It holds:
 
 - every file in the launcher's configuration folder: settings, presets and their wallpapers, frames, fonts, Spaces, Lua modules, RSS and webhooks;
 - your launcher settings stores: apps and groups, modules and their dock, the edge sidebar, Terminal-mode tiles, keyboard shortcuts, reminders, podcasts, playlists, the reader's settings, places and pins, media folders, TV channels and video positions;
-- private files: notes, the journal, quick notes, language packs, the book list, and the images behind Re:TUI wallpapers (dither photo, Nagomi background, wallpaper packs).
+- private files: notes, the journal, quick notes, language packs, the book list, and the images behind Re:TUI wallpapers (dither photo and Nagomi background).
 
 ## What it cannot hold
 
 - Android widgets on the widgets pane, because their ids belong to this phone. Add them again.
 - Folder permissions. Android grants book and media folders to this install only: after restoring on a new phone, add the same folders again in books and media, and your places and pins come back with them.
 - A wallpaper set by another app, which Android does not let launchers read.
-- Running timers, downloaded wallpapers, calculator engines and other caches, which come back on their own or download again.
+- Running timers, calculator engines and other caches, which come back on their own or download again.
 - Termux files and other apps' data. This is not a device backup.
 
 ## Protect the archive
@@ -3937,17 +4064,17 @@ A backup can contain secrets, commands, webhooks, callback keys and personal not
 
 ## Restore replaces
 
-Restore Backup checks the archive, then replaces the launcher's configuration folder, the private files the backup holds and the settings stores it includes. An older backup only replaces what it knew about, so newer data such as the journal or TV channels stays. This is a destructive restore, unlike importing a preset.
+Restore checks the archive, then replaces the launcher's configuration folder, the private files the backup holds and the settings stores it includes. An older backup only replaces what it knew about, so newer data such as the journal or TV channels stays. This is a destructive restore, unlike importing a preset.
 
 ```
-settings
+settings system
 ```
 
-Open Settings, then use Export Backup or Restore Backup.</string>
+Open system, then use Backup or Restore.</string>
     <string name="offline_help_article_personal_backup_title">Keep personal backup separate from portable preset sharing</string>
     <string name="offline_help_article_portable_preset_import_body">## Save first, apply later
 
-A shared .retui package is a launcher preset; .retui-backup is the personal-backup extension. Package contents and manifest type, not the filename, decide what may be imported. Open/share a correctly typed preset, or use Import Re:TUI Preset in Settings when another app lost the MIME type. Public import accepts readable content:// input, stages and validates it privately, then asks for confirmation. Import adds a uniquely named saved preset; it does not apply active settings or restore personal data. Confirmation revalidates the private snapshot rather than reopening the external URI. Apply the saved name later with preset -apply. Imported behavior fields may contain commands; inspection does not run them.
+A shared .retui package is a launcher preset; .retui-backup is the personal-backup extension. Package contents and manifest type, not the filename, decide what may be imported. Open/share a correctly typed preset, or use Import Re:TUI Preset under presets on the settings page when another app lost the MIME type. Public import accepts readable content:// input, stages and validates it privately, then asks for confirmation. Import adds a saved preset, asking Replace or Keep both when the name is taken; it does not apply active settings or restore personal data. Confirmation revalidates the private snapshot rather than reopening the external URI. Apply the saved name later with preset -apply. Imported behavior fields may contain commands; inspection does not run them.
 
 ## Examples
 
@@ -4112,31 +4239,79 @@ search -dd android launcher
 
 Open a DuckDuckGo query if the default dd provider exists.</string>
     <string name="offline_help_article_search_providers_title">Search the web with a named provider</string>
-    <string name="offline_help_article_settings_search_body">## Find any setting
+    <string name="offline_help_article_settings_page_body">## One page for every setting
 
-The Settings hub has a search box above its categories. Type a few words, such as clock format, ascii loop or city: every setting on every page is searched by its name and its description, along with hub pages such as Fonts, Presets and Backup. Every word must match somewhere; hits in the name rank first.
+`settings` opens the settings page: your home screen live at the top, every setting under it. It works in every mode. The ⚙ tab on the input bar in Classic, Search and Terminal, and Mono's Settings soft key, open it at the current mode's section. Held sideways, the preview takes the left half and the settings the right.
 
-Each result shows the setting, where it lives (for example Behavior › behavior.xml › Formats) and the first line of its description. Tap one to open that page showing just that setting. Clear the page's search box to see the whole page again. Back clears the hub search before it closes Settings.
+Tap a part of the preview, such as the clock, a status line or the input, to open its settings. Changes show at once. The bar at the bottom holds [u]ndo, which takes the last change back, and [d]one, which closes the page. Leaving the page keeps what you typed in an open box.
 
-## From the command line
+## Tabs
+
+- look: presets, colours, fonts, frames, effects, layout, panels, controls and terminal colours.
+- home: the status lines, input, output, chips, toolbar, dock, widgets and each mode's own section.
+- wall: the wallpaper. Read Pick a wallpaper on the wall tab.
+- apps: the app drawer and search.
+- more: notifications, RSS, music, sounds, gestures, the edge sidebar, commands, calculator, timers, calendar, idle fade, behaviour, integrations and system.
+
+Presets holds save, share, import, the marketplace, reset and remove. Fonts shows every font in its own face: tap one to use it, hold an imported one to delete it, or import more. Integrations holds the Re:TUI Keys shortcut grid, your music app and Tasker. System holds backup, restore, language packs and the crash log.
+
+## Search
+
+The / button searches every setting from any section, by name, description and where it lives; every word must match. Each hit shows its place, such as ~/home/status/battery. Tap the place to open that section.
+
+## Edit the home in place
+
+`edit` puts the home screen into edit mode: each part you can change gets an outline with its name. Tap a name to change that part right there. edit clock opens one part directly; edit done leaves.
+
+## Examples
+
+```
+settings look
+```
+
+Open a tab: look, home, wall, apps or more.
+
+```
+settings battery
+```
+
+Open one section.
 
 ```
 settings clock format
 ```
 
-At Launcher Home this opens Settings with that search already filled in. settings on its own opens the hub as before.</string>
-    <string name="offline_help_article_settings_search_title">Search every setting at once</string>
-    <string name="offline_help_article_share_retui_body">In Settings choose Create Shareable Configuration, then current active look or a saved local preset. Review selected behavior fields before exporting. Only behavior values that are part of the look, such as status line formats, start ticked; read their text for names before sharing. Schema 3 explicitly permits user-selected behavior values, including text/commands. Do not call every export anonymous or safe to publish. UI excludes username, deviceName, font_file and legacy auto_color_pick; aliases, notes, notification/reply bindings and callback tokens are not sections of a shareable package.
+Search every setting.
+
+```
+set battery_format %v%
+```
+
+Change one setting. The page shows this command for every change you make there.
+
+```
+style clock
+```
+
+List ready-made looks for the clock; style clock day applies one.
+
+```
+edit
+```
+
+Outline every part of the home you can change.</string>
+    <string name="offline_help_article_settings_page_title">Use the settings page</string>
+    <string name="offline_help_article_share_retui_body">On the settings page, open look, then presets, and choose Create Shareable Configuration, then current active look or a saved local preset. Review selected behavior fields before exporting. Only behavior values that are part of the look, such as status line formats, start ticked; read their text for names before sharing. Schema 3 explicitly permits user-selected behavior values, including text/commands. Do not call every export anonymous or safe to publish. UI excludes username, deviceName, font_file and legacy auto_color_pick; aliases, notes, notification/reply bindings and callback tokens are not sections of a shareable package.
 Save-document export writes and verifies a ZIP with manifest.txt and sanitized XML, naming it .retui with MIME application/vnd.retui+zip. Sharing afterward uses a privately cached content URI with temporary read permission. Third-party apps may drop the MIME; use the manual import picker if tap-to-open fails.
-Current export code emits theme, optional UI, suggestions and selected behavior; it does not add frame entries, although supported schema-1 imports can include frames. Custom frame packs are not included in this export route. Use this Settings action to export; preset -export is not supported.
+Current export code emits theme, optional UI, suggestions and selected behavior. Your ASCII art (with the look) and a picture wallpaper go along only when you tick them. It does not add frame entries, although supported schema-1 imports can include frames. Custom frame packs are not included in this export route. Use this settings page action to export; preset -export is not supported.
 
 ## Examples
 
 ```
-settings
+settings presets
 ```
 
-Open Settings, then System &amp; Support &gt; Create Shareable Configuration.</string>
+Open presets, then choose Create Shareable Configuration.</string>
     <string name="offline_help_article_share_retui_title">Export a shareable .retui without sharing your whole launcher</string>
     <string name="offline_help_article_space_workflow_body">A Space is a local configuration snapshot, not an Android user account, security sandbox or tmux session. -current/-ls identify the active Space; -save snapshots it. -new duplicates selected active settings into a new Space and activates it. -rename renames the active Space. -switch first snapshots the old Space, then restores selected target files/preferences/frame state and reloads launcher/notification rules.
 
@@ -4390,11 +4565,25 @@ Inside the workspace, inspect diagnostics without sending a shell command.
 
 Inside the workspace, return to Launcher Home.</string>
     <string name="offline_help_article_termux_workspace_title">Choose one-shot scripts or an interactive tmux workspace</string>
-    <string name="offline_help_article_theme_and_preset_body">preset -save captures theme/suggestion colors, permitted UI fields, local behavior and current frames in a saved preset. Behavior can contain commands, locations or personal text, so local presets are not automatically public-safe. Saving an existing name may overwrite it; use a new name to retain both snapshots.
+    <string name="offline_help_article_theme_and_preset_body">## Save
 
--ls lists saved presets and built-ins blue, red, green, pink, bw and cyberpunk. -apply directly changes active colors, permitted UI/behavior and frame state, disables auto_color_pick and refreshes the launcher. Save the current setup first; there is no save-before-apply confirmation. Review imported behavior before applying it.
+preset -save asks which parts the preset keeps: colours, look (ui.xml, frames, effects), mode, Mono, behaviour and the wallpaper. What you leave out stays as it is when the preset is applied. Behaviour can contain commands, locations or personal text, so local presets are not automatically public-safe. Saving an existing name may overwrite it; use a new name to retain both snapshots.
 
--duplicate accepts only saved presets and prompts for a new name. -rm permanently deletes a saved/imported copy, not active state or a personal backup. Portable import adds a unique saved name without applying it. -market opens a network marketplace, not bundled content. wallpaper -auto asks for confirmation before replacing colors; -static/-live open Android wallpaper pickers.
+## Apply
+
+-ls lists saved presets and built-ins blue, red, green, pink, bw and cyberpunk. -apply asks which parts to use: colours, look, mode, Mono, behaviour and wallpaper. Each part you apply replaces that part completely, so nothing from an earlier preset is left mixed in; parts you leave out stay yours. Behaviour settings are added on top of yours. Applying colours turns auto_color_pick off. Review imported behaviour before applying it. Presets saved before Re:TUI 7 still work.
+
+## Undo and reset
+
+-undo puts back your setup from before the last -apply or -reset. Run it again to swap back. -reset sets the parts you tick back to a fresh install's look: colours, look and Mono start ticked, and mode and behaviour can be added. -undo brings them back too.
+
+## Presets you already have
+
+Downloading a preset from the marketplace or Community, or importing one with a name you already saved, asks Replace or Keep both. Replace overwrites your saved copy; Keep both saves a numbered copy, such as (2) or (3). A Community preset is recognised even after you rename it.
+
+## Other actions
+
+-duplicate accepts only saved presets and prompts for a new name. -rm permanently deletes a saved/imported copy, not active state or a personal backup. -market opens a network marketplace, not bundled content. The same actions sit on the settings page under look, then presets. wallpaper -auto asks for confirmation before replacing colors; -static/-live open Android wallpaper pickers.
 
 ## Examples
 
@@ -4411,16 +4600,22 @@ preset -ls
 Inspect available preset names.
 
 ```
-wallpaper -auto
-```
-
-Begin a confirmation workflow for wallpaper-derived colors.
-
-```
 preset -apply mylook
 ```
 
-Apply the saved mylook snapshot; active settings change.</string>
+Pick the parts to use, then apply them.
+
+```
+preset -undo
+```
+
+Put back the setup from before the last apply or reset.
+
+```
+preset -reset
+```
+
+Tick the parts to set back to a fresh install's look.</string>
     <string name="offline_help_article_theme_and_preset_title">Save a local look, then apply it deliberately</string>
     <string name="offline_help_article_timer_stopwatch_focus_body">timer accepts s/m/h unit segments such as 5m or 1h30m. Only one timer runs; starting a second prompts whether to add time, while -add explicitly extends it (or starts a new timer if none is active). -status is read-only and -stop cancels. Bare timer shows help, not a duration picker. Stopwatch starts on bare command, stops/continues and resets through its own options; it is separate from countdown.
 Pomodoro uses configured focus/break durations (defaults 25/5 minutes) over four cycles and persists phase/deadline. A supplied goal starts; bare command opens setup. Dystopia is optional and off by default. When enabled, early stop can spend virtual credits or require emergency Breach. Lockdown is its related launcher focus overlay and does not hard-block other Android apps or act as device policy.
@@ -4452,6 +4647,40 @@ pomodoro Read manual
 
 Start focus session for this goal; optional Dystopia can restrict early exit.</string>
     <string name="offline_help_article_timer_stopwatch_focus_title">Start a timer, stopwatch or focus session</string>
+    <string name="offline_help_article_wall_tab_body">## Built in
+
+All 23 of Re:TUI's wallpaper scenes ship inside the app; there is nothing to download. The wall tab of the settings page picks and sets them up.
+
+## Source
+
+The source dropdown picks where the wallpaper comes from:
+
+- Re:TUI: one of the built-in scenes.
+- system: a picture of your own, set through Android's picker.
+- live: any live wallpaper on the phone, from Android's list.
+
+## Scenes
+
+For Re:TUI, the scene dropdown lists six recommended scenes first (blossoms, night sky, matrix rain, topo noise, clouds and numeral), then every scene from A to Z. The chosen scene's settings show under it, such as its look and colour. The pixel scenes can use your theme's colours, a preset's, or your own; your own colour is picked on the preview screen. Some scenes have a ↻ button that grows a new picture.
+
+Preview opens the scene full screen, where Use on phone applies it. While Re:TUI's wallpaper is running that scene, a change shows on it at once and [u]ndo takes it back. When it is not running, the tab says so: pick a scene, set it up, then preview and Use on phone.
+
+Pixel wallpapers drop to 4 frames a second in battery saver.
+
+## Examples
+
+```
+settings wall
+```
+
+Open the wall tab.
+
+```
+wallpaper -static
+```
+
+Open Android's picture picker directly.</string>
+    <string name="offline_help_article_wall_tab_title">Pick a wallpaper on the wall tab</string>
     <string name="offline_help_article_weather_setup_body">Use tuiweather -set_location with a place name or latitude,longitude. Coordinates are used directly; Android Geocoder resolves place names and caches a match. Ambiguous names may resolve unexpectedly; empty or failed matches require correction. Setting a location requests a refresh; -update requests another. Forecasts use MET Norway/met.no, not OpenWeather. No API key is needed.
 
 -enable/-disable changes weather visibility and reloads the launcher. weather_native offers built-in controls; weather can be a scripted module depending on the registry. Forecasts require network and send configured coordinates to the service; choose precision deliberately. Geocoding may also need network. This path does not request live device GPS access; location uses a separate subsystem.
@@ -4543,7 +4772,7 @@ private -lock
     <string name="offline_help_resize_corner">Resize width and height: drag, tap to grow, long press to shrink</string>
     <string name="offline_help_root">Help home</string>
     <string name="offline_help_title">Offline manual</string>
-    <string name="offline_help_tools_body">IRC, Calculator, the eReader, live TV, notes and other built-in tools. Choose a numbered topic. Use 0 to return to the launcher.</string>
+    <string name="offline_help_tools_body">IRC, Calculator, the eReader, live TV, notes, double-tap lock and other built-in tools. Choose a numbered topic. Use 0 to return to the launcher.</string>
     <string name="offline_help_tools_title">Tools</string>
     <string name="offline_help_topics">Topics</string>
     <string name="offline_help_troubleshooting_body">Choose a numbered topic. Use 0 to return to the launcher.</string>

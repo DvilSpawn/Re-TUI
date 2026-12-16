@@ -277,7 +277,7 @@
         \n$ lua -disable habit
         \n$ lua -enable habit
         \n\nLua apps run inside Re:TUI, not Termux. They use the same sandbox, prefs, files, permissions, editor, and ui:render layout objects as Lua modules, but open in a focused terminal-styled surface. Inside a Lua app, plain input is sent to on_input(text), and renderer buttons with action/value are sent to on_action(value). Local commands use a colon prefix: :help, :refresh, :restart, :config, :edit, :clear, and :close.</string>
-    <string name="help_widget">widget is retired.\n\nDock Lua scripts use the module command:\n$ module -ls\n$ module -new lua counter\n$ module -edit counter\n$ module -show counter\n\nAndroid AppWidgets use the widgets pane (toolbar button), not this command.</string>
+    <string name="help_widget">Home widgets are Lua widgets. 25 come with Re:TUI, and they work in Terminal and Mono.\n\nTerminal: tap + on the input bar, then the library tab.\nMono: tap the add panel slot at the end of a page.\n\nWrite your own as a Lua module; it shows up with them:\n$ module -new lua counter\n$ module -edit counter\n\nAndroid AppWidgets use the widgets pane (toolbar button).\nMore: help -topic lua-widgets</string>
     <!-- status -->
     <string name="battery_label">Battery:</string>
     <string name="mobile_data_label">Mobile data:</string>
@@ -301,7 +301,8 @@
         \n$ settings battery -> open a section
         \n$ settings clock format -> search every setting
     </string>
-    <string name="help_wallpaper">-static -> open the static wallpaper picker
+    <string name="help_wallpaper">settings wall -> the wall tab: one of Re:TUI\'s 23 built-in scenes, a picture or a live wallpaper
+        \n-static -> open the static wallpaper picker
         \n-live -> open the live wallpaper picker
         \n-auto -> apply home wallpaper colors once; use the system palette if unavailable. Explicit advanced colors are preserved.
         \n(no args) -> open the wallpaper picker
@@ -310,13 +311,13 @@
     <string name="help_preset">-save [name] -> save the current setup as a local preset; a checklist asks what it keeps: colours, look (ui.xml, frames, effects), mode, Mono, the rest of behavior.xml, and the wallpaper. What is left out stays as it is when the preset is applied. Saved in Mono, a preset keeps your own colours and fonts, not Mono\'s
         \n-apply [name] -> apply a saved or built-in preset. Each part it holds (colours, look, mode, Mono) replaces yours whole, so nothing from an earlier preset is left mixed in; parts it does not hold stay as they are; behaviour settings are added on top
         \n-undo -> put back the setup from before the last -apply or -reset; run it again to swap back
-        \n-reset -> set colours, look and Mono colours back to Re:TUI\'s defaults; -undo brings them back
+        \n-reset -> set the parts you tick (colours, look and Mono start ticked) back to Re:TUI\'s defaults; -undo brings them back
         \n-duplicate [saved name] -> copy a saved preset and prompt for its new name
         \n-ls -> list saved and built-in presets
         \n-market -> open the external Re:TUI preset marketplace (network)
         \n-rm [name] -> remove a saved or imported preset
         \nLocal saved presets are not sanitized portable exports or personal backups.
-        \nTo share a look, open settings more, then system, and choose Create Shareable Configuration.
+        \nTo share a look, open settings presets and choose Create Shareable Configuration.
     </string>
     <string name="help_space">-ls -> list Spaces
         \n-current -> show the active Space
