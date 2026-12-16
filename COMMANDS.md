@@ -1,6 +1,6 @@
-# Re:T-UI Launcher Development & Deployment Guide
+# Re:TUI Launcher Development & Deployment Guide
 
-This document summarizes the essential commands for building, installing, and managing the Re:T-UI Linux CLI Launcher fork.
+This document summarizes the essential commands for building, installing, and managing the Re:TUI Linux CLI Launcher fork.
 
 ## 🛠 Building the APK
 
@@ -35,7 +35,7 @@ adb install -r app/build/outputs/apk/fdroid/debug/app-fdroid-debug.apk
 
 ## 🐧 Linux Tooling
 
-Re:T-UI no longer downloads BusyBox. Use Android's built-in shell for small explicit commands and Termux for maintained Linux packages, scripts, and modules.
+Re:TUI no longer downloads BusyBox. Use Android's built-in shell for small explicit commands and Termux for maintained Linux packages, scripts, and modules.
 
 ```bash
 # Lightweight local command
@@ -47,9 +47,9 @@ termux -run /data/data/com.termux/files/home/retui/script.sh
 module -add server termux:/data/data/com.termux/files/home/retui/server-health.sh
 ```
 
-### Re:T-UI FM handoff
+### Re:TUI FM handoff
 
-The Launcher owns parsing for the public `files` command and sends structured requests to Re:T-UI FM:
+The Launcher owns parsing for the public `files` command and sends structured requests to Re:TUI FM:
 
 ```bash
 files
@@ -66,7 +66,7 @@ The final form is the temporary legacy alias for `files -search note txt`. Relat
 ## 🔍 Useful ADB Debugging Commands
 
 ```bash
-# View real-time logs (filtered for Re:T-UI)
+# View real-time logs (filtered for Re:TUI)
 adb logcat | grep ohi.andre
 
 # Uninstall the launcher via ADB
@@ -79,4 +79,4 @@ adb push local_file.txt /data/user/0/ohi.andre.consolelauncher/files/
 ---
 
 ## 🛡 Security Note
-Re:T-UI no longer downloads third-party runtime binaries for shell support. Linux package ownership belongs in Termux, where users can update and audit their own tools.
+Re:TUI no longer downloads third-party runtime binaries for shell support. Linux package ownership belongs in Termux, where users can update and audit their own tools.
