@@ -6,7 +6,6 @@ import android.content.Intent
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Typeface
-import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.text.Editable
 import android.text.InputType
@@ -196,20 +195,12 @@ class MarkdownEditText(context: Context) : EditText(context) {
             val drawable = imageCache[path] ?: loadImage(path, maxWidth)?.also { imageCache[path] = it } ?: return@forEach
             span(value, ImageSpan(drawable, match.groups[1]!!.value.ifBlank { "image" }, ImageSpan.ALIGN_BOTTOM), match.range.first until match.range.last + 1)
         }
+        JournalImages.load(this)
     }
 
     private fun loadImage(path: String, maxWidth: Int): Drawable? {
         val file = imageFile?.invoke(path) ?: return null
-        val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        android.graphics.BitmapFactory.decodeFile(file.path, bounds)
-        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
-        var sample = 1
-        while (bounds.outWidth / (sample * 2) >= maxWidth) sample *= 2
-        val bitmap = android.graphics.BitmapFactory.decodeFile(file.path, android.graphics.BitmapFactory.Options().apply { inSampleSize = sample }) ?: return null
-        val scale = minOf(1f, maxWidth.toFloat() / bitmap.width.coerceAtLeast(1))
-        return BitmapDrawable(resources, bitmap).apply {
-            setBounds(0, 0, (bitmap.width * scale).roundToInt(), (bitmap.height * scale).roundToInt())
-        }
+        return JournalImages.picture(file, maxWidth)
     }
 
     private fun styleDelimited(value: Editable, regex: Regex, style: Any, open: Int, close: Int) {

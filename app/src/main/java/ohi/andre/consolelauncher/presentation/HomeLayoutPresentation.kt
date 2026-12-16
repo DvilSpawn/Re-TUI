@@ -16,7 +16,6 @@ import ohi.andre.consolelauncher.managers.settings.LauncherMode
 import ohi.andre.consolelauncher.managers.xml.options.Behavior
 import ohi.andre.consolelauncher.managers.xml.options.Theme
 import ohi.andre.consolelauncher.managers.xml.options.Ui
-import ohi.andre.consolelauncher.managers.xml.options.Toolbar
 import ohi.andre.consolelauncher.managers.xml.options.Suggestions
 import ohi.andre.consolelauncher.managers.xml.options.SurfaceBorder
 import ohi.andre.consolelauncher.managers.xml.options.SurfaceBorderOption
@@ -26,8 +25,14 @@ import ohi.andre.consolelauncher.tuils.frame.TerminalBorderRuntime
 
 /** View layout only; Home keeps ownership of navigation, providers and command execution. */
 internal object HomeLayoutPresentation {
+    data class Insets(val left:Int=0,val top:Int=0,val right:Int=0,val bottom:Int=0)
+
     fun isSearch(appearance: HomeAppearance)=LauncherMode.resolve(appearance.raw(Behavior.launcher_mode),
         appearance.bool(Behavior.search_only_mode)) in listOf(LauncherMode.SEARCH, LauncherMode.DOT)
+
+    /** Whether the unified pane is drawn: it is Classic's alone, though Search, Terminal and Dot share this layout. */
+    fun unifiedPane(appearance: HomeAppearance)=appearance.bool(SurfaceBorderOption.unified_status_border) &&
+        LauncherMode.resolve(appearance.raw(Behavior.launcher_mode),appearance.bool(Behavior.search_only_mode))==LauncherMode.CLASSIC
 
     fun inflateModulesPage(context:Context,parent:ViewGroup?,landscapeVariant:Boolean?=null):View {
         val pageContext=if(landscapeVariant==null) context else android.view.ContextThemeWrapper(
@@ -107,7 +112,7 @@ internal object HomeLayoutPresentation {
         if(side=="right") R.id.landscape_left_pane else R.id.landscape_right_pane)
 
     /** Header height is known after the first layout; apply the same section margins on both surfaces. */
-    fun finishDuoLayout(root:ViewGroup,appearance:HomeAppearance,insets:LauncherHomeSnapshot.Insets,
+    fun finishDuoLayout(root:ViewGroup,appearance:HomeAppearance,insets:Insets,
                         state:TerminalTrayPresentation.RuntimeState?) {
         if(state?.duo!=true || isSearch(appearance) || appearance.bool(SurfaceBorderOption.unified_status_border) ||
             root.findViewById<View>(R.id.landscape_split_container)?.visibility!=View.VISIBLE) return
@@ -126,18 +131,6 @@ internal object HomeLayoutPresentation {
         val trayTop=if(swapped) insets.top+ohi.andre.consolelauncher.tuils.Tuils.mmToPx(metrics,top[1])+
             (root.findViewById<View>(R.id.header_container)?.height?:0) else insets.top
         applySectionMargins(root.findViewById(R.id.terminal_tray_container),bottom,metrics,state.imeBottom,trayTop)
-    }
-
-    private fun restoreDuoSuggestions(root:ViewGroup,appearance:HomeAppearance) {
-        root.findViewById<View>(R.id.home_duo_controls)?.let(::detach)
-        val input=root.findViewById<ViewGroup>(R.id.persistent_input_container)?:return
-        val strip=root.findViewById<View>(R.id.module_suggestions_container)?:return
-        if(strip.parent!==input) {
-            detach(strip)
-            val before=root.findViewById<View>(R.id.input_group)
-            input.addView(strip,if(before?.parent===input) input.indexOfChild(before) else 0,LinearLayout.LayoutParams(-1,-2))
-            HomeChromePresentation.styleSurface(strip,appearance)
-        }
     }
 
     fun restoreClassicModules(root:ViewGroup) {
@@ -166,49 +159,6 @@ internal object HomeLayoutPresentation {
         }
     }
 
-    /** Absolute layout from explicit values: repeated draft binds never accumulate margins or moves. */
-    fun bindScene(root:ViewGroup,appearance:HomeAppearance,insets:LauncherHomeSnapshot.Insets,runtime:TerminalTrayPresentation.RuntimeState?) {
-        val main=root.findViewById<View>(R.id.main_container)?:return
-        val tray=root.findViewById<View>(R.id.terminal_tray_container)?:return
-        restoreDuoSuggestions(root,appearance)
-        attachPortrait(root,mainView=main,trayView=tray)
-        restoreClassicModules(root)
-        val search=isSearch(appearance)
-        val unified=appearance.bool(SurfaceBorderOption.unified_status_border)
-        val landscape=root.resources.configuration.orientation==Configuration.ORIENTATION_LANDSCAPE && appearance.number(Behavior.orientation).toInt()!=1
-        main.visibility=View.VISIBLE
-        root.findViewById<View>(R.id.search_mode_results_scroll)?.visibility=View.GONE
-        root.findViewById<View>(R.id.search_mode_clock_tab)?.visibility=View.GONE
-        root.findViewById<View>(R.id.terminal_container)?.visibility=View.VISIBLE
-        root.findViewById<View>(R.id.unified_bottom_console)?.visibility=View.GONE
-        root.findViewById<View>(R.id.unified_status_container)?.visibility=if(unified) View.VISIBLE else View.GONE
-        val dockVisible=if(appearance.bool(Behavior.show_module_dock)) View.VISIBLE else View.GONE
-        root.findViewById<View>(R.id.module_dock_scroll)?.visibility=dockVisible
-        root.findViewById<View>(R.id.tools_view)?.visibility=if(appearance.bool(Toolbar.show_toolbar)) View.VISIBLE else View.GONE
-        suggestionsVisibility(root,appearance)
-        if(search) configureSearch(root,appearance)
-        else if(unified) {
-            for(id in intArrayOf(R.id.tv0,R.id.tv1,R.id.tv2,R.id.tv3,R.id.tv4,R.id.tv5,R.id.tv6,R.id.tv7,R.id.tv8,R.id.tv9)) root.findViewById<View>(id)?.visibility=View.GONE
-            attachUnified(root)
-            root.findViewById<View>(R.id.unified_dock_host)?.visibility=dockVisible
-            root.findViewById<View>(R.id.unified_modules_toggle)?.visibility=dockVisible
-            root.findViewById<View>(R.id.unified_module_scroll)?.visibility=if((root.findViewById<ViewGroup>(R.id.home_modules_container)?.childCount?:0)>0) View.VISIBLE else View.GONE
-        } else if(landscape && runtime?.duo==true) {
-            attachDuo(root,runtime.duoSide,appearance,runtime.imeBottom)
-            duoEmptyPane(root,runtime.duoSide)?.let { DuoControlsPresentation.attach(it,runtime.duoSide,appearance,runtime.imeBottom) }
-        } else if(landscape) attachLandscape(root)
-        styleStatusGroup(root,appearance)
-        root.setPadding(insets.left,0,insets.right,insets.bottom)
-        fun margins(key:Ui)=appearance.raw(key).orEmpty().replace(Regex("[\\[\\]\\s]"),"").split(',').let { values -> IntArray(4) { values.getOrNull(it)?.toIntOrNull()?:0 } }
-        val landscapeMargins=landscape && runtime?.duo!=true && appearance.raw(Ui.display_margin_landscape_mm)!=Ui.display_margin_landscape_mm.defaultValue()
-        val top=margins(if(landscapeMargins) Ui.display_margin_landscape_mm else Ui.display_margin_top_section)
-        val bottom=margins(if(runtime?.keyboardMarginsOverride==true && appearance.raw(Ui.keyboard_visible_margin_override)!=Ui.keyboard_visible_margin_override.defaultValue()) Ui.keyboard_visible_margin_override
-            else if(landscapeMargins) Ui.display_margin_landscape_mm else Ui.display_margin_bottom_section)
-        applySectionMargins(main,top,root.resources.displayMetrics,0,insets.top)
-        val edge=searchEdgeInset(root.context,search)
-        applySectionMargins(tray,bottom,root.resources.displayMetrics,(runtime?.imeBottom?:0)+edge,if(landscape) insets.top else 0,edge)
-    }
-
     fun suggestionsVisibility(root:View,appearance:HomeAppearance) {
         val visibility=if(appearance.bool(Suggestions.show_suggestions)) View.VISIBLE else View.GONE
         root.findViewById<View>(R.id.suggestions_container)?.visibility=visibility
@@ -223,10 +173,9 @@ internal object HomeLayoutPresentation {
         val inset=if(unified) ohi.andre.consolelauncher.tuils.Tuils.dpToPx(root.context,4) else 0
         parent.setPadding(0,inset,0,inset)
         (parent.layoutParams as? ViewGroup.MarginLayoutParams)?.let { it.setMargins(0,0,0,0);parent.layoutParams=it }
-        parent.background=if(!unified) null else TerminalBorderRuntime.panelDrawablePx(root.context,
-            appearance.color(Theme.unified_status_background_color),appearance.color(Theme.terminal_border_color),1.5f,
-            ohi.andre.consolelauncher.tuils.Tuils.dpToPx(root.context,appearance.radius(Ui.module_corner_radius)).toFloat(),
-            appearance.bool(Ui.enable_dashed_border),false,true,true,FrameTarget.STATUS_GROUP,appearance.borderStyle())
+        // The unified pane's frame and fill are drawn once round the whole console.
+        parent.background=null
+        UnifiedFramePresentation.apply(root,appearance)
     }
 
     private fun detach(view:View) { (view.parent as? ViewGroup)?.removeView(view) }
@@ -288,6 +237,94 @@ internal object HomeLayoutPresentation {
                 borderEnabled=appearance.bool(Behavior.enable_cyberdeck_mode) || (dashed && appearance.bool(SurfaceBorder.INPUT.enabled)),
                 target=FrameTarget.INPUT,style=appearance.borderStyle())
         }
+    }
+
+    /**
+     * Classic's ⚙: the settings tab Terminal and Search show over their search bar, set over Classic's input line in
+     * the same place and frame (the clock beside it stays a search-bar thing).
+     */
+    fun showClassicSettingsTab(root: View,appearance: HomeAppearance) {
+        val settings=root.findViewById<android.widget.ImageButton>(R.id.terminal_home_settings_tab) ?: return
+        root.findViewById<View>(R.id.search_mode_tabs)?.visibility=View.VISIBLE
+        root.findViewById<View>(R.id.search_mode_clock_tab)?.visibility=View.GONE
+        root.findViewById<View>(R.id.terminal_home_add_tab)?.visibility=View.GONE
+        settings.visibility=View.VISIBLE
+        settings.setColorFilter(appearance.color(Theme.time_text_color))
+        settings.background=TerminalBorderRuntime.tabDrawable(root.context,appearance.color(Theme.terminal_header_background_color),
+            appearance.color(Theme.terminal_header_border_color),target=FrameTarget.INPUT,
+            style=appearance.borderStyle(),draftDashed=appearance.bool(Ui.enable_dashed_border))
+        settings.setOnClickListener { openSettings(it) }
+        TerminalBorderRuntime.bindPresentation(root.findViewById(R.id.input_group),settings)
+    }
+
+    /**
+     * The tab row over the input bar (clock tab, +, ⚙) takes no height in any mode: it floats over what sits above the
+     * bar, set into the bar's border, rather than opening a band between them. What it floats over keeps its last line
+     * clear of it: the output pane and the search results get that much more padding at the bottom.
+     */
+    fun floatTabs(root: View) {
+        val container=root.findViewById<View>(R.id.persistent_input_container) ?: return
+        if(container.getTag(R.id.float_tabs_bound)==true) return
+        container.setTag(R.id.float_tabs_bound,true)
+        container.addOnLayoutChangeListener { _,_,_,_,_,_,_,_,_ -> container.post { applyTabOverlap(root) } }
+        container.post { applyTabOverlap(root) }
+    }
+
+    /**
+     * The overlap the row should have: its height, when something in the tray sits above the bar for it to float over
+     * (Classic's output, search results). With nothing there (Terminal's pane lives outside the tray and already runs
+     * under the bar) it stays in place: pulled up out of the tray, it would be clipped away.
+     */
+    private fun wantedOverlap(root: View): Int {
+        val tabs=root.findViewById<View>(R.id.search_mode_tabs) ?: return 0
+        val container=root.findViewById<View>(R.id.persistent_input_container) ?: return 0
+        val tray=container.parent as? ViewGroup ?: return 0
+        if(tabs.visibility!=View.VISIBLE) return 0
+        // Never more than what is there to float over: a collapsed output pane is shorter than the row, and the tray's
+        // parent clips at the tray's top, so a full pull-up would cut the top of the ⚙ off.
+        val above=(0 until tray.indexOfChild(container)).map { tray.getChildAt(it) }
+            .filter { it.visibility==View.VISIBLE }.sumOf { it.height }
+        return minOf(tabs.height,above)
+    }
+
+    /**
+     * Room a new search result card keeps under its text for the floating row. Cards are made again on every key, so
+     * they are built with it rather than padded after their first layout (that second pass made the pane jump).
+     */
+    var resultCardRoom=0; private set
+
+    /** Gives a new result card [resultCardRoom] inside its border. */
+    fun roomForTabs(card: View) {
+        card.setTag(R.id.float_tabs_base_padding,card.paddingBottom)
+        card.setPadding(card.paddingLeft,card.paddingTop,card.paddingRight,card.paddingBottom+resultCardRoom)
+    }
+
+    private fun applyTabOverlap(root: View) {
+        val h=wantedOverlap(root)
+        resultCardRoom=h
+        root.findViewById<View>(R.id.persistent_input_container)?.let { container ->
+            val params=container.layoutParams as? ViewGroup.MarginLayoutParams ?: return@let
+            if(params.topMargin!=-h) { params.topMargin=-h; container.layoutParams=params }
+        }
+        // Inside the box's border, so the box still reaches the bar and only its text stops short of the row.
+        fun padInside(v: View) {
+            val base=(v.getTag(R.id.float_tabs_base_padding) as? Int) ?: v.paddingBottom.also { v.setTag(R.id.float_tabs_base_padding,it) }
+            if(v.paddingBottom!=base+h) v.setPadding(v.paddingLeft,v.paddingTop,v.paddingRight,base+h)
+        }
+        root.findViewById<View>(R.id.terminal_output_border)?.let(::padInside)
+        (root.findViewById<View>(R.id.search_mode_results_group) as? ViewGroup)?.let { group ->
+            if(group.childCount>0) padInside(group.getChildAt(group.childCount-1))
+        }
+    }
+
+    /**
+     * The settings page, opened on the current mode's own section (Classic, which has none, on its status lines).
+     * Asked for by name: left to itself the page reopens wherever it was last, which may be another mode's section.
+     */
+    fun openSettings(from: View) {
+        val mode=ohi.andre.consolelauncher.managers.settings.LauncherMode.current()
+        HomeEditMode.openSettingsFrom(from.context,
+            ohi.andre.consolelauncher.managers.settings.SettingsMap.MODE_SECTION[mode] ?: "home/status")
     }
 
     fun styleSearchClock(root: View,appearance: HomeAppearance) {

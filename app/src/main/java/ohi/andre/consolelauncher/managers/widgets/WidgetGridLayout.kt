@@ -5,7 +5,6 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.util.AttributeSet
 import android.view.View
-import android.view.ViewGroup
 import android.widget.GridLayout
 
 /** Uniform cell tracks, including empty rows left by dragging. GridLayout collapses those gaps. */

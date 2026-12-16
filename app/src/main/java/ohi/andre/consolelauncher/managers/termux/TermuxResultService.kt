@@ -4,7 +4,6 @@ package ohi.andre.consolelauncher.managers.termux
 
 import android.app.IntentService
 import android.content.Intent
-import androidx.annotation.Nullable
 
 class TermuxResultService : IntentService("TermuxResultService") {
     override fun getResources(): android.content.res.Resources =

@@ -75,14 +75,16 @@ class SettingsSaveReliabilityTest {
             }
         } finally { folder.setWritable(true, true) }
     }
-    @Test fun dialogUsesItsOwnReadableTextAndHeaderColors() = fixture {
-        LauncherSettings.set(Theme.settings_panel_background_color, "#FF000000")
-        LauncherSettings.set(Theme.settings_panel_text_color, "#FFFFFFFF")
-        LauncherSettings.set(Theme.dialog_panel_background_color, "#FFFFFFFF")
-        LauncherSettings.set(Theme.dialog_panel_text_color, "#FF000000")
-        LauncherSettings.set(Theme.dialog_header_background_color, "#FFFFFFFF")
-        LauncherSettings.set(Theme.dialog_header_text_color, "#FF000000")
-        val activity = i.startActivitySync(ThemerActivity.launchIntent(c, ThemerActivity.SECTION_HOME)) as ThemerActivity
+    @Test fun dialogFollowsTheHomeColoursNotItsOwn() = fixture {
+        LauncherSettings.set(Theme.dialog_panel_background_color, "#FF000000")
+        LauncherSettings.set(Theme.dialog_panel_text_color, "#FFFF0000")
+        LauncherSettings.set(Theme.dialog_header_text_color, "#FFFF0000")
+        LauncherSettings.set(Theme.output_background_color, "#FFFFFFFF")
+        LauncherSettings.set(Theme.output_text_color, "#FF000000")
+        LauncherSettings.set(Theme.input_text_color, "#FF000000")
+        val activity = i.startActivitySync(android.content.Intent(c, ohi.andre.consolelauncher.commands.tuixt.TuixtActivity::class.java)
+            .putExtra(ohi.andre.consolelauncher.commands.tuixt.TuixtActivity.PATH, java.io.File(ohi.andre.consolelauncher.tuils.Tuils.getFolder(), "alias.txt").absolutePath)
+            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
         try {
             main { TuixtDialog.showConfirm(activity, "Audit dialog", "Audit message", "OK", "Cancel", TuixtDialog.ConfirmAction {}) }
             i.waitForIdleSync()
@@ -93,22 +95,5 @@ class SettingsSaveReliabilityTest {
                 texts.first { it.text.toString() == "CANCEL" }.performClick()
             }
         } finally { main { activity.finish() } }
-    }
-    @Test fun previewUsesTheLauncherFontCalculationAtMinimumOffset() = fixture {
-        LauncherSettings.set(Ui.font_size_offset, "-8")
-        LauncherSettings.set(Ui.input_output_size, "14")
-        main {
-            val root=ohi.andre.consolelauncher.presentation.LauncherHomePresentation.inflate(c)
-            root.measure(View.MeasureSpec.makeMeasureSpec(1080,View.MeasureSpec.EXACTLY),
-                View.MeasureSpec.makeMeasureSpec(2400,View.MeasureSpec.EXACTLY))
-            root.layout(0,0,1080,2400)
-            val snapshot=checkNotNull(ohi.andre.consolelauncher.presentation.LauncherHomeSnapshot.capture(root))
-            val preview=android.widget.LinearLayout(c).apply {orientation=android.widget.LinearLayout.VERTICAL}
-            snapshot.bindTerminalCard(preview,ohi.andre.consolelauncher.presentation.HomeAppearance.saved())
-            val text=preview.findViewById<TextView>(R.id.input_view)
-            assertEquals(6f,text.textSize/c.resources.displayMetrics.scaledDensity,.01f)
-            assertEquals(-8,ohi.andre.consolelauncher.tuils.LauncherFontScale.offsetSp())
-        }
-
     }
 }

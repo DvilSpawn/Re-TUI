@@ -708,14 +708,6 @@
     "license_metadata": "The Apache License, Version 2.0"
   },
   {
-    "coordinate": "org.luaj:luaj-jse:3.0.1",
-    "license_files": [
-      "LuaJ-MIT.txt"
-    ],
-    "project_url": "http://sourceforge.net/projects/luaj/",
-    "license_metadata": "MIT License"
-  },
-  {
     "coordinate": "org.ow2.asm:asm:9.7.1",
     "license_files": [
       "ASM-BSD.txt"
@@ -761,6 +753,46 @@
       "Material-Symbols-Apache-2.0.txt"
     ],
     "project_url": "https://developer.android.com/jetpack/androidx/releases/window#1.4.0",
+    "license_metadata": "The Apache Software License, Version 2.0"
+  },
+  {
+    "coordinate": "party.iroiro.luajava:luajava:4.1.0",
+    "license_files": [
+      "LuaJava-MIT.txt"
+    ],
+    "project_url": "https://github.com/gudzpoz/luajava",
+    "license_metadata": "MIT License"
+  },
+  {
+    "coordinate": "party.iroiro.luajava:lua54:4.1.0",
+    "license_files": [
+      "LuaJava-MIT.txt"
+    ],
+    "project_url": "https://github.com/gudzpoz/luajava",
+    "license_metadata": "MIT License"
+  },
+  {
+    "coordinate": "party.iroiro.luajava:android:4.1.0",
+    "license_files": [
+      "LuaJava-MIT.txt"
+    ],
+    "project_url": "https://github.com/gudzpoz/luajava",
+    "license_metadata": "MIT License"
+  },
+  {
+    "coordinate": "com.badlogicgames.jnigen:jnigen-commons:3.1.1",
+    "license_files": [
+      "Material-Symbols-Apache-2.0.txt"
+    ],
+    "project_url": "https://github.com/libgdx/gdx-jnigen",
+    "license_metadata": "The Apache Software License, Version 2.0"
+  },
+  {
+    "coordinate": "com.badlogicgames.jnigen:jnigen-loader:3.1.1",
+    "license_files": [
+      "Material-Symbols-Apache-2.0.txt"
+    ],
+    "project_url": "https://github.com/libgdx/gdx-jnigen",
     "license_metadata": "The Apache Software License, Version 2.0"
   }
 ]

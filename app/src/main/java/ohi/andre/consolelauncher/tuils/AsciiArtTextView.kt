@@ -85,13 +85,6 @@ class AsciiArtTextView : AppCompatTextView {
         text = ""
     }
 
-    internal fun captureFrame(): (AsciiArtTextView)->Unit {
-        val frame=lines.joinToString("\n")
-        val color=textColor;val viewport=viewportRowsSetting;val pane=paneHeightRowsSetting
-        val colors=lineColors.flatMapIndexed { index, row -> row.toList() + if (index<lineColors.lastIndex) listOf(color) else emptyList() }.toIntArray()
-        return { it.setAsciiFrame(frame,color,viewport,pane,colors) }
-    }
-
     fun setAsciiFrame(
         text: String?,
         color: Int,
@@ -180,8 +173,6 @@ class AsciiArtTextView : AppCompatTextView {
         effectGrid = null
         invalidate()
     }
-
-    val effectRunning get() = effect != null
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         configurePaint(baseTextSizePx())
@@ -328,7 +319,9 @@ class AsciiArtTextView : AppCompatTextView {
         val scale = fitScale(availableWidth, availableHeight)
         val contentWidth = cellWidth * contentBounds.width() * scale
         val contentHeight = lineHeight * contentBounds.height() * scale
-        val offsetX = horizontalOffset(availableWidth.toFloat(), contentWidth)
+        // Art as wide as the screen sits centred with a small margin, so it never touches either edge.
+        val offsetX = if (availableWidth - contentWidth <= sideInsetPx() * 2 + 1f) (availableWidth - contentWidth) / 2f
+            else horizontalOffset(availableWidth.toFloat(), contentWidth)
         val offsetY = max(0f, (availableHeight - contentHeight) / 2f)
 
         if (cellWidth * scale < MIN_FIT_GLYPH_PX || lineHeight * scale < MIN_FIT_GLYPH_PX) {
@@ -458,6 +451,7 @@ class AsciiArtTextView : AppCompatTextView {
             '\u2593' -> drawShadeCell(canvas, left, top, cellWidth, lineHeight, 205)
             '\u2592' -> drawShadeCell(canvas, left, top, cellWidth, lineHeight, 145)
             '\u2591' -> drawShadeCell(canvas, left, top, cellWidth, lineHeight, 85)
+            '\u2580' -> canvas.drawRect(left, top, left + ceil(cellWidth.toDouble()).toFloat(), top + lineHeight / 2f, asciiPaint)
             in '\u2581'..'\u2587' -> {
                 val fill = lineHeight * (ch - '\u2580') / 8f
                 canvas.drawRect(left, top + lineHeight - fill, left + ceil(cellWidth.toDouble()).toFloat(), top + lineHeight, asciiPaint)
@@ -555,8 +549,11 @@ class AsciiArtTextView : AppCompatTextView {
         return max(minTextSizePx(), baseTextSizePx() * scale)
     }
 
+    /** The side margin a full-width picture keeps: block characters draw right up to their cell's edge. */
+    private fun sideInsetPx(): Float = max(FIT_INSET_PX, 8f * resources.displayMetrics.density)
+
     private fun fitScale(availableWidth: Int, availableHeight: Int): Float {
-        val fitWidth = max(1f, availableWidth - FIT_INSET_PX * 2)
+        val fitWidth = max(1f, availableWidth - sideInsetPx() * 2)
         val fitHeight = max(1f, availableHeight - FIT_INSET_PX * 2)
         val widthScale = fitWidth / max(1f, contentBounds.width() * cellWidthPx())
         val heightScale = fitHeight / max(1f, contentBounds.height() * lineHeightPx())

@@ -6,19 +6,9 @@ import android.os.Bundle
 object PreviewContract {
     const val ACTION = "com.dvil.retui.remember.RESOLVE_PREVIEWS"
     const val LAUNCHER_PACKAGE = "com.dvil.tui_renewed"
-    const val PROTOCOL_VERSION = 1
     const val MAX_PREVIEW_CHARS = 240
 
-    const val EXTRA_PROTOCOL_VERSION = "protocol_version"
-    const val EXTRA_NOTE_IDS = "note_ids"
     const val EXTRA_STATUS = "resolution_status"
-    const val EXTRA_PREVIEWS = "previews"
-
-    const val STATUS_OK = "ok"
-    const val STATUS_BAD_REQUEST = "bad_request"
-    const val STATUS_UNAUTHORIZED = "unauthorized"
-    const val STATUS_UNSUPPORTED_VERSION = "unsupported_version"
-    const val STATUS_INTERNAL_ERROR = "internal_error"
 
     /** Canonical Launcher appearance keys. Keep all cross-app names in one place. */
     object Visual {

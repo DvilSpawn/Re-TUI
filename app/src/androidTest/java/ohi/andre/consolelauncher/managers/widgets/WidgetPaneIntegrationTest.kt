@@ -36,6 +36,11 @@ class WidgetPaneIntegrationTest {
         manager.javaClass.getDeclaredField(name).apply { isAccessible = true }.get(manager)
     private fun call(manager: AndroidWidgetDrawerManager, name: String) =
         manager.javaClass.getDeclaredMethod(name).apply { isAccessible = true }.invoke(manager)
+    /** Flips edit mode or the command strip: edit sits in the + button's hold menu, the strip has no button. */
+    internal fun toggle(manager: AndroidWidgetDrawerManager, state: String) {
+        manager.javaClass.getDeclaredField(state).apply { isAccessible = true }.let { it.setBoolean(manager, !it.getBoolean(manager)) }
+        call(manager, "renderWidgets")
+    }
     private fun <T : View> widgetView(home: LauncherActivity, id: Int): T =
         (field(manager(home), "drawerRoot") as View).findViewById(id)
     private fun views(root: View): List<View> = listOf(root) + if (root is ViewGroup)
@@ -150,7 +155,7 @@ class WidgetPaneIntegrationTest {
         settle()
         main {
             assertTrue("Swiping the board must move the viewport", scroll.scrollY > 0)
-            widgetView<View>(home, R.id.android_widget_command_toggle).performClick()
+            toggle(manager(home), "commandsVisible")
         }
         settle()
         main {
@@ -170,7 +175,7 @@ class WidgetPaneIntegrationTest {
         val host = frame.getChildAt(0) as AppWidgetHostView
         val preferences = context.getSharedPreferences("android_widget_drawer", 0)
         main {
-            widgetView<View>(home, R.id.android_widget_edit).performClick()
+            toggle(manager(home), "editMode")
             val time = android.os.SystemClock.uptimeMillis()
             for (action in listOf(android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_UP)) {
                 android.view.MotionEvent.obtain(time, time + 1, action, frame.width / 2f, frame.height / 2f, 0).also { frame.dispatchTouchEvent(it); it.recycle() }
@@ -283,14 +288,14 @@ class WidgetPaneIntegrationTest {
         }
         main {
             assertFalse(views(grid).filterIsInstance<TextView>().any { it.text.toString().startsWith("[W_ID:") })
-            widgetView<View>(home, R.id.android_widget_edit).performClick()
+            toggle(manager(home), "editMode")
         }
         settle()
         main {
             assertSame(host, (grid.getChildAt(0) as ViewGroup).getChildAt(0))
             assertFalse("Editing controls must not cover widgets with ID badges", views(grid).filterIsInstance<TextView>().any { it.text.toString().startsWith("[W_ID:") })
-            widgetView<View>(home, R.id.android_widget_edit).performClick()
-            widgetView<View>(home, R.id.android_widget_command_toggle).performClick()
+            toggle(manager(home), "editMode")
+            toggle(manager(home), "commandsVisible")
         }
         settle()
         main {
@@ -316,7 +321,7 @@ class WidgetPaneIntegrationTest {
         settle()
         main {
             val saved = org.json.JSONArray(context.getSharedPreferences("android_widget_drawer", 0).getString("widgets", "[]"))
-            assertEquals("Long-press drag must retain the requested row", 3, saved.getJSONObject(0).getInt("row"))
+            assertEquals("With nothing above it a dragged widget settles back to the top", 0, saved.getJSONObject(0).getInt("row"))
             assertSame(host, (grid.getChildAt(0) as ViewGroup).getChildAt(0))
         }
         main {
@@ -326,10 +331,10 @@ class WidgetPaneIntegrationTest {
             val time = android.os.SystemClock.uptimeMillis()
             val x = selected.width / 2f; val y = selected.height / 2f
             selected.dispatchTouchEvent(android.view.MotionEvent.obtain(time, time, android.view.MotionEvent.ACTION_DOWN, x, y, 0))
-            selected.dispatchTouchEvent(android.view.MotionEvent.obtain(time, time + 20, android.view.MotionEvent.ACTION_MOVE, x, y + cell, 0))
-            selected.dispatchTouchEvent(android.view.MotionEvent.obtain(time, time + 40, android.view.MotionEvent.ACTION_UP, x, y + cell, 0))
+            selected.dispatchTouchEvent(android.view.MotionEvent.obtain(time, time + 20, android.view.MotionEvent.ACTION_MOVE, x + cell, y, 0))
+            selected.dispatchTouchEvent(android.view.MotionEvent.obtain(time, time + 40, android.view.MotionEvent.ACTION_UP, x + cell, y, 0))
             val saved = org.json.JSONArray(context.getSharedPreferences("android_widget_drawer", 0).getString("widgets", "[]"))
-            assertEquals("Edit mode must drag immediately without another hold", 4, saved.getJSONObject(0).getInt("row"))
+            assertEquals("Edit mode must drag immediately without another hold", 1, saved.getJSONObject(0).getInt("col"))
         }
         main {
             val before = org.json.JSONArray(context.getSharedPreferences("android_widget_drawer", 0).getString("widgets", "[]")).getJSONObject(0)
@@ -411,7 +416,7 @@ class WidgetPaneIntegrationTest {
 
     @Test fun commandInputRemainsVisibleAboveTheKeyboard() = fixture { home, drawer ->
         main {
-            widgetView<View>(home, R.id.android_widget_command_toggle).performClick()
+            toggle(manager(home), "commandsVisible")
             val input = widgetView<EditText>(home, R.id.android_widget_input)
             input.requestFocus()
             (context.getSystemService(Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager)

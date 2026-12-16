@@ -1,7 +1,6 @@
 <resources>
     <!-- Command responses. Translate prose; preserve examples and format arguments. -->
     <!-- AndroidWidgetDrawerManager.kt: addEditControls -->
-    <string name="manager_androidwidgetdrawermanager_cancel_widget_edit_6d41a" formatted="false">"Cancel widget edit"</string>
     <!-- AndroidWidgetDrawerManager.kt: showWidgetPicker -->
     <string name="manager_androidwidgetdrawermanager_close_widget_picker_a0d0d" formatted="false">"Close widget picker"</string>
     <!-- AndroidWidgetDrawerManager.kt: beginAddWidget -->
@@ -9,15 +8,10 @@
     <!-- AndroidWidgetDrawerManager.kt: configureWidget -->
     <string name="manager_androidwidgetdrawermanager_couldn_t_configure_widget_1cc6c" formatted="false">"Couldn\'t configure widget."</string>
     <!-- AndroidWidgetDrawerManager.kt: addEditControls -->
-    <string name="manager_androidwidgetdrawermanager_drag_to_resize_the_bottom_edge_ff1f7" formatted="false">"Drag to resize the bottom edge."</string>
     <!-- AndroidWidgetDrawerManager.kt: addEditControls -->
-    <string name="manager_androidwidgetdrawermanager_drag_to_resize_the_left_edge_f1698" formatted="false">"Drag to resize the left edge."</string>
     <!-- AndroidWidgetDrawerManager.kt: addEditControls -->
-    <string name="manager_androidwidgetdrawermanager_drag_to_resize_the_right_edge_9355b" formatted="false">"Drag to resize the right edge."</string>
     <!-- AndroidWidgetDrawerManager.kt: addEditControls -->
-    <string name="manager_androidwidgetdrawermanager_drag_to_resize_the_top_edge_0998f" formatted="false">"Drag to resize the top edge."</string>
     <!-- AndroidWidgetDrawerManager.kt: updateLabels -->
-    <string name="manager_androidwidgetdrawermanager_grid_x_ddf2d">"grid %1$d x %2$d"</string>
     <!-- AndroidWidgetDrawerManager.kt: populateWidgetPickerAsync -->
     <string name="manager_androidwidgetdrawermanager_loading_widgets_af1a9" formatted="false">"Loading widgets..."</string>
     <!-- AndroidWidgetDrawerManager.kt: executeRemoveWidgetCommand -->
@@ -35,7 +29,6 @@
     <!-- AndroidWidgetDrawerManager.kt: executeResizeWidgetCommand -->
     <string name="manager_androidwidgetdrawermanager_resized_to_x_476c9">"%1$s resized to %2$d x %3$d"</string>
     <!-- AndroidWidgetDrawerManager.kt: buildWidgetFailureView -->
-    <string name="manager_androidwidgetdrawermanager_tap_to_remove_19778" formatted="false">"TAP TO REMOVE"</string>
     <!-- AndroidWidgetDrawerManager.kt: submitWidgetCommand -->
     <string name="manager_androidwidgetdrawermanager_unknown_widget_command_155c9">"Unknown widget command: %1$s"</string>
     <!-- AndroidWidgetDrawerManager.kt: executeRemoveWidgetCommand -->
@@ -49,7 +42,6 @@
     <!-- AndroidWidgetDrawerManager.kt: buildWidgetFailureView -->
     <string name="manager_androidwidgetdrawermanager_widget_failed_to_render_6bf8a" formatted="false">"WIDGET FAILED TO RENDER"</string>
     <!-- AndroidWidgetDrawerManager.kt: buildWidgetFailureView -->
-    <string name="manager_androidwidgetdrawermanager_widget_failed_to_render_tap_to_remove_101fb">"%1$s widget failed to render. Tap to remove."</string>
     <!-- AndroidWidgetDrawerManager.kt: showWidgetPicker -->
     <string name="manager_androidwidgetdrawermanager_widget_picker_454a1" formatted="false">"Widget picker"</string>
     <!-- AndroidWidgetDrawerManager.kt: updateLabels -->
@@ -85,9 +77,7 @@
     <!-- AppsManager.kt: format -->
     <string name="manager_appsmanager_vrs_7256e" formatted="false">"vrs: "</string>
     <!-- AppsManager.kt: displayLabel -->
-    <string name="manager_appsmanager_work_0b721" formatted="false">" (Work)"</string>
     <!-- AppsManager.kt: displayLabel -->
-    <string name="manager_appsmanager_work_47b7d">"%1$s (Work)"</string>
     <!-- BackupManager.kt: writeVerified -->
     <string name="manager_backupmanager_backup_package_is_empty_or_too_large_ea31d" formatted="false">"Backup package is empty or too large"</string>
     <!-- BackupManager.kt: writeVerified -->
@@ -95,9 +85,7 @@
     <!-- BackupManager.kt: writeVerified -->
     <string name="manager_backupmanager_unable_to_verify_backup_destination_dcbcd" formatted="false">"Unable to verify backup destination"</string>
     <!-- ChangelogManager.kt: printLog -->
-    <string name="manager_changelogmanager_changelog_2b4a2">"Changelog %1$s"</string>
     <!-- ChangelogManager.kt: printLog -->
-    <string name="manager_changelogmanager_click_here_to_see_the_full_changelog_897bf" formatted="false">"Click here to see the full changelog"</string>
     <!-- ContactManager.kt: about -->
     <string name="manager_contactmanager_d_h_min_sec_1f593">"d: %1$d, h: %2$d, min: %3$d, sec: %4$d"</string>
     <!-- ContactManager.kt: about -->
@@ -111,7 +99,6 @@
     <!-- FrameManager.kt: sharedSource -->
     <string name="manager_framemanager_frame_bundle_is_too_large_13aa8" formatted="false">"Frame bundle is too large."</string>
     <!-- FrameManager.kt: installSproutLandsPack -->
-    <string name="manager_framemanager_invalid_bundled_frame_settings_c9224" formatted="false">"Invalid bundled frame settings."</string>
     <!-- FrameManager.kt: copyStateTo -->
     <string name="manager_framemanager_unable_to_create_space_frame_settings_3d6a8" formatted="false">"Unable to create Space frame settings."</string>
     <!-- FrameManager.kt: ensureMigrated -->
@@ -211,23 +198,19 @@
     <!-- PomodoroManager.kt: startBreakSession -->
     <string name="manager_pomodoromanager_take_a_break_8fbcd" formatted="false">"Take a break!"</string>
     <!-- PresetManager.kt: importFolder -->
-    <string name="manager_presetmanager_preset_folder_is_incomplete_f679b" formatted="false">"Preset folder is incomplete"</string>
     <!-- PresetManager.kt: exportPackage -->
     <string name="manager_presetmanager_preset_package_not_found_7f90e" formatted="false">"Preset package not found"</string>
     <!-- PresetManager.kt: importFolder -->
-    <string name="manager_presetmanager_unable_to_create_import_folder_c88fe" formatted="false">"Unable to create import folder"</string>
     <!-- PresetManager.kt: copyUriToFile -->
     <string name="manager_presetmanager_unable_to_create_preset_folder_4e6c1" formatted="false">"Unable to create preset folder"</string>
     <!-- PresetManager.kt: exportPackage -->
     <string name="manager_presetmanager_unable_to_open_export_destination_bd05d" formatted="false">"Unable to open export destination"</string>
     <!-- PresetManager.kt: copyUriToFile -->
-    <string name="manager_presetmanager_unable_to_open_preset_package_e2e64" formatted="false">"Unable to open preset package"</string>
     <!-- PresetManager.kt: folderChildren -->
-    <string name="manager_presetmanager_unable_to_read_preset_folder_a015f" formatted="false">"Unable to read preset folder"</string>
     <!-- RetuiCreditManager.kt: status -->
-    <string name="manager_retuicreditmanager_retui_credits_are_disabled_enable_sign_up_23767" formatted="false">"Retui Credits are disabled. Enable \'Sign up for Retui Credits\' under Personalization."</string>
+    <string name="manager_retuicreditmanager_retui_credits_are_disabled_enable_sign_up_23767" formatted="false">"Re:TUI Credits are disabled. Enable \'Sign up for Re:TUI Credits\' under Personalization."</string>
     <!-- RetuiCreditManager.kt: status -->
-    <string name="manager_retuicreditmanager_retui_credits_breach_keys_de4a8">"Retui Credits: %1$d\nBreach Keys: %2$d"</string>
+    <string name="manager_retuicreditmanager_retui_credits_breach_keys_de4a8">"Re:TUI Credits: %1$d\nBreach Keys: %2$d"</string>
     <!-- RssManager.kt: latestModuleItems -->
     <string name="manager_rssmanager_cached_feed_could_not_be_read_run_rss_frc_74d34">"  cached feed could not be read; run rss -frc %1$d"</string>
     <!-- RssManager.kt: buildModuleText -->
@@ -241,7 +224,6 @@
     <!-- RssManager.kt: buildModuleText -->
     <string name="manager_rssmanager_feed_has_no_entries_574c5" formatted="false">"  feed has no entries"</string>
     <!-- RssManager.kt: buildModuleText -->
-    <string name="manager_rssmanager_more_feed_edf38" formatted="false">" more feed"</string>
     <!-- RssManager.kt: latestModuleItems -->
     <string name="manager_rssmanager_no_cache_yet_run_rss_frc_21c21">"  no cache yet; run rss -frc %1$d"</string>
     <!-- RssManager.kt: buildModuleText -->
@@ -273,7 +255,7 @@
     <!-- TaskerIntegrationManager.kt: updateModuleText -->
     <string name="manager_taskerintegrationmanager_invalid_module_name_a370a" formatted="false">"Invalid module name."</string>
     <!-- TaskerIntegrationManager.kt: execute -->
-    <string name="manager_taskerintegrationmanager_invalid_retui_action_input_ea9f8" formatted="false">"Invalid RETUI action input."</string>
+    <string name="manager_taskerintegrationmanager_invalid_retui_action_input_ea9f8" formatted="false">"Invalid Re:TUI action input."</string>
     <!-- TaskerIntegrationManager.kt: refreshModule -->
     <string name="manager_taskerintegrationmanager_module_has_no_source_6c6aa">"Module has no source: %1$s"</string>
     <!-- TaskerIntegrationManager.kt: updateModuleText -->
@@ -291,7 +273,7 @@
     <!-- TaskerIntegrationManager.kt: applyPreset -->
     <string name="manager_taskerintegrationmanager_preset_name_is_required_4417a" formatted="false">"Preset name is required."</string>
     <!-- TaskerIntegrationManager.kt: execute -->
-    <string name="manager_taskerintegrationmanager_retui_action_failed_aa579" formatted="false">"RETUI action failed."</string>
+    <string name="manager_taskerintegrationmanager_retui_action_failed_aa579" formatted="false">"Re:TUI action failed."</string>
     <!-- TaskerIntegrationManager.kt: runTaskerTask -->
     <string name="manager_taskerintegrationmanager_security_error_78f9d" formatted="false">"security error"</string>
     <!-- TaskerIntegrationManager.kt: switchSpace -->
@@ -307,7 +289,7 @@
     <!-- TaskerIntegrationManager.kt: runTaskerTask -->
     <string name="manager_taskerintegrationmanager_tasker_blocked_the_request_3121f">"Tasker blocked the request: %1$s"</string>
     <!-- TaskerIntegrationManager.kt: execute -->
-    <string name="manager_taskerintegrationmanager_tasker_integration_is_disabled_in_retui_9165f" formatted="false">"Tasker integration is disabled in RETUI."</string>
+    <string name="manager_taskerintegrationmanager_tasker_integration_is_disabled_in_retui_9165f" formatted="false">"Tasker integration is disabled in Re:TUI."</string>
     <!-- TaskerIntegrationManager.kt: runTaskerTask -->
     <string name="manager_taskerintegrationmanager_tasker_is_disabled_enable_tasker_before_ru_f106b" formatted="false">"Tasker is disabled. Enable Tasker before running a task."</string>
     <!-- TaskerIntegrationManager.kt: runTaskerTask -->
@@ -315,7 +297,7 @@
     <!-- TaskerIntegrationManager.kt: runTaskerTask -->
     <string name="manager_taskerintegrationmanager_tasker_is_not_installed_b71d9" formatted="false">"Tasker is not installed."</string>
     <!-- TaskerIntegrationManager.kt: runTaskerTask -->
-    <string name="manager_taskerintegrationmanager_tasker_run_task_permission_is_not_granted_8de4a" formatted="false">"Tasker run-task permission is not granted. Enable Tasker Integration in RETUI settings."</string>
+    <string name="manager_taskerintegrationmanager_tasker_run_task_permission_is_not_granted_8de4a" formatted="false">"Tasker run-task permission is not granted. Enable Tasker Integration in Re:TUI settings."</string>
     <!-- TaskerIntegrationManager.kt: onReceive -->
     <string name="manager_taskerintegrationmanager_tasker_task_completed_75698">"Tasker task completed: %1$s"</string>
     <!-- TaskerIntegrationManager.kt: onReceive -->
@@ -343,7 +325,7 @@
     <!-- TaskerIntegrationManager.kt: setTheme -->
     <string name="manager_taskerintegrationmanager_unknown_theme_element_cdc2e">"Unknown theme element: %1$s"</string>
     <!-- TaskerIntegrationManager.kt: execute -->
-    <string name="manager_taskerintegrationmanager_unsupported_retui_action_0dc00" formatted="false">"Unsupported RETUI action."</string>
+    <string name="manager_taskerintegrationmanager_unsupported_retui_action_0dc00" formatted="false">"Unsupported Re:TUI action."</string>
     <!-- TimeManager.kt: createList -->
     <string name="manager_timemanager_invalid_time_format_c3076">"Invalid time format: %1$s"</string>
     <!-- UpcomingEventsManager.kt: formatUpcoming -->

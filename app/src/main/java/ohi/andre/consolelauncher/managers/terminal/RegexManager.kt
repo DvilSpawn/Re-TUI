@@ -1,8 +1,6 @@
 package ohi.andre.consolelauncher.managers.terminal
 
 import android.content.Context
-import android.graphics.Color
-import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager
 import ohi.andre.consolelauncher.managers.xml.options.Theme
 import ohi.andre.consolelauncher.tuils.StoppableThread
@@ -13,10 +11,7 @@ import org.xml.sax.SAXParseException
 import java.io.File
 import java.util.regex.Pattern
 import android.text.SpannableString
-import org.w3c.dom.NodeList
 import java.util.ArrayList
-import java.util.Iterator
-import java.util.regex.Matcher
 
 /**
  * Created by francescoandreuzzi on 04/10/2017.

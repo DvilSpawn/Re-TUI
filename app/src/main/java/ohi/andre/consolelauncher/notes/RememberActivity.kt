@@ -1,5 +1,6 @@
 package ohi.andre.consolelauncher.notes
 
+import ohi.andre.consolelauncher.tuils.onEnter
 import ohi.andre.consolelauncher.tuils.displayMessage
 import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.commands.tuixt.TuixtLayout
@@ -9,7 +10,6 @@ import ohi.andre.consolelauncher.tuils.frame.FrameTarget
 import ohi.andre.consolelauncher.tuils.LauncherSystemUi
 import ohi.andre.consolelauncher.tuils.Tuils
 
-import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import android.app.AlertDialog
 import android.app.KeyguardManager
@@ -448,7 +448,7 @@ class RememberActivity : ohi.andre.consolelauncher.localization.LocalizedCompone
             imeOptions = EditorInfo.IME_ACTION_DONE
             setPadding(dp(10), 0, dp(10), 0)
             tag = "retui_input"
-            setOnEditorActionListener { _, _, _ -> confirm(text.toString()); true }
+            onEnter { confirm(text.toString()) }
         }
         input = field
         toolbar.addView(field, LinearLayout.LayoutParams(0, dp(36), 1f).apply { setMargins(dp(2), 0, dp(2), 0) })
@@ -1167,17 +1167,6 @@ class RememberActivity : ohi.andre.consolelauncher.localization.LocalizedCompone
         is TreeItem.NoteItem -> listOf(item.note)
         is TreeItem.FolderItem -> library.notes.filter { it.folderId == item.folder.id }
         TreeItem.Unfiled -> library.notes.filter { it.folderId == null }
-    }
-
-    private fun shareFiles(files: List<File>) {
-        val uris = ArrayList(files.map { FileProvider.getUriForFile(this, "$packageName.files", it) })
-        val intent = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
-            type = "*/*"
-            putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            clipData = ClipData.newUri(contentResolver, this@RememberActivity.getString(R.string.notes_rememberactivity_re_member_note_25d92), uris.first()).also { clip -> uris.drop(1).forEach { clip.addItem(ClipData.Item(it)) } }
-        }
-        startActivity(Intent.createChooser(intent, this@RememberActivity.getString(R.string.notes_rememberactivity_share_note_81fd7)))
     }
 
     private fun shareZip(file: File) {

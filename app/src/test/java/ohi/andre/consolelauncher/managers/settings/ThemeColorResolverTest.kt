@@ -59,6 +59,16 @@ class ThemeColorResolverTest {
     }
 
     @Test
+    fun terminalOverlayIsALittleDarkerThanTheHomeOverlay() {
+        val clear = mapOf(Theme.wallpaper_overlay_color to "#00000000")
+        assertEquals(0x4D000000, ThemeColorResolver.resolve(Theme.terminal_overlay_color, clear::get, emptyMap()))
+        val veiled = mapOf(Theme.wallpaper_overlay_color to "#80000000")
+        assertEquals(0xA6000000.toInt(), ThemeColorResolver.resolve(Theme.terminal_overlay_color, veiled::get, emptyMap()))
+        val own = mapOf(Theme.terminal_overlay_color to "#11223344")
+        assertEquals(0x11223344, ThemeColorResolver.resolve(Theme.terminal_overlay_color, own::get, emptyMap()))
+    }
+
+    @Test
     fun derivedColorsNeverIncreaseAlpha() {
         val transparent = ThemeColorResolver.blendPreservingAlpha(0x00112233, 0xFFFFFFFF.toInt(), 0.8f)
         val translucent = ThemeColorResolver.blendPreservingAlpha(0x40112233, 0xFFFFFFFF.toInt(), 0.8f)

@@ -1,16 +1,12 @@
 package ohi.andre.consolelauncher.commands.main.raw
 
-import android.app.Activity
 import android.content.Intent
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
-import java.io.File
 import java.util.Locale
-import ohi.andre.consolelauncher.LauncherActivity
 import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.UIManager
 import ohi.andre.consolelauncher.commands.CommandAbstraction
 import ohi.andre.consolelauncher.commands.ExecutePack
-import ohi.andre.consolelauncher.commands.tuixt.NotesEditorActivity
 import ohi.andre.consolelauncher.managers.NotesManager
 import ohi.andre.consolelauncher.managers.modules.ModuleManager
 import ohi.andre.consolelauncher.tuils.Tuils

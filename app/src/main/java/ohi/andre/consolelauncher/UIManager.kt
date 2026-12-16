@@ -1,15 +1,7 @@
 package ohi.andre.consolelauncher
 
 import ohi.andre.consolelauncher.R
-import android.animation.Animator
-import android.animation.AnimatorListenerAdapter
-import android.animation.AnimatorSet
-import android.animation.ObjectAnimator
-import android.view.animation.AccelerateInterpolator
-import android.view.animation.DecelerateInterpolator
-import android.annotation.SuppressLint
 import android.app.Activity
-import android.app.PendingIntent.CanceledException
 import android.app.admin.DevicePolicyManager
 import android.content.BroadcastReceiver
 import android.content.ComponentName
@@ -17,23 +9,13 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.SharedPreferences
-import android.content.res.ColorStateList
 import android.content.res.Configuration
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.PorterDuff
-import android.graphics.Rect
 import android.graphics.Typeface
-import android.graphics.drawable.Drawable
-import android.graphics.drawable.ColorDrawable
-import android.graphics.drawable.GradientDrawable
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import android.os.SystemClock
 import android.text.Editable
-import android.text.InputType
 import android.text.Layout
 import android.text.SpannableStringBuilder
 import android.text.Spanned
@@ -41,79 +23,50 @@ import android.text.StaticLayout
 import android.text.TextUtils
 import android.text.TextWatcher
 import android.text.method.LinkMovementMethod
-import android.text.style.BackgroundColorSpan
 import android.text.style.ForegroundColorSpan
-import android.text.style.RelativeSizeSpan
-import android.text.style.StyleSpan
 import android.util.DisplayMetrics
-import android.util.LruCache
 import android.util.Log
-import android.util.TypedValue
 import android.view.GestureDetector
 import android.view.Gravity
 import android.view.KeyEvent
-import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.View.OnFocusChangeListener
 import android.view.View.OnLongClickListener
 import android.view.View.OnTouchListener
-import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.ViewGroup.MarginLayoutParams
-import android.view.ViewTreeObserver
 import android.view.ViewTreeObserver.OnGlobalLayoutListener
 import android.view.ViewTreeObserver.OnScrollChangedListener
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
-import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
-import android.widget.GridLayout
 import android.widget.HorizontalScrollView
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.PopupMenu
-import android.widget.PopupWindow
 import android.widget.ScrollView
-import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.TextView.OnEditorActionListener
-import android.widget.TextClock
 import android.widget.Toast
-import androidx.core.content.ContextCompat
-import androidx.core.graphics.drawable.DrawableCompat
 import androidx.core.view.GestureDetectorCompat
-import androidx.core.widget.TextViewCompat
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
-import okhttp3.Request
 import ohi.andre.consolelauncher.commands.main.MainPack
-import ohi.andre.consolelauncher.commands.main.raw.tbridge
 import ohi.andre.consolelauncher.commands.main.specific.RedirectCommand
-import ohi.andre.consolelauncher.commands.tuixt.BreachDialog
-import ohi.andre.consolelauncher.commands.tuixt.ThemerActivity
-import ohi.andre.consolelauncher.commands.tuixt.TuixtDialog
-import ohi.andre.consolelauncher.commands.tuixt.TuixtDialog.ConfirmAction
 import ohi.andre.consolelauncher.managers.terminal.AliasManager
-import ohi.andre.consolelauncher.managers.net.BreachManager
 import ohi.andre.consolelauncher.managers.time.ClockManager
-import ohi.andre.consolelauncher.managers.apps.FocusFrictionStyle
 import ohi.andre.consolelauncher.managers.apps.LockdownManager
 import ohi.andre.consolelauncher.managers.time.PomodoroManager
-import ohi.andre.consolelauncher.managers.time.PomodoroManager.SessionType
-import ohi.andre.consolelauncher.managers.RetuiCreditManager
 import ohi.andre.consolelauncher.managers.RetuiThemeBridge
 import ohi.andre.consolelauncher.managers.terminal.TerminalManager
 import ohi.andre.consolelauncher.managers.ToolbarShortcutManager
 import ohi.andre.consolelauncher.managers.ToolbarShortcutManager.slot
 import ohi.andre.consolelauncher.managers.modules.ModuleManager
 import ohi.andre.consolelauncher.managers.modules.ModuleDockButtonFactory
-import ohi.andre.consolelauncher.managers.modules.ModulePromptManager
 import ohi.andre.consolelauncher.managers.modules.ModuleVariableManager
-import ohi.andre.consolelauncher.managers.modules.ReminderManager
 import ohi.andre.consolelauncher.managers.modules.home.CalendarModule
 import ohi.andre.consolelauncher.managers.modules.home.HomeModuleEvent
 import ohi.andre.consolelauncher.managers.modules.home.HomeModuleHost
@@ -129,39 +82,26 @@ import ohi.andre.consolelauncher.managers.modules.home.TimerModule
 import ohi.andre.consolelauncher.managers.modules.home.WeatherModule
 import ohi.andre.consolelauncher.managers.modules.UpcomingEventsManager
 import ohi.andre.consolelauncher.managers.mediaplayer.MediaPlayerActivity
-import ohi.andre.consolelauncher.managers.music.MusicService
-import ohi.andre.consolelauncher.managers.notifications.NotificationGroups
-import ohi.andre.consolelauncher.managers.notifications.NotificationManager
 import ohi.andre.consolelauncher.managers.notifications.NotificationService
-import ohi.andre.consolelauncher.managers.notifications.reply.ReplyManager
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings
-import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.cyberdeckMode
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.dashedBorders
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.moduleBodyTextSize
-import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.moduleButtonBackgroundColor
-import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.moduleButtonBorderColor
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.moduleCornerRadius
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.moduleHeaderTextSize
 import ohi.andre.consolelauncher.managers.settings.TextShadows
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.moduleNameTextColor
-import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.musicWidgetBorderColor
-import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.musicWidgetTextColor
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.notificationWidgetBorderColor
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.notificationWidgetTextColor
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.outputCornerRadius
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.outputHeaderTextSize
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.outputTrayMaxHeightDp
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.terminalBorderColor
-import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.terminalHeaderBackground
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.terminalHeaderTabBackground
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.terminalWindowBackground
 import ohi.andre.consolelauncher.managers.settings.LauncherSettings.getBoolean
 import ohi.andre.consolelauncher.managers.settings.LauncherSettings.getColor
 import ohi.andre.consolelauncher.managers.settings.LauncherSettings.getInt
 import ohi.andre.consolelauncher.managers.settings.LauncherMode
-import ohi.andre.consolelauncher.managers.settings.MusicSettings.autoShowWidget
-import ohi.andre.consolelauncher.managers.settings.MusicSettings.preferredPackage
-import ohi.andre.consolelauncher.managers.settings.MusicSettings.showWidget
 import ohi.andre.consolelauncher.managers.settings.NotificationSettings.showTerminal
 import ohi.andre.consolelauncher.managers.status.AsciiAnimationManager
 import ohi.andre.consolelauncher.managers.status.BatteryManager
@@ -194,7 +134,6 @@ import ohi.andre.consolelauncher.managers.ui.FileConsoleController
 import ohi.andre.consolelauncher.managers.ui.FocusOverlayController
 import ohi.andre.consolelauncher.managers.ui.HackOverlayController
 import ohi.andre.consolelauncher.managers.ui.LuaSurfaceAction
-import ohi.andre.consolelauncher.managers.ui.OverlayLayoutManager
 import ohi.andre.consolelauncher.managers.lua.LuaWidgetEngine
 import ohi.andre.consolelauncher.managers.lua.LuaWidgetEngine.UpdateListener
 import ohi.andre.consolelauncher.managers.lua.LuaWidgetManager
@@ -207,72 +146,44 @@ import ohi.andre.consolelauncher.managers.xml.options.Ui
 import ohi.andre.consolelauncher.tuils.AsciiArtTextView
 import ohi.andre.consolelauncher.tuils.asciifx.AsciiEffects
 import ohi.andre.consolelauncher.tuils.frame.CrtOverlayDrawable
-import ohi.andre.consolelauncher.tuils.frame.CyberpunkBackdropDrawable
-import ohi.andre.consolelauncher.tuils.frame.CyberpunkIconFrameDrawable
-import ohi.andre.consolelauncher.tuils.frame.FrameManager
 import ohi.andre.consolelauncher.tuils.frame.FrameTarget
 import ohi.andre.consolelauncher.tuils.LauncherFontScale
-import ohi.andre.consolelauncher.tuils.MusicVisualizerView
 import ohi.andre.consolelauncher.tuils.OutlineEditText
 import ohi.andre.consolelauncher.tuils.OutlineTextView
 import ohi.andre.consolelauncher.tuils.StableHorizontalScrollView
 import ohi.andre.consolelauncher.tuils.frame.TerminalBorderRuntime
 import ohi.andre.consolelauncher.tuils.TerminalTrayToggleView
-import ohi.andre.consolelauncher.tuils.LongClickMovementMethod
 import ohi.andre.consolelauncher.tuils.LauncherPillStyle
 import ohi.andre.consolelauncher.tuils.frame.TuiWidgetDecorator
 import ohi.andre.consolelauncher.tuils.frame.TuiWidgetDecorator.decorateWidget
+import ohi.andre.consolelauncher.tuils.observeWindow
+import ohi.andre.consolelauncher.tuils.onWindowLayout
 import ohi.andre.consolelauncher.tuils.Tuils
 import ohi.andre.consolelauncher.tuils.UIUtils
 import ohi.andre.consolelauncher.tuils.interfaces.CommandExecuter
 import ohi.andre.consolelauncher.tuils.interfaces.OnRedirectionListener
 import ohi.andre.consolelauncher.tuils.interfaces.OnTextChanged
 import ohi.andre.consolelauncher.tuils.stuff.PolicyReceiver
+import ohi.andre.consolelauncher.tuils.stuff.LockService
+import ohi.andre.consolelauncher.commands.tuixt.TuixtDialog
 import ohi.andre.consolelauncher.wallpaper.RetuiWallpaperService
 import java.io.File
 import java.io.FileOutputStream
 import java.util.Arrays
 import java.util.Calendar
-import java.util.Collections
 import java.util.Locale
-import java.util.regex.Matcher
 import java.util.regex.Pattern
 import kotlin.math.abs
-import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
-import android.app.KeyguardManager
-import android.app.PendingIntent
-import android.bluetooth.BluetoothAdapter
-import android.location.Location
-import android.net.ConnectivityManager
-import android.net.wifi.WifiInfo
-import android.net.wifi.WifiManager
-import android.widget.ProgressBar
 import android.view.GestureDetector.OnDoubleTapListener
-import android.view.ViewParent
-import ohi.andre.consolelauncher.managers.file.FileManager
-import java.util.HashMap
 import java.util.LinkedHashMap
-import java.util.Map
-import java.lang.reflect.Method
 import java.util.ArrayList
-import ohi.andre.consolelauncher.managers.net.HTMLExtractManager
-import ohi.andre.consolelauncher.managers.net.RssManager
 import ohi.andre.consolelauncher.profile.ProfilePaneController
 import ohi.andre.consolelauncher.managers.settings.LauncherSettings
-import ohi.andre.consolelauncher.managers.settings.MusicSettings
-import ohi.andre.consolelauncher.managers.settings.NotificationSettings
-import ohi.andre.consolelauncher.managers.settings.StatusRowResolver
 import ohi.andre.consolelauncher.managers.settings.ThemeColorResolver
-import ohi.andre.consolelauncher.managers.termux.TermuxBridgeCache
 import ohi.andre.consolelauncher.managers.termux.TermuxAppManager
-import ohi.andre.consolelauncher.managers.xml.options.Notifications
-import androidx.annotation.NonNull
-import ohi.andre.consolelauncher.tuils.interfaces.OnBatteryUpdate
-import org.json.JSONArray
-import org.json.JSONObject
 
 internal fun moduleSuggestionScrollTarget(module: String?, previousModule: String?, currentX: Int, pendingX: Int): Int =
     if (module == previousModule) max(currentX, pendingX) else 0
@@ -284,6 +195,35 @@ class UIManager(
     canApplyTheme: Boolean,
     executer: CommandExecuter
 ) : OnTouchListener {
+    /** The visible status line showing this label (Classic status lines only), or null. */
+    fun statusLineView(label: Label): View? {
+        if (unifiedStatusActive) {
+            // The unified pane draws some lines as its own pieces: the value with its meter, or the time with its date.
+            val id = when (label) {
+                Label.time -> R.id.unified_status_time
+                Label.battery -> R.id.unified_status_battery
+                Label.ram -> R.id.unified_status_ram
+                Label.storage -> R.id.unified_status_storage_internal
+                Label.network -> R.id.unified_status_network
+                Label.unlock -> R.id.unified_status_unlock
+                Label.weather -> R.id.unified_status_weather
+                else -> return null
+            }
+            val v = mRootView?.findViewById<View>(id)?.takeIf { it.isShown && it.width > 0 } ?: return null
+            val group = v.parent as? View
+            return if (label in setOf(Label.time, Label.battery, Label.ram, Label.storage) && group?.id != R.id.unified_status_container) group else v
+        }
+        val row = labelIndexes[label.ordinal].toInt()
+        return labelViews.getOrNull(row)?.takeIf { it.isShown }
+    }
+
+    /** The whole status pane: the unified block, or the group holding the Classic status lines. */
+    fun statusPaneView(): View? {
+        val root = mRootView ?: return null
+        if (unifiedStatusActive) return root.findViewById<View>(R.id.unified_status_container)?.takeIf { it.isShown }
+        return labelViews.firstOrNull { it?.isShown == true }?.parent as? View
+    }
+
     enum class Label {
         ram,
         device,
@@ -419,8 +359,67 @@ class UIManager(
     private var terminalTrayToggle: TextView? = null
     private var crtOverlayDrawable: CrtOverlayDrawable? = null
     private var terminalTrayExpanded = false
+    /** Set while the settings page shows the output pane: the tray stays open and nothing is saved. */
+    private var trayHeldForPreview = false
+    private var expandedBeforePreview = false
+    private var hintBeforePreview: CharSequence? = null
+
+    /**
+     * Holds the output tray open for the settings page's preview, so an auto-hiding or collapsed tray still shows
+     * what is being styled; an empty output shows a sample line as a hint. Letting go puts the tray back as it was.
+     */
+    /** The settings page's dock section: the modules open in the preview while it shows, then as they were. */
+    internal fun holdModulesForPreview(hold: Boolean) {
+        if (!unifiedStatusActive || hold == (modulesBeforePreview != null)) return
+        if (hold) {
+            modulesBeforePreview = unifiedModulesVisible
+            if (!unifiedModulesVisible) setUnifiedModulesVisible(true, false)
+        } else {
+            val before = modulesBeforePreview ?: return
+            modulesBeforePreview = null
+            if (before != unifiedModulesVisible) setUnifiedModulesVisible(before, false)
+        }
+    }
+
+    private var modulesBeforePreview: Boolean? = null
+
+    internal fun holdTrayForPreview(hold: Boolean) {
+        if (hold == trayHeldForPreview || terminalContainer == null) return
+        trayHeldForPreview = hold
+        if (hold) {
+            expandedBeforePreview = terminalTrayExpanded
+            cancelTerminalOutputAutoHide()
+            if (this.isOutputTrayToggleEnabled) terminalTrayExpanded = true
+            terminalView?.let { view ->
+                hintBeforePreview = view.hint
+                view.hint = mContext.getString(R.string.settings_page_output_sample)
+                view.setHintTextColor(view.currentTextColor)
+            }
+        } else {
+            terminalTrayExpanded = expandedBeforePreview
+            if (this.isOutputAutoHideEnabled && terminalTrayExpanded) scheduleTerminalOutputAutoHide()
+            terminalView?.hint = hintBeforePreview
+        }
+        applyTerminalTrayState(false)
+    }
+
+    private var resultsHeldForPreview = false
+
+    /**
+     * Shows Search's results for the settings page's preview, for a sample search that finds apps, commands and the
+     * web, so their colours can be seen while they are changed. An empty search can show nothing, depending on the
+     * suggestion settings. Letting go puts back the results for what is typed.
+     */
+    internal fun holdResultsForPreview(hold: Boolean) {
+        if (hold == resultsHeldForPreview) return
+        val manager = suggestionsManager ?: return
+        resultsHeldForPreview = hold
+        manager.setSearchInputActive(hold)
+        manager.requestSuggestion(if (hold) "settings" else mTerminalAdapter?.input.orEmpty())
+    }
+
     private val terminalOutputAutoHideRunnable = Runnable {
-        if (this.isOutputAutoHideEnabled && terminalTrayExpanded) {
+        if (this.isOutputAutoHideEnabled && terminalTrayExpanded && !trayHeldForPreview) {
             terminalTrayExpanded = false
             applyTerminalTrayState(false)
         }
@@ -468,7 +467,6 @@ class UIManager(
     private val pendingOutputs: MutableList<OutputHolder> = ArrayList<OutputHolder>()
     var mediumPercentage: Int = 0
     var lowPercentage: Int = 0
-    var batteryFormat: String? = null
 
     var hideToolbarNoInput: Boolean = false
     var toolbarView: View? = null
@@ -479,6 +477,8 @@ class UIManager(
     private val labelIndexes = FloatArray(labelViews.size)
     private val labelSizes = IntArray(labelViews.size)
     private val labelTexts = arrayOfNulls<CharSequence>(labelViews.size)
+    /** The plain text each status line was last given, before its colour tags were applied. */
+    private val labelRaw = arrayOfNulls<String>(Label.values().size)
     private var statusAppearance: ohi.andre.consolelauncher.presentation.HomeAppearance? = null
     private var unifiedStatusActive = false
     private var unifiedModulesToggle: ImageButton? = null
@@ -501,7 +501,11 @@ class UIManager(
     private val statusUpdateListener: StatusUpdateListener =
         // Status formats can colour their parts with [#RRGGBB] tags; notes and ASCII art are shown as written.
         StatusUpdateListener { l: Label?, s: CharSequence? ->
-            this.updateText(l!!, if (l == Label.notes || l == Label.ascii) s else ohi.andre.consolelauncher.managers.status.StatusColors.apply(s))
+            // Most lines are asked for again every second and come back the same: plain text that hasn't changed
+            // draws nothing new, so it is left as it is (an appearance change forgets these, to draw again).
+            if (s is String && labelRaw[l!!.ordinal] == s) return@StatusUpdateListener
+            labelRaw[l!!.ordinal] = s as? String
+            this.updateText(l, if (l == Label.notes || l == Label.ascii) s else ohi.andre.consolelauncher.managers.status.StatusColors.apply(s))
         }
 
     private fun getLabelView(l: Label): TextView? {
@@ -540,6 +544,7 @@ class UIManager(
     private var weatherDelay = 0
 
     private var lastLatitude = 0.0
+    private var lastWeatherAnnounced: String? = null
     private var lastLongitude = 0.0
     private var location: String? = null
 
@@ -553,7 +558,6 @@ class UIManager(
     private var lastWeatherUpdateMillis: Long = 0
 
     //    you need to use labelIndexes[i]
-    internal fun captureHomePreview(configuration:Configuration) = (mRootView as? ViewGroup)?.let { ohi.andre.consolelauncher.presentation.LauncherHomeSnapshot.capture(it, ohi.andre.consolelauncher.presentation.StatusPresentation.capture(labelTexts),captureUnifiedContent(),captureTrayPresentationState(),ohi.andre.consolelauncher.presentation.LauncherHomeSnapshot.Insets(systemInsetLeft,systemInsetTop,systemInsetRight,systemInsetBottom),configuration) }
 
     internal fun captureTrayPresentationState() = ohi.andre.consolelauncher.presentation.TerminalTrayPresentation.RuntimeState(
         keyboardVisible,imeBottomOffset,systemInsetBottom,imeInsetVisible,terminalTrayExpanded,landscapeLayoutActive,duoLayoutActive,!TextUtils.isEmpty(activeModule),
@@ -593,60 +597,115 @@ class UIManager(
             setOnClickListener { setUnifiedModulesVisible(!unifiedModulesVisible, true) }
             container.post { ohi.andre.consolelauncher.presentation.UnifiedStatusPresentation.positionModulesToggle(root) }
         }
+        bindUnifiedGraph(root)
         renderUnifiedStatus()
         root.post {
             attachUnifiedBottomConsoleIfReady()
-            setUnifiedModulesVisible(true, true)
+            // The settings page rebuilds the home on each change: keep the modules as they were, without the timed fold.
+            val editing = ohi.andre.consolelauncher.presentation.HomeEditMode.isOn()
+            setUnifiedModulesVisible(if (editing) modulesShownLast else true, !editing)
         }
     }
+
+    /** The live strip reports its rate each second; the title line above it shows it, download in the accent. */
+    private fun bindUnifiedGraph(root: View) {
+        val title=root.findViewById<TextView>(R.id.unified_status_title) ?: return
+        val graph=root.findViewById<ohi.andre.consolelauncher.tuils.NetGraphView>(R.id.unified_status_graph) ?: return
+        fun show(down: Long, up: Long) {
+            val appearance=statusAppearance ?: ohi.andre.consolelauncher.presentation.HomeAppearance.saved()
+            val ink=appearance.color(ohi.andre.consolelauncher.presentation.UnifiedStatusPresentation.INK)
+            val label=mContext.getString(R.string.unified_status_title)
+            val text=android.text.SpannableStringBuilder(label)
+            if (graph.visibility==View.VISIBLE) {
+                val net=" ─ net "
+                text.append(net).append("↑${ohi.andre.consolelauncher.tuils.NetGraphView.shortRate(up)} ")
+                val downAt=text.length
+                text.append("↓${ohi.andre.consolelauncher.tuils.NetGraphView.shortRate(down)}")
+                text.setSpan(android.text.style.ForegroundColorSpan(ohi.andre.consolelauncher.presentation.UnifiedStatusPresentation.dim(ink)),
+                    label.length,label.length+net.length,android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                text.setSpan(android.text.style.ForegroundColorSpan(appearance.color(Theme.accent_color)),downAt,text.length,android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+            ohi.andre.consolelauncher.tuils.StyledText.setIfChanged(title,text)
+        }
+        unifiedTitleRefresh={ show(lastUnifiedDown,lastUnifiedUp) }
+        show(lastUnifiedDown,lastUnifiedUp)
+        graph.onRate={ down,up -> lastUnifiedDown=down;lastUnifiedUp=up;show(down,up) }
+    }
+
+    private var unifiedTitleRefresh: (() -> Unit)? = null
+    private val unifiedFormats = ohi.andre.consolelauncher.presentation.UnifiedStatusFormats()
+    private var lastUnifiedDown = 0L
+    private var lastUnifiedUp = 0L
 
     private fun captureUnifiedContent(): ohi.andre.consolelauncher.presentation.UnifiedStatusPresentation.Content {
         val appearance=statusAppearance ?: ohi.andre.consolelauncher.presentation.HomeAppearance.saved()
         val show=ohi.andre.consolelauncher.presentation.StatusPresentation.descriptors.map { appearance.bool(it.visible) }
+        val ink=appearance.color(ohi.andre.consolelauncher.presentation.UnifiedStatusPresentation.INK)
+        val dim=ohi.andre.consolelauncher.presentation.UnifiedStatusPresentation.dim(ink)
+        fun tagged(tag:String,value:String):CharSequence=if(value.isEmpty()) "" else android.text.SpannableString("$tag $value").apply {
+            setSpan(android.text.style.ForegroundColorSpan(dim),0,tag.length,android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
         val now=java.util.Date()
-        val battery=if (XMLPrefsManager.getBoolean(Behavior.battery_progress_bar)) labelTexts[Label.battery.ordinal] ?: "" else compactUnifiedBattery(labelTexts[Label.battery.ordinal])
-        val condition=lastWeatherCondition ?: compactUnifiedWeatherCondition(labelTexts[Label.weather.ordinal])
+        val batteryLevel=BATTERY_PERCENT.find(labelTexts[Label.battery.ordinal]?.toString().orEmpty())?.value?.filter(Char::isDigit)?.toIntOrNull()
+        val lowAt=XMLPrefsManager.get(Behavior.battery_low)?.trim()?.toIntOrNull() ?: 15
+        val batteryColor=if(batteryLevel!=null && batteryLevel<=lowAt) appearance.color(Theme.battery_text_low) else ink
+        val ram=unifiedUsedFraction(ramManager?.compactValue())
+        val internal=unifiedUsedFraction(storageManager?.compactInternal())
+        // "—" is the classic row's no-card placeholder; the pane leaves the card out instead.
+        val external=storageManager?.compactExternal().orEmpty().takeUnless { it=="—" }.orEmpty()
         val location=XMLPrefsManager.get(Behavior.weather_location)?.trim()?.takeUnless { it.isEmpty() || it=="null" }.orEmpty()
-        val details=lastWeatherDetails ?: compactUnifiedWeatherDetails(labelTexts[Label.weather.ordinal])
-        val internal=storageManager?.compactInternal().orEmpty()
-        val external=storageManager?.compactExternal().orEmpty()
+        // No location means no weather, not an error message squeezed into the pane.
+        val condition=if(location.isEmpty()) "" else (lastWeatherCondition ?: compactUnifiedWeatherCondition(labelTexts[Label.weather.ordinal]))
         val connection=networkManager?.compactConnection().orEmpty()
-        val ram=ramManager?.compactValue().orEmpty()
+        val network=android.text.SpannableString(if(connection.isEmpty()) "○ offline" else "● $connection").apply {
+            setSpan(android.text.style.ForegroundColorSpan(if(connection.isEmpty()) dim else ink),0,1,android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            setSpan(android.text.style.ForegroundColorSpan(dim),1,length,android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
         // A customised status_time_format replaces the system date/time pair (issue #27); the default keeps the compact look.
         val customTime=XMLPrefsManager.get(Behavior.status_time_format)!=Behavior.status_time_format.defaultValue()
+        fun percent(fraction:Float?)=fraction?.let { "${(it*100).roundToInt()}%" }.orEmpty()
         val texts=linkedMapOf<Int,CharSequence>(
-            R.id.unified_status_date to if(customTime) "" else android.text.format.DateFormat.getMediumDateFormat(mContext).format(now),
-            R.id.unified_status_time to if(customTime) labelTexts[Label.time.ordinal] ?: "" else android.text.format.DateFormat.getTimeFormat(mContext).format(now),
-            R.id.unified_status_battery to battery,
-            R.id.unified_status_weather to if(condition.isEmpty()) "" else ": $condition",
-            R.id.unified_status_weather_location to location,
-            R.id.unified_status_weather_details to details,
-            R.id.unified_status_storage_internal to internal,
-            R.id.unified_status_storage_external to external,
-            R.id.unified_status_network to connection,
-            R.id.unified_status_ram to ram,
-            R.id.unified_status_unlock to unlockManager?.count()?.let { java.text.NumberFormat.getIntegerInstance().format(it) }.orEmpty()
+            R.id.unified_status_date to if(customTime) "" else unifiedFormats.date().format(now).lowercase(java.util.Locale.getDefault()),
+            R.id.unified_status_time to if(customTime) labelTexts[Label.time.ordinal] ?: "" else unifiedFormats.time(mContext).format(now),
+            R.id.unified_status_battery to tagged("BAT",batteryLevel?.let { "$it%" } ?: compactUnifiedLine(labelTexts[Label.battery.ordinal])),
+            R.id.unified_status_weather to tagged("wx",condition),
+            R.id.unified_status_weather_location to "",
+            R.id.unified_status_weather_details to "",
+            R.id.unified_status_storage_internal to tagged("DSK",percent(internal)),
+            R.id.unified_status_storage_external to tagged("sd",external),
+            R.id.unified_status_network to network,
+            R.id.unified_status_ram to tagged("MEM",percent(ram)),
+            R.id.unified_status_unlock to tagged("lck",unlockManager?.count()?.let { java.text.NumberFormat.getIntegerInstance().format(it) }.orEmpty())
         )
         fun visible(ordinal:Int,id:Int)=if(show[ordinal] && !texts[id].isNullOrEmpty()) View.VISIBLE else View.GONE
+        val graphShown=show[Label.network.ordinal] && mRootView?.findViewById<ohi.andre.consolelauncher.tuils.NetGraphView>(R.id.unified_status_graph)?.supported!=false
         val visibility=linkedMapOf(
             R.id.unified_status_date to if(show[Label.time.ordinal] && !customTime) View.VISIBLE else View.GONE,
             R.id.unified_status_time to if(show[Label.time.ordinal]) View.VISIBLE else View.GONE,
+            R.id.unified_status_graph to if(graphShown) View.VISIBLE else View.GONE,
+            R.id.unified_status_title to View.VISIBLE,
             R.id.unified_status_battery to visible(Label.battery.ordinal,R.id.unified_status_battery),
+            R.id.unified_status_battery_meter to if(batteryLevel!=null) visible(Label.battery.ordinal,R.id.unified_status_battery) else View.INVISIBLE,
             R.id.unified_status_weather to visible(Label.weather.ordinal,R.id.unified_status_weather),
-            R.id.unified_status_weather_icon to visible(Label.weather.ordinal,R.id.unified_status_weather),
-            R.id.unified_status_weather_location to if(show[Label.weather.ordinal] && condition.isNotEmpty() && location.isNotEmpty()) View.VISIBLE else View.GONE,
-            R.id.unified_status_weather_details to if(show[Label.weather.ordinal] && condition.isNotEmpty() && details.isNotEmpty()) View.VISIBLE else View.GONE,
+            R.id.unified_status_weather_icon to View.GONE,
+            R.id.unified_status_weather_location to View.GONE,
+            R.id.unified_status_weather_details to View.GONE,
             R.id.unified_status_storage_internal to visible(Label.storage.ordinal,R.id.unified_status_storage_internal),
-            R.id.unified_status_storage_internal_icon to visible(Label.storage.ordinal,R.id.unified_status_storage_internal),
+            R.id.unified_status_storage_meter to visible(Label.storage.ordinal,R.id.unified_status_storage_internal),
+            R.id.unified_status_storage_internal_icon to View.GONE,
             R.id.unified_status_storage_external to visible(Label.storage.ordinal,R.id.unified_status_storage_external),
-            R.id.unified_status_storage_external_icon to visible(Label.storage.ordinal,R.id.unified_status_storage_external),
+            R.id.unified_status_storage_external_icon to View.GONE,
             R.id.unified_status_network to visible(Label.network.ordinal,R.id.unified_status_network),
             R.id.unified_status_ram to visible(Label.ram.ordinal,R.id.unified_status_ram),
-            R.id.unified_status_ram_icon to visible(Label.ram.ordinal,R.id.unified_status_ram),
+            R.id.unified_status_ram_meter to visible(Label.ram.ordinal,R.id.unified_status_ram),
+            R.id.unified_status_ram_icon to View.GONE,
             R.id.unified_status_unlock to if(show[Label.unlock.ordinal] && unlockManager!=null) View.VISIBLE else View.GONE
         )
-        return ohi.andre.consolelauncher.presentation.UnifiedStatusPresentation.Content(texts,visibility,
-            appearance.color(Theme.battery_text_high),if(networkManager?.compactConnectionUsesWifi()==true) R.drawable.ic_status_wifi_40 else R.drawable.ic_material_signal_cellular_alt_24)
+        val meters=linkedMapOf<Int,Float>()
+        batteryLevel?.let { meters[R.id.unified_status_battery_meter]=it/100f }
+        ram?.let { meters[R.id.unified_status_ram_meter]=it }
+        internal?.let { meters[R.id.unified_status_storage_meter]=it }
+        return ohi.andre.consolelauncher.presentation.UnifiedStatusPresentation.Content(texts,visibility,batteryColor,null,meters)
     }
 
     private fun renderUnifiedStatus() {
@@ -654,6 +713,19 @@ class UIManager(
         val root=mRootView ?: return
         ohi.andre.consolelauncher.presentation.UnifiedStatusPresentation.bindContent(root,captureUnifiedContent(),
             statusAppearance ?: ohi.andre.consolelauncher.presentation.HomeAppearance.saved())
+        // With every line it draws turned off, the pane keeps only its modules toggle, not an empty block.
+        val look = statusAppearance ?: ohi.andre.consolelauncher.presentation.HomeAppearance.saved()
+        val any = listOf(Ui.show_time, Ui.show_battery, Ui.show_weather, Ui.show_storage_info, Ui.show_network_info,
+            Ui.show_ram, Ui.show_unlock_counter).any { look.bool(it) }
+        root.findViewById<ViewGroup>(R.id.unified_status_container)?.let { pane ->
+            for (i in 0 until pane.childCount) {
+                val row = pane.getChildAt(i)
+                if (row is ViewGroup) row.visibility = if (any) View.VISIBLE else View.GONE
+            }
+            if (!any) pane.findViewById<View>(R.id.unified_status_title)?.visibility = View.GONE
+        }
+        // The title names the network only while the strip is shown, which can change with the status settings.
+        unifiedTitleRefresh?.invoke()
     }
 
     private fun ensureAsciiViewportView(parent: LinearLayout, index: Int): TextView {
@@ -696,12 +768,12 @@ class UIManager(
                 parent.mkdirs()
             }
 
-            val sample = "  _____         _______     _    _ _____ \n" +
-                    " |  __ \\       |__   __|   | |  | |_   _|\n" +
-                    " | |__) | ___     | |______| |  | | | |  \n" +
-                    " |  _  / / _ \\    | |______| |  | | | |  \n" +
-                    " | | \\ \\|  __/    | |      | |__| |_| |_ \n" +
-                    " |_|  \\_\\\\___|    |_|       \\____/|_____|\n"
+            val sample = " _____   ______     _______  _    _  _____ \n" +
+                    "|  __ \\ |  ____| _ |__   __|| |  | ||_   _|\n" +
+                    "| |__) || |__   (_)   | |   | |  | |  | |  \n" +
+                    "|  _  / |  __|        | |   | |  | |  | |  \n" +
+                    "| | \\ \\ | |____  _    | |   | |__| | _| |_ \n" +
+                    "|_|  \\_\\|______|(_)   |_|    \\____/ |_____|\n"
             FileOutputStream(asciiFile).use { stream ->
                 stream.write(sample.toByteArray(charset("UTF-8")))
                 stream.flush()
@@ -760,6 +832,11 @@ class UIManager(
 
     private class PagerViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView)
 
+    // Declared before modeHost and the init blocks: the modes read it while the launcher is still being built.
+    private val homeDoubleTap by lazy {
+        ohi.andre.consolelauncher.managers.modes.HomeDoubleTap(wanted = { lockOnDbTap || !doubleTapCmd.isNullOrEmpty() }, run = ::onHomeDoubleTap)
+    }
+
     private val modeHost = object : ohi.andre.consolelauncher.managers.modes.HomeModeHost {
         override val context: Context get() = mContext
         override val root: ViewGroup? get() = mRootView as? ViewGroup
@@ -782,7 +859,9 @@ class UIManager(
         override fun applyDisplayMargins() = applyDisplayMarginsForConfigurationOnMainThread()
         override fun launchSettings() = openSettingsSurface(null)
         override fun appDrawer() = showAppsDrawer()
+        override fun notificationShade() { openNotificationShade() }
         override fun widgetDrawer() = showAndroidWidgetDrawer()
+        override val doubleTap get() = homeDoubleTap
         override fun configureSearchLayout(closeDrawers: Boolean) = configureSearchOnlyLayout(closeDrawers)
         override fun activateInput() = activateTerminalInput(true)
         override fun refreshSuggestions() = refreshStockSuggestions()
@@ -888,6 +967,9 @@ class UIManager(
     private var systemInsetBottom = 0
     private var imeBottomOffset = 0
     private var imeInsetVisible = false
+    /** How far the home's command bar sits off the window's bottom edge: the navigation bar (or keyboard) plus the bottom margin. */
+    var bottomBarInset = 0
+        private set
 
     private var margins: Array<IntArray?>
 
@@ -908,6 +990,9 @@ class UIManager(
         terminalView = terminalPage.findViewById<View?>(R.id.terminal_view) as TextView?
         terminalView!!.setOnTouchListener(this)
         (terminalView!!.getParent().getParent() as View).setOnTouchListener(this)
+        // The search results fill the screen above the bar and take its touches; a double tap on their free space is
+        // the home's, as on the output.
+        mRootView?.findViewById<View?>(R.id.search_mode_results_scroll)?.setOnTouchListener(this)
 
         ohi.andre.consolelauncher.presentation.HomeChromePresentation.styleSurface(terminalOutputBorder!!,appearance)
         terminalView!!.addTextChangedListener(object : TextWatcher {
@@ -1036,7 +1121,7 @@ class UIManager(
             mContext,
             mainPack,
             mExecuter
-        )
+        ).also { it.setPlainWordsSearch(searchOnlyMode) }
         styleToolbarButtonChrome(
             backView,
             nextView,
@@ -1110,6 +1195,8 @@ class UIManager(
 
         ohi.andre.consolelauncher.presentation.HomeLayoutPresentation.suggestionsVisibility(mRootView,appearance)
 
+        if (!searchOnlyMode) ohi.andre.consolelauncher.presentation.HomeLayoutPresentation.showClassicSettingsTab(mRootView, appearance)
+        ohi.andre.consolelauncher.presentation.HomeLayoutPresentation.floatTabs(mRootView)
         if (searchOnlyMode) {
             configureSearchOnlyLayout()
             suggestionsManager?.setSearchNotifications(currentOverlayNotifications)
@@ -1296,17 +1383,16 @@ class UIManager(
     }
 
     private fun openToolbarShortcutSettings() {
-        openSettingsSurface(ThemerActivity.SECTION_PERSONALIZATION)
+        openSettingsSurface("home/toolbar")
     }
 
+    /** Opens the settings page over the home screen, at [section] (a page path, tab or search) when given. */
     fun openSettingsSurface(section: String?) {
         if (Looper.myLooper() != Looper.getMainLooper()) {
             runOnMainThread { openSettingsSurface(section) }
             return
         }
-
-        val intent = ThemerActivity.launchIntent(mContext!!, section)
-        mContext!!.startActivity(intent)
+        ohi.andre.consolelauncher.presentation.HomeEditMode.openSettingsFrom(mContext!!, section)
     }
 
     private fun startActivityAfterChromeHidden(intent: Intent) {
@@ -1345,6 +1431,18 @@ class UIManager(
             portraitMainParams =
                 FrameLayout.LayoutParams((mainContainer!!.getLayoutParams() as FrameLayout.LayoutParams?)!!)
         }
+    }
+
+    /** Landscape: the status block and modules go back to the top section and the console part of the pane closes. */
+    private fun detachUnifiedBottomConsole() {
+        val root=mRootView as? ViewGroup ?:return
+        if (unifiedBottomConsole?.visibility!=View.VISIBLE) return
+        restoreSplitDuoStatusHeader()
+        ohi.andre.consolelauncher.presentation.HomeLayoutPresentation.restoreClassicModules(root)
+        unifiedBottomConsole?.visibility=View.GONE
+        mainContainer?.visibility=View.VISIBLE
+        landscapeLayoutActive=false
+        duoLayoutActive=false
     }
 
     private fun attachUnifiedBottomConsoleIfReady() {
@@ -1387,8 +1485,10 @@ class UIManager(
     private fun setUnifiedModulesVisible(visible: Boolean, autoHide: Boolean) {
         if (!unifiedStatusActive) return
         val enabled = getBoolean(Behavior.show_module_dock)
-        unifiedModulesVisible = visible && enabled
-        unifiedDockHost?.visibility = if (unifiedModulesVisible) View.VISIBLE else View.GONE
+        // The dock setting hides the dock strip only; a module opened with module -show still appears.
+        unifiedModulesVisible = visible
+        modulesShownLast = visible
+        unifiedDockHost?.visibility = if (unifiedModulesVisible && enabled) View.VISIBLE else View.GONE
         unifiedModulesToggle?.apply {
             visibility = if (enabled) View.VISIBLE else View.GONE
             rotation = if (unifiedModulesVisible) 180f else 0f
@@ -1429,7 +1529,9 @@ class UIManager(
             return
         }
 
-        if (unifiedStatusActive) {
+        // The unified pane's status is the top section moved into the bottom console. In landscape it goes back to
+        // wherever the top section goes, so the split and Duo layouts work as they do in classic.
+        if (unifiedStatusActive && !shouldUseResponsiveLandscape(configuration)) {
             val root = mRootView as ViewGroup
             if (landscapeLayoutActive
                 || mainContainer!!.parent !== root
@@ -1442,6 +1544,7 @@ class UIManager(
             applyTerminalTrayState(false)
             return
         }
+        if (unifiedStatusActive) detachUnifiedBottomConsole()
 
         val shouldUseLandscape = shouldUseResponsiveLandscape(configuration)
         val shouldUseDuoLayout = shouldUseLandscape && shouldUseDuoLayout()
@@ -1887,6 +1990,7 @@ class UIManager(
         mRootView.setPadding(systemInsetLeft + ohi.andre.consolelauncher.presentation.DualScreen.rootPadLeft, 0,
             systemInsetRight + ohi.andre.consolelauncher.presentation.DualScreen.rootPadRight, systemInsetBottom)
         val metrics = mContext!!.getResources().getDisplayMetrics()
+        bottomBarInset = systemInsetBottom + imeBottomOffset + Tuils.mmToPx(metrics, bottomMargins[3])
         applySectionDisplayMargins(mainContainer, topMargins, metrics,
             if (duoTopPanesSwapped) Tuils.dpToPx(mContext, 84) + imeBottomOffset else 0, systemInsetTop)
         if (duoLayoutActive) {
@@ -1930,7 +2034,7 @@ class UIManager(
         )
         if(duoLayoutActive) ohi.andre.consolelauncher.presentation.HomeLayoutPresentation.finishDuoLayout(mRootView as ViewGroup,
             ohi.andre.consolelauncher.presentation.HomeAppearance.saved(),
-            ohi.andre.consolelauncher.presentation.LauncherHomeSnapshot.Insets(systemInsetLeft,systemInsetTop,systemInsetRight,systemInsetBottom),captureTrayPresentationState())
+            ohi.andre.consolelauncher.presentation.HomeLayoutPresentation.Insets(systemInsetLeft,systemInsetTop,systemInsetRight,systemInsetBottom),captureTrayPresentationState())
         homeModes.active.onDisplayMargins(topMargins, bottomMargins, metrics, imeBottomOffset, searchInset, systemInsetTop)
         applyTerminalOverlayDisplayMargins(topMargins, bottomMargins, metrics)
     }
@@ -2032,7 +2136,7 @@ class UIManager(
             suggestionsManager?.showInlineOutput(appended)
             return
         }
-        if (this.isOutputAutoHideEnabled) {
+        if (this.isOutputAutoHideEnabled && !trayHeldForPreview) {
             terminalTrayExpanded = !output.isNullOrEmpty()
             if (terminalTrayExpanded) scheduleTerminalOutputAutoHide() else cancelTerminalOutputAutoHide()
         }
@@ -2078,6 +2182,41 @@ class UIManager(
         if (this.isOutputTrayToggledMode && !this.isOutputAutoHideEnabled) {
             preferences.edit().putBoolean(PREF_OUTPUT_TRAY_EXPANDED, terminalTrayExpanded).apply()
         }
+    }
+
+    /** Status lines that fold away, first to last, when the output pane has too little room under the status rows. */
+    private val statusCollapseOrder = listOf(Label.unlock, Label.weather, Label.network, Label.notes)
+
+    /**
+     * Folds the least used status rows ([statusCollapseOrder]) until the output pane under them gets [minimum], and
+     * brings them back once there is room again (the keyboard going down). A row shared with a line not in the order is
+     * never folded. [room] is measured with folded rows gone; returns it unchanged (the next layout refits).
+     */
+    private fun fitStatusRows(room: Int, minimum: Int): Int {
+        val views = labelViews
+        val rows = statusCollapseOrder.mapNotNull { label -> getLabelView(label) }.distinct().filter { row ->
+            val index = views.indexOf(row)
+            labelIndexes.indices.filter { labelIndexes[it].toInt() == index && labelTexts[it] != null }
+                .all { Label.entries[it] in statusCollapseOrder }
+        }
+        fun outer(v: View) = v.height + ((v.layoutParams as? ViewGroup.MarginLayoutParams)?.let { it.topMargin + it.bottomMargin } ?: 0)
+        fun saved(v: View) = (v.getTag(R.id.status_row_height) as? Int) ?: 0
+        val folded = rows.filter { ohi.andre.consolelauncher.presentation.StatusPresentation.collapsed(it) }.sumOf(::saved)
+        // Short of the minimum as if every row showed; only stacked portrait layouts measure a room (else -1).
+        var short = if (room < 0 || unifiedStatusActive) 0 else minimum - (room - folded)
+        for (row in rows) {
+            val wasFolded = ohi.andre.consolelauncher.presentation.StatusPresentation.collapsed(row)
+            val fold = short > 0 && !row.text.isNullOrEmpty()
+            if (fold) {
+                if (!wasFolded) row.setTag(R.id.status_row_height, outer(row))
+                short -= saved(row)
+            }
+            if (fold != wasFolded) {
+                row.setTag(R.id.status_row_collapsed, fold)
+                row.visibility = if (fold || row.text.isNullOrEmpty()) View.GONE else View.VISIBLE
+            }
+        }
+        return room
     }
 
     private fun moveTopSectionUp(distance: Int) {
@@ -2191,8 +2330,10 @@ class UIManager(
         } else {
             requestedHeight = if (terminalTrayExpanded) expandedHeight else calculateHeaderOnlyTerminalTrayHeight()
         }
-        val room = ohi.andre.consolelauncher.presentation.TerminalTrayPresentation.roomBelowTopContent(
-            mRootView!!, rootHeight, persistentBottomChromeHeight())
+        val minimumOpen = ohi.andre.consolelauncher.presentation.TerminalTrayPresentation.minimumOpen(terminalOutputChromeHeight(),
+            max(UIUtils.dpToPx(mContext!!, 18), terminalView?.lineHeight ?: 0), !TextUtils.isEmpty(activeModule))
+        val room = fitStatusRows(ohi.andre.consolelauncher.presentation.TerminalTrayPresentation.roomBelowTopContent(
+            mRootView!!, rootHeight, persistentBottomChromeHeight()), minimumOpen)
         val maxPx = UIUtils.dpToPx(mContext!!, outputTrayMaxHeightDp())
         val fittedHeight = ohi.andre.consolelauncher.presentation.TerminalTrayPresentation.fitRoom(
             requestedHeight,
@@ -2200,8 +2341,7 @@ class UIManager(
             room,
             calculateHeaderOnlyTerminalTrayHeight(),
             !this.isOutputAutoHideEnabled && (this.isOutputTrayNativeMode || this.isOutputTrayAutoMode),
-            ohi.andre.consolelauncher.presentation.TerminalTrayPresentation.minimumOpen(terminalOutputChromeHeight(),
-                max(UIUtils.dpToPx(mContext!!, 18), terminalView?.lineHeight ?: 0), !TextUtils.isEmpty(activeModule))
+            minimumOpen
         )
         val targetHeight = constrainTerminalOutputHeight(
             fittedHeight,
@@ -2333,13 +2473,13 @@ class UIManager(
     private fun setupHomeWidgetsPage(homePage: View) {
         moduleDockScroll = homePage.findViewById<View?>(R.id.module_dock_scroll)
         if (moduleDockScroll != null) {
-            moduleDockScroll!!.getViewTreeObserver()
-                .addOnScrollChangedListener(OnScrollChangedListener {
-                    val scrollX = currentModuleDockScrollX()
-                    if (scrollX > 0) {
-                        lastModuleDockScrollX = scrollX
-                    }
-                })
+            val scrolled = OnScrollChangedListener {
+                val scrollX = currentModuleDockScrollX()
+                if (scrollX > 0) {
+                    lastModuleDockScrollX = scrollX
+                }
+            }
+            moduleDockScroll!!.observeWindow({ it.addOnScrollChangedListener(scrolled) }, { it.removeOnScrollChangedListener(scrolled) })
         }
         moduleDock = homePage.findViewById<LinearLayout?>(R.id.module_dock)
         homeModulesContainer = homePage.findViewById<ViewGroup?>(R.id.home_modules_container)
@@ -3830,15 +3970,18 @@ class UIManager(
                     lastWeatherCondition = intent.getStringExtra(WEATHER_CONDITION)
                     lastWeatherDetails = intent.getStringExtra(WEATHER_DETAILS)
                     lastWeatherUpdateMillis = System.currentTimeMillis()
-                    s = Tuils.span(context, s, weatherColor, labelSizes[Label.weather.ordinal])
+                    s = Tuils.span(context, s, weatherColor, XMLPrefsManager.getInt(Ui.weather_size))
 
                     updateText(Label.weather, s)
 
-                    if (showWeatherUpdate) {
-                        val message =
-                            context.getString(R.string.weather_updated) + Tuils.SPACE + c.get(
-                                Calendar.HOUR_OF_DAY
-                            ) + "." + c.get(Calendar.MINUTE) + Tuils.SPACE + "(" + lastLatitude + ", " + lastLongitude + ")"
+                    // Only a real update is announced: not the "location is not configured" line (no place yet,
+                    // so 0.0, 0.0), and not the same minute twice.
+                    val stamp = String.format(java.util.Locale.US, "%02d.%02d", c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE))
+                    val located = lastLatitude != 0.0 || lastLongitude != 0.0
+                    if (showWeatherUpdate && located && stamp != lastWeatherAnnounced) {
+                        lastWeatherAnnounced = stamp
+                        val message = context.getString(R.string.weather_updated) + Tuils.SPACE + stamp + Tuils.SPACE +
+                            "(" + lastLatitude + ", " + lastLongitude + ")"
                         Tuils.sendOutput(context, message, TerminalManager.CATEGORY_OUTPUT)
                     }
                     redrawActiveModuleFor(HomeModuleEvent.WEATHER)
@@ -3931,7 +4074,7 @@ class UIManager(
         setupResponsiveLandscapeLayout(rootView)
 
         //        Recalculate tray sizing after real layout changes; IME visibility comes from WindowInsets.
-        rootView.getViewTreeObserver().addOnGlobalLayoutListener(OnGlobalLayoutListener {
+        rootView.onWindowLayout(OnGlobalLayoutListener {
             val inputHeight = persistentBottomChromeHeight()
             if (inputHeight != lastPersistentInputHeight) {
                 lastPersistentInputHeight = inputHeight
@@ -3943,6 +4086,8 @@ class UIManager(
         })
 
         lockOnDbTap = XMLPrefsManager.getBoolean(Behavior.double_tap_lock)
+        // Turning double-tap lock on again shows the accessibility guide again.
+        if (!lockOnDbTap && preferences!!.contains(LOCK_GUIDE_PREF)) preferences!!.edit().remove(LOCK_GUIDE_PREF).apply()
         doubleTapCmd = XMLPrefsManager.get(Behavior.double_tap_cmd)
         swipeDownNotifications = XMLPrefsManager.getBoolean(Behavior.swipe_down_notifications)
         swipeUpAppsDrawer = XMLPrefsManager.getBoolean(Behavior.swipe_up_apps_drawer)
@@ -4008,28 +4153,7 @@ class UIManager(
                 }
 
                 override fun onDoubleTap(e: MotionEvent): Boolean {
-                    val cmd = doubleTapCmd
-                    if (!cmd.isNullOrEmpty()) {
-                        val input = mTerminalAdapter!!.input
-                        mTerminalAdapter!!.setInput(cmd, null)
-                        mTerminalAdapter!!.simulateEnter()
-                        mTerminalAdapter!!.setInput(input, null)
-                    }
-
-                    if (lockOnDbTap) {
-                        val admin = policy!!.isAdminActive(component!!)
-
-                        if (!admin) {
-                            val i = Tuils.requestAdmin(
-                                component,
-                                mContext!!.getString(R.string.admin_permission)
-                            )
-                            mContext!!.startActivity(i)
-                        } else {
-                            policy!!.lockNow()
-                        }
-                    }
-
+                    onHomeDoubleTap()
                     return true
                 }
             })
@@ -4257,8 +4381,8 @@ class UIManager(
                 notesView.setEllipsize(TextUtils.TruncateAt.MARQUEE)
 
                 if (XMLPrefsManager.getBoolean(Ui.show_scroll_notes_message)) {
-                    notesView.getViewTreeObserver()
-                        .addOnGlobalLayoutListener(object : OnGlobalLayoutListener {
+                    notesView
+                        .onWindowLayout(object : OnGlobalLayoutListener {
                             var linesBefore: Int = Int.Companion.MIN_VALUE
 
                             override fun onGlobalLayout() {
@@ -4781,10 +4905,7 @@ class UIManager(
                 inputDraft,
                 pendingTermuxScrollRestore,
                 appId,
-                retainedTermuxAppFnKeyMode,
-                false,
-                false,
-                Tuils.EMPTYSTRING
+                retainedTermuxAppFnKeyMode
             )
         )
     }
@@ -6665,6 +6786,7 @@ class UIManager(
             return
         }
         if (path?.startsWith("workspace-activity:") == true) return
+        if (path?.startsWith(ohi.andre.consolelauncher.managers.lua.LuaWidgetEngine.TERMUX_RESULT_PREFIX) == true) return
         if (!TextUtils.isEmpty(path) && path!!.startsWith(TERMUX_CONSOLE_RESULT_PREFIX)) {
             appendTermuxConsoleCommandResult(path, stdout, stderr, error, exitCode, debug)
             return
@@ -7228,6 +7350,7 @@ class UIManager(
         if (isAndroidWidgetDrawerOpen) hideAndroidWidgetDrawer()
         if (isAppsDrawerOpen) hideAppsDrawer()
         if (isTermuxConsoleVisible) closeTermuxConsole()
+        if (profilePaneController?.visible == true) closeProfileSurface()
         homeModes.active.onHome()
         restoreDefaultModule()
     }
@@ -7290,11 +7413,36 @@ class UIManager(
             if (view is ViewGroup) for (index in 0 until view.childCount) style(view.getChildAt(index))
         }
         style(root)
+        // Device, notes and weather keep their styled text between updates; move it to the new theme and size too, or
+        // the next update (and the Settings preview, which copies these texts) brings the old look back.
+        weatherColor = next.color(Theme.weather_text_color)
+        notesManager?.recolor(next.color(Theme.notes_text_color), next.color(Theme.locked_notes_text_color), next.color(Theme.link_text_color))
+        for ((label, roles) in arrayOf(Label.device to arrayOf(Theme.device_text_color), Label.weather to arrayOf(Theme.weather_text_color),
+                Label.notes to arrayOf(Theme.notes_text_color, Theme.locked_notes_text_color, Theme.link_text_color))) {
+            val text = labelTexts[label.ordinal] as? android.text.Spanned ?: continue
+            val recoloured = android.text.SpannableString(text)
+            for (span in recoloured.getSpans(0, recoloured.length, android.text.style.ForegroundColorSpan::class.java)) {
+                val role = roles.firstOrNull { span.foregroundColor == old.color(it) } ?: continue
+                val start = recoloured.getSpanStart(span); val end = recoloured.getSpanEnd(span); val flags = recoloured.getSpanFlags(span)
+                recoloured.removeSpan(span)
+                recoloured.setSpan(android.text.style.ForegroundColorSpan(next.color(role)), start, end, flags)
+            }
+            val size = ohi.andre.consolelauncher.presentation.StatusPresentation.descriptors[label.ordinal].size
+            val pixels = ohi.andre.consolelauncher.tuils.LauncherFontScale.spanPixels(mContext, next.number(size, 12f), next.number(Ui.font_size_offset).toInt())
+            for (span in recoloured.getSpans(0, recoloured.length, android.text.style.AbsoluteSizeSpan::class.java)) {
+                val start = recoloured.getSpanStart(span); val end = recoloured.getSpanEnd(span); val flags = recoloured.getSpanFlags(span)
+                recoloured.removeSpan(span)
+                recoloured.setSpan(android.text.style.AbsoluteSizeSpan(pixels), start, end, flags)
+            }
+            labelTexts[label.ordinal] = recoloured
+        }
         ohi.andre.consolelauncher.presentation.StatusPresentation.rows(next).forEachIndexed { index, members ->
             labelViews?.getOrNull(index)?.let { view ->
                 ohi.andre.consolelauncher.presentation.StatusPresentation.bindStyle(view, members.first(), next, unifiedStatusActive)
                 ohi.andre.consolelauncher.presentation.StatusPresentation.bindContent(view, members,
                     ohi.andre.consolelauncher.presentation.StatusPresentation.capture(labelTexts), next, old)
+                // The unified pane stands in for these rows; a restyle must not bring them back underneath it.
+                if (unifiedStatusActive) view.visibility = View.GONE
             }
         }
         ohi.andre.consolelauncher.presentation.UnifiedStatusPresentation.style(root, next)
@@ -7308,7 +7456,10 @@ class UIManager(
                 button.background = root.findViewById<View>(R.id.search_mode_clock_tab)?.background?.constantState?.newDrawable()?.mutate()
             }
         }
+        // Classic's ⚙ has no clock tab to borrow its frame from: it draws its own.
+        if (!searchOnlyMode) ohi.andre.consolelauncher.presentation.HomeLayoutPresentation.showClassicSettingsTab(root, next)
         terminalTrayToggle?.let { TerminalTrayToggleView.styleDraft(it, root, next, old) }
+        labelRaw.fill(null)
         listOfNotNull(ramManager,storageManager,networkManager,tuiTimeManager,unlockManager,tuiNotesManager,weatherManager)
             .forEach { it.refreshAppearance() }
         batteryManager?.refreshAppearance()
@@ -7374,6 +7525,7 @@ class UIManager(
     }
 
     fun openKeyboard() {
+        if (ohi.andre.consolelauncher.presentation.HomeEditMode.isOn()) return
         activateTerminalInput(true)
         if (mTerminalAdapter != null) {
             sendRetuiKeyboardTheme(mTerminalAdapter!!.inputView as? EditText, "launcher")
@@ -7534,6 +7686,8 @@ class UIManager(
     }
 
     fun activateTerminalInput(showSoftKeyboard: Boolean, preserveSelection: Boolean = false) {
+        // The settings page has its own prompt; a home rebuilt under it must not take the focus or raise the keyboard.
+        if (ohi.andre.consolelauncher.presentation.HomeEditMode.isOn()) return
         onLauncherInteraction()
         if (this.isTermuxConsoleVisible) {
             takeTermuxConsoleFocus(showSoftKeyboard)
@@ -7649,6 +7803,9 @@ class UIManager(
         }
     }
 
+    /** The terminal's command line, when this mode shows one. */
+    val commandInput: View? get() = mTerminalAdapter?.inputView
+
     fun onLauncherWindowFocusChanged(hasFocus: Boolean) {
         launcherWindowFocused = hasFocus
         if (hasFocus) {
@@ -7748,7 +7905,7 @@ class UIManager(
     override fun onTouch(v: View, event: MotionEvent): Boolean {
         onLauncherInteraction()
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
-            gestureStartedOnOutput = v === terminalView || v === terminalView?.parent?.parent
+            gestureStartedOnOutput = v === terminalView || v === terminalView?.parent?.parent || v.id == R.id.search_mode_results_scroll
             touchStartedOnAscii = v is AsciiArtTextView
         }
         val handled = gestureDetector?.onTouchEvent(event) == true
@@ -7844,7 +8001,53 @@ class UIManager(
         }
     }
 
+    /** Double tap on the home's surface, in any mode: the double-tap command, then the lock, as each is set. */
+    private fun onHomeDoubleTap() {
+        val cmd = doubleTapCmd
+        val adapter = mTerminalAdapter
+        if (!cmd.isNullOrEmpty() && adapter != null) {
+            val input = adapter.input
+            adapter.setInput(cmd, null)
+            adapter.simulateEnter()
+            adapter.setInput(input, null)
+        }
+        if (lockOnDbTap) lockScreen()
+    }
+
+    /**
+     * Double-tap lock. The accessibility lock acts like the power button, so fingerprint and face unlock still work;
+     * the first time it is not on (Android 9+), say what it does and offer to turn it on. Device admin's lockNow(),
+     * which asks for the PIN next time, is the fallback, also when the phone has stopped the service.
+     */
+    private fun lockScreen() {
+        if (LockService.lock()) return
+        val context = mContext ?: return
+        val prefs = preferences
+        if (LockService.supported && prefs != null && !prefs.getBoolean(LOCK_GUIDE_PREF, false)) {
+            prefs.edit().putBoolean(LOCK_GUIDE_PREF, true).apply()
+            TuixtDialog.showChoice(context, context.getString(R.string.lock_service_title),
+                context.getString(R.string.lock_service_disclosure), context.getString(R.string.lock_service_open),
+                context.getString(R.string.lock_service_admin),
+                TuixtDialog.ConfirmAction {
+                    runCatching { context.startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+                },
+                TuixtDialog.ConfirmAction { lockWithAdmin(context) })
+            return
+        }
+        lockWithAdmin(context)
+    }
+
+    private fun lockWithAdmin(context: Context) {
+        val policy = policy ?: return
+        val component = component ?: return
+        if (policy.isAdminActive(component)) policy.lockNow()
+        else context.startActivity(Tuils.requestAdmin(component, context.getString(R.string.admin_permission)))
+    }
+
     companion object {
+        private const val LOCK_GUIDE_PREF = "double_tap_lock_guide_shown"
+        /** Whether the unified pane's modules were last open, kept across rebuilds of the home. */
+        private var modulesShownLast = true
         const val NEXT_UNLOCK_CYCLE_RESTART: String = "nextUnlockRestart"
         const val UNLOCK_KEY: String = "unlockTimes"
         const val PREFS_NAME: String = "ui"
@@ -7951,6 +8154,7 @@ class UIManager(
         private val EVENTS_REFRESH_FALLBACK_MS = (60 * 1000).toLong()
         private val LABEL_INDEX_UNMAPPED = -1f
         private val BATTERY_PERCENT = Regex("\\b\\d{1,3}%")
+        private val DECIMAL_NUMBER = Regex("[0-9]+(?:[.,][0-9]+)?")
         const val DUO_LAYOUT_OFF: String = "off"
         const val DUO_LAYOUT_LEFT: String = "left"
         const val DUO_LAYOUT_RIGHT: String = "right"
@@ -8006,9 +8210,6 @@ class UIManager(
             context.getSharedPreferences(PREFS_NAME, 0).edit().putString(DUO_LAST_SIDE_PREF, normalizeDuoLayoutMode(side)).apply()
         }
 
-        internal fun duoModulePaneIsLeft(activeMode: String?, topPanesSwapped: Boolean): Boolean =
-            (activeMode == DUO_LAYOUT_LEFT) != topPanesSwapped
-
         internal fun constrainTerminalOutputHeight(
             requestedHeight: Int,
             rootHeight: Int,
@@ -8049,10 +8250,12 @@ class UIManager(
         internal fun headerOnlyTerminalTrayHeight(headerBottom: Int, fallback: Int): Int =
             ohi.andre.consolelauncher.presentation.TerminalTrayPresentation.headerOnly(headerBottom,fallback)
 
-        internal fun compactUnifiedBattery(value: CharSequence?): String {
-            val text = value?.toString().orEmpty()
-            return BATTERY_PERCENT.find(text)?.value?.let { "BAT: $it" }
-                ?: text.lineSequence().firstOrNull().orEmpty().trim()
+        /** How full a compact "available/total" value is, 0 to 1; null when it does not read as two numbers. */
+        internal fun unifiedUsedFraction(value: String?): Float? {
+            val numbers = DECIMAL_NUMBER.findAll(value.orEmpty()).map { it.value.replace(',', '.').toFloatOrNull() }.toList()
+            val available = numbers.getOrNull(0) ?: return null
+            val total = numbers.getOrNull(1)?.takeIf { it > 0f } ?: return null
+            return (1f - available / total).coerceIn(0f, 1f)
         }
 
         internal fun compactUnifiedLine(value: CharSequence?): String =
@@ -8063,20 +8266,12 @@ class UIManager(
             return line.substringAfter("Weather:", line).substringBefore(',').trim()
         }
 
-        internal fun compactUnifiedWeatherDetails(value: CharSequence?): String {
-            val line = compactUnifiedLine(value)
-            return line.substringAfter(',', "").trim()
-        }
-
         internal fun compactUnifiedCapacity(availableGb: Double, totalGb: Double): String {
             if (totalGb <= 0.0) return ""
             fun number(value: Double): String =
                 if (value % 1.0 == 0.0) value.toLong().toString() else value.toString()
             return "${number(availableGb)}/${number(totalGb)} GB"
         }
-
-        internal fun boundedUnifiedModuleHeight(contentHeight: Int, capHeight: Int): Int =
-            min(max(0, contentHeight), max(0, capHeight))
 
         fun resolveSavedDuoSide(context: Context?): String? {
             if (context == null) {

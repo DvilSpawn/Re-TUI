@@ -7,7 +7,6 @@ import ohi.andre.consolelauncher.commands.CommandAbstraction
 import ohi.andre.consolelauncher.commands.ExecutePack
 import ohi.andre.consolelauncher.commands.main.MainPack
 import ohi.andre.consolelauncher.managers.apps.AppsManager
-import ohi.andre.consolelauncher.tuils.Tuils
 
 class uninstall : CommandAbstraction {
     override fun exec(pack: ExecutePack): String {

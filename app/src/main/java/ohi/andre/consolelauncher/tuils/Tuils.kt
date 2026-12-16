@@ -5,8 +5,6 @@ import android.app.PendingIntent.CanceledException
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.res.Resources
-import android.graphics.Color
-import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Build
 import android.os.Process
@@ -55,30 +53,17 @@ import android.content.ComponentName
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
-import android.graphics.PorterDuff
 import android.graphics.Typeface
 import android.os.Environment
 import android.os.Parcelable
 import android.os.StatFs
 import androidx.core.content.FileProvider
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
-import android.telephony.TelephonyManager
 import android.text.SpannableString
-import android.text.Spanned
-import android.text.style.AbsoluteSizeSpan
-import android.text.style.BackgroundColorSpan
-import android.text.style.ForegroundColorSpan
 import android.util.DisplayMetrics
 import android.view.ViewGroup
 import android.widget.EditText
-import android.widget.TextView
-import java.io.RandomAccessFile
-import java.lang.reflect.Field
-import java.net.HttpURLConnection
-import java.net.URL
-import java.nio.channels.Channels
 import java.util.ArrayList
-import javax.xml.transform.Transformer
 import dalvik.system.DexFile
 import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.commands.main.MainPack
@@ -651,12 +636,6 @@ object Tuils {
         LocalBroadcastManager.getInstance(context).sendBroadcast(intent)
     }
 
-    fun sendInput(context: Context, text: String?) {
-        val intent: Intent = Intent(PrivateIOReceiver.ACTION_INPUT)
-        intent.putExtra(PrivateIOReceiver.TEXT, text)
-        LocalBroadcastManager.getInstance(context).sendBroadcast(intent)
-    }
-
     const val TERA: Int = 0
     const val GIGA: Int = 1
     const val MEGA: Int = 2
@@ -956,7 +935,6 @@ object Tuils {
         return ohi.andre.consolelauncher.tuils.TextUtils.toPlanString(objs, separator)
     }
 
-    var unnecessarySpaces: Pattern = Pattern.compile("\\s{2,}")
     fun removeUnncesarySpaces(string: String?): String? {
         return ohi.andre.consolelauncher.tuils.TextUtils.removeUnncesarySpaces(string)
     }
@@ -1201,10 +1179,8 @@ object Tuils {
             if (newFolder.exists() && isDirectoryEffectivelyEmpty(newFolder)) {
                 if (legacyForkFolder.exists() && legacyForkFolder.isDirectory()) {
                     Log.e("TUI-INIT", "Legacy Re:T-UI folder found, migration skipped for now...")
-                    // copyDirectory(legacyForkFolder, newFolder);
                 } else if (legacyOriginalFolder.exists() && legacyOriginalFolder.isDirectory()) {
                     Log.e("TUI-INIT", "Old T-UI folder found, migration skipped for now...")
-                    // copyDirectory(legacyOriginalFolder, newFolder);
                 }
             }
 
@@ -1308,7 +1284,7 @@ object Tuils {
             if (editText.textCursorDrawable !is PaletteCursorDrawable) {
                 editText.textCursorDrawable = PaletteCursorDrawable(dpToPx(editText.context, 2f).toInt().coerceAtLeast(1))
             }
-            (editText.textCursorDrawable as PaletteCursorDrawable).role = ohi.andre.consolelauncher.managers.xml.options.Theme.cursor_color
+            (editText.textCursorDrawable as PaletteCursorDrawable).colour = { ohi.andre.consolelauncher.managers.settings.ThemeColorResolver.color(ohi.andre.consolelauncher.managers.xml.options.Theme.cursor_color) }
             editText.textCursorDrawable?.invalidateSelf()
         }
     }
@@ -1368,113 +1344,5 @@ object Tuils {
             context,
             context.getString(R.string.output_xmlproblem1) + SPACE + PATH + context.getString(R.string.output_xmlproblem2)
         )
-    }
-
-    //    static final int WEATHER_TIMEOUT = 6000;
-    //    public static boolean location(Context context, final ArgsRunnable whenFound, final Runnable notFound, final Handler handler) {
-    //        final LocationManager locationManager = (LocationManager) context.getSystemService(Context.LOCATION_SERVICE);
-    //        if(locationManager == null) return false;
-    //
-    //        final LocationListener locationListener = new LocationListener() {
-    //            @Override
-    //            public void onLocationChanged(Location location) {
-    //                whenFound.run(location.getLatitude(), location.getLongitude());
-    //            }
-    //
-    //            @Override
-    //            public void onStatusChanged(String provider, int status, Bundle extras) {
-    //            }
-    //
-    //            @Override
-    //            public void onProviderEnabled(String provider) {
-    //            }
-    //
-    //            @Override
-    //            public void onProviderDisabled(String provider) {
-    //            }
-    //        };
-    //
-    //        boolean gpsProvider = locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER);
-    //        boolean networkProvider = locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER);
-    //        boolean passiveProvider = locationManager.isProviderEnabled(LocationManager.PASSIVE_PROVIDER);
-    //
-    //        if (!gpsStatus && !networkStatus) return false;
-    //
-    //        try {
-    //            locationManager.requestSingleUpdate(gpsStatus ? LocationManager.GPS_PROVIDER : LocationManager.NETWORK_PROVIDER, locationListener, Looper.getMainLooper());
-    //        } catch (SecurityException e) {
-    //            Tuils.log(e);
-    //            Tuils.toFile(e);
-    //            return false;
-    //        }
-    //
-    //        Location location;
-    //        try {
-    //            Location[] ls = {
-    //                    locationManager.getLastKnownLocation(LocationManager.PASSIVE_PROVIDER),
-    //                    locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER),
-    //                    locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER)};
-    //
-    //            location = ls[0];
-    //            for(int c = 1; c < ls.length; c++) {
-    //                if(location == null) location = ls[c];
-    //                else if(ls[c] != null && location.getTime() < ls[c].getTime()) location = ls[c];
-    //            }
-    //        } catch (SecurityException e) {
-    //            Tuils.toFile(e);
-    //            return false;
-    //        }
-    //
-    //        if(handler != null) {
-    //            handler.postDelayed(notFound, WEATHER_TIMEOUT);
-    //            handler.postDelayed(new Runnable() {
-    //                @Override
-    //                public void run() {
-    //                    if(locationManager != null) locationManager.removeUpdates(locationListener);
-    //                }
-    //            }, WEATHER_TIMEOUT);
-    //        }
-    //
-    //        return true;
-    //    }
-    //    public static Location getLocation(Context context) {
-    //        final LocationManager locationManager = (LocationManager) context.getSystemService(Context.LOCATION_SERVICE);
-    //        if(locationManager == null) return null;
-    //
-    //        Location location;
-    //        try {
-    //            Location[] ls = {
-    //                    locationManager.getLastKnownLocation(LocationManager.PASSIVE_PROVIDER),
-    //                    locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER),
-    //                    locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER)};
-    //
-    //            location = ls[0];
-    //            for(int c = 1; c < ls.length; c++) {
-    //                if(location == null) location = ls[c];
-    //                else if(ls[c] != null && location.getTime() < ls[c].getTime()) location = ls[c];
-    //            }
-    //
-    //            return location;
-    //        } catch (SecurityException e) {
-    //            Tuils.toFile(e);
-    //            return null;
-    //        }
-    //    }
-    abstract class ArgsRunnable : Runnable {
-        private var args: kotlin.Array<out Any?> = emptyArray()
-
-        fun setArgs(vararg args: Any?) {
-            this.args = args
-        }
-
-        fun run(vararg args: Any?) {
-            setArgs(*args)
-            run()
-        }
-
-        fun <T> get(c: Class<T>?, index: Int): T? {
-            if (index < args.size) return args[index] as T?
-            return null
-        }
     }
 }

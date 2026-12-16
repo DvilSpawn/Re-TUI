@@ -88,7 +88,7 @@ internal object NagomiBackground {
 
     fun load(context: Context, file: File?, width: Int, height: Int): Bitmap {
         val source = file?.takeIf { it.isFile }?.let { BitmapFactory.decodeFile(it.path) }
-            ?: BitmapFactory.decodeFile(WallpaperLibrary.store(context).asset("nagomi", "nagomi_pond_bed.png").path, BitmapFactory.Options().apply { inScaled = false })
+            ?: WallpaperLibrary.image(context, "nagomi_pond_bed.png")
             ?: Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888).apply { eraseColor(0xff345e52.toInt()) }
         val result = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val scale = max(width.toFloat() / source.width, height.toFloat() / source.height)

@@ -1,5 +1,6 @@
 package ohi.andre.consolelauncher.notes
 
+import ohi.andre.consolelauncher.tuils.onEnter
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
@@ -96,7 +97,12 @@ class JournalActivity : ohi.andre.consolelauncher.localization.LocalizedComponen
     private var attachMode = false
     private var cameraFile: java.io.File? = null
     private var formatPopup: FormatPopup? = null
-    private val thumbnails = android.util.LruCache<String, android.graphics.drawable.Drawable>(24)
+    /** Capped by size, not count: a photo-heavy journal would otherwise keep well over 100 MB. */
+    private val thumbnails = object : android.util.LruCache<String, android.graphics.drawable.BitmapDrawable>(32 * 1024 * 1024) {
+        override fun sizeOf(key: String, value: android.graphics.drawable.BitmapDrawable) = value.bitmap.allocationByteCount
+    }
+    /** Past the cap above, pictures still on screen are used again when the log is redrawn, so they do not blink. */
+    private val shownThumbnails = HashMap<String, java.lang.ref.WeakReference<android.graphics.drawable.BitmapDrawable>>()
 
     private val pickImages = registerForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.PickMultipleVisualMedia(6)
@@ -148,7 +154,6 @@ class JournalActivity : ohi.andre.consolelauncher.localization.LocalizedComponen
         super.onNewIntent(next)
         setIntent(next)
         applyIntent(next)
-        reload()
     }
 
     private fun applyIntent(intent: Intent?) {
@@ -351,7 +356,7 @@ class JournalActivity : ohi.andre.consolelauncher.localization.LocalizedComponen
         val editingNote = quickNotes.firstOrNull { it.id == editingQuick }
         val field = promptField(getString(if (editingNote != null) R.string.journal_quick_edit_hint else R.string.journal_quick_hint), single = true).apply {
             if (editingNote != null) setText(editingNote.text)
-            setOnEditorActionListener { _, _, _ -> submitQuick(this); true }
+            onEnter { submitQuick(this) }
         }
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -572,7 +577,7 @@ class JournalActivity : ohi.andre.consolelauncher.localization.LocalizedComponen
 
     /** A new entry as it will look once logged, shown while it's being typed. */
     private fun draftRow(): View {
-        val body = text(styled(JournalEntry(day, "", draft), null, live = true), textSp).apply { setLineSpacing(0f, 1.15f) }
+        val body = text(styled(JournalEntry(day, "", draft), null, live = true), textSp).apply { setLineSpacing(0f, 1.15f); loadThumbnails(this) }
         previewText = body
         return LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -602,6 +607,7 @@ class JournalActivity : ohi.andre.consolelauncher.localization.LocalizedComponen
             previewRow?.visibility = if (value.isBlank()) View.GONE else View.VISIBLE
             if (wasHidden || value.endsWith("\n")) journalScroll?.let { scroll -> scroll.post { scrollToEnd(scroll) } }
         }
+        loadThumbnails(view)
     }
 
     private fun entryRow(entry: JournalEntry, time: String, highlight: String?): View {
@@ -627,6 +633,7 @@ class JournalActivity : ohi.andre.consolelauncher.localization.LocalizedComponen
                 highlightColor = ColorUtils.setAlphaComponent(theme.outputText, 90)
                 setOnClickListener { if (!hasSelection()) startEdit(entry) }
                 customSelectionActionModeCallback = selectionActions(this, entry)
+                loadThumbnails(this)
             }, LinearLayout.LayoutParams(0, -2, 1f))
             setOnClickListener { startEdit(entry) }
             setOnLongClickListener { copy(entry.text); true }
@@ -888,20 +895,16 @@ class JournalActivity : ohi.andre.consolelauncher.localization.LocalizedComponen
 
     /** A thumbnail as wide as the log's text column, cached by path. */
     private fun thumbnail(path: String): android.graphics.drawable.Drawable? {
-        thumbnails.get(path)?.let { return it }
         val file = JournalImages.file(this, path) ?: return null
         val maxWidth = resources.displayMetrics.widthPixels - dp(110)
         val maxHeight = (resources.displayMetrics.heightPixels * 0.45f).roundToInt()
-        val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        android.graphics.BitmapFactory.decodeFile(file.path, bounds)
-        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
-        var sample = 1
-        while (bounds.outWidth / (sample * 2) >= maxWidth) sample *= 2
-        val bitmap = android.graphics.BitmapFactory.decodeFile(file.path, android.graphics.BitmapFactory.Options().apply { inSampleSize = sample }) ?: return null
-        val scale = minOf(maxWidth.toFloat() / bitmap.width, maxHeight.toFloat() / bitmap.height, 1f)
-        return android.graphics.drawable.BitmapDrawable(resources, bitmap).apply {
-            setBounds(0, 0, (bitmap.width * scale).roundToInt(), (bitmap.height * scale).roundToInt())
-        }.also { thumbnails.put(path, it) }
+        return JournalImages.picture(file, maxWidth, maxHeight)?.apply { image = thumbnails.get(file.path) ?: shownThumbnails[file.path]?.get() }
+    }
+
+    private fun loadThumbnails(view: TextView) = JournalImages.load(view) { picture ->
+        val image = picture.image ?: return@load
+        thumbnails.put(picture.file.path, image)
+        shownThumbnails[picture.file.path] = java.lang.ref.WeakReference(image)
     }
 
     /** Opens an attached image full screen in the phone's viewer, which can also share it. */

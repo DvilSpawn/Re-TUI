@@ -4,7 +4,6 @@ import android.app.PendingIntent
 import android.app.PendingIntent.CanceledException
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
 import android.net.Uri
 import android.os.Vibrator
 import android.text.TextPaint
@@ -15,12 +14,12 @@ import android.widget.PopupMenu
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import ohi.andre.consolelauncher.MainManager
 import ohi.andre.consolelauncher.R
+import ohi.andre.consolelauncher.managers.apps.AppsManager.LaunchInfo
 import ohi.andre.consolelauncher.managers.notifications.NotificationManager
 import ohi.andre.consolelauncher.managers.notifications.NotificationService
 import ohi.andre.consolelauncher.managers.settings.NotificationSettings.showExcludeAppPopupAction
 import ohi.andre.consolelauncher.managers.settings.NotificationSettings.showExcludeNotificationPopupAction
 import ohi.andre.consolelauncher.managers.settings.NotificationSettings.showReplyPopupAction
-import ohi.andre.consolelauncher.managers.settings.NotificationSettings
 
 /**
  * Created by francescoandreuzzi on 22/10/2017.
@@ -90,6 +89,12 @@ class LongClickableSpan(
 
                 LocalBroadcastManager.getInstance(v.getContext().getApplicationContext())
                     .sendBroadcast(intent)
+            } else if (o is LaunchInfo) {
+                LocalBroadcastManager.getInstance(v.getContext().getApplicationContext()).sendBroadcast(
+                    Intent(MainManager.ACTION_EXEC)
+                        .putExtra(MainManager.CMD, o.publicLabel)
+                        .putExtra(MainManager.PARCELABLE, o as android.os.Parcelable)
+                        .putExtra(MainManager.CMD_COUNT, MainManager.commandCount))
             } else if (o is PendingIntent) {
                 val pi = o
 

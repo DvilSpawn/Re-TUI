@@ -10,11 +10,11 @@ import ohi.andre.consolelauncher.managers.xml.options.Theme
 
 /** The editor caches this drawable; read the palette when drawing, including after switches. */
 class PaletteCursorDrawable(private val width: Int) : Drawable() {
-    var role: Theme = Theme.cursor_color
+    var colour: () -> Int = { ThemeColorResolver.color(Theme.cursor_color) }
     private val paint = Paint()
     private var opacity = 255
     override fun draw(canvas: Canvas) {
-        paint.color = ThemeColorResolver.color(role)
+        paint.color = colour()
         paint.alpha = android.graphics.Color.alpha(paint.color) * opacity / 255
         canvas.drawRect(bounds, paint)
 

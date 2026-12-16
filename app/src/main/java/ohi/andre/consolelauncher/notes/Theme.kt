@@ -67,14 +67,21 @@ data class RetuiTheme(
     val fontPath: String? = null,
     val frame: LauncherFrameAsset? = null
 ) {
-    fun typeface(context: Context): Typeface =
-        fontPath?.let { runCatching { Typeface.createFromFile(it) }.getOrNull() }
+    /** Read once: the font file is megabytes, and every text in the notes and journal asks for it. */
+    fun typeface(context: Context): Typeface {
+        val key = fontPath?.let { "$it@${File(it).lastModified()}" } ?: fontName
+        face?.let { (known, typeface) -> if (known == key) return typeface }
+        val typeface = fontPath?.let { runCatching { Typeface.createFromFile(it) }.getOrNull() }
             ?: if (fontName == Tuils.BUNDLED_FONT_NAME) {
                 runCatching { Typeface.createFromAsset(context.assets, Tuils.BUNDLED_FONT_ASSET) }
                     .getOrDefault(Typeface.MONOSPACE)
             } else Typeface.create(fontName, Typeface.NORMAL)
+        face = key to typeface
+        return typeface
+    }
 
     companion object {
+        private var face: Pair<String, Typeface>? = null
         private const val PREFS = "remember-theme"
         private const val USE_LAUNCHER = "useLauncherAppearance"
         private const val IMPORTED_FONT_LABEL = "importedFontLabel"
@@ -356,7 +363,7 @@ private fun styleTree(
     val output = parentOutput || view.tag == "retui_card"
     val directory = parentDirectory || view.tag == "retui_directory"
     fun chrome(color: Int, border: Int, radius: Int, interactive: Boolean = false) =
-        panel(color, border, radius, theme, view.resources.displayMetrics.density, interactive)
+        panel(view.context, color, border, radius, theme, view.resources.displayMetrics.density, interactive)
     (view as? TextView)?.apply {
         val h1 = tag == "retui_h1"
         val h2 = tag == "retui_h2"
@@ -415,6 +422,7 @@ private fun styleTree(
 fun applyRetuiStyle(view: View, theme: RetuiTheme) = styleTree(view, theme)
 
 internal fun panel(
+    context: Context,
     color: Int,
     border: Int,
     radius: Int,
@@ -423,15 +431,18 @@ internal fun panel(
     interactive: Boolean = false
 ): android.graphics.drawable.Drawable {
     theme.frame?.let { return it.drawable(ColorDrawable(color), interactive) }
+    // The launcher's own outline in the cyberdeck look, so fields and dialogs match the window around them.
+    if (theme.cyberdeck) return ohi.andre.consolelauncher.tuils.frame.TerminalBorderRuntime.panelDrawable(
+        context, color, border, 1.5f, radius, theme.dashed, cyberdeckNotch = !interactive)
     return GradientDrawable().apply {
         setColor(color)
-        if (theme.cyberdeck || theme.dashed) setStroke(
-            ((if (theme.cyberdeck) 3f else theme.stroke) * density).roundToInt().coerceAtLeast(1),
+        if (theme.dashed) setStroke(
+            (theme.stroke * density).roundToInt().coerceAtLeast(1),
             border,
-            if (theme.dashed) theme.dash * density else 0f,
-            if (theme.dashed) theme.gap * density else 0f
+            theme.dash * density,
+            theme.gap * density
         )
-        cornerRadius = if (theme.cyberdeck) 0f else radius * density
+        cornerRadius = radius * density
     }
 }
 

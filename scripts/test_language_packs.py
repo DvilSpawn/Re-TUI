@@ -13,9 +13,8 @@ class LanguagePacksTest(unittest.TestCase):
         data = packs.catalog()
         self.assertNotIn('community_help', data)
         self.assertFalse(any(key.startswith('community_') for key in data))
-        text = data['irc_help']['forms']['other']
-        self.assertIn('/join', text)
-        self.assertIn('not end-to-end encrypted', text)
+        self.assertIn('/join', data['help_irc']['forms']['other'])
+        self.assertIn('not end-to-end encrypted', data['irc_security_details']['forms']['other'])
 
     def test_plain_xml_preserves_android_escapes_and_quoted_spaces(self):
         self.assertEqual(' hi\nthere "yes" ', packs.android_text('" hi\\nthere \\"yes\\" "'))

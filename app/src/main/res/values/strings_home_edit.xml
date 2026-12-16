@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Long-press a status line on the home screen to edit it in place. -->
+    <string name="home_edit_line_ram">memory</string>
+    <string name="home_edit_line_device">device</string>
+    <string name="home_edit_line_time">clock</string>
+    <string name="home_edit_line_battery">battery</string>
+    <string name="home_edit_line_storage">storage</string>
+    <string name="home_edit_line_network">network</string>
+    <string name="home_edit_line_notes">notes</string>
+    <string name="home_edit_line_weather">weather</string>
+    <string name="home_edit_line_unlock">unlocks</string>
+    <string name="home_edit_line_ascii">ASCII art</string>
+    <string name="home_edit_subtitle">status line</string>
+    <string name="home_edit_colour">colour</string>
+    <string name="home_edit_size">size</string>
+    <string name="home_edit_align">align</string>
+    <string name="home_edit_align_left">left</string>
+    <string name="home_edit_align_centre">centre</string>
+    <string name="home_edit_align_right">right</string>
+    <string name="home_edit_move">move</string>
+    <string name="home_edit_format">format</string>
+    <string name="home_edit_hide">hide</string>
+    <string name="home_edit_all_settings">all settings…</string>
+    <string name="home_edit_undo">undo</string>
+    <string name="home_edit_close">close</string>
+    <string name="home_edit_hidden">%1$s hidden. Bring it back with: edit status</string>
+    <string name="home_edit_move_up">Move up</string>
+    <string name="home_edit_move_down">Move down</string>
+    <string name="home_edit_smaller">Smaller</string>
+    <string name="home_edit_bigger">Bigger</string>
+    <string name="home_edit_part_status">status</string>
+    <string name="home_edit_pane_subtitle">the whole pane</string>
+    <string name="home_edit_lines">lines (tap to show or hide)</string>
+    <string name="home_edit_unified">unified pane</string>
+    <string name="home_edit_on">on</string>
+    <string name="home_edit_off">off</string>
+    <string name="home_edit_done">done</string>
+    <string name="home_edit_frame_title">settings</string>
+    <string name="home_edit_unknown">Nothing called %1$s to edit here. Try: %2$s</string>
+    <string name="help_edit">"edit — change the home screen on the settings page, with a live preview
+edit             open the settings page
+edit clock       open it at the clock (also: status, output, input, chips, toolbar, dock, wallpaper…)
+edit done        close the settings page"</string>
+    <string name="home_edit_part_subtitle">tap to change it</string>
+    <string name="home_edit_part_output">output</string>
+    <string name="home_edit_part_input">input</string>
+    <string name="home_edit_part_toolbar">toolbar</string>
+    <string name="home_edit_part_chips">chips</string>
+    <string name="home_edit_part_dock">dock</string>
+    <string name="home_edit_part_wallpaper">wallpaper</string>
+    <string name="home_edit_part_search">search bar</string>
+    <string name="home_edit_part_results">results</string>
+    <string name="home_edit_part_terminal">terminal</string>
+    <string name="home_edit_part_fetch">fetch</string>
+    <string name="home_edit_part_dot">dot</string>
+    <string name="home_edit_part_mono">mono</string>
+    <string name="home_edit_part_colours">colours</string>
+    <string name="home_edit_part_panels">panels</string>
+    <string name="home_edit_part_pages">pages</string>
+    <string name="home_edit_text_size">text size</string>
+    <string name="home_edit_tray">tray</string>
+    <string name="home_edit_tray_auto">auto</string>
+    <string name="home_edit_tray_native">always open</string>
+    <string name="home_edit_tray_toggled">tap to open</string>
+    <string name="home_edit_cursor">cursor</string>
+    <string name="home_edit_show">show</string>
+    <string name="home_edit_transparent">see-through</string>
+    <string name="home_edit_overlay">dim the wallpaper</string>
+    <string name="home_edit_overlay_none">none</string>
+    <string name="home_edit_overlay_light">light</string>
+    <string name="home_edit_overlay_medium">medium</string>
+    <string name="home_edit_overlay_dark">dark</string>
+    <string name="home_edit_system_wallpaper">phone wallpaper</string>
+    <string name="home_edit_retui_wallpaper">Re:TUI wallpapers…</string>
+    <string name="home_edit_drag_hint">Drag ≡ to change the order on your home screen.</string>
+    <string name="home_edit_drag">Drag to move %1$s</string>
+    <!-- The settings page (the pane under the live preview). -->
+    <string name="settings_page_tab">%1$s tab</string>
+    <string name="settings_page_search">Search every setting</string>
+    <string name="settings_page_search_hint">search: colour, battery, notifications…</string>
+    <string name="settings_page_search_empty">Type what you are looking for; every word has to match.</string>
+    <plurals name="settings_page_found">
+        <item quantity="one">%d setting found</item>
+        <item quantity="other">%d settings found</item>
+    </plurals>
+    <plurals name="settings_page_count">
+        <item quantity="one">%d setting</item>
+        <item quantity="other">%d settings</item>
+    </plurals>
+    <string name="settings_page_other_modes">%1$d more in other modes</string>
+    <string name="settings_page_also">%1$s, from other sections</string>
+    <string name="settings_page_ascii_hint">type text to draw as art</string>
+    <string name="settings_page_ascii_note">Done or a style puts it on the home; undo brings the old art back.</string>
+    <string name="settings_page_ascii_import">import .txt / .html</string>
+    <string name="settings_page_ascii_save">save</string>
+    <string name="settings_page_ascii_cancel">cancel</string>
+    <string name="settings_page_ascii_too_big">ascii.txt is too big to edit here, so it opens in the editor.</string>
+    <string name="settings_page_edit_file">edit %1$s</string>
+    <string name="settings_page_presets_none_saved">No saved presets to remove.</string>
+    <string name="settings_page_community">community</string>
+    <string name="settings_page_fonts_hold">Tap a font to use it. Hold an imported font to delete it.</string>
+    <string name="settings_page_frames_save_pack">Save as pack</string>
+    <string name="settings_page_frames_size">%1$s  •  %2$d × %3$d px</string>
+    <string name="settings_page_frames_undo_gone">Those frames could not be put back: their saved copy is gone.</string>
+    <string name="settings_page_card">%1$s style</string>
+    <string name="settings_page_default">default: %1$s</string>
+    <string name="settings_page_opacity">opacity</string>
+    <string name="settings_page_frames_examples">Examples</string>
+    <string name="settings_page_group_colours">colours</string>
+    <string name="settings_page_no_preview">These settings don\'t change the home screen.</string>
+    <string name="settings_page_no_preview_changed">%1$s: done. The home screen doesn\'t show this.</string>
+    <string name="settings_page_group_border">border</string>
+    <string name="settings_page_group_advanced">advanced</string>
+    <string name="settings_page_group_open">%1$s, %2$d settings, closed. Tap to open.</string>
+    <string name="settings_page_group_close">%1$s, %2$d settings, open. Tap to close.</string>
+    <plurals name="settings_page_unified_unused">
+        <item quantity="one">%1$d more setting shapes this line on its own. The unified status pane is on and draws its own rows, so it is set aside.</item>
+        <item quantity="other">%1$d more settings shape this line on its own. The unified status pane is on and draws its own rows, so they are set aside.</item>
+    </plurals>
+    <string name="settings_page_unified_off">Turn the unified pane off</string>
+    <string name="settings_page_opacity_value">Opacity %1$d percent</string>
+    <string name="settings_page_clock_add">Add to the clock (tap the name above to reset):</string>
+    <string name="settings_page_system_wallpaper">system wallpaper</string>
+    <string name="settings_page_live_wallpaper">live wallpapers</string>
+    <string name="settings_page_wall_source">source</string>
+    <string name="settings_page_wall_scene">scene</string>
+    <string name="settings_page_wall_choose">%1$s: %2$s. Tap to choose another.</string>
+    <string name="settings_page_wall_recommended">recommended</string>
+    <string name="settings_page_wall_all">all scenes · %1$d</string>
+    <string name="settings_page_wall_settings">%1$s settings</string>
+    <string name="settings_page_wall_preview">preview</string>
+    <string name="settings_page_wall_preview_note">This scene is set up on its preview screen.</string>
+    <string name="settings_page_wall_off">Re:TUI\'s wallpaper isn\'t on. Pick a scene and set it up here, then preview and Use on phone to apply it.</string>
+    <string name="settings_page_wall_system_note">A picture of your own, set through Android\'s picker.</string>
+    <string name="settings_page_wall_live_note">Any live wallpaper on the phone, from Android\'s list.</string>
+    <string name="settings_page_undo_ask">undo %1$s?</string>
+    <string name="settings_page_prompt">Type a command: set, style, cd, search, undo, done</string>
+    <string name="settings_page_prompt_hint" formatted="false">set battery_format "%v%" · style clock day · cd look</string>
+    <string name="settings_page_unknown_setting">no setting called %1$s</string>
+    <string name="settings_page_unknown_style">no style %1$s</string>
+    <string name="settings_page_unknown_place">no section called %1$s</string>
+    <string name="settings_page_format_shows">shows</string>
+    <string name="settings_page_format_pieces">pieces · tap one to change it</string>
+    <string name="settings_page_format_empty">(empty)</string>
+    <string name="settings_page_format_left">Move left</string>
+    <string name="settings_page_format_right">Move right</string>
+    <string name="settings_page_format_remove">remove</string>
+    <string name="settings_page_format_text">text</string>
+    <string name="settings_page_format_otherwise">otherwise:</string>
+    <string name="settings_page_format_recent_count">how many</string>
+    <string name="settings_page_format_recent_item">each line</string>
+    <string name="settings_page_format_bar_width">bar width</string>
+    <string name="settings_page_format_length">longest it gets (cut after)</string>
+    <string name="settings_page_format_whole">whole</string>
+    <string name="settings_page_format_colour">colour</string>
+    <string name="settings_page_format_line_colour">line colour</string>
+    <string name="settings_page_format_add">add</string>
+    <string name="settings_page_format_add_text">text</string>
+    <string name="help_set" formatted="false">Change one setting: the short form of config -set. The settings page shows this command for every change you make there.
+        
+
+Usage:
+        
+$ set battery_format %v%
+        
+$ set time_text_color #FF8A7DE0</string>
+    <string name="help_style">Apply a ready-made look to a part of the home screen, the same cards the settings page shows.
+        
+
+Usage:
+        
+$ style -> list the parts with styles
+        
+$ style clock -> list the clock styles
+        
+$ style clock day</string>
+    <string name="style_parts">Parts with styles: %1$s. Try: style clock</string>
+    <string name="style_list_part">%1$s styles: %2$s</string>
+    <string name="style_unknown">No %1$s style for %2$s. Try: %3$s</string>
+    <string name="style_applied">%1$s -> %2$s</string>
+    <string name="settings_page_presets_apply">Tap a preset to choose which parts of it to take. ◇ built in, ◆ yours.</string>
+    <string name="settings_page_presets_undo">undo the last preset</string>
+    <string name="settings_page_output_sample">$ ls\nDownload  Music  Pictures\n--> Camera</string>
+</resources>

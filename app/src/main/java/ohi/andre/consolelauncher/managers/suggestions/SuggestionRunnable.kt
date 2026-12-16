@@ -19,7 +19,6 @@ import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.commands.main.MainPack
 import ohi.andre.consolelauncher.managers.apps.AppsManager
 import ohi.andre.consolelauncher.managers.apps.AppsManager.LaunchInfo
-import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager
 import ohi.andre.consolelauncher.managers.xml.options.Suggestions
 import ohi.andre.consolelauncher.tuils.Tuils
 import ohi.andre.consolelauncher.tuils.frame.TerminalBorderRuntime
@@ -261,8 +260,8 @@ internal class SuggestionChipStyler(private val context: Context, private val ap
         }
 
         internal fun textColor(type: Int,appearance: ohi.andre.consolelauncher.presentation.HomeAppearance): Int {
-            val chosen=appearance.rawColor(colorKey(type,true))
-            return if(chosen==Int.MAX_VALUE) appearance.rawColor(Suggestions.default_text_color) else chosen
+            // An empty text colour is white (rawColor's fallback); default_text_color is the other types' own colour.
+            return appearance.rawColor(colorKey(type,true))
         }
 
         private fun colorKey(type: Int,text: Boolean): Suggestions = when(type) {

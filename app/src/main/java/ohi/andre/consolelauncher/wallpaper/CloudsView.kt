@@ -3,7 +3,6 @@ package ohi.andre.consolelauncher.wallpaper
 import android.app.WallpaperColors
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.BitmapShader
 import android.graphics.Canvas
 import android.graphics.Color
@@ -83,8 +82,7 @@ class CloudsView(context: Context) : View(context) {
     private fun loadLayers() {
         if (bitmaps.isNotEmpty()) return
         for (resource in sky.layers) {
-            val bitmap = BitmapFactory.decodeFile(WallpaperLibrary.store(context).asset("clouds", resource).path,
-                BitmapFactory.Options().apply { inScaled = false })
+            val bitmap = WallpaperLibrary.image(context, resource)
                 ?: Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.BLACK) }
             bitmaps += bitmap
             paints += Paint().apply {

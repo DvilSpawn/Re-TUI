@@ -1,17 +1,23 @@
 <resources>
     <!-- Translator contract: keep command names, flags, filenames, URLs, and template tokens
          unchanged in help text; translate the explanations. See docs/localization/README.md. -->
-    <string name="retui_wallpaper_description">csakura live wallpaper for Re:T-UI</string>
+    <string name="retui_wallpaper_description">Live wallpapers for Re:TUI</string>
 
     <!-- various text -->
-    <string name="app_name" translatable="false">Re:T-UI</string>
+    <string name="app_name" translatable="false">Re:TUI</string>
     <string name="output_about">Francesco Andreuzzi (Italy)\n\t-> Programmer
         \n\nThanks to Luke Winward for his original idea</string>
     <string name="output_refresh">Refresh: apps, alias, music, contacts, rss feeds</string>
     <string name="output_rate">Thank you!</string>
-    <string name="start_notification">Re:T-UI started</string>
+    <string name="start_notification">Re:TUI started</string>
     <string name="admin_permission">Lock the screen on double tap</string>
-    <string name="tui_reset">Re:T-UI reset to default settings</string>
+    <string name="lock_service_label">Re:TUI double-tap lock</string>
+    <string name="lock_service_description">Locks the screen when you double-tap the Re:TUI home screen, like pressing the power button, so fingerprint and face unlock keep working. It does nothing else: it does not read the screen, what you type or any other app, and it collects and shares no data.</string>
+    <string name="lock_service_title">Double-tap lock</string>
+    <string name="lock_service_disclosure">Re:TUI can lock the screen like the power button does, so you can unlock with your fingerprint or face. This uses Android\'s accessibility service for one thing only: locking the screen when you double-tap the home screen.\n\nIt does not read the screen, what you type or any other app, and Re:TUI collects and shares no data through it.\n\nTo turn it on, open Accessibility, choose Re:TUI double-tap lock and switch it on. If Android says it is a restricted setting, allow it first in App info, menu, Allow restricted settings.\n\nOr keep using device admin: it also locks, but the next unlock asks for your PIN.</string>
+    <string name="lock_service_open">Open settings</string>
+    <string name="lock_service_admin">Use device admin</string>
+    <string name="tui_reset">Re:TUI reset to default settings</string>
     <string name="copied">Copied:</string>
     <string name="cd_submit_command">Submit command</string>
     <string name="cd_clear_input">Clear input</string>
@@ -25,7 +31,7 @@
     <!-- weather -->
     <string name="weather_error">The weather API is busy. Trying again at:</string>
     <string name="weather_updated">Weather updated at</string>
-    <string name="weather_location_required">Weather location is not configured.</string>
+    <string name="weather_location_required">Weather location is not set. Type: tuiweather -set_location London (or latitude,longitude)</string>
     <string name="weather_location_not_found">Couldn\'t find that Weather location. Try a more specific place name or latitude,longitude.</string>
     <string name="weather_response_invalid">The weather service returned an invalid response.</string>
 
@@ -52,8 +58,8 @@
     <string name="output_filenotfound">File not found</string>
 
     <!-- notifications -->
-    <string name="notification_reader">Re:T-UI notification reader</string>
-    <string name="no_notification_access">Unfortunately Re:T-UI can\'t redirect you to the \"Notification access\" page of your system settings</string>
+    <string name="notification_reader">Re:TUI notification reader</string>
+    <string name="no_notification_access">Unfortunately Re:TUI can\'t redirect you to the \"Notification access\" page of your system settings</string>
 
     <!-- helps texts -->
     <string name="output_usedefapp">You can use \"apps -default_app\" instead</string>
@@ -65,7 +71,7 @@
 
     <!-- pending operation -->
     <string name="calling">Calling:</string>
-    <string name="restarting">Re:T-UI will be closed in some seconds. Click the home button to restart it</string>
+    <string name="restarting">Re:TUI will be closed in some seconds. Click the home button to restart it</string>
 
     <!-- various errors -->
     <string name="output_nopermissions">You didn\'t grant the permission</string>
@@ -74,7 +80,7 @@
     <string name="output_lessarg">Less arguments than expected</string>
     <string name="invalid_integer">Invalid integer</string>
     <string name="output_xmlproblem1">There was an XML problem with your file</string>
-    <string name="output_xmlproblem2">, Re:T-UI will use default values.\nFix or delete the file to recover your options</string>
+    <string name="output_xmlproblem2">, Re:TUI will use default values.\nFix or delete the file to recover your options</string>
     <string name="output_errorlabel">Error:</string>
     <string name="output_invalidcolor">Invalid color</string>
     <string name="output_groupnotfound">Group not found</string>
@@ -132,7 +138,6 @@
     <!-- music -->
     <string name="output_playing">Playing:</string>
     <string name="output_songnotfound">Song not found</string>
-    <string name="output_musicdisabled">enable_music is false</string>
     <string name="no_songs">0 songs found</string>
     <string name="music_songs_folder_hint">0 songs found in songs_folder. If it holds music, add the folder with media -add instead; it works without storage permission.</string>
     <string name="preset_wallpaper_ask_title">Preset wallpaper</string>
@@ -159,7 +164,7 @@
         \n\nUse tmux launch &lt;id&gt; for interactive programs and tmux save &lt;id&gt; &lt;command&gt; for custom launchers. Legacy app-management options only show help.
         \nUse tbridge -setup for bridge setup instructions.
         \nScripts and saved launcher commands execute code; inspect them before running. Dock scripts use module -add &lt;name&gt; termux:/path/script.sh.</string>
-    <string name="help_files">Open Re:T-UI Files.
+    <string name="help_files">Open Re:TUI Files.
         \nUsage:
         \n$ files
         \n$ files -search &lt;name&gt; [type]
@@ -167,7 +172,7 @@
         \n$ files -ls
         \n$ files -share [file]
         \n$ files -cd &lt;directory&gt;
-        \n\nOpens Re:T-UI FM, searches, lists the current directory, opens or shares a file, or changes the shared directory. Relative paths resolve from the launcher current path. Theme colors, terminal background, margins, and font are included.
+        \n\nOpens Re:TUI FM, searches, lists the current directory, opens or shares a file, or changes the shared directory. Relative paths resolve from the launcher current path. Theme colors, terminal background, margins, and font are included.
     </string>
     <string name="help_podcast">Open podcasts in the media player. While an episode is loaded, an edge pill plays, pauses and reopens it.
         \nUsage:
@@ -181,15 +186,15 @@
         \n\nPodcasts stream from RSS/Atom feeds and play oldest first for first-time listening. Now-playing title lives on the music module.
     </string>
     <string name="podcast_pill_description">Podcast</string>
-    <string name="help_profile">Open your local Re:T-UI profile card.\nUsage:\nprofile</string>
-    <string name="help_tbridge">Use Termux as Re:T-UI\'s power-user bridge for scripts, modules, callbacks, and automation.
+    <string name="help_profile">Open your local Re:TUI profile card.\nUsage:\nprofile</string>
+    <string name="help_tbridge">Use Termux as Re:TUI\'s power-user bridge for scripts, modules, callbacks, and automation.
         \nUsage:
         \ntbridge -status
         \ntbridge -doctor
         \ntbridge -setup
         \ntbridge -probe
         \n\n-status/-doctor inspect local readiness; -setup prints instructions. -probe executes a diagnostic shell script after readiness checks and may request permission.
-        \n\nFile browsing and ls/open/share require the separate Re:T-UI Files app (com.dvil.retui.fm). Legacy bridge file-listing options are retired; changing the file backend does not restore them.
+        \n\nFile browsing and ls/open/share require the separate Re:TUI Files app (com.dvil.retui.fm). Legacy bridge file-listing options are retired; changing the file backend does not restore them.
         \n\nThe bridge needs Termux, RUN_COMMAND permission, and allow-external-apps=true in Termux. Shared-storage scripts may also need termux-setup-storage. Run only scripts you trust.
     </string>
     <string name="help_tmux">Open and control the optional Termux tmux workspace.
@@ -208,7 +213,7 @@
         \nalias -add LOGS tmux launch logs
         \nalias -add BASH2 tmux switch 2
     </string>
-    <string name="help_retuitoken">Manage the private Re:T-UI callback credential for Termux, Tasker, and modules.
+    <string name="help_retuitoken">Manage the private Re:TUI callback credential for Termux, Tasker, and modules.
         \n\nUsage:
         \n$ retui-token -status
         \n$ retui-token -show
@@ -225,7 +230,7 @@
         \noutput, notify, module_set
         \n\nTermux callback example:
         \nam broadcast -p com.dvil.tui_renewed -a com.dvil.tui_renewed.RETUI_CALLBACK --es token TOKEN --es action module_set --es module server --es text ONLINE</string>
-    <string name="help_module">Show and manage Re:T-UI modules.
+    <string name="help_module">Show and manage Re:TUI modules.
         \n\nUsage:
         \n$ module -ls
         \n$ module -library
@@ -256,7 +261,7 @@
         \n$ module -dock add server
         \n$ module -dock remove music
         \n$ module -close
-        \n\nModules are the single dock/panel category in Re:T-UI. A module can be native, Termux/shell-backed, launcher-backed, or Lua-backed. Built-in modules include music, notifications, timer, calendar, reminder, notes, rss, and weather. Lua modules are edited locally in Re:T-UI, can render native buttons/layouts, and use module -new lua, module -edit, module -config, module -check, and module -approve. Termux modules execute shell scripts and render ::title, ::body, and ::suggest metadata. Suggestion-only Lua scripts remain helpers because they do not render a dock panel.
+        \n\nModules are the single dock/panel category in Re:TUI. A module can be native, Termux/shell-backed, launcher-backed, or Lua-backed. Built-in modules include music, notifications, timer, calendar, reminder, notes, rss, and weather. Lua modules are edited locally in Re:TUI, can render native buttons/layouts, and use module -new lua, module -edit, module -config, module -check, and module -approve. Termux modules execute shell scripts and render ::title, ::body, and ::suggest metadata. Suggestion-only Lua scripts remain helpers because they do not render a dock panel.
         \n\nAn empty dock stays empty. To hide or show the dock row live, run module -dock -toggle. You can also turn off show_module_dock in Behavior settings or run config -set show_module_dock false.</string>
     <string name="help_lua">Create and open launcher-native Lua apps.
         \n\nUsage:
@@ -271,8 +276,8 @@
         \n$ lua -export habit
         \n$ lua -disable habit
         \n$ lua -enable habit
-        \n\nLua apps run inside Re:T-UI, not Termux. They use the same sandbox, prefs, files, permissions, editor, and ui:render layout objects as Lua modules, but open in a focused terminal-styled surface. Inside a Lua app, plain input is sent to on_input(text), and renderer buttons with action/value are sent to on_action(value). Local commands use a colon prefix: :help, :refresh, :restart, :config, :edit, :clear, and :close.</string>
-    <string name="help_widget">widget is retired.\n\nDock Lua scripts use the module command:\n$ module -ls\n$ module -new lua counter\n$ module -edit counter\n$ module -show counter\n\nAndroid AppWidgets use the widgets pane (toolbar button), not this command.</string>
+        \n\nLua apps run inside Re:TUI, not Termux. They use the same sandbox, prefs, files, permissions, editor, and ui:render layout objects as Lua modules, but open in a focused terminal-styled surface. Inside a Lua app, plain input is sent to on_input(text), and renderer buttons with action/value are sent to on_action(value). Local commands use a colon prefix: :help, :refresh, :restart, :config, :edit, :clear, and :close.</string>
+    <string name="help_widget">Home widgets are Lua widgets. 25 come with Re:TUI, and they work in Terminal and Mono.\n\nTerminal: tap + on the input bar, then the library tab.\nMono: tap the add panel slot at the end of a page.\n\nWrite your own as a Lua module; it shows up with them:\n$ module -new lua counter\n$ module -edit counter\n\nAndroid AppWidgets use the widgets pane (toolbar button).\nMore: help -topic lua-widgets</string>
     <!-- status -->
     <string name="battery_label">Battery:</string>
     <string name="mobile_data_label">Mobile data:</string>
@@ -289,25 +294,30 @@
         \n-theme -> inspect effective theme, auto color, and font state
         \n-presets -> inspect preset directory and available presets
     </string>
-    <string name="help_settings">Open the Re:T-UI settings/Themer overlay, or search every setting at once.
+    <string name="help_settings">Open the settings page: your home screen live at the top, every setting under it.
         \n\nUsage:
         \n$ settings
-        \n$ settings clock format
+        \n$ settings look -> open a tab (look, home, wall, apps, more)
+        \n$ settings battery -> open a section
+        \n$ settings clock format -> search every setting
     </string>
-    <string name="help_wallpaper">-static -> open the static wallpaper picker
+    <string name="help_wallpaper">settings wall -> the wall tab: one of Re:TUI\'s 23 built-in scenes, a picture or a live wallpaper
+        \n-static -> open the static wallpaper picker
         \n-live -> open the live wallpaper picker
         \n-auto -> apply home wallpaper colors once; use the system palette if unavailable. Explicit advanced colors are preserved.
         \n(no args) -> open the wallpaper picker
     </string>
     <string name="hint_wallpaper_auto_confirm">Yes/No</string>
     <string name="help_preset">-save [name] -> save the current setup as a local preset; a checklist asks what it keeps: colours, look (ui.xml, frames, effects), mode, Mono, the rest of behavior.xml, and the wallpaper. What is left out stays as it is when the preset is applied. Saved in Mono, a preset keeps your own colours and fonts, not Mono\'s
-        \n-apply [name] -> apply a saved or built-in preset; saved presets can restore UI, selected behavior settings, and frames as well as colors; disable auto_color_pick
+        \n-apply [name] -> apply a saved or built-in preset. Each part it holds (colours, look, mode, Mono) replaces yours whole, so nothing from an earlier preset is left mixed in; parts it does not hold stay as they are; behaviour settings are added on top
+        \n-undo -> put back the setup from before the last -apply or -reset; run it again to swap back
+        \n-reset -> set the parts you tick (colours, look and Mono start ticked) back to Re:TUI\'s defaults; -undo brings them back
         \n-duplicate [saved name] -> copy a saved preset and prompt for its new name
         \n-ls -> list saved and built-in presets
-        \n-market -> open the external Re:T-UI preset marketplace (network)
+        \n-market -> open the external Re:TUI preset marketplace (network)
         \n-rm [name] -> remove a saved or imported preset
-        \nLocal saved presets are not sanitized portable exports or personal backups. Save your current setup before applying a different preset.
-        \nTo share a look, use Settings > System &amp; Support > Create Shareable Configuration.
+        \nLocal saved presets are not sanitized portable exports or personal backups.
+        \nTo share a look, open settings presets and choose Create Shareable Configuration.
     </string>
     <string name="help_space">-ls -> list Spaces
         \n-current -> show the active Space
@@ -337,7 +347,7 @@
         \n-ps [appName] -> show Google Play Store page for an app
         \n-st [appName] -> show Settings details for an app
         \n-default_app [index] [appName or most_used or null] -> set the default_app at the specified index
-        \n-frc [appName] -> force Re:T-UI to launch an app
+        \n-frc [appName] -> force Re:TUI to launch an app
         \n-file -> open apps.xml
         \n-reset [appName] -> reset the \"launched_times\" value of the given app to 0
         \n-mkgp [groupName] -> create a new group with the given name
@@ -389,9 +399,10 @@
     <string name="help_bluetooth">Toggle Bluetooth on older Android versions, or open Bluetooth settings on modern Android versions where direct toggles are restricted.</string>
     <string name="help_brightness">Set the brightness of your device
         \n$ brightness [0-100]</string>
-    <string name="help_clear">Clear the screen</string>
+    <string name="help_clear">Clear the screen. The command history stays.\n\nUsage:\n$ clear\n$ clear -history -> forget every command you ran</string>
+    <string name="command_clear_history_cleared">Command history cleared.</string>
     <string name="help_calc">Open the calculator with calc, or evaluate an expression with calc 2 * (3 + 4).
-Enable qalculate in Settings → behavior.xml for units and symbolic maths, e.g. calc 5 km to miles. Expressions always use the calc command.</string>
+Turn on qalculate in settings (more › calculator) for units and symbolic maths, e.g. calc 5 km to miles. Expressions always use the calc command.</string>
     <string name="help_call">Call someone
         \n\nUsage:
         \n$ call [number] OR [contactName]
@@ -415,7 +426,7 @@ Enable qalculate in Settings → behavior.xml for units and symbolic maths, e.g.
         \n$ devutils -notify title body
         \n$ devutils -notify_reply title body
         \n$ devutils -check_notifications</string>
-    <string name="help_donate">Open the Re:T-UI GitHub repository in a browser (network). This command does not open a payment page.</string>
+    <string name="help_donate">Open the Re:TUI GitHub repository in a browser (network). This command does not open a payment page.</string>
     <string name="help_duo">Manually switch the Surface Duo landscape companion layout.
         \nRequires behavior.xml duo_mode=true.
         \n$ duo status
@@ -429,10 +440,6 @@ Enable qalculate in Settings → behavior.xml for units and symbolic maths, e.g.
         \n$ alias -add duo-off duo off</string>
     <string name="help_flash">Toggle the flashlight</string>
     <string name="help_hack">Play a fake hacking overlay animation</string>
-    <string name="help_help">Print the available commands, or info about a command
-        \n\nUsage:
-        \n$ help [command]
-    </string>
     <string name="help_guide">Run a non-blocking command-first walkthrough
         \n\nUsage:
         \n$ guide
@@ -449,26 +456,6 @@ Enable qalculate in Settings → behavior.xml for units and symbolic maths, e.g.
         \n$ guide -startup-test
         \n\nWhen a guide is active, the suggestion row stays locked to the current step command plus guide controls until guide -off. Progress is saved so guide -resume returns to the saved path and step.
     </string>
-    <string name="help_workstation_quickstart">Re:T-UI workstation quickstart
-        \nThis launcher expects you to drive. Use commands first; UI surfaces are helpers.
-        \n
-        \nTry:
-        \n  guide                 -> start a non-blocking walkthrough
-        \n  app name              -> launch an app by name
-        \n  alias -add ll apps -ls -> create a reusable shortcut
-        \n  apps -hide appName    -> remove visual noise from the drawer
-        \n  wallpaper -auto       -> derive a theme from your current wallpaper
-        \n  preset -save mylook   -> save the result
-        \n  module -ls            -> inspect available terminal modules
-        \n
-        \nWiki:
-        \n  https://github.com/DvilSpawn/Re-TUI/wiki/Getting-Started
-        \n  https://github.com/DvilSpawn/Re-TUI/wiki/Command-Reference
-        \n  https://github.com/DvilSpawn/Re-TUI/wiki/Aliases
-        \n  https://github.com/DvilSpawn/Re-TUI/wiki/App-Drawer
-        \n  https://github.com/DvilSpawn/Re-TUI/wiki/Presets-and-Wallpaper-Auto-Color
-        \n  https://re-tui.pages.dev/termux
-    </string>
     <string name="help_htmlextract">Extract text from HTML pages
         \n-query [filter ID] [optional: format ID] [URL] -> parse the specified XPath entry with the specified URL
         \n-add [type] [ID] [expression] -> add a new expression of the given type (json, xpath or format)
@@ -477,20 +464,20 @@ Enable qalculate in Settings → behavior.xml for units and symbolic maths, e.g.
         \n-ls [type] -> shows the expressions of the given type
         \n-tutorial -> open the offline Feeds and text automation guide
         \n-file -> open the file htmlextract.xml</string>
-    <string name="help_landscape">Save the Re:T-UI landscape preference and enable adaptive split layout when the window is wide enough.
+    <string name="help_landscape">Save the Re:TUI landscape preference and enable adaptive split layout when the window is wide enough.
         \n\nUsage:
         \n$ landscape
         \n\nShortcut for orientation landscape.</string>
-    <string name="help_portrait">Save the Re:T-UI portrait preference and keep portrait layout even if Android reports landscape.
+    <string name="help_portrait">Save the Re:TUI portrait preference and keep portrait layout even if Android reports landscape.
         \n\nUsage:
         \n$ portrait
         \n\nShortcut for orientation portrait.</string>
-    <string name="help_orientation">Set Re:T-UI orientation preference.
+    <string name="help_orientation">Set Re:TUI orientation preference.
         \n\nUsage:
         \n$ orientation portrait
         \n$ orientation landscape
         \n$ orientation auto
-        \n\nRe:T-UI uses split landscape only when the current window is wide enough. Portrait keeps the portrait layout.</string>
+        \n\nRe:TUI uses split landscape only when the current window is wide enough. Portrait keeps the portrait layout.</string>
     <string name="help_music">-open -> open the media player
         \n-next -> play the next song
         \n-previous -> play the previous song
@@ -524,7 +511,7 @@ Enable qalculate in Settings → behavior.xml for units and symbolic maths, e.g.
         \n-ls -> show your bound applications
         \n-check [ID or packageName] -> check the last notification from the application bound with the given ID
         \n-tutorial -> open the external Notifications guide on re-tui.pages.dev, which covers replies (network)</string>
-    <string name="help_restart">Restart Re:T-UI and load modified values</string>
+    <string name="help_restart">Restart Re:TUI and load modified values</string>
     <string name="help_search">Use a file-backed search provider before entering a query.
         \n\n-[provider] [search this...] -> use a provider from search.txt
         \n-add [provider] [url_template] -> add or replace a provider
@@ -544,7 +531,7 @@ Enable qalculate in Settings → behavior.xml for units and symbolic maths, e.g.
         \n-ls [optional: appName] -> list shortcuts; without an app, also list accepted pinned handles
         \n-use [shortcutID] [optional: appName] -> launch the matching shortcut
         \n-use [zero-based shortcut index] [appName] -> launch an indexed app shortcut
-        \n-use @handle -> launch a pinned shortcut already accepted by Re:T-UI
+        \n-use @handle -> launch a pinned shortcut already accepted by Re:TUI
         \nCheck -ls before -use: shortcuts may perform app-specific actions.</string>
     <string name="help_status">Get info about battery charge, wifi status and mobile data</string>
     <string name="help_time">Print the current time using a configured output format.
@@ -556,14 +543,13 @@ Enable qalculate in Settings → behavior.xml for units and symbolic maths, e.g.
         \n$ tuixt [known config file]
         \nPrefer config -file behavior.xml for supported configuration editing. Saving changes configuration; keep a backup before broad edits.
     </string>
-    <string name="help_tui">-rm -> uninstall Re:T-UI
+    <string name="help_tui">-rm -> uninstall Re:TUI
         \n-about -> show info about the developer and the current version
         \n-reset -> immediately deletes configuration-folder contents and reloads, without command-level confirmation; keep a personal backup first
         \n-log [fileName] -> write terminal text to a file; output may contain private data
         \n-priority [command] [int] -> set the priority of the selected command
         \n-sourcecode -> open the GitHub page
         \n-folder -> open the actual configuration folder when a handler exists, otherwise print its path</string>
-    <string name="help_tutorial">Open the Re:T-UI wiki</string>
     <string name="help_uninstall">Uninstall an application
         \n\nUsage:
         \n$ uninstall [appName]
@@ -672,9 +658,9 @@ Enable qalculate in Settings → behavior.xml for units and symbolic maths, e.g.
         \n-add -> create a new contact
         \n-edit [contactName] -> edit an existing contact
         \n-rm [contactName] -> remove a contact</string>
-    <string name="help_exit">Close Re:T-UI and reset the default launcher</string>
+    <string name="help_exit">Close Re:TUI and reset the default launcher</string>
     <string name="help_rss">-add -> open the RSS setup form
-        \n-add [ID] [update_time_in_seconds] [url] -> add a new RSS feed. Re:T-UI will try to get new contents every [update_time_in_seconds] seconds
+        \n-add [ID] [update_time_in_seconds] [url] -> add a new RSS feed. Re:TUI will try to get new contents every [update_time_in_seconds] seconds
         \n-rm [ID] -> remove this RSS feed
         \n-ls -> open your RSS feed list; tap a feed to edit it
         \n-menu [ID] -> open options for a saved feed
@@ -687,7 +673,7 @@ Enable qalculate in Settings → behavior.xml for units and symbolic maths, e.g.
         \n-format [ID] [format] -> set the format of the corresponding RSS feed ([format] can be both a string or the ID of an existing format)
         \n-color [ID] [color] -> set the base color of the corresponding RSS feed
         \n-wifi_only [ID] [boolean] -> if [boolean] is true, the corresponding feed will be updated only if your device is connected to a WiFi network
-        \n-last_check [ID] -> show the last time Re:T-UI checked this RSS feed
+        \n-last_check [ID] -> show the last time Re:TUI checked this RSS feed
         \n-entry_tag [ID] [tag] -> set the base tag for every single entry (default: \"item\")
         \n-date_tag [ID] [tag] -> set the tag which holds info about the publication date (default: \"pubDate\")
         \n-add_command [ID] [IDs (comma separated)] [regex] [cmd] -> create a new regex command that will be applied on the RSS feeds corresponding to IDs
@@ -707,20 +693,20 @@ Enable qalculate in Settings → behavior.xml for units and symbolic maths, e.g.
         \n$ module -show rss</string>
 
     <!-- linux -->
-    <string name="help_cd">Change Re:T-UI\'s current file path.
+    <string name="help_cd">Change Re:TUI\'s current file path.
         \nUsage:
         \n$ cd [folder]
         \n$ cd ..
         \n$ cd /sdcard/Download
     </string>
-    <string name="help_ls">Request a listing at the remembered file path using Re:T-UI Files (com.dvil.retui.fm), which must be installed.
+    <string name="help_ls">Request a listing at the remembered file path using Re:TUI Files (com.dvil.retui.fm), which must be installed.
         \nUsage:
         \n$ ls
         \n\nExtra folder arguments are ignored. Use cd [folder] then ls to change the listing path; cd requires the companion provider. This is not shell ls and has no sorting/filter flags.
         \nFor full browsing, use:
         \n$ files
     </string>
-    <string name="help_pwd">Print Re:T-UI\'s current file path.</string>
+    <string name="help_pwd">Print Re:TUI\'s current file path.</string>
     <string name="help_ctrlc">Interrupt the current shell process and create a new one</string>
     <string name="help_shell">Run an explicit embedded shell command.
         \nUsage:
@@ -746,7 +732,7 @@ Enable qalculate in Settings → behavior.xml for units and symbolic maths, e.g.
         \n$ inspect com.openai.chatgpt
         \n\nThe report includes common intent handlers, exported components, and required component permissions.
     </string>
-    <string name="help_intent">Construct and dispatch Android intents from Re:T-UI.
+    <string name="help_intent">Construct and dispatch Android intents from Re:TUI.
         \nUsage:
         \n$ intent -view &lt;uri&gt;
         \n$ intent -activity -a &lt;action&gt; [-d &lt;data&gt;] [-t &lt;mime&gt;] [-p &lt;package&gt;] [-n &lt;package/class&gt;] [--es key value] [--ei key value] [--ez key true|false]

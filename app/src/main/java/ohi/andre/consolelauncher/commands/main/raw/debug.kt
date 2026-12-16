@@ -15,7 +15,6 @@ import ohi.andre.consolelauncher.managers.xml.options.Suggestions
 import ohi.andre.consolelauncher.managers.xml.options.Theme
 import ohi.andre.consolelauncher.managers.xml.options.Ui
 import ohi.andre.consolelauncher.tuils.Tuils
-import java.io.File
 
 class debug : ParamCommand() {
     private enum class Param : ohi.andre.consolelauncher.commands.main.Param {

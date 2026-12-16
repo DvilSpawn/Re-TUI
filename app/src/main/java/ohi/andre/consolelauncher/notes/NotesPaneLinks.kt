@@ -20,25 +20,26 @@ object NotesPaneLinks {
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> { downX = event.x; downY = event.y; dragged = false; held = false }
                 MotionEvent.ACTION_MOVE -> if (kotlin.math.abs(event.x - downX) > slop || kotlin.math.abs(event.y - downY) > slop) dragged = true
-                MotionEvent.ACTION_UP -> if (dragged || held) return@setOnTouchListener true
             }
-            val layout = view.layout
-            val text = view.text as? Spanned
-            if (event.actionMasked != MotionEvent.ACTION_UP || layout == null || text == null) {
-                false
-            } else {
-                val x = event.x - view.totalPaddingLeft + view.scrollX
-                val y = event.y - view.totalPaddingTop + view.scrollY
-                val line = layout.getLineForVertical(y.toInt())
-                if (y < 0 || y >= layout.height || x < layout.getLineLeft(line) || x > layout.getLineRight(line)) {
-                    false
-                } else {
-                    val offset = layout.getOffsetForHorizontal(line, x)
-                    val link = text.getSpans(offset, offset, ClickableSpan::class.java).firstOrNull()
-                    link?.onClick(view)
-                    link != null
-                }
-            }
+            if (event.actionMasked != MotionEvent.ACTION_UP) return@setOnTouchListener false
+            // The lift is settled here: the text's own handling ticks the last link for a tap anywhere below it. The
+            // cancel ends its wait for a hold.
+            val cancel = MotionEvent.obtain(event).apply { action = MotionEvent.ACTION_CANCEL }
+            view.onTouchEvent(cancel)
+            cancel.recycle()
+            if (!dragged && !held) { val link = linkAt(view, event.x, event.y); if (link != null) link.onClick(view) else view.performClick() }
+            true
         }
+    }
+
+    private fun linkAt(view: TextView, touchX: Float, touchY: Float): ClickableSpan? {
+        val layout = view.layout ?: return null
+        val text = view.text as? Spanned ?: return null
+        val x = touchX - view.totalPaddingLeft + view.scrollX
+        val y = touchY - view.totalPaddingTop + view.scrollY
+        val line = layout.getLineForVertical(y.toInt())
+        if (y < 0 || y >= layout.height || x < layout.getLineLeft(line) || x > layout.getLineRight(line)) return null
+        val offset = layout.getOffsetForHorizontal(line, x)
+        return text.getSpans(offset, offset, ClickableSpan::class.java).firstOrNull()
     }
 }

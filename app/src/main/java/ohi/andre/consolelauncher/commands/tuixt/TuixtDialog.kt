@@ -32,9 +32,6 @@ import ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.dialogTextColor
 import ohi.andre.consolelauncher.tuils.LauncherSystemUi.applyFullscreen
 import ohi.andre.consolelauncher.tuils.Tuils
 import java.util.Locale
-import ohi.andre.consolelauncher.tuils.LauncherSystemUi
-import ohi.andre.consolelauncher.managers.settings.ThemeColorResolver
-import ohi.andre.consolelauncher.managers.xml.options.Theme
 
 object TuixtDialog {
     data class FormField(
@@ -95,13 +92,6 @@ object TuixtDialog {
         Handler(Looper.getMainLooper()).post {
             val dialog = createDialog(context)
             val content = createContent(context)
-            val search = EditText(context).apply {
-                this.hint = hint
-                inputType = InputType.TYPE_CLASS_TEXT
-                styleInput(context, this)
-                setSingleLine(true)
-            }
-
             fun render(query: String) {
                 content.removeAllViews()
                 matchingOptionIndices(items, query).forEach { index ->
@@ -129,16 +119,23 @@ object TuixtDialog {
                 }
             }
 
-            search.addTextChangedListener(object : TextWatcher {
-                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
-                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) =
-                    render(s?.toString().orEmpty().trim())
-                override fun afterTextChanged(s: Editable?) = Unit
-            })
+            val search = searchField(context, hint, ::render)
             render("")
             dialog.setContentView(wrap(context, title, content, search, false, true))
             show(dialog, heightFraction = 0.82f)
         }
+    }
+
+    internal fun searchField(context: Context, hint: String, onQuery: (String) -> Unit) = EditText(context).apply {
+        this.hint = hint
+        inputType = InputType.TYPE_CLASS_TEXT
+        styleInput(context, this)
+        setSingleLine(true)
+        addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = onQuery(s?.toString().orEmpty().trim())
+            override fun afterTextChanged(s: Editable?) = Unit
+        })
     }
 
     internal fun matchingOptionIndices(items: List<String?>, query: String): List<Int> =
@@ -279,6 +276,17 @@ object TuixtDialog {
         declined: () -> Unit
     ) = confirm(context, title, message, positive, negative, action, declined)
 
+    /** Two equal choices: [negative] runs [other], [positive] runs [action]; closing the dialog any other way runs neither. */
+    fun showChoice(
+        context: Context,
+        title: String,
+        message: String?,
+        positive: String,
+        negative: String,
+        action: ConfirmAction,
+        other: ConfirmAction
+    ) = confirm(context, title, message, positive, negative, action, null, other)
+
     private fun confirm(
         context: Context,
         title: String,
@@ -286,7 +294,8 @@ object TuixtDialog {
         positive: String,
         negative: String,
         action: ConfirmAction,
-        declined: (() -> Unit)?
+        declined: (() -> Unit)?,
+        other: ConfirmAction? = null
     ) {
         Handler(Looper.getMainLooper()).post(Runnable {
             val dialog = createDialog(context)
@@ -315,7 +324,7 @@ object TuixtDialog {
                 )
             )
 
-            val buttons = buttons(context, dialog, positive, negative, ConfirmAction { confirmed = true; action.onConfirm() }, true)
+            val buttons = buttons(context, dialog, positive, negative, ConfirmAction { confirmed = true; action.onConfirm() }, true, other)
             dialog.setContentView(wrap(context, title, content, buttons))
             show(dialog)
         })
@@ -329,11 +338,14 @@ object TuixtDialog {
         negative: String,
         action: ConfirmAction,
         fillHeight: Boolean = false,
-        heightFraction: Float? = null
+        heightFraction: Float? = null,
+        bottom: Boolean = false,
+        onSearch: ((String) -> Unit)? = null
     ) {
         Handler(Looper.getMainLooper()).post(Runnable {
             val dialog = createDialog(context)
             val content = createContent(context)
+            val search = onSearch?.let { searchField(context, context.getString(R.string.settings_page_search), it) }
             content.addView(
                 customContent, LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
@@ -342,8 +354,13 @@ object TuixtDialog {
             )
 
             val buttons = buttons(context, dialog, positive, negative, action)
-            dialog.setContentView(wrap(context, title, content, buttons, false, fillHeight))
-            show(dialog, heightFraction = heightFraction)
+            dialog.setContentView(wrap(context, title, content, buttons, false, fillHeight, search))
+            show(dialog, if (bottom) 0f else 0.42f, heightFraction, bottom)
+            if (search != null) dialog.window?.apply {
+                setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN)
+                // Only a window that fills the screen shrinks for the keyboard, which keeps the buttons over it.
+                setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT)
+            }
         })
     }
 
@@ -374,6 +391,17 @@ object TuixtDialog {
         })
     }
 
+    /** A sheet at the foot of the screen with no buttons, so the home above stays in view; tap outside or Back closes it. */
+    @JvmOverloads
+    fun showSheet(context: Context, title: String, heightFraction: Float = 0.62f, factory: ContentFactory) {
+        Handler(Looper.getMainLooper()).post {
+            val dialog = createDialog(context)
+            dialog.setContentView(wrap(context, title, factory.create(dialog), null, false, fillHeight = true))
+            show(dialog, 0.25f, heightFraction, bottom = true)
+            dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        }
+    }
+
     private fun createDialog(context: Context): Dialog {
         val dialog = Dialog(context)
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
@@ -396,7 +424,8 @@ object TuixtDialog {
         content: View?,
         buttons: View?,
         compact: Boolean,
-        fillHeight: Boolean = false
+        fillHeight: Boolean = false,
+        top: View? = null
     ): View {
         val root = FrameLayout(context)
         root.setPadding(
@@ -417,6 +446,10 @@ object TuixtDialog {
             dp(context, 14f)
         )
         styleDialogPanel(context, panel)
+
+        // Stays put while the list under it scrolls.
+        if (top != null) panel.addView(top, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(context, 8f) })
 
         val scrollView = ScrollView(context)
         scrollView.setFillViewport(false)
@@ -487,7 +520,8 @@ object TuixtDialog {
         positive: String,
         negative: String,
         action: ConfirmAction,
-        dismissOnConfirm: Boolean
+        dismissOnConfirm: Boolean,
+        other: ConfirmAction? = null
     ): LinearLayout {
         val row = LinearLayout(context)
         row.setOrientation(LinearLayout.HORIZONTAL)
@@ -497,7 +531,7 @@ object TuixtDialog {
         val cancel = TextView(context)
         cancel.setText(negative.uppercase(Locale.getDefault()))
         styleButton(context, cancel, false)
-        cancel.setOnClickListener(View.OnClickListener { dialog.dismiss() })
+        cancel.setOnClickListener(View.OnClickListener { dialog.dismiss(); other?.onConfirm() })
         row.addView(
             cancel, LinearLayout.LayoutParams(
                 0,
@@ -529,7 +563,8 @@ object TuixtDialog {
         return row
     }
 
-    private fun show(dialog: Dialog, dimAmount: Float = 0.42f, heightFraction: Float? = null) {
+    /** [bottom]: sits at the foot of the screen, so what is above it (the settings page's preview) stays in view. */
+    private fun show(dialog: Dialog, dimAmount: Float = 0.42f, heightFraction: Float? = null, bottom: Boolean = false) {
         dialog.show()
         applyFullscreen(dialog)
         val window = dialog.getWindow()
@@ -551,6 +586,7 @@ object TuixtDialog {
             params.height = heightFraction?.let {
                 (dialog.context.resources.displayMetrics.heightPixels * it).toInt()
             } ?: WindowManager.LayoutParams.WRAP_CONTENT
+            if (bottom) params.gravity = Gravity.BOTTOM
             window.setAttributes(params)
         }
     }

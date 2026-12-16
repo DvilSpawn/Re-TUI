@@ -25,8 +25,7 @@ class BreathOutIntegrationTest {
 
     private fun withLauncher(test: (LauncherActivity, FrameLayout) -> Unit) {
         val context = instrumentation.targetContext
-        check(context.packageName == "com.dvil.tui_renewed")
-        check(android.os.Build.MODEL.contains("sdk_gphone")) { "Disposable emulator fixture only" }
+        check(context.packageName != "com.dvil.tui_renewed" || android.os.Build.MODEL.contains("sdk_gphone")) { "Not on a launcher somebody uses" }
         if (BuildConfig.FLAVOR == "fdroid") {
             android.os.ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation
                 .executeShellCommand("appops set ${context.packageName} MANAGE_EXTERNAL_STORAGE allow"))

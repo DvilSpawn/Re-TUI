@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Check the actual workspace shell template without Android or Termux."""
-import json
 from pathlib import Path
 import shlex
 import subprocess
@@ -15,9 +14,6 @@ class TermuxWorkspaceTest(unittest.TestCase):
         method = helper.split('tmux_new_with_shell() {', 1)[1].split('\n}', 1)[0]
         self.assertNotIn('getString', method)
         template = 'tmux_new_with_shell() {' + method + '\n}'
-        # Keep the unused catalog key accepted so existing packs still import.
-        key = 'surface_if_retui_workspace_shell_bash_then_tmux_retui_workspace_sh_4a152'
-        self.assertIn(key, json.loads((root / 'app/src/main/assets/localization/catalog.json').read_text()))
         for operation in ('new-session', 'new-window'):
             args = [operation, '-n', "window's name; $(exit 99)"]
             for shell in ('/termux/bin/bash', '/termux/bin/sh'):

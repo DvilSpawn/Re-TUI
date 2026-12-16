@@ -38,7 +38,9 @@ enum class SurfaceBorderOption(
     toolbar_border_enabled("true", XMLPrefsSave.BOOLEAN, R.string.setting_surfaceborders_toolbar_border_enabled_description),
     toolbar_border_color("auto", XMLPrefsSave.AUTO_COLOR, R.string.setting_surfaceborders_toolbar_border_color_description),
     suggestions_border_enabled("true", XMLPrefsSave.BOOLEAN, R.string.setting_surfaceborders_suggestions_border_enabled_description),
-    suggestions_border_color("auto", XMLPrefsSave.AUTO_COLOR, R.string.setting_surfaceborders_suggestions_border_color_description);
+    suggestions_border_color("auto", XMLPrefsSave.AUTO_COLOR, R.string.setting_surfaceborders_suggestions_border_color_description),
+    /** Only the search result cards (Search, Terminal and Dot), so Classic's chips row keeps suggestions_border_color. */
+    search_results_border_color("auto", XMLPrefsSave.AUTO_COLOR, R.string.setting_surfaceborders_search_results_border_color_description);
 
     override fun defaultValue(): String = default
     override fun type(): String = kind

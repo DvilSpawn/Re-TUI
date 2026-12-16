@@ -20,7 +20,7 @@
     <string name="search_command" formatted="false">"COMMAND"</string>
     <string name="search_contact">"CONTACT · %1$s"</string>
     <string name="search_contact_action" formatted="false">"CONTACT ACTION"</string>
-    <string name="search_contacts_permission" formatted="false">"PERMISSION · Allow Re:T-UI to search contacts"</string>
+    <string name="search_contacts_permission" formatted="false">"PERMISSION · Allow Re:TUI to search contacts"</string>
     <string name="search_enable_contacts" formatted="false">"Enable contact search"</string>
     <string name="search_enable_notifications" formatted="false">"Enable notification search"</string>
     <string name="search_message">"Message %1$s"</string>
@@ -46,8 +46,8 @@
     <string name="toolbar_icon_terminal">Terminal</string>
     <string name="toolbar_icon_lock">Lock</string>
     <string name="toolbar_icon_apps">Apps</string>
-    <string name="launcher_grant_storage">Please grant storage permissions to Re:T-UI</string>
-    <string name="launcher_storage_required">Storage permission is required for Re:T-UI to function.</string>
+    <string name="launcher_grant_storage">Please grant storage permissions to Re:TUI</string>
+    <string name="launcher_storage_required">Storage permission is required for Re:TUI to function.</string>
     <string name="module_action_access">access</string>
     <string name="module_action_clear">clear</string>
     <string name="module_action_copy">copy</string>

@@ -1,6 +1,5 @@
 package ohi.andre.consolelauncher.managers.settings
 
-import android.graphics.Color
 import java.util.Locale
 import kotlin.math.min
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager
@@ -46,21 +45,6 @@ object AppearanceSettings {
 
     @JvmStatic
     fun terminalWindowBackground(): Int = LauncherSettings.getColor(Theme.terminal_window_background_color)
-
-    @JvmStatic
-    fun terminalHeaderBackground(): Int {
-        val terminalBg = terminalWindowBackground()
-        if (Color.alpha(terminalBg) > 0) {
-            return terminalBg
-        }
-
-        val baseBg = LauncherSettings.getColor(Theme.background_color)
-        if (Color.alpha(baseBg) > 0) {
-            return baseBg
-        }
-
-        return baseBg
-    }
 
     @JvmStatic
     fun terminalHeaderTabBackground(): Int = LauncherSettings.getColor(Theme.terminal_header_background_color)

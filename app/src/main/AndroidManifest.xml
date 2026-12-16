@@ -192,6 +192,19 @@
             </intent-filter>
         </receiver>
 
+        <service
+            android:name=".tuils.stuff.LockService"
+            android:label="@string/lock_service_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/lock_service" />
+        </service>
+
         <receiver
             android:name=".tuils.PublicIOReceiver"
             android:exported="false" />
@@ -206,7 +219,7 @@
             android:exported="false"
             android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_TYPE"
-                android:value="Maintains the launcher console state and provides persistent access to Re:T-UI commands via notification."/>
+                android:value="Maintains the launcher console state and provides persistent access to Re:TUI commands via notification."/>
         </service>
         <service
             android:name=".sidebar.EdgeSidebarService"
@@ -281,6 +294,11 @@
             android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <activity
+            android:name=".managers.preset.PresetLiveWallpaperActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <activity
             android:name=".managers.media.MediaFolderPickerActivity"
             android:exported="false"
             android:excludeFromRecents="true"
@@ -319,18 +337,10 @@
         </activity>
 
         <activity
-            android:name=".commands.tuixt.ThemerActivity"
-            android:alwaysRetainTaskState="true"
-            android:excludeFromRecents="false"
-            android:label="@string/activity_label_2b3c932bd8"
-            android:taskAffinity="${applicationId}.settings"
-            android:theme="@style/Custom.Floating"
-            android:exported="false">
-            <meta-data
-                android:name="androidx.core.app.PARENT_ACTIVITY"
-                android:value=".LauncherActivity" />
-        </activity>
-
+            android:name=".presentation.ToolPicker$PickerActivity"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:exported="false" />
         <activity
             android:name=".managers.onboarding.StartupMenuActivity"
             android:excludeFromRecents="true"
@@ -338,7 +348,6 @@
             android:theme="@style/Custom.SystemWP"
             android:exported="false" />
 
-        <activity android:name=".wallpaper.WallpaperGalleryActivity" android:exported="false" android:theme="@style/Custom.Solid" />
 
         <activity
             android:name=".wallpaper.RetuiWallpaperActivity"
@@ -496,10 +505,6 @@
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
-        <service 
-            android:name=".managers.notifications.NotificationMonitorService"
-            android:exported="false" />
-
         <receiver
             android:name=".managers.termux.TermuxResultReceiver"
             android:exported="false" />
@@ -548,6 +553,8 @@
             </intent-filter>
         </activity>
         <activity android:name=".localization.LanguagePackActivity" android:exported="false" android:label="@string/language_packs_title" />
+        <!-- Lets Android and adb measure release builds (startup profiles, simpleperf); no data access. -->
+        <profileable android:shell="true" />
     </application>
 
 </manifest>

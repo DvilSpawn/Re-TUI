@@ -1,15 +1,11 @@
 package ohi.andre.consolelauncher.wallpaper
 
-import android.app.WallpaperColors
 import android.content.Context
-import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.Paint
 import android.os.SystemClock
 import android.view.MotionEvent
-import android.view.View
 import android.view.ViewConfiguration
-import androidx.annotation.RequiresApi
+import ohi.andre.consolelauncher.wallpaper.pixel.PixelWallpaperView
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -28,13 +24,17 @@ internal fun movedBeyondTouchSlop(
     return dx * dx + dy * dy > touchSlop * touchSlop
 }
 
-/** Sparse Omarchy-style pixel field with touch-only ripples. */
-class PixelDreamView(context: Context) : View(context) {
+/**
+ * Sparse Omarchy-style pixel field with touch-only ripples, drawn on the shared pixel grid: one grid pixel per field
+ * cell, about [GRID] across the short side.
+ */
+class PixelDreamView(context: Context) : PixelWallpaperView(context, GRID) {
     companion object {
         const val SCENE = "pixel dream"
         const val CUSTOM = PixelDreamThemes.CUSTOM_ID
         val PALETTE_NAMES = PixelDreamThemes.ids
 
+        private const val GRID = 96f
         private const val NOISE_SIZE = 128
         private const val CELLS_PER_NOISE = 9f
         private const val FIELD_DENSITY = 0.3f
@@ -69,7 +69,6 @@ class PixelDreamView(context: Context) : View(context) {
     )
     private data class Touch(val downX: Float, val downY: Float, val start: Long, val dragged: Boolean = false)
 
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val noise = buildNoise(0x9ECE6A)
     private val jitter = buildJitter(0x0A1F14)
     private val ripples = ArrayDeque<Ripple>()
@@ -147,8 +146,10 @@ class PixelDreamView(context: Context) : View(context) {
 
     fun currentSeed(): Int = seed
 
-    fun advance() {
+    override fun step(seconds: Float) {
         val now = SystemClock.uptimeMillis()
+        // The visualizer eased 16% of the way each 50 ms frame; keep that pace at any frame rate.
+        val frames = seconds * 20f
         if (mediaPlaying) {
             if (visualizerLastUpdate == 0L) {
                 visualizerLastUpdate = now
@@ -160,15 +161,21 @@ class PixelDreamView(context: Context) : View(context) {
                 }
                 nextVisualizerPulse = now + 180L + (nextRandom() * 260L).toLong()
             }
+            val ease = 1f - Math.pow(0.84, frames.toDouble()).toFloat()
             for (band in 0 until BANDS) {
-                visualizerLevels[band] += (visualizerTargets[band] - visualizerLevels[band]) * 0.16f
+                visualizerLevels[band] += (visualizerTargets[band] - visualizerLevels[band]) * ease
             }
         } else {
-            for (band in 0 until BANDS) visualizerLevels[band] *= 0.82f
+            val fade = Math.pow(0.82, frames.toDouble()).toFloat()
+            for (band in 0 until BANDS) visualizerLevels[band] *= fade
             visualizerLastUpdate = 0L
         }
-        invalidate()
     }
+
+    override fun onGrid(width: Int, height: Int) {}
+    override fun signatureColors(): IntArray = intArrayOf(backgroundColor, litColor, crestColor)
+    /** Full speed while a ripple runs or music plays; the drifting field alone looks the same at half the rate. */
+    override fun frameDelayMs(): Long = if (ripples.isNotEmpty() || mediaPlaying || visualizerLevels.any { it > 0.01f }) 50L else 100L
 
     fun setMediaPlaying(playing: Boolean) {
         if (mediaPlaying == playing) return
@@ -193,7 +200,10 @@ class PixelDreamView(context: Context) : View(context) {
         invalidate()
     }
 
-    fun handleTouch(event: MotionEvent): Boolean {
+    override fun handleTouch(event: MotionEvent) { acceptTouch(event) }
+
+    /** Taps (not scrolls) start a ripple; false while interaction is off. */
+    fun acceptTouch(event: MotionEvent): Boolean {
         if (!interactionEnabled) return false
         val now = SystemClock.uptimeMillis()
         when (event.actionMasked) {
@@ -207,8 +217,9 @@ class PixelDreamView(context: Context) : View(context) {
                 touch?.let {
                     if (!it.dragged && !movedBeyondTouchSlop(it.downX, it.downY, event.x, event.y, touchSlop)) {
                         val held = ((now - it.start) / 1100f).coerceIn(0f, 1f)
-                        ripples.addLast(Ripple(event.x, event.y, now, held))
+                        ripples.addLast(Ripple((event.x - screenX(0f)) / cell, (event.y - screenY(0f)) / cell, now, held))
                         while (ripples.size > MAX_RIPPLES) ripples.removeFirst()
+                        wake()
                         invalidate()
                     }
                 }
@@ -219,31 +230,23 @@ class PixelDreamView(context: Context) : View(context) {
         return true
     }
 
-    @RequiresApi(27)
-    fun wallpaperColors(): WallpaperColors = WallpaperColors(
-        Color.valueOf(backgroundColor), Color.valueOf(litColor), Color.valueOf(crestColor)
-    )
-
-    override fun onDraw(canvas: Canvas) {
+    override fun render() {
         val now = SystemClock.uptimeMillis()
         val time = (now - startedAt).coerceAtLeast(0L) / 1000f
-        val cell = max(4f, min(0.88f * max(width - 48f, 1f), 896f) / 80f)
-        val cols = (width / cell).toInt() + 1
-        val rows = (height / cell).toInt() + 1
-        val activeRipples = activeRipples(now, cell)
-        canvas.drawColor(backgroundColor)
+        val cols = gw
+        val rows = gh
+        val activeRipples = activeRipples(now, 1f)
+        px.fill(backgroundColor)
 
         for (row in 0 until rows) {
-            val top = row * cell
             for (col in 0 until cols) {
-                val xLeft = col * cell
-                val cx = xLeft + cell / 2f
-                val cy = top + cell / 2f
+                val cx = col + 0.5f
+                val cy = row + 0.5f
                 val base = 0.6f * sample(noise, col / CELLS_PER_NOISE + time * 0.14f, row / CELLS_PER_NOISE - time * 0.055f) +
                     0.4f * sample(noise, col / CELLS_PER_NOISE * 0.55f - time * 0.08f, row / CELLS_PER_NOISE * 0.55f + time * 0.06f)
                 val twinkle = 0.5f + 0.5f * sin(time * 1.1f + jitter[(row * 37 + col * 11) and 4095] * 6.283f)
-                val nx = cx / width * 2f - 1f
-                val ny = cy / height * 2f - 1f
+                val nx = cx / cols * 2f - 1f
+                val ny = cy / rows * 2f - 1f
                 val radius = kotlin.math.sqrt(nx * nx + ny * ny * 0.82f)
                 val edge = ((radius - 0.42f) / 0.85f).coerceIn(0f, 1f)
                 val shade = FIELD_DENSITY * (0.16f + edge * edge * 0.84f)
@@ -259,26 +262,22 @@ class PixelDreamView(context: Context) : View(context) {
                     heat = spectrum * SPECTRUM_HEAT
                 }
 
-                val ripple = if (activeRipples.isEmpty()) 0f else rippleAt(cx, cy, cell, activeRipples)
+                val ripple = if (activeRipples.isEmpty()) 0f else rippleAt(cx, cy, 1f, activeRipples)
                 luminance += ripple
                 heat = max(heat, ripple)
 
                 val threshold = 0.78f * ((BAYER[(row and 7) * 8 + (col and 7)] + 0.5f) / 64f) +
                     0.22f * jitter[(row and 63) * 64 + (col and 63)]
                 if (luminance <= threshold) continue
-                paint.color = when {
+                px[row * cols + col] = when {
                     heat > 0.45f -> crestColor
                     heat > 0.18f -> hoverColor
                     luminance > 0.34f -> blend(midColor, litColor, 0.45f)
                     luminance > 0.2f -> midColor
                     else -> dimColor
-                }
-                val x = xLeft.toInt()
-                val y = top.toInt()
-                canvas.drawRect(x.toFloat(), y.toFloat(), (xLeft + cell).toInt().toFloat(), (top + cell).toInt().toFloat(), paint)
+                } or 0xFF000000.toInt()
             }
         }
-        if (isAttachedToWindow) postInvalidateDelayed(50L)
     }
 
     private fun activeRipples(now: Long, cell: Float): List<ActiveRipple> {

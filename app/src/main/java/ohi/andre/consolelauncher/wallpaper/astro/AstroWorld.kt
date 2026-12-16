@@ -54,7 +54,7 @@ internal class AstroWorld(val seed: Int, val w: Int, val h: Int) {
         )
         private val NEBULAE = arrayOf(floatArrayOf(0.75f, 0.52f), floatArrayOf(0.95f, 0.66f), floatArrayOf(0.40f, 0.60f),
             floatArrayOf(0.08f, 0.82f), floatArrayOf(0.50f, 0.88f), floatArrayOf(0.62f, 0.30f))
-        private val ICE = arrayOf("#f0f4ff", "#b8c4e8", "#5a6290", "#141830").map(::rgb).toIntArray()
+        internal val ICE = arrayOf("#f0f4ff", "#b8c4e8", "#5a6290", "#141830").map(::rgb).toIntArray()
         private const val MONO_STAR = 0xFFFFFFFF.toInt()
         private const val TW = 512
         private const val TH = 256

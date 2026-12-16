@@ -242,6 +242,11 @@ enum class Behavior : XMLPrefsSave {
         override fun infoRes(): Int = R.string.setting_behavior_dot_rings_description
         override fun type(): String = XMLPrefsSave.TEXT
     },
+    dot_dial {
+        override fun defaultValue(): String = "true"
+        override fun infoRes(): Int = R.string.setting_behavior_dot_dial_description
+        override fun type(): String = XMLPrefsSave.BOOLEAN
+    },
     dot_notifications {
         override fun defaultValue(): String = "true"
         override fun infoRes(): Int = R.string.setting_behavior_dot_notifications_description
@@ -473,6 +478,45 @@ enum class Behavior : XMLPrefsSave {
 
         override fun infoRes(): Int {
             return R.string.setting_behavior_clear_input_after_command_description
+        }
+
+        override fun type(): String? {
+            return XMLPrefsSave.BOOLEAN
+        }
+    },
+    input_completion {
+        override fun defaultValue(): String? {
+            return "true"
+        }
+
+        override fun infoRes(): Int {
+            return R.string.setting_behavior_input_completion_description
+        }
+
+        override fun type(): String? {
+            return XMLPrefsSave.BOOLEAN
+        }
+    },
+    input_colours {
+        override fun defaultValue(): String? {
+            return "true"
+        }
+
+        override fun infoRes(): Int {
+            return R.string.setting_behavior_input_colours_description
+        }
+
+        override fun type(): String? {
+            return XMLPrefsSave.BOOLEAN
+        }
+    },
+    input_save_history {
+        override fun defaultValue(): String? {
+            return "true"
+        }
+
+        override fun infoRes(): Int {
+            return R.string.setting_behavior_input_save_history_description
         }
 
         override fun type(): String? {
@@ -936,7 +980,7 @@ enum class Behavior : XMLPrefsSave {
     },
     tui_notification_title {
         override fun defaultValue(): String? {
-            return "Re:T-UI"
+            return "Re:TUI"
         }
 
         override fun infoRes(): Int {
@@ -949,7 +993,7 @@ enum class Behavior : XMLPrefsSave {
     },
     tui_notification_subtitle {
         override fun defaultValue(): String? {
-            return "Re:T-UI is running"
+            return "Re:TUI is running"
         }
 
         override fun infoRes(): Int {

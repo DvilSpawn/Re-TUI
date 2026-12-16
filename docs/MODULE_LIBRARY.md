@@ -33,8 +33,11 @@ The list is fetched from `https://re-tui.pages.dev/modules/index.json`.
 
 The last valid catalogue is saved for offline browsing. A first load needs a network
 connection; installed modules can always be opened with `module -show <id>`.
-No account, Linux installation, or new runtime dependency is needed. There is no
-hardcoded catalogue or bundled production Lua module library in the APK.
+No account, Linux installation, or new runtime dependency is needed. This online
+catalogue is not hardcoded in the APK. Terminal home widgets shipped with the app
+(`assets/widgets`) are listed under **Bundled** in the + sheet's library tab; they
+share this library's installed-checksum baseline, so an edited copy is never
+replaced without the row saying so.
 
 | Module | Use | Permission |
 | --- | --- | --- |

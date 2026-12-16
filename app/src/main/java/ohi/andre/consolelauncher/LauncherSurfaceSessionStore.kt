@@ -5,10 +5,7 @@ internal data class TermuxSurfaceSession(
     val inputDraft: String = "",
     val scrollY: Int = 0,
     val appId: String? = null,
-    val appFnKeyMode: Boolean = false,
-    val workspaceFnKeyMode: Boolean = false,
-    val workspaceLocalCommandMode: Boolean = false,
-    val workspaceLocalCommandDraft: String = ""
+    val appFnKeyMode: Boolean = false
 )
 
 internal data class LauncherSurfaceSession(

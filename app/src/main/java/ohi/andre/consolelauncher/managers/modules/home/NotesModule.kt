@@ -4,6 +4,7 @@ import android.content.Context
 import android.text.TextUtils
 import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.managers.modules.ModuleManager
+import ohi.andre.consolelauncher.notes.ordered
 import kotlin.math.max
 import kotlin.math.min
 
@@ -14,7 +15,13 @@ internal class NotesModule : HomeModule {
     override fun show(host: HomeModuleHost) = host.renderText(id, buildText(host.context))
 
     private fun buildText(context: Context): String {
-        val records = ohi.andre.consolelauncher.managers.NotesManager.loadRecords(context)
+        // The quick notes that `notes -add`, the status line and Mono's notes panel use; redacted text stays hidden.
+        val records = runCatching {
+            ohi.andre.consolelauncher.notes.QuickNoteStore(context).load().ordered().filter { !it.hidden }.map {
+                ohi.andre.consolelauncher.managers.NotesManager.NoteRecord(it.createdAt,
+                    ohi.andre.consolelauncher.notes.RedactionFormat.hide(it.text), it.pinned)
+            }
+        }.getOrDefault(emptyList())
         if (records.size == 0) {
             return (context.getString(R.string.surface_no_notes_add_notes_add_todo_follow_up_open_editor_notes_3d1ec))
         }

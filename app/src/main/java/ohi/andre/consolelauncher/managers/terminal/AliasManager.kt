@@ -1,7 +1,6 @@
 package ohi.andre.consolelauncher.managers.terminal
 
 import android.content.Context
-import android.graphics.Color
 import ohi.andre.consolelauncher.BuildConfig
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings
 import ohi.andre.consolelauncher.managers.xml.options.Behavior

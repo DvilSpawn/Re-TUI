@@ -119,4 +119,26 @@ class LauncherFontScaleDeviceTest {
             assertEquals(globalColor, ThemeColorResolver.color(Theme.output_text_color))
         } finally { originals.forEach { (key, value) -> LauncherSettings.set(key, value) } }
     }
+
+    @Test
+    fun statusTextFollowsTheMasterOffset() {
+        Tuils.init(context); XMLPrefsManager.loadCommons(context); LauncherSettings.refreshFromLoadedPrefs()
+        val original = LauncherSettings.get(Ui.font_size_offset)
+        fun size(text: CharSequence) = (text as android.text.Spanned)
+            .getSpans(0, text.length, android.text.style.AbsoluteSizeSpan::class.java).single().size
+        try {
+            LauncherSettings.set(Ui.font_size_offset, "0")
+            val saved = HomeAppearance.saved()
+            val before = Tuils.span(context, "RAM", 0xFFFFFFFF.toInt(), saved.number(Ui.ram_size).toInt())
+            LauncherSettings.set(Ui.font_size_offset, "3")
+            val expected = Tuils.convertSpToPixels(saved.number(Ui.ram_size) + 3f, context)
+            assertEquals("New status text", expected, size(Tuils.span(context, "RAM", 0xFFFFFFFF.toInt(), saved.number(Ui.ram_size).toInt())))
+            instrumentation.runOnMainSync {
+                val row = TextView(context)
+                StatusPresentation.bindContent(row, listOf(0),
+                    StatusPresentation.Content(List(10) { if (it == 0) before else null }, null, null), HomeAppearance.saved(), saved)
+                assertEquals("Text already on screen", expected, size(row.text))
+            }
+        } finally { LauncherSettings.set(Ui.font_size_offset, original) }
+    }
 }

@@ -9,7 +9,6 @@ import android.view.View
 import java.util.Random
 import kotlin.math.max
 import kotlin.math.min
-import androidx.annotation.Nullable
 
 class MusicVisualizerView : View {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -17,16 +16,6 @@ class MusicVisualizerView : View {
     private val targets = FloatArray(BAR_COUNT)
     private val random = Random(1337L)
 
-    private var frozen = false
-    internal data class Frame(val bars:List<Float>,val color:Int,val opacity:Float)
-    internal fun captureFrame()=Frame(heights.toList(),barColor,alpha)
-    internal fun setFrozenFrame(frame:Frame,color:Int?=null) {
-        frozen=true;playing=false
-        for(i in heights.indices) { heights[i]=frame.bars.getOrElse(i){MIN_BAR};targets[i]=heights[i] }
-        barColor=color?.let { Color.argb(140,Color.red(it),Color.green(it),Color.blue(it)) }?:frame.color
-        paint.color=barColor;alpha=frame.opacity
-        invalidate()
-    }
 
     private var playing = false
     private var lastFrameTime = 0L
@@ -91,7 +80,7 @@ class MusicVisualizerView : View {
             lastFrameTime = now
         }
 
-        if (!frozen && playing && now - lastFrameTime >= FRAME_DELAY_MS) {
+        if (playing && now - lastFrameTime >= FRAME_DELAY_MS) {
             lastFrameTime = now
             updateTargets()
         }
@@ -100,16 +89,16 @@ class MusicVisualizerView : View {
         val barWidth = max(4f, spacing * 0.72f)
 
         for (i in 0 until BAR_COUNT) {
-            if(!frozen) heights[i] += (targets[i] - heights[i]) * if (playing) 0.22f else 0.1f
+            heights[i] += (targets[i] - heights[i]) * if (playing) 0.22f else 0.1f
             val left = i * spacing
             val right = left + barWidth
             val top = height * (1f - clamp(heights[i]))
             canvas.drawRect(left, top, right, height.toFloat(), paint)
         }
 
-        if (!frozen && playing && isShown) {
+        if (playing && isShown) {
             postInvalidateDelayed(FRAME_DELAY_MS)
-        } else if (!frozen && !isCollapsed() && isCollapsing()) {
+        } else if (!isCollapsed() && isCollapsing()) {
             postInvalidateDelayed(FRAME_DELAY_MS)
         }
     }

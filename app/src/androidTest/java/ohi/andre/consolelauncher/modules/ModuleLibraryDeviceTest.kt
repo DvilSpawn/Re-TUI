@@ -9,7 +9,6 @@ import android.widget.TextView
 import android.widget.EditText
 import ohi.andre.consolelauncher.commands.tuixt.WidgetConfigActivity
 import android.view.accessibility.AccessibilityNodeInfo
-import ohi.andre.consolelauncher.BuildConfig
 import ohi.andre.consolelauncher.managers.ChangelogManager
 import ohi.andre.consolelauncher.managers.settings.LauncherSettings
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager

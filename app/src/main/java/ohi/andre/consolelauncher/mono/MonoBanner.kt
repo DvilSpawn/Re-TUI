@@ -17,7 +17,14 @@ import kotlin.math.roundToInt
  * windows, hills dithered in front, and above it the sun or the moon and stars, cloud sprites, rain, snow or fog.
  * Everything moves a whole cell at a time at a few frames a second, and stops while the home is not on screen.
  */
-class MonoBanner(context: Context, private val ink: Int, private val paper: Int) : View(context) {
+class MonoBanner(
+    context: Context, private val ink: Int, private val paper: Int,
+    /**
+     * Line work instead of solid shapes, for a see-through ground (Terminal's widgets over the wallpaper): filled
+     * areas keep only their edges and the hills thin to a sparse dot field, so the scene is no white block.
+     */
+    private val outline: Boolean = false
+) : View(context) {
     enum class Scene { CLEAR_DAY, CLEAR_NIGHT, CLOUDS, RAIN, SNOW, STORM, FOG }
 
     /** The weather's symbol code (met.no style: clearsky_day, rain, fog…), or null when there is no weather. */
@@ -91,7 +98,10 @@ class MonoBanner(context: Context, private val ink: Int, private val paper: Int)
         val step = (now / FRAME_MS).toInt()
         on.fill(false)
         render(scene, step)
-        for (i in on.indices) pixels[i] = if (on[i]) ink else paper
+        if (outline) for (y in 0 until h) for (x in 0 until w) {
+            val i = y * w + x
+            pixels[i] = if (on[i] && !inside(x, y)) ink else paper
+        } else for (i in on.indices) pixels[i] = if (on[i]) ink else paper
         val b = bitmap ?: return
         b.setPixels(pixels, 0, w, 0, 0, w, h)
         // Centred, so leftover pixels split evenly round the edge.
@@ -116,6 +126,12 @@ class MonoBanner(context: Context, private val ink: Int, private val paper: Int)
         }
         skyline(step, horizon, night || scene == Scene.STORM || scene == Scene.RAIN)
         hills(horizon)
+    }
+
+    /** Lit with all four neighbours lit (or off the edge): the inside of a filled shape. */
+    private fun inside(x: Int, y: Int): Boolean {
+        fun lit(px: Int, py: Int) = px !in 0 until w || py !in 0 until h || on[py * w + px]
+        return lit(x - 1, y) && lit(x + 1, y) && lit(x, y - 1) && lit(x, y + 1)
     }
 
     private fun set(x: Int, y: Int, value: Boolean = true) {
@@ -261,7 +277,7 @@ class MonoBanner(context: Context, private val ink: Int, private val paper: Int)
             val crest = horizon + 2 + (2.5 * kotlin.math.sin(x / (w / 4.0)) + 1.5 * kotlin.math.sin(x / (w / 11.0) + 1.3)).toInt()
             for (y in crest until h) {
                 set(x, y, false)
-                if (y == crest) set(x, y) else dither(x, y, 0.5f)
+                if (y == crest) set(x, y) else dither(x, y, if (outline) 0.12f else 0.5f)
             }
         }
     }

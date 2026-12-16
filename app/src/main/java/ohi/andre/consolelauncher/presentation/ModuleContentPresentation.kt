@@ -48,7 +48,6 @@ internal object ModuleContentPresentation {
             FrameTarget.NOTIFICATIONS,borderColor,borderColor==appearance.color(Theme.module_panel_border_color)),appearance)
 
     internal fun bind(view:TextView,binding:Binding,appearance:HomeAppearance) {
-        ModuleBodyPresentation.registerBody(view)
         view.setTag(R.id.home_module_content_binding,binding)
         view.typeface=Typeface.create(if(binding.themeFont) appearance.font(view.context) else Typeface.MONOSPACE,when(binding.textStyle) {
             Typeface.BOLD -> Typeface.BOLD

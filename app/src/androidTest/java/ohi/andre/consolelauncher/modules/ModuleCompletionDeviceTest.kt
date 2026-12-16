@@ -119,16 +119,14 @@ class ModuleCompletionDeviceTest {
                 var activeTicks = 0L
                 var closedTicks = 0L
                 instrumentation.runOnMainSync {
-                    val field = ohi.andre.consolelauncher.UIManager::class.java.getDeclaredField("luaWidgetEngines").apply { isAccessible=true }
-                    val engine = (field.get(activity.uiManager) as Map<*, *>)[focusId]!!
+                    val engine = engine(activity, focusId)
                     val ticks = LuaWidgetEngine::class.java.getDeclaredField("tickCount").apply { isAccessible=true }
                     activeTicks=ticks.getLong(engine)
                 }
                 command("-close")
                 android.os.SystemClock.sleep(2200)
                 instrumentation.runOnMainSync {
-                    val field = ohi.andre.consolelauncher.UIManager::class.java.getDeclaredField("luaWidgetEngines").apply { isAccessible=true }
-                    val engine = (field.get(activity.uiManager) as Map<*, *>)[focusId]!!
+                    val engine = engine(activity, focusId)
                     closedTicks=LuaWidgetEngine::class.java.getDeclaredField("tickCount").apply { isAccessible=true }.getLong(engine)
                 }
                 assertTrue("Focus ticks while visible", activeTicks >= 3)
@@ -136,5 +134,13 @@ class ModuleCompletionDeviceTest {
                 File(context.getExternalFilesDir(null), "module-polling-measurement.json").writeText(org.json.JSONObject().put("visibleMillis",5200).put("visibleTicks",activeTicks).put("closedMillis",2200).put("closedTicks",closedTicks-activeTicks).toString())
             } finally { LuaWidgetManager.delete(focusId); ohi.andre.consolelauncher.managers.modules.ModuleManager.removeScriptModule(context,focusId) }
         } finally { instrumentation.runOnMainSync { activity.finish() } }
+    }
+
+    /** The running engine behind a home module; UIManager keeps them inside its (lazy) LuaModules. */
+    private fun engine(activity: ohi.andre.consolelauncher.LauncherActivity, id: String): Any {
+        val lazy = ohi.andre.consolelauncher.UIManager::class.java.getDeclaredField("luaModules\$delegate").apply { isAccessible = true }
+        val modules = (lazy.get(activity.uiManager) as Lazy<*>).value!!
+        val engines = modules.javaClass.getDeclaredField("luaWidgetEngines").apply { isAccessible = true }
+        return (engines.get(modules) as Map<*, *>)[id]!!
     }
 }

@@ -2,7 +2,6 @@ package ohi.andre.consolelauncher.commands.tuixt
 
 import ohi.andre.consolelauncher.R
 import android.annotation.SuppressLint
-import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.database.Cursor
 import android.os.Bundle
@@ -17,7 +16,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.HorizontalScrollView
-import android.graphics.Typeface
 import ohi.andre.consolelauncher.tuils.FigletFont
 import ohi.andre.consolelauncher.tuils.AsciiArtTextView
 import ohi.andre.consolelauncher.tuils.asciifx.AsciiEffects
@@ -58,7 +56,6 @@ import ohi.andre.consolelauncher.managers.settings.ThemeColorResolver
 import ohi.andre.consolelauncher.managers.settings.LauncherSettings.getInt
 import ohi.andre.consolelauncher.managers.net.SearchProviderManager
 import ohi.andre.consolelauncher.managers.status.AsciiAnimationManager
-import ohi.andre.consolelauncher.tuils.LauncherSystemUi
 import ohi.andre.consolelauncher.managers.xml.options.Theme
 import ohi.andre.consolelauncher.managers.xml.options.Ui
 import java.io.ByteArrayOutputStream
@@ -78,14 +75,6 @@ class TuixtActivity : ohi.andre.consolelauncher.localization.LocalizedActivity()
     private var plainTextEditor: EditText? = null
     private var originalRawText: String? = null
     private var asciiSettingsMode = false
-    private var monoSettingsMode = false
-    /** The short settings list of Terminal mode; it shares mono's curated-list screen ([monoSettingsMode] is set too). */
-    private var terminalSettingsMode = false
-    /** Dot mode's short list, on the same curated screen. */
-    private var dotSettingsMode = false
-    private var appearancePreview: SettingsAppearancePreview? = null
-    private var previewKeyboardVisible = false
-    private var previewPanelViews: Pair<LinearLayout, TextView>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         requestNoTitleIfFullscreen(this)
@@ -96,20 +85,15 @@ class TuixtActivity : ohi.andre.consolelauncher.localization.LocalizedActivity()
 
         val intent = getIntent()
         asciiSettingsMode = MODE_ASCII_SETTINGS == intent.getStringExtra(MODE)
-        terminalSettingsMode = MODE_TERMINAL_SETTINGS == intent.getStringExtra(MODE)
-        dotSettingsMode = MODE_DOT_SETTINGS == intent.getStringExtra(MODE)
-        monoSettingsMode = MODE_MONO_SETTINGS == intent.getStringExtra(MODE) || terminalSettingsMode || dotSettingsMode
         val onlySection = intent.getStringExtra(ONLY_SECTION)
         val excludeSections = intent.getStringArrayListExtra(EXCLUDE_SECTION) ?: listOfNotNull(intent.getStringExtra(EXCLUDE_SECTION))
         val path = intent.getStringExtra(PATH)
-        if (path == null && !asciiSettingsMode && !monoSettingsMode) {
+        if (path == null && !asciiSettingsMode) {
             finish()
             return
         }
         file = when {
             asciiSettingsMode -> asciiFile
-            // The mono list spans several files; it saves through the adapter, never through this file.
-            monoSettingsMode -> File(Tuils.getFolder(), "mono")
             else -> File(path!!)
         }
 
@@ -119,25 +103,16 @@ class TuixtActivity : ohi.andre.consolelauncher.localization.LocalizedActivity()
         ViewCompat.setOnApplyWindowInsetsListener(screen) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             val keyboard = insets.getInsets(WindowInsetsCompat.Type.ime())
-            previewKeyboardVisible = insets.isVisible(WindowInsetsCompat.Type.ime())
             view.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, keyboard.bottom))
-            appearancePreview?.setAvailableHeight(view.height, previewKeyboardVisible)
             insets
         }
         val fileName = file!!.getName().lowercase(Locale.ROOT)
-        val previewRoot = if (asciiSettingsMode || monoSettingsMode) null else XMLPrefsRoot.entries.firstOrNull { fileName == it.path() }
-            ?.takeIf { it == XMLPrefsRoot.UI || it == XMLPrefsRoot.THEME || it == XMLPrefsRoot.BEHAVIOR || it == XMLPrefsRoot.TOOLBAR || it == XMLPrefsRoot.SUGGESTIONS }
-        // In landscape the preview gets its own pane beside the settings instead of a strip above them.
-        val previewSplit = if (previewRoot != null && TuixtLayout.usesPreviewSplit(this)) TuixtLayout.addPreviewSplit(this, screen) else null
-        val contentHost = previewSplit?.second ?: addFoldAwareHost(this, screen, ViewGroup.LayoutParams.MATCH_PARENT)
+        val contentHost = addFoldAwareHost(this, screen, ViewGroup.LayoutParams.MATCH_PARENT)
         val viewport = FrameLayout(this)
         contentHost.addView(viewport, ViewGroup.LayoutParams(-1, -1))
         val surface = layoutInflater.inflate(R.layout.settings_surface, viewport, false)
         val root = surface.findViewById<LinearLayout>(R.id.settings_panel)
         stylePanel(this, root)
-        root.addOnLayoutChangeListener { _, _, top, _, bottom, _, _, _, _ ->
-            appearancePreview?.setAvailableHeight(bottom - top, previewKeyboardVisible)
-        }
         window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN or
             android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
 
@@ -145,9 +120,6 @@ class TuixtActivity : ohi.andre.consolelauncher.localization.LocalizedActivity()
         header.setText(
             when {
                 asciiSettingsMode -> getString(R.string.editor_tuixtactivity_ascii_settings_4a299)
-                terminalSettingsMode -> getString(R.string.term_settings_title)
-                dotSettingsMode -> getString(R.string.dot_settings_title)
-                monoSettingsMode -> getString(R.string.mono_settings_title)
                 onlySection != null -> getString(R.string.editor_tuixtactivity_behavior_70e30, onlySection)
                 else -> getString(R.string.editor_tuixtactivity_themer_93fef, file!!.getName())
             }
@@ -169,19 +141,6 @@ class TuixtActivity : ohi.andre.consolelauncher.localization.LocalizedActivity()
         recyclerView!!.setLayoutManager(LinearLayoutManager(this))
         if (asciiSettingsMode) {
             root.addView(buildAsciiActions())
-        }
-        if (monoSettingsMode) {
-            root.addView(LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(0, 0, 0, dp(this@TuixtActivity, 10f))
-                addAsciiAction(this, getString(R.string.mono_settings_all)) {
-                    startActivity(ThemerActivity.launchIntent(this@TuixtActivity, null))
-                }
-                // Terminal mode's fetch shows ascii.txt; change the art from here.
-                if (terminalSettingsMode) addAsciiAction(this, getString(R.string.term_settings_ascii)) {
-                    startActivity(android.content.Intent(this@TuixtActivity, TuixtActivity::class.java).putExtra(MODE, MODE_ASCII_SETTINGS))
-                }
-            })
         }
         root.addView(recyclerView)
 
@@ -265,11 +224,9 @@ class TuixtActivity : ohi.andre.consolelauncher.localization.LocalizedActivity()
                 Toast.makeText(this, getString(R.string.editor_tuixtactivity_changes_saved_previewing_launcher_8e180), Toast.LENGTH_SHORT)
                     .show()
                 if (plainTextEditor != null && !rawSettingsFile) LauncherActivity.previewIfRunning()
-                appearancePreview?.onSaved()
                 stylePaneScreen(this, screen)
                 stylePanel(this, root)
                 TuixtTheme.stylePaneHeader(this, header)
-                previewPanelViews?.let { (panel, title) -> stylePanel(this, panel); TuixtTheme.stylePaneHeader(this, title) }
                 styleInput(this, searchBox)
                 styleButton(this, btnCancel, false)
                 styleButton(this, btnSave, true)
@@ -289,13 +246,8 @@ class TuixtActivity : ohi.andre.consolelauncher.localization.LocalizedActivity()
             }
         }
 
-        if (asciiSettingsMode || monoSettingsMode) {
-            originalRows = when {
-                terminalSettingsMode -> buildTerminalSettingsRows()
-                dotSettingsMode -> buildDotSettingsRows()
-                monoSettingsMode -> buildMonoSettingsRows()
-                else -> buildAsciiSettingsRows()
-            }
+        if (asciiSettingsMode) {
+            originalRows = buildAsciiSettingsRows()
             adapter = TuixtAdapter(originalRows!!.toMutableList(), null)
             recyclerView!!.setAdapter(adapter)
             adapter?.restoreDraftState(savedInstanceState?.getBundle("appearance_draft"))
@@ -332,21 +284,10 @@ class TuixtActivity : ohi.andre.consolelauncher.localization.LocalizedActivity()
                 file,
                 ::openSearchProviders,
                 accordionSections = true,
-                initialSection = onlySection,
-                onDraftChanged = { appearancePreview?.refresh() }
+                initialSection = onlySection
             )
             recyclerView!!.setAdapter(adapter)
             adapter?.restoreDraftState(savedInstanceState?.getBundle("appearance_draft"))
-            if (previewRoot != null) {
-                appearancePreview = SettingsAppearancePreview(this, { item -> adapter?.draftValue(item) }, { item -> adapter?.hasDraft(item) == true },
-                    wholeHome = previewSplit != null).also {
-                    val previewPanel = previewSplit?.let { split -> addPreviewPanel(split.first) }
-                    if (previewPanel == null) root.addView(it, 0, LinearLayout.LayoutParams(-1, -2))
-                    else { previewPanel.addView(it, LinearLayout.LayoutParams(-1, 0, 1f)); it.fillHeight() }
-                    it.restorePage(savedInstanceState?.getInt("appearance_page") ?: 0)
-                    it.refresh()
-                }
-            }
             if (xmlRoot == XMLPrefsRoot.THEME) {
                 root.addView(buildResetAdvancedThemeAction(), 1)
             }
@@ -400,23 +341,6 @@ class TuixtActivity : ohi.andre.consolelauncher.localization.LocalizedActivity()
         setContentView(screen)
         // Opened from settings search: show just that setting (clearing the box shows the whole page again).
         if (savedInstanceState == null && adapter != null) intent.getStringExtra(FOCUS)?.let { searchBox.setText(it) }
-    }
-
-    /** The landscape preview pane, framed like the settings panel beside it. */
-    private fun addPreviewPanel(pane: FrameLayout): LinearLayout {
-        val viewport = FrameLayout(this)
-        pane.addView(viewport, ViewGroup.LayoutParams(-1, -1))
-        val surface = layoutInflater.inflate(R.layout.settings_surface, viewport, false)
-        val panel = surface.findViewById<LinearLayout>(R.id.settings_panel)
-        val title = surface.findViewById<TextView>(R.id.settings_header)
-        title.setText(R.string.settings_preview_title)
-        stylePanel(this, panel)
-        TuixtTheme.stylePaneHeader(this, title)
-        viewport.addView(surface, FrameLayout.LayoutParams(-1, -1))
-        ohi.andre.consolelauncher.help.PanelBackdrop.install(viewport)
-        ohi.andre.consolelauncher.tuils.frame.TerminalBorderRuntime.bind(panel, title)
-        previewPanelViews = panel to title
-        return panel
     }
 
     override fun onResume() {
@@ -515,62 +439,6 @@ class TuixtActivity : ohi.andre.consolelauncher.localization.LocalizedActivity()
         rows.add(TuixtAdapter.SettingsRow.setting(Theme.ascii_status_background_color, getString(R.string.editor_tuixtactivity_colors_88d5e)))
         rows.add(TuixtAdapter.SettingsRow.setting(Theme.ascii_status_text_shadow_color, getString(R.string.editor_tuixtactivity_colors_88d5e)))
 
-        return rows
-    }
-
-    /** Only what changes the mono home: everything else is overridden or hidden while mono is on. */
-    private fun buildMonoSettingsRows(): MutableList<TuixtAdapter.SettingsRow> {
-        val rows: MutableList<TuixtAdapter.SettingsRow> = ArrayList()
-        for ((title, settings) in listOf(
-            R.string.mono_settings_mode to listOf<XMLPrefsSave>(Behavior.launcher_mode),
-            // Ink and paper only show under the custom preset; see TuixtAdapter.hiddenByDraft.
-            R.string.mono_settings_preset to listOf(Behavior.mono_preset, Behavior.mono_ink_color, Behavior.mono_paper_color),
-            R.string.mono_settings_home to listOf(Behavior.mono_layout_style, Behavior.mono_layout),
-            R.string.mono_settings_screen to listOf(Behavior.enable_crt_filter, Ui.enable_crt_vignette),
-            R.string.mono_settings_weather to listOf(Ui.show_weather, Behavior.weather_location,
-                Behavior.weather_temperature_measure, Behavior.weather_update_time),
-        )) {
-            val section = getString(title)
-            addSection(rows, section)
-            settings.forEach { rows.add(TuixtAdapter.SettingsRow.setting(it, section)) }
-        }
-        return rows
-    }
-
-    /** Only what changes the dot home. */
-    private fun buildDotSettingsRows(): MutableList<TuixtAdapter.SettingsRow> {
-        val rows: MutableList<TuixtAdapter.SettingsRow> = ArrayList()
-        for ((title, settings) in listOf(
-            R.string.mono_settings_mode to listOf<XMLPrefsSave>(Behavior.launcher_mode),
-            R.string.dot_settings_apps to listOf(Behavior.dot_apps),
-            R.string.dot_settings_dot to listOf(Theme.dot_ink_color, Behavior.dot_blink, Behavior.dot_ripples),
-            R.string.dot_settings_rings to listOf(Behavior.dot_rings, Behavior.dot_notifications, Behavior.dot_hint),
-            R.string.mono_settings_weather to listOf(Ui.show_weather, Behavior.weather_location,
-                Behavior.weather_temperature_measure, Behavior.weather_update_time),
-        )) {
-            val section = getString(title)
-            addSection(rows, section)
-            settings.forEach { rows.add(TuixtAdapter.SettingsRow.setting(it, section)) }
-        }
-        return rows
-    }
-
-    /** Only what changes the terminal pane: its fetch, the colours it is drawn in, the sessions and the weather. */
-    private fun buildTerminalSettingsRows(): MutableList<TuixtAdapter.SettingsRow> {
-        val rows: MutableList<TuixtAdapter.SettingsRow> = ArrayList()
-        for ((title, settings) in listOf(
-            R.string.mono_settings_mode to listOf<XMLPrefsSave>(Behavior.launcher_mode),
-            R.string.term_settings_fetch to listOf(Ui.username, Ui.deviceName, Theme.ascii_text_color),
-            R.string.term_settings_colours to listOf(Theme.input_text_color, Theme.device_text_color, Theme.output_text_color,
-                Theme.terminal_pill_color, Theme.terminal_pill2_color, Theme.terminal_overlay_color),
-            R.string.term_settings_terminals to listOf(Theme.workspace_output_text_color, Theme.workspace_output_background_color),
-            R.string.mono_settings_weather to listOf(Ui.show_weather, Behavior.weather_location,
-                Behavior.weather_temperature_measure, Behavior.weather_update_time),
-        )) {
-            val section = getString(title)
-            addSection(rows, section)
-            settings.forEach { rows.add(TuixtAdapter.SettingsRow.setting(it, section)) }
-        }
         return rows
     }
 
@@ -820,7 +688,7 @@ class TuixtActivity : ohi.andre.consolelauncher.localization.LocalizedActivity()
 
         val preview = AsciiArtTextView(this)
         preview.setPadding(0, dp(this, 12f), 0, 0)
-        fun art(): String = FigletFont.load(this, font)?.render(input.text.toString().trim()).orEmpty()
+        fun art(): String = ohi.andre.consolelauncher.tuils.TextArt.render(this, font, input.text.toString())
         lateinit var fontChips: List<TextView>
         lateinit var effectChips: List<TextView>
         lateinit var speedChips: List<TextView>
@@ -829,11 +697,11 @@ class TuixtActivity : ohi.andre.consolelauncher.localization.LocalizedActivity()
             effectChips.forEach { styleButton(this, it, it.text == effect) }
             speedChips.forEach { styleButton(this, it, it.text == speed) }
             // Auto-fit, as in the ASCII pane: wide text shrinks to the sheet's width.
-            preview.setAsciiFrame(art().ifEmpty { FigletFont.load(this, font)?.render("Re:TUI").orEmpty() },
+            preview.setAsciiFrame(art().ifEmpty { ohi.andre.consolelauncher.tuils.TextArt.render(this, font, "Re:TUI") },
                 LauncherSettings.getColor(Theme.ascii_text_color), -1, PREVIEW_ROWS)
             if (replay) preview.playEffect(effect, speed = AsciiEffects.speed(speed))
         }
-        fontChips = chipRow(FigletFont.BUNDLED, { font }) { font = it; redraw(true) }
+        fontChips = chipRow(ohi.andre.consolelauncher.tuils.TextArt.STYLES, { font }) { font = it; redraw(true) }
         effectChips = chipRow(AsciiEffects.NAMES, { effect }) { effect = it; redraw(true) }
         speedChips = chipRow(AsciiEffects.SPEEDS, { speed }) { speed = it; redraw(true) }
         content.addView(preview, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -1087,7 +955,6 @@ class TuixtActivity : ohi.andre.consolelauncher.localization.LocalizedActivity()
 
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putBundle("appearance_draft", adapter?.saveDraftState())
-        outState.putInt("appearance_page", appearancePreview?.selectedPage() ?: 0)
         plainTextEditor?.let { outState.putString("plain_text_draft", it.text.toString()) }
         super.onSaveInstanceState(outState)
     }
@@ -1106,34 +973,14 @@ class TuixtActivity : ohi.andre.consolelauncher.localization.LocalizedActivity()
         const val PATH: String = "path"
         const val MODE: String = "mode"
         const val MODE_ASCII_SETTINGS: String = "ascii_settings"
-        const val MODE_MONO_SETTINGS: String = "mono_settings"
-        const val MODE_TERMINAL_SETTINGS: String = "terminal_settings"
-        const val MODE_DOT_SETTINGS: String = "dot_settings"
 
-        /** The settings that matter in dot mode, opened by holding the black around the dot. */
-        fun dotSettingsIntent(context: android.content.Context): android.content.Intent =
-            android.content.Intent(context, TuixtActivity::class.java)
-                .putExtra(MODE, MODE_DOT_SETTINGS)
-                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
         private const val VIEW_PREFS = "settings_view"
         private const val KEY_ALL_MODES = "all_modes"
 
-        /** The settings that matter in terminal mode, opened from the search bar's settings tab. */
-        fun terminalSettingsIntent(context: android.content.Context): android.content.Intent =
-            android.content.Intent(context, TuixtActivity::class.java)
-                .putExtra(MODE, MODE_TERMINAL_SETTINGS)
-                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-
-        /** The settings that matter in mono mode, opened from the mono home's soft keys. */
-        fun monoSettingsIntent(context: android.content.Context): android.content.Intent =
-            android.content.Intent(context, TuixtActivity::class.java)
-                .putExtra(MODE, MODE_MONO_SETTINGS)
-                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
         private const val PREVIEW_ROWS = 7
         const val ONLY_SECTION: String = "only_section"
         const val FOCUS: String = "focus"
         const val EXCLUDE_SECTION: String = "exclude_section"
-        const val ERROR_KEY: String = "error"
         const val BACK_PRESSED: Int = 2
         const val SAVE_PRESSED: Int = 3
         private const val ASCII_TXT_REQUEST: Int = 11

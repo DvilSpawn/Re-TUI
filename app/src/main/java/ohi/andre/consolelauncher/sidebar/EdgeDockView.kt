@@ -53,9 +53,6 @@ class EdgeDockView(context: Context, rightEdge: Boolean) : View(context) {
 
     val windowWidth get() = (openWidth + dp(4f)).toInt()
     val windowHeight get() = (openHeight() + shoulder(1f) * 2).toInt()
-    /** The resting window is wider than the tab so the thin tab stays easy to grab. */
-    val restWindowWidth get() = (restWidth + dp(15f)).toInt()
-    val restWindowHeight get() = (restHeight + shoulder(0f) * 2).toInt()
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val path = Path()

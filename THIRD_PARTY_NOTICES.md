@@ -4,11 +4,13 @@
 
 The pinned runtime inventory is `third_party/runtime-libraries.json`, including
 transitive components and metadata/BOM entries. Full texts and source copyright
-notices for CompareString2 1.0.9 (Francesco Andreuzzi, 2019), LuaJ 3.0.1,
+notices for CompareString2 1.0.9 (Francesco Andreuzzi, 2019), LuaJava 4.1.0
+with its bundled Lua 5.4 (gudzpoz, 2022; Lua.org, PUC-Rio, 1994-2022),
 SLF4J 2.0.17 (QOS.ch, 2004-2022), HtmlCleaner 2.29, JDOM 2.0.6.1, ASM 9.7.1
-and jsoup 1.22.1 are in the corresponding `LICENSES/` files. LuaJ, HtmlCleaner
+and jsoup 1.22.1 are in the corresponding `LICENSES/` files. HtmlCleaner
 and ASM notices retain the distinct copyright headers from their exact published
-source JARs; source filenames identify their origin.
+source JARs; source filenames identify their origin. LuaJava's loader,
+gdx-jnigen 3.1.1, uses Apache-2.0.
 
 AndroidX/Android Open Source Project, JetBrains Kotlin/coroutines/annotations,
 Google Guava/ZXing, Square OkHttp/Okio, JsonPath/json-smart and JSpecify runtime
@@ -62,6 +64,18 @@ text is in `LICENSES/VT323-OFL.txt`, also packaged in the app.
 
 Source: https://github.com/google/fonts/tree/main/ofl/vt323
 
+## d3-celestial star data
+
+The Night Sky wallpaper's star positions and constellation figures
+(`assets/night-sky/sky.json`) are reduced from the data files of d3-celestial,
+which derive from the Yale Bright Star Catalogue. Used under the BSD 3-Clause
+license.
+
+Copyright (c) 2015, Olaf Frohn. All rights reserved. The license text is in
+`LICENSES/d3-celestial-BSD-3-Clause.txt`, also packaged in the app.
+
+Source: https://github.com/ofrohn/d3-celestial
+
 ## JetBrains Mono Nerd Font Regular
 
 The default bundled typeface is JetBrains Mono Nerd Font Regular: JetBrains
@@ -84,9 +98,10 @@ that asset does not remove it from earlier Git revisions or published binaries.
 
 ## FIGlet fonts
 
-The ASCII settings page's "Type text" sheet bundles the FIGlet fonts Small,
-Standard, Slant, Mini and Shadow (`app/src/main/assets/figlet/`) by Glenn
-Chappell and Ian Chai, with later changes by Paul Burton and John Cowan, from
+The ASCII art's "type text" styles bundle the FIGlet fonts Small, Standard,
+Slant, Mini, Shadow, Big, Lean, Script and SmSlant (`app/src/main/assets/figlet/`)
+by Glenn Chappell and Ian Chai, with later changes by Paul Burton, John Cowan
+and Bruce Jakeway, from
 the FIGlet distribution (https://github.com/cmatsuoka/figlet). Each font is
 bundled unmodified and keeps its header, which permits modification as long as
 the modifier's name is placed on a comment line. The renderer is Re:TUI's own
@@ -137,25 +152,13 @@ are retained. Per-file source URLs/SVG hashes and modified-output hashes are in
 `49d4db35df873165d6bd6ba09b063c7dafbac2f4`.
 
 The former unverified Notes formatting PNGs and support brand-logo vectors are
-not included in current builds; see "Brand marks" for the official replacements. The block-letter wordmark and
+not included in current builds. The block-letter wordmark and
 two tree connectors are independently authored Re:TUI geometric paths under the
 project GPL-3.0-or-later license, not extracted font outlines; exact hashes are in
 `third_party/project-vector-icons.json`.
 
 Source: https://github.com/google/material-design-icons/tree/master/symbols/web
 License: Apache-2.0; see `LICENSES/Material-Symbols-Apache-2.0.txt`.
-
-## Brand marks
-
-The GitHub, Discord and Reddit marks in the System & Support footer are official
-artwork from each owner's brand pages, used only as buttons linking to this
-project's pages on those services
-(https://brand.github.com/foundations/logo,
-https://redditbrand.lingoapp.com/s/Logo-d9x3n2/). GITHUB and the Invertocat logo
-design are trademarks of GitHub, Inc.; Discord and its symbol are trademarks of
-Discord Inc.; Reddit and the Snoo logo are trademarks of Reddit, Inc. These marks
-are not covered by the project license and no trademark rights are granted. Source
-and hashes are in `third_party/brand-icons.json`.
 
 ## Qalculate native engine
 
@@ -201,36 +204,6 @@ The maintainer closed the clouds follow-up on 2026-10-12 and directed that these
 assets remain bundled, with creator coordination maintainer-owned. The evidence
 and closure record are in `docs/clouds-licensing.md`; this does not relicense the
 artwork under GPL or establish rights from the separate four-background listing.
-
-## csakura
-
-The Re:T-UI wallpaper renderer is an Android Canvas port of csakura by
-realstrawhat, based on upstream revision
-`9664fcbffac096acdb44cbc8c81527fb57d13639`.
-
-Source: https://github.com/realstrawhat/csakura
-
-MIT License
-
-Copyright (c) 2026 realstrawhat
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
 
 ## topowall
 

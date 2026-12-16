@@ -26,6 +26,23 @@ class NineSliceFrameDrawable(
     private val y = intArrayOf(0, spec.topPx, source.height - spec.bottomPx, source.height)
     private val paint = Paint().apply { isFilterBitmap = filter }
     private val shaders = arrayOfNulls<BitmapShader>(9)
+    private val topCutouts = ArrayList<RectF>()
+    private val bottomCutouts = ArrayList<RectF>()
+    val tinted get() = spec.tint
+
+    /** A tinted frame is drawn in [color]; a borderless look's clear colour gives way to the text colour. */
+    fun tint(color: Int) {
+        val shown = if (color ushr 24 >= 0x40) color else ohi.andre.consolelauncher.managers.settings.ThemeColorResolver.color(
+            ohi.andre.consolelauncher.managers.xml.options.Theme.output_text_color)
+        setColorFilter(android.graphics.PorterDuffColorFilter(shown, android.graphics.PorterDuff.Mode.SRC_IN))
+    }
+
+    /** Label gaps, as for [TerminalBorderDrawable]: x from the left of the bounds, across the top or bottom edge. */
+    fun setCutouts(top: List<RectF>, bottom: List<RectF>) {
+        topCutouts.clear(); topCutouts.addAll(top)
+        bottomCutouts.clear(); bottomCutouts.addAll(bottom)
+        invalidateSelf()
+    }
 
     override fun draw(canvas: Canvas) {
         if (bounds.isEmpty) return
@@ -42,6 +59,16 @@ class NineSliceFrameDrawable(
         val dx = destinationBoundaries(bounds.left, bounds.right, horizontal.first, horizontal.second)
         val dy = destinationBoundaries(bounds.top, bounds.bottom, vertical.first, vertical.second)
 
+        // A label sits in a gap in the edge, as in "┌─ OUTPUT ───"; the corners stay whole.
+        val saved = canvas.save()
+        fun out(cutouts: List<RectF>, top: Float, bottom: Float) = cutouts.forEach {
+            val l = maxOf(dx[1], bounds.left + it.left); val r = minOf(dx[2], bounds.left + it.right)
+            if (r <= l) return@forEach
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) canvas.clipOutRect(l, top, r, bottom)
+            else @Suppress("DEPRECATION") canvas.clipRect(l, top, r, bottom, android.graphics.Region.Op.DIFFERENCE)
+        }
+        out(topCutouts, bounds.top.toFloat(), dy[1])
+        out(bottomCutouts, dy[2], bounds.bottom.toFloat())
         drawStretch(canvas, 0, 0, dx[0], dy[0], dx[1], dy[1])
         drawStretch(canvas, 2, 0, dx[2], dy[0], dx[3], dy[1])
         drawStretch(canvas, 0, 2, dx[0], dy[2], dx[1], dy[3])
@@ -53,6 +80,7 @@ class NineSliceFrameDrawable(
         if (drawCenter && spec.centerMode != "none") {
             drawRegion(canvas, 1, 1, RectF(dx[1], dy[1], dx[2], dy[2]), spec.centerMode, null, scale)
         }
+        canvas.restoreToCount(saved)
     }
 
     private fun drawEdge(canvas: Canvas, column: Int, row: Int, left: Float, top: Float, right: Float, bottom: Float, mode: String, horizontal: Boolean) {
@@ -184,10 +212,16 @@ class NineSliceFrameDrawable(
 
 class FramedDrawable(
     private val fallback: Drawable,
-    frame: NineSliceFrameDrawable
+    private val frame: NineSliceFrameDrawable
 ) : LayerDrawable(arrayOf(fallback, frame)) {
-    init { frame.drawCenter = false }
+    val border get() = fallback as? TerminalBorderDrawable
+    init {
+        frame.drawCenter = false
+        // A tinted frame takes this surface's own border colour.
+        border?.let { if (frame.tinted) frame.tint(it.lineColor) }
+    }
     fun setCutouts(top: List<RectF>, bottom: List<RectF>) {
-        (fallback as? TerminalBorderDrawable)?.setCutouts(top, bottom)
+        border?.setCutouts(top, bottom)
+        frame.setCutouts(top, bottom)
     }
 }

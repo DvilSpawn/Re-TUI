@@ -25,7 +25,7 @@ import ohi.andre.consolelauncher.tuils.frame.FrameTarget
 import ohi.andre.consolelauncher.tuils.Tuils
 
 object TuixtTheme {
-    private fun color(role: Theme): Int = SettingsColorSafety.color(role, ThemeColorResolver::color)
+    internal fun color(role: Theme): Int = SettingsColorSafety.color(role, ThemeColorResolver::color)
 
     @JvmStatic
     fun rowTextColor(): Int = color(Theme.settings_row_text_color)
@@ -40,9 +40,6 @@ object TuixtTheme {
     fun accentColor(): Int = color(Theme.settings_header_text_color)
 
     @JvmStatic
-    fun iconButtonBackgroundColor(): Int = color(Theme.icon_button_background_color)
-
-    @JvmStatic
     fun textColor(): Int = color(Theme.settings_panel_text_color)
 
     @JvmStatic
@@ -52,14 +49,15 @@ object TuixtTheme {
     fun dialogErrorColor(): Int = SettingsColorSafety.readable(ThemeColorResolver.color(Theme.error_text_color), color(Theme.dialog_panel_background_color))
 
     @JvmStatic
-    fun surfaceColor(): Int = ThemeColorResolver.color(Theme.settings_panel_background_color)
+    fun surfaceColor(): Int = color(Theme.settings_panel_background_color)
 
     @JvmStatic
     fun overlayColor(): Int = color(Theme.settings_screen_color)
 
+    /** A full screen: solid, as it has words of its own outside its panels. Windows over the home use [overlayColor]. */
     @JvmStatic
     fun styleScreen(context: Context, view: View) {
-        view.setBackgroundColor(overlayColor())
+        view.setBackgroundColor(surfaceColor())
         if (AppearanceSettings.crtFilter()) {
             val overlay = CrtOverlayDrawable(context)
             overlay.setAccentColor(textColor())
@@ -127,8 +125,8 @@ object TuixtTheme {
                 if (selected) Theme.list_selected_text_color else Theme.settings_row_text_color
             )
         )
-        view.setTypeface(Tuils.getTypeface(context), Typeface.BOLD)
-        view.textSize = 15f
+        view.typeface = Tuils.getTypeface(context)
+        view.textSize = 14f
         view.gravity = Gravity.CENTER_VERTICAL
         view.setPadding(dp(context, 14f), dp(context, 12f), dp(context, 14f), dp(context, 12f))
         view.minHeight = dp(context, 48f)
@@ -151,17 +149,17 @@ object TuixtTheme {
         val text = color(Theme.settings_input_text_color)
         view.setTextColor(text)
         view.setHintTextColor(color(Theme.settings_input_hint_color))
-        view.highlightColor = color(Theme.selection_background_color)
+        view.highlightColor = (color(Theme.focus_color) and 0x00FFFFFF) or (0x55 shl 24)  // the selected text keeps its colour, so it must show through
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val cursor = (view.textCursorDrawable as? ohi.andre.consolelauncher.tuils.PaletteCursorDrawable)
                 ?: ohi.andre.consolelauncher.tuils.PaletteCursorDrawable(dp(context, 2f))
-            cursor.role = Theme.focus_color
+            cursor.colour = { color(Theme.focus_color) }
             if (view.textCursorDrawable !== cursor) {
                 view.textCursorDrawable = cursor
             }
         }
-        view.setTypeface(Tuils.getTypeface(context), Typeface.BOLD)
-        view.textSize = 13f
+        view.typeface = Tuils.getTypeface(context)
+        view.textSize = 14f
         view.setSingleLine(false)
         view.setPadding(dp(context, 10f), dp(context, 8f), dp(context, 10f), dp(context, 8f))
         view.background = framedRect(
@@ -190,10 +188,7 @@ object TuixtTheme {
                 color(textRole)
             )
         ))
-        view.setTypeface(Tuils.getTypeface(context), Typeface.BOLD)
-        view.textSize = 13f
-        view.gravity = Gravity.CENTER
-        view.setPadding(dp(context, 14f), dp(context, 8f), dp(context, 14f), dp(context, 8f))
+        lightButton(context, view)
         val normal = if (primary && FrameManager.isActive(context, FrameTarget.BUTTON_PRIMARY)) {
             FrameTarget.BUTTON_PRIMARY
         } else {
@@ -229,10 +224,7 @@ object TuixtTheme {
         val textRole = if (checked) Theme.toggle_on_text_color else Theme.toggle_off_text_color
         val borderRole = if (checked) Theme.toggle_on_border_color else Theme.toggle_off_border_color
         view.setTextColor(color(textRole))
-        view.setTypeface(Tuils.getTypeface(context), Typeface.BOLD)
-        view.textSize = 13f
-        view.gravity = Gravity.CENTER
-        view.setPadding(dp(context, 18f), dp(context, 9f), dp(context, 18f), dp(context, 9f))
+        lightButton(context, view)
         view.minWidth = dp(context, 76f)
         val role = if (checked) FrameTarget.TOGGLE_ON else FrameTarget.TOGGLE_OFF
         view.background = framedRect(
@@ -261,7 +253,7 @@ object TuixtTheme {
             shape = GradientDrawable.RECTANGLE
             cornerRadius = dp(context, 4f).toFloat()
             setColor(color)
-            setStroke(dp(context, 1.25f).coerceAtLeast(1), borderColor())
+            setStroke(dp(context, AppearanceSettings.dashedBorderStrokeWidthDp()).coerceAtLeast(1), borderColor())
         }
     }
 
@@ -352,31 +344,67 @@ object TuixtTheme {
 
     @JvmStatic
     fun rect(context: Context, fill: Int, stroke: Int, strokeDp: Float): Drawable =
-        rect(context, fill, stroke, strokeDp, AppearanceSettings.dashedBorderCornerRadius())
+        rect(context, fill, stroke, strokeDp, AppearanceSettings.moduleCornerRadius())
 
     @JvmStatic
     fun rect(context: Context, fill: Int, stroke: Int, strokeDp: Float, radiusDp: Int): Drawable {
         return framedRect(context, FrameTarget.SETTINGS, fill, stroke, strokeDp, radiusDp)
     }
 
+    /**
+     * Every frame in these windows, drawn like the home screen's: the user's line width and module corners.
+     * The weights callers ask for only mark a selection now; a selected frame is a touch heavier, never a different style.
+     */
     private fun framedRect(
         context: Context,
         target: FrameTarget,
         fill: Int,
         stroke: Int,
         strokeDp: Float,
-        radiusDp: Int = AppearanceSettings.dashedBorderCornerRadius()
+        radiusDp: Int = AppearanceSettings.moduleCornerRadius()
     ): Drawable {
         return TerminalBorderRuntime.panelDrawable(
             context,
             fill,
             stroke,
-            strokeDp,
+            if (strokeDp > 1.5f) 2.25f else 1.5f,
             radiusDp,
             AppearanceSettings.dashedBorders(),
             cyberdeckNotch = false,
             target = target
         )
+    }
+
+    /** The settings page's button: regular weight, the words as written, tight padding. */
+    private fun lightButton(context: Context, view: TextView) {
+        view.typeface = Tuils.getTypeface(context)
+        view.isAllCaps = false
+        view.text = buttonCase(view.text.toString())
+        view.textSize = 14f
+        view.gravity = Gravity.CENTER
+        view.setPadding(dp(context, 12f), dp(context, 6f), dp(context, 12f), dp(context, 6f))
+        view.minHeight = dp(context, 40f); view.minimumHeight = dp(context, 40f)
+    }
+
+    private val acronyms = setOf("QR", "ID", "OK", "URL", "CRT", "ASCII", "SSH", "PIN", "APK", "JSON", "UI", "TUI", "IRC", "CSV", "TXT", "PDF", "GPU", "CPU", "RSS", "API", "USB", "GIF")
+
+    /**
+     * Many older labels are written in capitals. Buttons read like the settings page's, so a label written
+     * all in capitals is shown in sentence case; acronyms keep their capitals, and mixed-case labels are left alone.
+     */
+    internal fun buttonCase(label: String): String {
+        if (label.none { it.isLetter() } || label.any { it.isLowerCase() }) return label
+        var first = true
+        return Regex("[\\p{L}][\\p{L}:]*").replace(label) { m ->
+            val word = m.value
+            val out = when {
+                word.trimEnd(':') in acronyms || word.startsWith("RE:") -> word
+                first -> word.take(1) + word.drop(1).lowercase()
+                else -> word.lowercase()
+            }
+            first = false
+            out
+        }
     }
 
     @JvmStatic

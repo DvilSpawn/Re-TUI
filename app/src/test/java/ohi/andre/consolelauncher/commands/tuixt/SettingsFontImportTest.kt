@@ -10,7 +10,7 @@ class SettingsFontImportTest {
     @Test fun acceptsAFontAtTheLimit() {
         val bytes = byteArrayOf(1, 2, 3, 4)
         val output = ByteArrayOutputStream()
-        ThemerActivity.copyFontStream(ByteArrayInputStream(bytes), output, 4)
+        ohi.andre.consolelauncher.presentation.PageTools.copyFontStream(ByteArrayInputStream(bytes), output, 4)
         assertArrayEquals(bytes, output.toByteArray())
     }
 
@@ -18,7 +18,7 @@ class SettingsFontImportTest {
         val output = ByteArrayOutputStream()
         var rejected = false
         try {
-            ThemerActivity.copyFontStream(ByteArrayInputStream(ByteArray(9)), output, 8)
+            ohi.andre.consolelauncher.presentation.PageTools.copyFontStream(ByteArrayInputStream(ByteArray(9)), output, 8)
         } catch (_: IllegalArgumentException) {
             rejected = true
         }

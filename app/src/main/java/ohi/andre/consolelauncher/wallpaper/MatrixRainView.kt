@@ -116,7 +116,7 @@ class MatrixRainView(context: Context) : View(context) {
             recalculateColumns()
         }
 
-    private val glyphSizeDp = 15f
+    private val glyphSizeDp = 8f
 
     // ---------------- Internal state ----------------
 
@@ -263,8 +263,8 @@ class MatrixRainView(context: Context) : View(context) {
         textSizePx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, glyphSizeDp, resources.displayMetrics) * bufferScale
         headPaint.textSize = textSizePx
         trailPaint.textSize = textSizePx
-        val colWidth = textSizePx * 0.85f
-        rowHeight = textSizePx * 1.1f
+        val colWidth = textSizePx * 0.7f
+        rowHeight = textSizePx * 1.0f
         val baseColumns = (bufferWidth / colWidth).toInt().coerceAtLeast(1)
         columnCount = (baseColumns * density).toInt().coerceIn(1, baseColumns * 3)
         colStep = bufferWidth.toFloat() / columnCount

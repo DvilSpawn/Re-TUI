@@ -101,10 +101,9 @@ class CloudsViewTest {
                 views.filterIsInstance<Button>().first {
                     it.text == context.getString(R.string.editor_retuiwallpaperactivity_use_on_phone_d908b)
                 }.performClick()
-                assertEquals(CloudsView.SCENE, RetuiWallpaperSettings.scene(context))
-                assertEquals(8, RetuiWallpaperSettings.cloudScene(context))
             }
             instrumentation.waitForIdleSync()
+            assertEquals("Cancelling Android's wallpaper screen keeps the old scene", "solid", RetuiWallpaperSettings.scene(context))
             assertEquals("Apply must open Android's wallpaper screen even when Re:TUI is selected",
                 1, applyMonitor.hits)
         } finally {

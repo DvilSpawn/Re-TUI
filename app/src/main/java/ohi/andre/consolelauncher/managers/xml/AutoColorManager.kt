@@ -109,7 +109,9 @@ object AutoColorManager {
         val background = clampLuminance(base, 0.14f)
         val surface = ColorUtils.blendARGB(background, accentSeed, 0.18f)
         val surfaceStrong = ColorUtils.blendARGB(background, accentSeed, 0.28f)
-        val accent = ensureReadable(accentSeed, background, 4.2)
+        // Status rows, the input and modules draw the accent on the lighter surface, not on the background:
+        // check it there, or a dull system palette leaves dark text on a dark panel.
+        val accent = ensureReadable(accentSeed, surfaceStrong, 4.5)
         val text = readableTextFor(background)
         val mutedText = ColorUtils.blendARGB(text, accent, 0.28f)
         return Palette(

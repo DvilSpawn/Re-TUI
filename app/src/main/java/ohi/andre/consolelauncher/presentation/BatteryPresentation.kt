@@ -51,7 +51,7 @@ internal object BatteryPresentation {
     }
 
     private fun sizeSpan(context: Context, size: Int, values: HomeAppearance): android.text.style.AbsoluteSizeSpan {
-        val pixels = ohi.andre.consolelauncher.tuils.LauncherFontScale.scaledSp(size.toFloat(), values.number(Ui.font_size_offset).toInt()) * context.resources.displayMetrics.scaledDensity
-        return android.text.style.AbsoluteSizeSpan(pixels.toInt())
+        return android.text.style.AbsoluteSizeSpan(ohi.andre.consolelauncher.tuils.LauncherFontScale.spanPixels(
+            context, size.toFloat(), values.number(Ui.font_size_offset).toInt()))
     }
 }

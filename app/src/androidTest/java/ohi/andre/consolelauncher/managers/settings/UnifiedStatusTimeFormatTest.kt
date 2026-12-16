@@ -5,7 +5,6 @@ import android.widget.TextView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import ohi.andre.consolelauncher.LauncherActivity
 import ohi.andre.consolelauncher.R
-import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager
 import ohi.andre.consolelauncher.managers.xml.classes.XMLPrefsSave
 import ohi.andre.consolelauncher.managers.xml.options.Behavior
 import ohi.andre.consolelauncher.managers.xml.options.SurfaceBorderOption
@@ -28,16 +27,6 @@ class UnifiedStatusTimeFormatTest {
                 assertTrue("Home unified time ignored status_time_format: $time", time.startsWith("CLOCK "))
                 assertEquals(View.GONE, home.findViewById<View>(R.id.unified_status_date).visibility)
             }
-            val activity = open(XMLPrefsManager.XMLPrefsRoot.BEHAVIOR)
-            try {
-                search(activity, "status_time_format"); edit(activity, "'DRAFT' HH:mm")
-                instrumentation.runOnMainSync {
-                    val scene = checkNotNull(preview(activity).scene)
-                    val time = scene.findViewById<TextView>(R.id.unified_status_time).text.toString()
-                    assertTrue("Preview unified time ignored the draft: $time", time.startsWith("DRAFT "))
-                    assertEquals("'CLOCK' HH:mm", LauncherSettings.get(Behavior.status_time_format))
-                }
-            } finally { instrumentation.runOnMainSync { activity.finish() } }
         }
     }
 

@@ -19,12 +19,9 @@ class HelpNavigationTest {
         assertEquals((0..6).map { "topic-$it" }, nav.visible())
         assertFalse(nav.previous)
         assertTrue(nav.next)
-        nav.move(-1)
-        assertEquals(0, nav.page)
-        repeat(3) { nav.move(1) }
-        assertEquals(listOf("topic-21", "topic-22"), nav.visible())
-        assertFalse(nav.next)
-        nav.move(1)
-        assertEquals(3, nav.page)
+        val last = HelpNavigation(List(23) { "topic-$it" }, initialPage = 9)
+        assertEquals(3, last.page)
+        assertEquals(listOf("topic-21", "topic-22"), last.visible())
+        assertFalse(last.next)
     }
 }

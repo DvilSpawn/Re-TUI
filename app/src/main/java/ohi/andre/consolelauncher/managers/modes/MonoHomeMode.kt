@@ -1,25 +1,21 @@
 package ohi.andre.consolelauncher.managers.modes
 
+import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import ohi.andre.consolelauncher.R
-import ohi.andre.consolelauncher.commands.tuixt.TuixtActivity
 import ohi.andre.consolelauncher.managers.terminal.TerminalManager
 import ohi.andre.consolelauncher.managers.apps.AppsManager
-import ohi.andre.consolelauncher.managers.modules.ReminderManager
 import ohi.andre.consolelauncher.managers.suggestions.SuggestionTextWatcher
 import ohi.andre.consolelauncher.managers.suggestions.SuggestionsManager
-import ohi.andre.consolelauncher.managers.time.ClockManager
 import ohi.andre.consolelauncher.mono.MonoHomeView
 import ohi.andre.consolelauncher.tuils.interfaces.CommandExecuter
 import ohi.andre.consolelauncher.tuils.interfaces.OnTextChanged
 
 /** Mono mode: its own two-colour home over the (themed) classic layout, which stays underneath for drawers. */
 internal class MonoHomeMode(private val host: HomeModeHost) : HomeMode {
-    private companion object { const val TOP_APPS = 15 }
-
     private var mono: MonoHomeView? = null
     private var suggestions: SuggestionsManager? = null
     /** Set while a panel runs a command, so it does not open the output panel. */
@@ -29,23 +25,37 @@ internal class MonoHomeMode(private val host: HomeModeHost) : HomeMode {
 
     override fun install() {
         val root = host.root ?: return
-        val view = mono ?: MonoHomeView(host.context, source()).also { mono = it; wireSearch(it) }
+        val view = mono ?: MonoHomeView(host.context, source()).also { mono = it; it.doubleTap = host.doubleTap; wireSearch(it) }
         if (view.parent == null) root.addView(view, FrameLayout.LayoutParams(-1, -1))
         view.bringToFront()
+        coverClassic(root, true)
         view.start()
         host.hideKeyboard()
     }
 
     override fun onStart() {
+        host.root?.let { coverClassic(it, true) }
         mono?.closeInput()
         mono?.start()
         host.hideKeyboard()
     }
 
     // The home owns its panels' lives: they run only while it is in front.
-    override fun onResume() { mono?.start() }
+    // Covering again too: closing the focus overlay shows the classic content it had hidden.
+    override fun onResume() { host.root?.let { coverClassic(it, true) }; mono?.start() }
     override fun onPause() { mono?.stop() }
-    override fun dispose() { mono?.stop() }
+    override fun dispose() { mono?.stop(); host.root?.let { coverClassic(it, false) } }
+
+    /**
+     * The classic home's own content sits under Mono, wholly covered: hidden, it is no longer drawn with every
+     * frame (its status lines, the terminal pager and their frames came to about 600 views). The drawers and
+     * overlays are left as they are.
+     */
+    private fun coverClassic(root: android.view.View, covered: Boolean) {
+        for (id in intArrayOf(R.id.main_container, R.id.terminal_tray_container)) {
+            root.findViewById<View?>(id)?.visibility = if (covered) View.INVISIBLE else View.VISIBLE
+        }
+    }
 
     override fun handleBack(): Boolean {
         val view = mono ?: return false
@@ -69,87 +79,12 @@ internal class MonoHomeMode(private val host: HomeModeHost) : HomeMode {
     }
 
     override fun onDataChanged() {
-        mono?.let { view -> host.onMain { view.refresh() } }
+        mono?.let { view -> host.onMain { view.dataChanged() } }
     }
 
-    private fun source(): MonoHomeView.Source {
-        val apps = host.pack.appsManager
-        val launch = { app: AppsManager.LaunchInfo ->
-            MonoHomeView.Action(app.publicLabel.orEmpty()) {
-                apps.launch(host.context, app)
-            }
-        }
-        return MonoHomeView.Source(
-            directory = {
-                val home = android.os.Environment.getExternalStorageDirectory().absolutePath
-                // VT323's tilde sits high and reads like an N on its own, so home always shows as ~/.
-                val path = host.pack.currentDirectory.absolutePath
-                if (path.startsWith(home)) "~/" + path.removePrefix(home).trimStart('/') else path
-            },
-            weather = {
-                listOfNotNull(host.weatherDetails?.substringBefore(" · ")?.trim()?.takeIf { it.isNotEmpty() },
-                    host.weatherCondition?.trim()?.takeIf { it.isNotEmpty() }).joinToString(" · ").ifEmpty { null }
-            },
-            weatherSymbol = { host.weatherSymbol },
-            music = { host.music?.let { MonoHomeView.Music(it.title, it.artist, it.playing) } },
-            notifications = {
-                host.notifications.filter { !it.groupSummary }.sortedByDescending { it.time }.map { n ->
-                    val time = java.text.SimpleDateFormat("HH:mm", java.util.Locale.US).format(java.util.Date(n.time))
-                    val what = listOfNotNull(n.title?.takeIf { it.isNotBlank() }, n.body?.takeIf { it.isNotBlank() } ?: n.text)
-                        .joinToString(": ").replace('\n', ' ')
-                    MonoHomeView.Action(
-                        "$time  ${(n.appName ?: n.pkg).orEmpty().lowercase(java.util.Locale.getDefault())}  $what") {
-                        runCatching { n.pendingIntent?.send() }
-                    }
-                }
-            },
-            reminders = {
-                runCatching { ReminderManager.list(host.context) }.getOrDefault(mutableListOf())
-                    .filter { it.atMillis >= System.currentTimeMillis() }.sortedBy { it.atMillis }.map { reminder ->
-                        ReminderManager.formatWhen(host.context, reminder.atMillis) + "  " + reminder.title.orEmpty()
-                    }
-            },
-            clock = {
-                val clock = ClockManager.getInstance(host.context)
-                fun span(ms: Long): String {
-                    val s = (ms / 1000).coerceAtLeast(0)
-                    return if (s >= 3600) "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60) else "%d:%02d".format(s / 60, s % 60)
-                }
-                listOfNotNull(
-                    when {
-                        clock.isTimerRunning -> host.context.getString(R.string.mono_timer_running, span(clock.timerRemainingMillis))
-                        clock.isTimerPaused -> host.context.getString(R.string.mono_timer_paused, span(clock.timerRemainingMillis))
-                        else -> null
-                    },
-                    when {
-                        clock.isStopwatchRunning -> host.context.getString(R.string.mono_stopwatch_running, span(clock.stopwatchElapsedMillis))
-                        clock.isStopwatchPaused -> host.context.getString(R.string.mono_stopwatch_paused, span(clock.stopwatchElapsedMillis))
-                        else -> null
-                    }
-                )
-            },
-            appTabs = {
-                val tabs = ArrayList<MonoHomeView.Tab>()
-                val top = runCatching {
-                    (HomeApps.picks(apps) + apps.rankedApps(AppsManager.Ranking.MOST_USED, TOP_APPS).map { it.first } +
-                        apps.shownApps().sortedBy { it.publicLabel?.lowercase(java.util.Locale.getDefault()) })
-                        .distinctBy { it.write() }.take(TOP_APPS)
-                }.getOrDefault(emptyList())
-                tabs += MonoHomeView.Tab(host.context.getString(R.string.mono_apps_top), top.map(launch))
-                runCatching { apps.groups.toList() }.getOrDefault(emptyList()).filter { it.apps.isNotEmpty() }.forEach { group ->
-                    tabs += MonoHomeView.Tab(group.name, group.apps.map(launch))
-                }
-                tabs
-            },
-            run = { command ->
-                quiet = true
-                try { host.executeSearchCommand(command) } finally { quiet = false }
-            },
-            openApps = { host.appDrawer() },
-            openWidgets = { host.widgetDrawer() },
-            openSettings = { host.context.startActivity(TuixtActivity.monoSettingsIntent(host.context)) }
-        )
-    }
+    private fun source() = host.panelSource(
+        run = { command -> quiet = true; try { host.executeSearchCommand(command) } finally { quiet = false } },
+        settingsPath = "home/mono")
 
     /**
      * The mono input line runs on the same terminal and suggestion engine as the floating search: typing fills
@@ -172,6 +107,7 @@ internal class MonoHomeMode(private val host: HomeModeHost) : HomeMode {
             }
         }
         val terminal = TerminalManager(output, mono.input, mono.prefix, mono.submit, null, null, null, null, host.context, host.pack, run)
+        terminal.setPlainWordsSearch(true)
         suggestions = SuggestionsManager(chips, host.pack, terminal, mono.results, true).also { manager ->
             mono.input.addTextChangedListener(SuggestionTextWatcher(manager,
                 OnTextChanged { _, _ -> }))

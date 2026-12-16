@@ -6,7 +6,6 @@ import android.view.MotionEvent
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import ohi.andre.consolelauncher.LauncherActivity
-import ohi.andre.consolelauncher.commands.tuixt.ThemerActivity
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -24,7 +23,9 @@ class WallpaperLifecycleTest {
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
             instrumentation.waitForIdleSync()
-            val settings = instrumentation.startActivitySync(Intent(context, ThemerActivity::class.java)
+            // Any screen over Home: the alias editor.
+            val settings = instrumentation.startActivitySync(Intent(context, ohi.andre.consolelauncher.commands.tuixt.TuixtActivity::class.java)
+                .putExtra(ohi.andre.consolelauncher.commands.tuixt.TuixtActivity.PATH, java.io.File(ohi.andre.consolelauncher.tuils.Tuils.getFolder(), "alias.txt").absolutePath)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             instrumentation.waitForIdleSync()
             instrumentation.runOnMainSync { settings.finish() }
@@ -40,11 +41,11 @@ class WallpaperLifecycleTest {
             val event = MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, 100f, 100f, 0)
             try {
                 view.setInteractionEnabled(true)
-                assertTrue(view.handleTouch(event))
+                assertTrue(view.acceptTouch(event))
                 view.setInteractionEnabled(false)
-                assertFalse(view.handleTouch(event))
+                assertFalse(view.acceptTouch(event))
                 view.setInteractionEnabled(true)
-                assertTrue(view.handleTouch(event))
+                assertTrue(view.acceptTouch(event))
             } finally {
                 event.recycle()
             }

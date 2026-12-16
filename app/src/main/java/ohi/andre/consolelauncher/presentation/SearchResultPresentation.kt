@@ -14,6 +14,7 @@ import ohi.andre.consolelauncher.managers.settings.TextShadows
 import ohi.andre.consolelauncher.managers.suggestions.SuggestionChipStyler
 import ohi.andre.consolelauncher.managers.xml.options.Suggestions
 import ohi.andre.consolelauncher.managers.xml.options.SurfaceBorder
+import ohi.andre.consolelauncher.managers.xml.options.SurfaceBorderOption
 import ohi.andre.consolelauncher.managers.xml.options.Theme
 import ohi.andre.consolelauncher.managers.xml.options.Ui
 import ohi.andre.consolelauncher.tuils.frame.FrameTarget
@@ -73,6 +74,11 @@ internal object SearchResultPresentation {
         })
     }
 
+    /** The result cards' outline: search_results_border_color, then suggestions_border_color, then the terminal border. */
+    internal fun resultsBorderColor(appearance: HomeAppearance): Int = SurfaceBorder.resolveColor(
+        appearance.raw(SurfaceBorderOption.search_results_border_color),
+        SurfaceBorder.resolveColor(appearance.raw(SurfaceBorder.SUGGESTIONS.color),appearance.color(Theme.terminal_border_color)))
+
     fun styleDraft(view: View,binding: Binding,appearance: HomeAppearance,saved: HomeAppearance?=null) {
         view.setTag(R.id.home_search_binding,binding)
         fun dp(value: Int)=Tuils.dpToPx(view.context,value)
@@ -81,7 +87,7 @@ internal object SearchResultPresentation {
                 view.setPadding(dp(7),dp(5),dp(7),dp(7))
                 view.background=TerminalBorderRuntime.panelDrawablePx(view.context,
                     appearance.color(Theme.suggestions_background_color),
-                    SurfaceBorder.resolveColor(appearance.raw(SurfaceBorder.SUGGESTIONS.color),appearance.color(Theme.terminal_border_color)),
+                    resultsBorderColor(appearance),
                     1f,dp(appearance.radius(Ui.module_corner_radius)).toFloat(),appearance.bool(Ui.enable_dashed_border),
                     target=FrameTarget.SUGGESTIONS,style=appearance.borderStyle().let { it.copy(stroke=it.stroke*(1f/1.5f)) })
             }

@@ -19,11 +19,9 @@
     <!-- UIManager.kt: runTermuxScript -->
     <string name="surface_dispatch_uimanager_termux_rejected_the_command_permission_den_5c116" formatted="false">"Termux rejected the command: permission denied."</string>
     <!-- UIManager.kt: dispatchTermuxWorkspaceScript -->
-    <string name="surface_dispatch_uimanager_termux_rejected_the_workspace_command_perm_f820f" formatted="false">"Termux rejected the workspace command: permission denied."</string>
     <!-- UIManager.kt: dispatchTermuxAppScript -->
     <string name="surface_dispatch_uimanager_unable_to_dispatch_app_command_44ccd">"unable to dispatch app command: %1$s"</string>
     <!-- UIManager.kt: runTermuxScript -->
     <string name="surface_dispatch_uimanager_unable_to_dispatch_termux_command_45f68">"unable to dispatch Termux command: %1$s"</string>
     <!-- UIManager.kt: dispatchTermuxWorkspaceScript -->
-    <string name="surface_dispatch_uimanager_unable_to_dispatch_workspace_command_f5a19">"unable to dispatch workspace command: %1$s"</string>
 </resources>

@@ -1,0 +1,129 @@
+{
+  "widgets": [
+    {
+      "id": "retui_clock",
+      "name": "Clock",
+      "description": "digits, analog, words, binary or world clock"
+    },
+    {
+      "id": "retui_myapps",
+      "name": "My apps",
+      "description": "only the apps you pick, in your order"
+    },
+    {
+      "id": "retui_system",
+      "name": "System",
+      "description": "bars, rings, battery or dashboard"
+    },
+    {
+      "id": "retui_calendar",
+      "name": "Calendar",
+      "description": "agenda, month or next event"
+    },
+    {
+      "id": "retui_music",
+      "name": "Now playing",
+      "description": "deck with controls, or mini with equaliser"
+    },
+    {
+      "id": "retui_notifications",
+      "name": "Notifications",
+      "description": "newest-first feed, or unread per app"
+    },
+    {
+      "id": "retui_year",
+      "name": "Year",
+      "description": "the year as dots, or day, week, month and year bars"
+    },
+    {
+      "id": "retui_habits",
+      "name": "Habits",
+      "description": "tick habits off, see the last 7 days and your streak"
+    },
+    {
+      "id": "retui_focus",
+      "name": "Focus",
+      "description": "focus timer ring with stop and +5 min"
+    },
+    {
+      "id": "retui_koi",
+      "name": "Koi",
+      "description": "three koi among lily pads, swimming over your wallpaper"
+    },
+    {
+      "id": "retui_weather",
+      "name": "Weather",
+      "description": "now, the next 12 hours, or the week, for your weather place"
+    },
+    {
+      "id": "retui_scores",
+      "name": "Scores",
+      "description": "this round's scores or the league table: football, NBA, NFL, NHL, MLB"
+    },
+    {
+      "id": "retui_feed",
+      "name": "Feed",
+      "description": "the newest headlines from any RSS or Atom feed"
+    },
+    {
+      "id": "retui_markets",
+      "name": "Markets",
+      "description": "coin prices with the day's change, or exchange rates"
+    },
+    {
+      "id": "retui_daily",
+      "name": "Daily",
+      "description": "quote of the day or word of the day"
+    },
+    {
+      "id": "retui_picture",
+      "name": "Picture",
+      "description": "Wikimedia's picture of the day, dithered in Mono"
+    },
+    {
+      "id": "retui_departures",
+      "name": "Departures",
+      "description": "next departures from the nearest stop or one you name"
+    },
+    {
+      "id": "retui_agents",
+      "name": "Agents",
+      "description": "coding agents running in Termux, or Claude Code usage"
+    },
+    {
+      "id": "retui_tailscale",
+      "name": "Tailscale",
+      "description": "your tailnet: this device and which peers are online"
+    },
+    {
+      "id": "retui_ssh",
+      "name": "SSH server",
+      "description": "Termux's sshd: running or not, the address, start and stop"
+    },
+    {
+      "id": "retui_server",
+      "name": "Server",
+      "description": "a server over SSH: up or down, load, memory, disk"
+    },
+    {
+      "id": "retui_scripts",
+      "name": "Scripts",
+      "description": "run the scripts in ~/.shortcuts with a tap"
+    },
+    {
+      "id": "retui_notes",
+      "name": "Notes",
+      "description": "a Markdown checklist to tick off, or your newest notes"
+    },
+    {
+      "id": "retui_wiki",
+      "name": "Wiki",
+      "description": "an offline Markdown wiki: a page a day, or search"
+    },
+    {
+      "id": "retui_ytdlp",
+      "name": "Downloads",
+      "description": "download a copied video link with yt-dlp"
+    }
+  ]
+}

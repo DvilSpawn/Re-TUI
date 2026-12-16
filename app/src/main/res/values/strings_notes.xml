@@ -119,7 +119,6 @@
     <!-- RememberActivity.kt: showSelectionPopup -->
     <string name="notes_rememberactivity_quote_30902" formatted="false">"Quote"</string>
     <!-- RememberActivity.kt: shareFiles -->
-    <string name="notes_rememberactivity_re_member_note_25d92" formatted="false">"Re:Member note"</string>
     <!-- RememberActivity.kt: renderEditorToolbar -->
     <string name="notes_rememberactivity_re_redact_57217" formatted="false">"Re-redact"</string>
     <!-- RememberActivity.kt: confirmSmartRedact -->
@@ -153,7 +152,6 @@
     <!-- RememberActivity.kt: shareZip -->
     <string name="notes_rememberactivity_share_directory_c7dac" formatted="false">"Share directory"</string>
     <!-- RememberActivity.kt: shareFiles -->
-    <string name="notes_rememberactivity_share_note_81fd7" formatted="false">"Share note"</string>
     <!-- RememberActivity.kt: showEditor -->
     <string name="notes_rememberactivity_show_markdown_syntax_70e59" formatted="false">"Show Markdown syntax"</string>
     <!-- RememberActivity.kt: confirmSmartRedact -->

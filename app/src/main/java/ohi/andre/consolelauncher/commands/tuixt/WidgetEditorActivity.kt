@@ -2,7 +2,6 @@ package ohi.andre.consolelauncher.commands.tuixt
 
 import ohi.andre.consolelauncher.R
 import android.annotation.SuppressLint
-import android.app.Activity
 import android.app.Dialog
 import android.content.Context
 import android.content.Intent
@@ -29,12 +28,9 @@ import ohi.andre.consolelauncher.commands.tuixt.TuixtDialog.ConfirmAction
 import ohi.andre.consolelauncher.commands.tuixt.TuixtDialog.showConfirm
 import ohi.andre.consolelauncher.commands.tuixt.TuixtLayout.addFoldAwareHost
 import ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.dp
-import ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.accentColor
 import ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.overlayColor
 import ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.styleButton
 import ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.stylePanel
-import ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.surfaceColor
-import ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.textColor
 import ohi.andre.consolelauncher.managers.modules.ModuleManager
 import ohi.andre.consolelauncher.managers.settings.LauncherSettings.refreshFromLoadedPrefs
 import ohi.andre.consolelauncher.managers.lua.LuaWidgetManager
@@ -45,10 +41,7 @@ import ohi.andre.consolelauncher.tuils.Tuils
 import java.io.File
 import java.io.FileInputStream
 import java.util.Arrays
-import ohi.andre.consolelauncher.managers.settings.LauncherSettings
-import ohi.andre.consolelauncher.managers.settings.ThemeColorResolver
 import ohi.andre.consolelauncher.managers.xml.options.Theme
-import ohi.andre.consolelauncher.tuils.LauncherSystemUi
 
 class WidgetEditorActivity : ohi.andre.consolelauncher.localization.LocalizedActivity() {
     private var widgetMode = true
@@ -167,7 +160,7 @@ class WidgetEditorActivity : ohi.andre.consolelauncher.localization.LocalizedAct
         capabilityView!!.setSingleLine(false)
         capabilityView!!.setTextSize(11f)
         capabilityView!!.setTypeface(Tuils.getTypeface(this))
-        capabilityView!!.setTextColor(ohi.andre.consolelauncher.managers.settings.ThemeColorResolver.color(
+        capabilityView!!.setTextColor(TuixtTheme.color(
             ohi.andre.consolelauncher.managers.xml.options.Theme.muted_text_color))
         val capabilityParams = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
@@ -375,8 +368,8 @@ class WidgetEditorActivity : ohi.andre.consolelauncher.localization.LocalizedAct
     private fun showMatch(editor: EditText, match: Int, length: Int) {
         editor.setSelection(match, match + length)
         clearFindHighlight()
-        findHighlightBackground = BackgroundColorSpan(ThemeColorResolver.color(Theme.selection_background_color))
-        findHighlightForeground = ForegroundColorSpan(ThemeColorResolver.color(Theme.selection_text_color))
+        findHighlightBackground = BackgroundColorSpan(TuixtTheme.color(Theme.selection_background_color))
+        findHighlightForeground = ForegroundColorSpan(TuixtTheme.color(Theme.selection_text_color))
         editor.text.setSpan(findHighlightBackground, match, match + length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         editor.text.setSpan(findHighlightForeground, match, match + length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         editor.post {
@@ -458,10 +451,21 @@ class WidgetEditorActivity : ohi.andre.consolelauncher.localization.LocalizedAct
             val code = codeEditor!!.getText().toString()
 
             if (!widgetMode) {
-                Tuils.write(documentFile, "", code)
-                XMLPrefsManager.dispose()
-                XMLPrefsManager.loadCommons(this)
-                refreshFromLoadedPrefs()
+                val target = checkNotNull(documentFile)
+                if (target.canonicalFile.parentFile == Tuils.getFolder().canonicalFile &&
+                    XMLPrefsManager.XMLPrefsRoot.entries.any { it.path == target.name }) {
+                    // A settings file saves the same way as in the settings screen's text editor: checked, written
+                    // whole or not at all, and refreshed in place.
+                    XMLPrefsManager.saveRawSettings(this, target, code)
+                } else {
+                    val atomic = android.util.AtomicFile(target)
+                    val output = atomic.startWrite()
+                    try { output.write(code.toByteArray(Charsets.UTF_8)); atomic.finishWrite(output) }
+                    catch (error: Exception) { atomic.failWrite(output); throw error }
+                    XMLPrefsManager.dispose()
+                    XMLPrefsManager.loadCommons(this)
+                    refreshFromLoadedPrefs()
+                }
                 originalCode = code
                 originalDocumentName = documentFile!!.name
                 Toast.makeText(this, getString(R.string.editor_widgeteditoractivity_document_saved_d73e0, documentFile!!.name), Toast.LENGTH_SHORT)

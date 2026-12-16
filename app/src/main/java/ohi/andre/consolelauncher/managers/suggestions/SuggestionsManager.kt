@@ -6,7 +6,6 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.Color
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
@@ -81,29 +80,16 @@ import java.util.Collections
 import java.util.Locale
 import java.util.regex.Pattern
 import kotlin.math.max
-import kotlin.math.min
-import android.os.Build
 import java.util.ArrayList
 import java.util.Comparator
-import java.util.Iterator
 import java.util.LinkedHashMap
 import java.util.LinkedHashSet
-import java.util.Map
-import java.util.Set
 import java.util.concurrent.atomic.AtomicLong
-import java.util.regex.Matcher
-import ohi.andre.consolelauncher.managers.ContactManager
-import ohi.andre.consolelauncher.managers.file.FileManager
 import ohi.andre.consolelauncher.managers.preset.PresetManager
-import ohi.andre.consolelauncher.managers.net.RssManager
 import ohi.andre.consolelauncher.managers.preset.SpaceManager
 import ohi.andre.consolelauncher.managers.net.SearchProviderManager
-import ohi.andre.consolelauncher.managers.notifications.NotificationManager
 import ohi.andre.consolelauncher.managers.notifications.NotificationService
-import ohi.andre.consolelauncher.managers.net.WebhookManager
 import ohi.andre.consolelauncher.managers.modules.ModuleManager
-import ohi.andre.consolelauncher.managers.termux.TermuxBridgeCache
-import ohi.andre.consolelauncher.managers.settings.LauncherSettings
 import ohi.andre.consolelauncher.managers.settings.LauncherMode
 import ohi.andre.consolelauncher.managers.onboarding.GuideManager
 import ohi.andre.consolelauncher.commands.CommandTuils.xmlPrefsEntrys
@@ -542,7 +528,7 @@ class SuggestionsManager(
 
         try {
             val l = input.length
-            if (doubleSpaceFirstSuggestion && l > 0 && input.get(l - 1) == ' ') {
+            if (doubleSpaceFirstSuggestion && l > 1 && input.get(l - 1) == ' ') {
                 if (input.get(l - 2) == ' ') {
 //                    double space
                     if (lastFirst == null && suggestionsView.getChildCount() > 0) {
@@ -570,7 +556,6 @@ class SuggestionsManager(
                 lastFirst = null
             }
         } catch (e: Exception) {
-//            this will trigger an error when there's a single space in the input field, but it's not a problem
             Tuils.log(e)
             Tuils.toFile(e)
         }
@@ -780,7 +765,7 @@ class SuggestionsManager(
                 results.add(
                     SearchResult(
                         group.name(),
-                        pack.context.resources.getQuantityString(R.plurals.search_group_apps, group.apps.size, group.apps.size),
+                        pack.context.resources.getQuantityString(R.plurals.search_group_apps, group.shown().size, group.shown().size),
                         SearchResult.TYPE_GROUP,
                         group,
                         group.name() + " " + group.apps.joinToString(" ") { it.publicLabel.orEmpty() }
@@ -890,7 +875,7 @@ class SuggestionsManager(
             candidates.add(
                 SearchResult(
                     group.name(),
-                    pack.context.resources.getQuantityString(R.plurals.search_group_apps, group.apps.size, group.apps.size),
+                    pack.context.resources.getQuantityString(R.plurals.search_group_apps, group.shown().size, group.shown().size),
                     SearchResult.TYPE_GROUP,
                     group,
                     group.name() + " " + group.apps.joinToString(" ") { it.publicLabel.orEmpty() }
@@ -967,7 +952,7 @@ class SuggestionsManager(
     private fun openSearchResult(result: SearchResult) {
         when (result.type) {
             SearchResult.TYPE_APP -> {
-                pack.appsManager.launch(pack.context, result.payload as? LaunchInfo)
+                pack.appsManager.open(pack.context, result.payload as? LaunchInfo)
                 mTerminalAdapter.input = Tuils.EMPTYSTRING
             }
             SearchResult.TYPE_CONTACT -> renderContactActions(result.payload as? Contact)
@@ -1011,7 +996,7 @@ class SuggestionsManager(
 
     private fun renderGroup(group: AppsManager.Group?) {
         if (group == null) return
-        searchRenderer?.render(group.apps.map { app ->
+        searchRenderer?.render(group.shown().map { app ->
             SearchResult(
                 app.publicLabel.orEmpty(),
                 pack.context.getString(R.string.search_app , app.componentName?.packageName.orEmpty()),
@@ -1088,6 +1073,20 @@ class SuggestionsManager(
 
     //    there's always a space between beforelastspace and lastword
     fun getSuggestions(beforeLastSpace: String, lastWord: String): MutableList<Suggestion?> {
+        val suggestions = commandSuggestions(beforeLastSpace, lastWord)
+        // A command's arguments must not push out an app whose name starts with it: "open " is also Open Camera.
+        if (beforeLastSpace.isNotBlank() && !GuideManager.isActive(pack.context)) {
+            val offered = suggestions.mapNotNullTo(HashSet()) { it?.`object` as? LaunchInfo }
+            val named = pack.appsManager.shownApps()
+                .filter { nameStartsWith(it.publicLabel, beforeLastSpace, lastWord) && it !in offered }
+                .take(counts!![Suggestion.TYPE_APP].coerceAtLeast(0))
+                .map { Suggestion(Tuils.EMPTYSTRING, it.publicLabel!!, clickToLaunch, Suggestion.TYPE_APP, it) }
+            suggestions.addAll(0, named)
+        }
+        return suggestions
+    }
+
+    private fun commandSuggestions(beforeLastSpace: String, lastWord: String): MutableList<Suggestion?> {
         var beforeLastSpace = beforeLastSpace
         var lastWord = lastWord
         val suggestionList: MutableList<Suggestion?> = ArrayList<Suggestion?>()
@@ -1143,6 +1142,37 @@ class SuggestionsManager(
             if ((beforeLastSpace + Tuils.SPACE + lastWord).trim() == query) {
                 comparator.noInput = false
                 suggestionList.add(Suggestion(null, "search $query", true, Suggestion.TYPE_COMMAND))
+            }
+        }
+        // edit: the parts this mode can edit, the ones on screen first, then the hidden ones to bring back.
+        if (beforeLastSpace.equals("edit", true) || fullInput == "edit") {
+            val parts = ohi.andre.consolelauncher.presentation.HomeEditMode.parts()
+            if (parts.isNotEmpty()) {
+                comparator.noInput = false
+                val prefix = if (fullInput == "edit") "" else lastWord.lowercase(Locale.getDefault())
+                val words = parts.sortedBy { !ohi.andre.consolelauncher.presentation.HomeEditMode.isVisible(it) }.map { it.id } +
+                    if (ohi.andre.consolelauncher.presentation.HomeEditMode.isOn()) listOf("done") else emptyList()
+                words.filter { it.startsWith(prefix) }.forEach { suggestionList.add(Suggestion("edit", it, true, Suggestion.TYPE_COMMAND)) }
+                return suggestionList
+            }
+        }
+        // style: the parts with cards, then that part's cards.
+        if (beforeLastSpace.equals("style", true) || fullInput == "style") {
+            comparator.noInput = false
+            val prefix = if (fullInput == "style") "" else lastWord.lowercase(Locale.getDefault())
+            ohi.andre.consolelauncher.managers.settings.StyleCards.byPart.keys.filter { it.startsWith(prefix) }
+                .forEach { suggestionList.add(Suggestion("style", it, true, Suggestion.TYPE_COMMAND)) }
+            return suggestionList
+        }
+        if (beforeLastSpace.lowercase(Locale.getDefault()).startsWith("style ")) {
+            val part = beforeLastSpace.substringAfter(' ').trim().lowercase(Locale.getDefault())
+            val cards = ohi.andre.consolelauncher.managers.settings.StyleCards.of(part)
+            if (cards.isNotEmpty() && !part.contains(' ')) {
+                comparator.noInput = false
+                val prefix = lastWord.lowercase(Locale.getDefault())
+                cards.map { it.name }.filter { !it.contains(' ') && it.startsWith(prefix) }
+                    .forEach { suggestionList.add(Suggestion(beforeLastSpace, it, true, Suggestion.TYPE_COMMAND)) }
+                return suggestionList
             }
         }
         if (beforeLastSpace.equals("mode", true)) {
@@ -1346,11 +1376,6 @@ class SuggestionsManager(
                         return suggestionList
                     }
 
-                    //                    if (cmd.cmd.maxArgs() == 1 && beforeLastSpace .contains(Tuils.SPACE)) {
-//                        int index = cmd.cmd.getClass().getSimpleName().length() + 1;
-//
-//                        lastWord = beforeLastSpace .substring(index) + lastWord;
-//                    }
                     if (cmd.cmd is ParamCommand && (cmd.mArgs == null || cmd.mArgs!!.size == 0 || cmd.mArgs!![0] is String)) {
                         suggestParams(
                             pack,
@@ -3374,7 +3399,7 @@ class SuggestionsManager(
                 )
             }
         } else {
-            val counter = quickCompare(
+            var counter = quickCompare(
                 afterLastSpace,
                 apps,
                 suggestions,
@@ -3384,6 +3409,13 @@ class SuggestionsManager(
                 Suggestion.Companion.TYPE_APP,
                 canClickToLaunch && clickToLaunch
             )
+            // Longer text skips quickCompare; a name that starts with it still comes before the guesses: "play" is Play Store, not HP PAY.
+            if (counter == 0) for (app in SuggestionStatics.namesStartingWith(afterLastSpace, apps) { it.publicLabel }.take(canInsert)) {
+                suggestions.add(Suggestion(beforeLastSpace, app.publicLabel!!, canClickToLaunch && clickToLaunch,
+                    Suggestion.Companion.TYPE_APP, if (canClickToLaunch && clickToLaunch) app else null))
+                apps.remove(app)
+                counter++
+            }
             if (canInsert - counter <= 0) return
 
             val infos = fuzzyMatchesOrNone { CompareObjects.topMatchesWithDeadline<LaunchInfo?>(
@@ -3866,11 +3898,6 @@ class SuggestionsManager(
                     (text == File.separator || text == DOUBLE_QUOTES || text == SINGLE_QUOTE)
                 val appendLastWord = lastWord.endsWith(File.separator) || textIsSpecial
 
-                //                Tuils.log("-------------");
-//                Tuils.log("tspe", textIsSpecial);
-//                Tuils.log("tbe", textBefore.replaceAll(" ", "#"));
-//                Tuils.log("lw", lastWord);
-//                Tuils.log("txt", text);
                 return textBefore +
                         Tuils.SPACE +
                         (if (appendLastWord) lastWord else Tuils.EMPTYSTRING) +
@@ -3996,6 +4023,10 @@ class SuggestionsManager(
         )
 
         internal fun showSearchResults(inputActive: Boolean, hasQuery: Boolean, hasOutput: Boolean): Boolean = SuggestionStatics.showSearchResults(inputActive, hasQuery, hasOutput)
+
+        /** Whether an app's [label] starts with everything typed so far, the space included. */
+        internal fun nameStartsWith(label: String?, beforeLastSpace: String, lastWord: String): Boolean =
+            label?.startsWith(beforeLastSpace.trim() + Tuils.SPACE + lastWord.trim(), ignoreCase = true) == true
 
         internal fun mediaSuggestions(before: String, normalized: String, typed: String?, folders: List<String>): List<Suggestion> = SuggestionStatics.mediaSuggestions(before, normalized, typed, folders)
 

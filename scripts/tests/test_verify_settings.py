@@ -33,4 +33,4 @@ INSTRUMENTATION_CODE: -1
     def test_inventory_selects_test_class_instead_of_fixture_helper(self):
         rows=inventory()
         self.assertFalse(any(r["className"].endswith("SavedAppearanceState") for r in rows))
-        self.assertTrue(any(r["className"].endswith("SettingsPreviewIntegrationTest") for r in rows))
+        self.assertTrue(any(r["className"].endswith("UnifiedStatusTimeFormatTest") for r in rows))

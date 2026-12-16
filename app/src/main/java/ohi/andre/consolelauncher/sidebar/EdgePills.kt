@@ -7,7 +7,7 @@ import ohi.andre.consolelauncher.managers.time.ClockManager
 
 /**
  * The status pills drawn on the screen edge over every app: a running or paused timer or stopwatch, and the
- * minimised podcast. They show whether or not the edge sidebar is on, as long as Re:T-UI may display over
+ * minimised podcast. They show whether or not the edge sidebar is on, as long as Re:TUI may display over
  * other apps; without that permission the launcher keeps its own home-screen pills.
  */
 object EdgePills {

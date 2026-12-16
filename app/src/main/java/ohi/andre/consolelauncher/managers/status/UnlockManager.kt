@@ -18,7 +18,6 @@ import ohi.andre.consolelauncher.tuils.Tuils
 import java.util.Calendar
 import java.util.regex.Pattern
 import kotlin.math.min
-import java.util.regex.Matcher
 
 class UnlockManager(
     context: Context,

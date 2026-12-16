@@ -23,10 +23,8 @@ import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
 import java.nio.charset.StandardCharsets
-import java.text.SimpleDateFormat
 import java.util.Arrays
 import java.util.Calendar
-import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 import java.util.regex.Pattern
@@ -44,27 +42,18 @@ import android.os.Looper
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.widget.Toast
-import org.luaj.vm2.Globals
-import org.luaj.vm2.LoadState
-import org.luaj.vm2.LuaError
-import org.luaj.vm2.LuaTable
-import org.luaj.vm2.LuaValue
-import org.luaj.vm2.Varargs
-import org.luaj.vm2.compiler.LuaC
-import org.luaj.vm2.lib.BaseLib
-import org.luaj.vm2.lib.DebugLib
-import org.luaj.vm2.lib.MathLib
-import org.luaj.vm2.lib.StringLib
-import org.luaj.vm2.lib.TableLib
-import org.luaj.vm2.lib.VarArgFunction
+import ohi.andre.consolelauncher.managers.lua.vm.LuaError
+import ohi.andre.consolelauncher.managers.lua.vm.LuaTable
+import ohi.andre.consolelauncher.managers.lua.vm.LuaValue
+import ohi.andre.consolelauncher.managers.lua.vm.LuaVm
+import ohi.andre.consolelauncher.managers.lua.vm.VarArgFunction
+import ohi.andre.consolelauncher.managers.lua.vm.Varargs
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.InputStream
 import java.util.ArrayList
 import java.util.HashSet
 import java.util.LinkedHashMap
 import java.util.Map
-import java.util.Set
 import okhttp3.OkHttpClient
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
@@ -81,26 +70,31 @@ class LuaWidgetEngine(
     private val version: Long,
     private val updateListener: UpdateListener?,
     private val preview: Boolean = false,
-    private val emptyPreviewData: Boolean = false
+    private val emptyPreviewData: Boolean = false,
+    /** Where replies (network, Termux) run the script; the main thread unless the host runs widgets elsewhere. */
+    callbackLooper: Looper? = null
 ) {
     private val id: String
     private val script: String
     private val context: Context
     private val mainHandler: Handler = Handler(Looper.getMainLooper())
+    /** This engine's own handler on [callbackLooper], so dropping its messages never drops another widget's. */
+    private val workHandler: Handler = if (callbackLooper == null) mainHandler else Handler(callbackLooper)
     private val approvedPermissions: MutableSet<String?>
 
-    private var globals: Globals? = null
+    private var vm: LuaVm? = null
     private var prefsTable: LuaTable? = null
     private var loaded = false
     private var lastAlarmAt: Long = 0
     private var tickCount: Long = 0
     private var tickIntervalMs = -1L
     private var executionDeadlineMs: Long = 0
-    private var executionInstructions = 0
     private var executionStage: String? = ""
     private var failedStage: String? = null
     @Volatile private var disposed = false
     private var lastResult = RenderResult()
+    private var hostCols = 0
+    private var hostRows = 0
     private val httpHeaders: MutableMap<String?, String?> = LinkedHashMap<String?, String?>()
     private val debugLines = ArrayList<String?>()
 
@@ -218,6 +212,39 @@ class LuaWidgetEngine(
         }
     }
 
+    /** A tap or drag on a canvas, in its cells: calls on_touch(x, y, kind) with kind tap, drag or release. */
+    fun touch(x: Int, y: Int, kind: String): RenderResult {
+        synchronized(this) {
+            try {
+                ensureLoaded()
+                val shown = lastResult.layoutJson
+                val result = newResult()
+                if (!callIfPresent("on_touch", LuaValue.valueOf(x), LuaValue.valueOf(y), LuaValue.valueOf(kind))) {
+                    result.layoutJson = shown
+                }
+                persistPrefs()
+                lastResult = result
+            } catch (e: Throwable) {
+                lastResult = errorResult(e)
+            }
+            return lastResult.copy()
+        }
+    }
+
+    /** The tile this widget sits on, in grid cells, for ui.size(); 0 when it is not on a tile. */
+    fun setHostSize(cols: Int, rows: Int, cellAspect: Float = 1f, lines: Int = 0, chars: Int = 0) {
+        hostCols = cols; hostRows = rows; hostAspect = cellAspect; hostLines = lines; hostChars = chars
+    }
+    /** How many lines of text, and characters on a line, the tile holds in the host's font (0 when not known yet). */
+    @Volatile private var hostLines = 0
+    @Volatile private var hostChars = 0
+    /** A cell's height over its width: 1 on Terminal's square grid, taller on Mono's. */
+    @Volatile private var hostAspect = 1f
+
+    /** This tile's own choices (a clock's face), read by ui:option; the script's option_ header lines give defaults. */
+    @Volatile private var hostOptions: kotlin.collections.Map<String, String> = emptyMap()
+    fun setHostOptions(options: kotlin.collections.Map<String, String>) { hostOptions = options }
+
     fun close(): RenderResult {
         synchronized(this) {
             try {
@@ -235,9 +262,13 @@ class LuaWidgetEngine(
 
     fun dispose() {
         disposed = true
+        termuxReceiver?.let { runCatching { androidx.localbroadcastmanager.content.LocalBroadcastManager.getInstance(context.applicationContext).unregisterReceiver(it) } }
+        termuxReceiver = null
         mainHandler.removeCallbacksAndMessages(null)
+        workHandler.removeCallbacksAndMessages(null)
         synchronized(this) {
-            globals = null
+            vm?.close()
+            vm = null
             prefsTable = null
             loaded = false
             httpHeaders.clear()
@@ -378,41 +409,41 @@ class LuaWidgetEngine(
         }
 
         LuaWidgetManager.requireCompatible(script)
-        val globals = safeGlobals()
-        this.globals = globals
-        val prefsTable = loadPrefs()
+        this.vm?.close()
+        val globals = LuaVm { checkTimeout() }
+        this.vm = globals
+        globals.setGlobal("prefs", loadPrefs())
+        val prefsTable = globals.globalTable("prefs")
         this.prefsTable = prefsTable
         prefsTable.set(
             "show_dialog",
             UiFunction(UiAction { args: Varargs -> lastResult.body = prefsSummary() })
         )
-        globals.set("io", LuaValue.NIL)
-        globals.set("package", LuaValue.NIL)
-        globals.set("luajava", LuaValue.NIL)
-        globals.set("os", safeOsTable())
-        globals.set("require", RequireFunction())
-        globals.set("prefs", prefsTable)
-        globals.set("ui", buildUiTable())
-        globals.set("suggest", buildSuggestTable())
-        globals.set("files", buildFilesTable())
-        globals.set("json", buildJsonTable())
-        globals.set("http", buildHttpTable())
-        globals.set("system", buildSystemTable())
-        globals.set("launcher", buildLauncherTable())
-        globals.set("apps", buildAppsTable())
-        globals.set("intents", buildIntentsTable())
-        globals.set("shortcuts", buildShortcutsTable())
-        globals.set("reminders", buildRemindersTable())
-        globals.set("notify", globals.get("reminders"))
-        globals.set("aio", buildAioTable())
-        globals.set("debug", buildDebugTable())
-        globals.set("date", buildDateTable())
-        globals.set("fmt", buildFmtTable())
-        globals.set("clock", buildClockTable())
-        globals.set("strings", buildStringsTable())
-        globals.set("colors", buildColorsTable())
-        buildPrefsHelpers(prefsTable)
-        runGuarded("load", Runnable { globals.load(script, id).call() })
+        globals.setGlobal("os", safeOsTable())
+        globals.setGlobal("ui", buildUiTable())
+        globals.setGlobal("suggest", buildSuggestTable())
+        globals.setGlobal("files", buildFilesTable())
+        globals.setGlobal("json", buildJsonTable())
+        globals.setGlobal("http", buildHttpTable())
+        globals.setGlobal("system", buildSystemTable())
+        globals.setGlobal("termux", buildTermuxTable())
+        globals.setGlobal("calendar", buildCalendarTable())
+        globals.setGlobal("music", buildMusicTable())
+        globals.setGlobal("notifications", buildNotificationsTable())
+        globals.setGlobal("launcher", buildLauncherTable())
+        globals.setGlobal("apps", buildAppsTable())
+        globals.setGlobal("intents", buildIntentsTable())
+        globals.setGlobal("shortcuts", buildShortcutsTable())
+        globals.setGlobal("reminders", buildRemindersTable())
+        globals.setGlobal("aio", buildAioTable())
+        globals.setGlobal("debug", buildDebugTable())
+        globals.setGlobal("date", buildDateTable())
+        globals.setGlobal("fmt", buildFmtTable())
+        globals.setGlobal("clock", buildClockTable())
+        globals.setGlobal("strings", buildStringsTable())
+        globals.setGlobal("colors", buildColorsTable())
+        globals.run(API_PRELUDE, "retui")
+        runGuarded("load", Runnable { globals.run(script, id) })
         loaded = true
 
         val result = newResult()
@@ -421,30 +452,9 @@ class LuaWidgetEngine(
         lastResult = result
     }
 
-    private fun safeGlobals(): Globals {
-        val safe: Globals = Globals()
-        val packageTable: LuaTable = LuaTable()
-        packageTable.set("loaded", LuaTable())
-        safe.set("package", packageTable)
-        safe.load(BaseLib())
-        safe.load(TableLib())
-        safe.load(StringLib())
-        safe.load(MathLib())
-        LoadState.install(safe)
-        LuaC.install(safe)
-        safe.load(GuardedDebugLib())
-        safe.set("package", LuaValue.NIL)
-        safe.set("dofile", LuaValue.NIL)
-        safe.set("loadfile", LuaValue.NIL)
-        safe.set("load", LuaValue.NIL)
-        safe.set("loadstring", LuaValue.NIL)
-        safe.set("collectgarbage", LuaValue.NIL)
-        return safe
-    }
-
     private fun hasFunction(name: String?): Boolean {
-        val currentGlobals = globals ?: return false
-        return currentGlobals.get(name).isfunction()
+        if (name == null) return false
+        return vm?.isFunction(name) ?: false
     }
 
     private fun shouldRunAlarm(forceAlarm: Boolean): Boolean {
@@ -462,31 +472,19 @@ class LuaWidgetEngine(
     }
 
     private fun callIfPresent(name: String?, vararg args: LuaValue?): Boolean {
-        val function: LuaValue = globals?.get(name) ?: return false
-        if (!function.isfunction()) {
+        val vm = vm ?: return false
+        if (name == null || !vm.isFunction(name)) {
             return false
         }
-        runGuarded(name, Runnable {
-            if (args.size == 0) {
-                function.call()
-            } else if (args.size == 1) {
-                function.call(args[0])
-            } else {
-                val values: Array<LuaValue?> = kotlin.arrayOfNulls<LuaValue>(args.size)
-                System.arraycopy(args, 0, values, 0, args.size)
-                function.invoke(values)
-            }
-        })
+        runGuarded(name, Runnable { vm.call(name, args) })
         return true
     }
 
     private fun runGuarded(stage: String?, runnable: Runnable) {
         val previousDeadline = executionDeadlineMs
         val previousStage = executionStage
-        val previousInstructions = executionInstructions
         executionDeadlineMs = System.currentTimeMillis() + EXECUTION_TIMEOUT_MS
         executionStage = if (stage == null) "lua" else stage
-        executionInstructions = 0
         try {
             runnable.run()
         } catch (error: Throwable) {
@@ -495,7 +493,6 @@ class LuaWidgetEngine(
         } finally {
             executionDeadlineMs = previousDeadline
             executionStage = previousStage
-            executionInstructions = previousInstructions
         }
     }
 
@@ -503,90 +500,9 @@ class LuaWidgetEngine(
         if (executionDeadlineMs <= 0L) {
             return
         }
-        executionInstructions += 1
-        if ((executionInstructions % INSTRUCTION_CHECK_INTERVAL) != 0) {
-            return
-        }
         if (System.currentTimeMillis() > executionDeadlineMs) {
             throw LuaError(context.getString(R.string.lua_runtime_luawidgetengine_lua_runtime_timeout_in_9cd2d, (if (TextUtils.isEmpty(executionStage)) "script" else executionStage)))
         }
-    }
-
-    private fun buildPrefsHelpers(prefs: LuaTable) {
-        prefs.set("get", ValueFunction(ValueAction { args: Varargs ->
-            val key: String = stringAt(args, 1, "")
-            val fallback: LuaValue = args.arg(rawIndex(args, 2))
-            val value: LuaValue = prefs.get(key)
-            if (value.isnil()) fallback else value
-        }))
-        prefs.set("set", ValueFunction(ValueAction { args: Varargs ->
-            val key: String = stringAt(args, 1, "")
-            if (TextUtils.isEmpty(key) || key.startsWith("_")) {
-                return@ValueAction LuaValue.FALSE
-            }
-            prefs.set(key, args.arg(rawIndex(args, 2)))
-            LuaValue.TRUE
-        }))
-        prefs.set(
-            "has",
-            ValueFunction(ValueAction { args: Varargs ->
-                if (prefs.get(stringAt(args, 1, "")).isnil()) LuaValue.FALSE else LuaValue.TRUE
-            })
-        )
-        prefs.set("unset", ValueFunction(ValueAction { args: Varargs ->
-            val key: String = stringAt(args, 1, "")
-            if (TextUtils.isEmpty(key) || key.startsWith("_")) {
-                return@ValueAction LuaValue.FALSE
-            }
-            prefs.set(key, LuaValue.NIL)
-            LuaValue.TRUE
-        }))
-        prefs.set("number", ValueFunction(ValueAction { args: Varargs ->
-            val value: LuaValue = prefs.get(stringAt(args, 1, ""))
-            if (value.isnumber()) {
-                return@ValueAction LuaValue.valueOf(value.todouble())
-            }
-            if (value.isstring()) {
-                try {
-                    return@ValueAction LuaValue.valueOf(value.tojstring().toDouble())
-                } catch (ignored: Exception) {
-                }
-            }
-            LuaValue.valueOf(numberAt(args, 2, 0.0))
-        }))
-        prefs.set("bool", ValueFunction(ValueAction { args: Varargs ->
-            val value: LuaValue = prefs.get(stringAt(args, 1, ""))
-            if (value.isboolean()) {
-                return@ValueAction if (value.toboolean()) LuaValue.TRUE else LuaValue.FALSE
-            }
-            if (value.isnumber()) {
-                return@ValueAction if (value.todouble() != 0.0) LuaValue.TRUE else LuaValue.FALSE
-            }
-            if (value.isstring()) {
-                val text = value.tojstring().trim { it <= ' ' }.lowercase()
-                return@ValueAction if ("true" == text || "yes" == text || "1" == text || "on" == text) LuaValue.TRUE else LuaValue.FALSE
-            }
-            if (booleanAt(args, 2, false)) LuaValue.TRUE else LuaValue.FALSE
-        }))
-        prefs.set("inc", ValueFunction(ValueAction { args: Varargs ->
-            val key: String = stringAt(args, 1, "")
-            if (TextUtils.isEmpty(key) || key.startsWith("_")) {
-                return@ValueAction LuaValue.NIL
-            }
-            val current: LuaValue = prefs.get(key)
-            var base = 0.0
-            if (current.isnumber()) {
-                base = current.todouble()
-            } else if (current.isstring()) {
-                try {
-                    base = current.tojstring().toDouble()
-                } catch (ignored: Exception) {
-                }
-            }
-            val next: Double = base + numberAt(args, 2, 1.0)
-            prefs.set(key, LuaValue.valueOf(next))
-            LuaValue.valueOf(next)
-        }))
     }
 
     private fun buildUiTable(): LuaTable {
@@ -631,6 +547,22 @@ class LuaWidgetEngine(
             lastResult.dialogItems.clear()
             lastResult.dialogSelected = -1
             lastResult.progress = -1.0
+        }))
+        // The tile's size in grid cells, and a canvas size of 32 cells to a cell's width (as tall as the cell really is).
+        ui.set("size", ValueFunction(ValueAction { _: Varargs ->
+            val size = LuaTable()
+            val cols = if (hostCols > 0) hostCols else 2
+            val rows = if (hostRows > 0) hostRows else 2
+            size.set("cols", cols); size.set("rows", rows); size.set("w", cols * 32); size.set("h", Math.round(rows * 32 * hostAspect))
+            if (hostLines > 0) { size.set("lines", hostLines); size.set("chars", hostChars) }
+            size
+        }))
+        // True in the add pane's preview: a widget that reads the network or Termux draws its sample there instead.
+        ui.set("preview", ValueFunction(ValueAction { _: Varargs -> LuaValue.valueOf(preview) }))
+        ui.set("option", ValueFunction(ValueAction { args: Varargs ->
+            val key = stringAt(args, 1, "")
+            val value = hostOptions[key] ?: LuaWidgetManager.options(script).firstOrNull { it.key == key }?.default
+            if (value == null) LuaValue.NIL else LuaValue.valueOf(value)
         }))
         ui.set("render", UiFunction(UiAction { args: Varargs -> this.setLayout(args) }))
         ui.set("layout", UiFunction(UiAction { args: Varargs -> this.setLayout(args) }))
@@ -1069,6 +1001,32 @@ class LuaWidgetEngine(
         }))
         system.set("battery_info", ValueFunction(ValueAction { args: Varargs -> batteryInfo() }))
         system.set("network_state", ValueFunction(ValueAction { args: Varargs -> networkState() }))
+        system.set("memory", ValueFunction(ValueAction { _: Varargs -> memoryInfo() }))
+        system.set("storage", ValueFunction(ValueAction { _: Varargs -> storageInfo() }))
+        // Everything a system widget shows, in one call: each crossing into Lua costs, so a face reads it all at once.
+        system.set("zone_time", ValueFunction(ValueAction { args: Varargs -> zoneTime(stringAt(args, 1, "")) }))
+        // The place the weather setting resolved (no GPS of its own): {lat, lon, place, units}, or nil before the
+        // launcher has found one.
+        system.set("location", ValueFunction(ValueAction { _: Varargs ->
+            requirePermission("location")
+            val at = ohi.andre.consolelauncher.managers.status.WeatherManager.cachedLocation(context) ?: return@ValueAction LuaValue.NIL
+            LuaTable().apply {
+                set("lat", LuaValue.valueOf(at.first)); set("lon", LuaValue.valueOf(at.second))
+                set("place", LuaValue.valueOf(ohi.andre.consolelauncher.managers.status.WeatherManager.placeName(context).orEmpty()))
+                set("units", LuaValue.valueOf(ohi.andre.consolelauncher.managers.settings.LauncherSettings
+                    .get(ohi.andre.consolelauncher.managers.xml.options.Behavior.weather_temperature_measure)?.trim().orEmpty().ifEmpty { "metric" }))
+            }
+        }))
+        system.set("snapshot", ValueFunction(ValueAction { _: Varargs ->
+            val snapshot = LuaTable()
+            snapshot.set("battery", batteryInfo())
+            snapshot.set("memory", memoryInfo())
+            snapshot.set("storage", storageInfo())
+            snapshot.set("network", networkState())
+            snapshot.set("time", LuaValue.valueOf(System.currentTimeMillis() / 1000.0))
+            snapshot.set("uptime", LuaValue.valueOf((android.os.SystemClock.elapsedRealtime() / 1000L).toInt()))
+            snapshot
+        }))
         system.set(
             "app_version",
             ValueFunction(ValueAction { args: Varargs -> LuaValue.valueOf(BuildConfig.VERSION_NAME) })
@@ -1150,7 +1108,65 @@ class LuaWidgetEngine(
             LuaValue.valueOf(app?.command() ?: "")
         }))
         apps.set("button", UiFunction(UiAction { args: Varargs -> this.addAppButton(args) }))
+        // A launcher app group (the `group` command's), in the order its apps were added: a list the user picks.
+        apps.set("group", ValueFunction(ValueAction { args: Varargs ->
+            requirePermission("apps")
+            val table = LuaTable()
+            launcherApps()?.groupInOrder(stringArg(args).trim())?.forEachIndexed { i, info ->
+                table.set(i + 1, LuaTable().also {
+                    it.set("id", LuaValue.valueOf(info.write()))
+                    it.set("label", LuaValue.valueOf(info.publicLabel.orEmpty()))
+                    it.set("name", LuaValue.valueOf(info.publicLabel.orEmpty()))
+                    it.set("package", LuaValue.valueOf(info.componentName?.packageName.orEmpty()))
+                })
+            }
+            table
+        }))
+        // Opens an app by its id (from apps.group), package, component or name, counted as a launch.
+        apps.set("open", ValueFunction(ValueAction { args: Varargs ->
+            requirePermission("apps")
+            val target = stringArg(args).trim()
+            val am = launcherApps()
+            val info = am?.let { launchInfoFor(it, target) }
+            if (am == null || info == null) return@ValueAction LuaValue.FALSE
+            mainHandler.post { am.open(context, info) }
+            LuaValue.TRUE
+        }))
+        // apps.group_add / group_remove / group_move(group, app[, places]) change a group as the `group` command does.
+        apps.set("group_add", ValueFunction(ValueAction { args: Varargs ->
+            groupChange(args) { am, group, info -> if (Tuils.find(group, am.groups) == -1) am.createGroup(group); am.addAppToGroup(group, info) }
+        }))
+        apps.set("group_remove", ValueFunction(ValueAction { args: Varargs ->
+            groupChange(args) { am, group, info -> am.removeAppFromGroup(group, info) }
+        }))
+        apps.set("group_move", ValueFunction(ValueAction { args: Varargs ->
+            val delta = numberAt(args, 3, 0.0).toInt()
+            groupChange(args) { am, group, info -> am.moveAppInGroup(group, info, delta) }
+        }))
         return apps
+    }
+
+    private fun launcherApps(): ohi.andre.consolelauncher.managers.apps.AppsManager? =
+        ohi.andre.consolelauncher.managers.apps.AppsManager.instance as? ohi.andre.consolelauncher.managers.apps.AppsManager
+
+    /** The launcher's own record of an app, by its group id, or else by package, component or name. */
+    private fun launchInfoFor(am: ohi.andre.consolelauncher.managers.apps.AppsManager, target: String) =
+        am.findLaunchInfo(target) ?: resolveLaunchableApp(target)?.let { app ->
+            runCatching { am.shownApps().firstOrNull { it.currentProfile && it.componentName == app.component } }.getOrNull()
+        }
+
+    private fun groupChange(
+        args: Varargs,
+        change: (ohi.andre.consolelauncher.managers.apps.AppsManager, String, ohi.andre.consolelauncher.managers.apps.AppsManager.LaunchInfo) -> Unit
+    ): LuaValue {
+        requirePermission("apps")
+        val group = stringAt(args, 1, "").trim()
+        val target = stringAt(args, 2, "").trim()
+        val am = launcherApps()
+        if (group.isEmpty() || group.contains(' ') || am == null) return LuaValue.FALSE
+        val info = launchInfoFor(am, target) ?: return LuaValue.FALSE
+        mainHandler.post { runCatching { change(am, group, info) } }
+        return LuaValue.TRUE
     }
 
     private fun appEntryTable(app: AppEntry): LuaTable {
@@ -1341,14 +1357,15 @@ class LuaWidgetEngine(
         )
         date.set(
             "seconds",
-            ValueFunction(ValueAction { args: Varargs -> LuaValue.valueOf((System.currentTimeMillis() / 1000L).toDouble()) })
+            ValueFunction(ValueAction { args: Varargs ->
+                val table = args.arg1()
+                LuaValue.valueOf(if (table.istable()) osTimeOf(table) else (System.currentTimeMillis() / 1000L).toDouble())
+            })
         )
         date.set("format", ValueFunction(ValueAction { args: Varargs ->
-            LuaValue.valueOf(
-                osDate(
-                    stringAt(args, 1, "%Y-%m-%d %H:%M:%S"),
-                    numberAt(args, 2, System.currentTimeMillis() / 1000.0)
-                )
+            osDateValue(
+                stringAt(args, 1, "%Y-%m-%d %H:%M:%S"),
+                numberAt(args, 2, System.currentTimeMillis() / 1000.0)
             )
         }))
         date.set("parts", ValueFunction(ValueAction { args: Varargs ->
@@ -1644,7 +1661,10 @@ class LuaWidgetEngine(
         )
         safe.set(
             "time",
-            ValueFunction(ValueAction { args: Varargs -> LuaValue.valueOf((System.currentTimeMillis() / 1000L).toDouble()) })
+            ValueFunction(ValueAction { args: Varargs ->
+                val table = args.arg1()
+                LuaValue.valueOf(if (table.istable()) osTimeOf(table) else (System.currentTimeMillis() / 1000L).toDouble())
+            })
         )
         safe.set(
             "difftime",
@@ -1659,11 +1679,9 @@ class LuaWidgetEngine(
             })
         )
         safe.set("date", ValueFunction(ValueAction { args: Varargs ->
-            LuaValue.valueOf(
-                osDate(
-                    stringAt(args, 1, "%Y-%m-%d %H:%M:%S"),
-                    numberAt(args, 2, System.currentTimeMillis() / 1000.0)
-                )
+            osDateValue(
+                stringAt(args, 1, "%Y-%m-%d %H:%M:%S"),
+                numberAt(args, 2, System.currentTimeMillis() / 1000.0)
             )
         }))
         return safe
@@ -1681,7 +1699,8 @@ class LuaWidgetEngine(
             return
         }
         try {
-            val builder = Request.Builder().url(url!!)
+            // Some public APIs (Wikimedia's among them) refuse a bare client name, so widgets say who they are.
+            val builder = Request.Builder().url(url!!).header("User-Agent", WIDGET_USER_AGENT)
             for (header in httpHeaders.entries) {
                 builder.header(header.key!!, header.value!!)
             }
@@ -1725,6 +1744,281 @@ class LuaWidgetEngine(
         }
     }
 
+    /**
+     * calendar.allowed() · calendar.events(days) → {id, title, location, begin, ["end"], all_day} sorted by start, times in
+     * epoch seconds (an all-day event starts at local midnight of its day) · calendar.reminders() → upcoming launcher
+     * reminders {title, at} · calendar.open(id) opens an event in the calendar app.
+     */
+    private fun buildCalendarTable(): LuaTable {
+        val calendar = LuaTable()
+        val allowed = { ohi.andre.consolelauncher.managers.modules.UpcomingEventsManager.hasCalendarPermission(context) }
+        calendar.set("allowed", ValueFunction(ValueAction { _: Varargs -> LuaValue.valueOf(preview || allowed()) }))
+        calendar.set("allow", ValueFunction(ValueAction { _: Varargs ->
+            if (preview) return@ValueAction LuaValue.FALSE
+            requirePermission("calendar")
+            LuaValue.valueOf(runCatching {
+                context.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    android.net.Uri.fromParts("package", context.packageName, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }.isSuccess)
+        }))
+        calendar.set("events", ValueFunction(ValueAction { args: Varargs ->
+            if (preview) return@ValueAction PreviewSamples.events(context)
+            requirePermission("calendar")
+            val days = numberAt(args, 1, 7.0).toInt().coerceIn(1, 62)
+            val out = LuaTable()
+            if (!allowed()) return@ValueAction out
+            val now = System.currentTimeMillis()
+            val dayStart = java.util.Calendar.getInstance().apply {
+                set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0); set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0)
+            }.timeInMillis
+            val builder = android.provider.CalendarContract.Instances.CONTENT_URI.buildUpon()
+            android.content.ContentUris.appendId(builder, dayStart - 86_400_000L)
+            android.content.ContentUris.appendId(builder, now + days * 86_400_000L)
+            runCatching {
+                context.contentResolver.query(builder.build(), arrayOf(
+                    android.provider.CalendarContract.Instances.EVENT_ID, android.provider.CalendarContract.Instances.TITLE,
+                    android.provider.CalendarContract.Instances.EVENT_LOCATION, android.provider.CalendarContract.Instances.BEGIN,
+                    android.provider.CalendarContract.Instances.END, android.provider.CalendarContract.Instances.ALL_DAY),
+                    null, null, android.provider.CalendarContract.Instances.BEGIN + " ASC")?.use { c ->
+                    var n = 0
+                    while (c.moveToNext() && n < 60) {
+                        val allDay = c.getInt(5) == 1
+                        var begin = c.getLong(3); var end = c.getLong(4)
+                        if (allDay) { begin = utcDayToLocal(begin); end = utcDayToLocal(end) }
+                        if (end <= now && !(allDay && end > dayStart)) continue
+                        val e = LuaTable()
+                        e.set("id", LuaValue.valueOf(c.getLong(0).toDouble()))
+                        e.set("title", LuaValue.valueOf(c.getString(1).orEmpty()))
+                        e.set("location", LuaValue.valueOf(c.getString(2).orEmpty()))
+                        e.set("begin", LuaValue.valueOf(begin / 1000.0))
+                        e.set("end", LuaValue.valueOf(end / 1000.0))
+                        e.set("all_day", LuaValue.valueOf(allDay))
+                        out.set(++n, e)
+                    }
+                }
+            }
+            out
+        }))
+        calendar.set("reminders", ValueFunction(ValueAction { _: Varargs ->
+            if (preview) return@ValueAction PreviewSamples.reminders(context)
+            requirePermission("calendar")
+            val out = LuaTable()
+            runCatching { ohi.andre.consolelauncher.managers.modules.ReminderManager.list(context) }.getOrDefault(mutableListOf())
+                .filter { it.atMillis >= System.currentTimeMillis() }.sortedBy { it.atMillis }.take(20)
+                .forEachIndexed { k, r -> out.set(k + 1, LuaTable().also { it.set("title", LuaValue.valueOf(r.title.orEmpty())); it.set("at", LuaValue.valueOf(r.atMillis / 1000.0)) }) }
+            out
+        }))
+        calendar.set("open", ValueFunction(ValueAction { args: Varargs ->
+            if (preview) return@ValueAction LuaValue.FALSE
+            requirePermission("calendar")
+            val id = numberAt(args, 1, -1.0).toLong()
+            val uri = if (id >= 0) android.content.ContentUris.withAppendedId(android.provider.CalendarContract.Events.CONTENT_URI, id)
+                else android.provider.CalendarContract.CONTENT_URI.buildUpon().appendPath("time").build()
+            LuaValue.valueOf(runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess)
+        }))
+        return calendar
+    }
+
+    /** All-day events are stored at UTC midnight; this is the same calendar day at local midnight. */
+    private fun utcDayToLocal(utcMillis: Long): Long {
+        val utc = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply { timeInMillis = utcMillis }
+        return java.util.Calendar.getInstance().apply {
+            clear(); set(utc.get(java.util.Calendar.YEAR), utc.get(java.util.Calendar.MONTH), utc.get(java.util.Calendar.DAY_OF_MONTH))
+        }.timeInMillis
+    }
+
+    /**
+     * music.now() → {title, artist, app, position, duration (seconds), playing} or nil when nothing holds a session (or
+     * there is no notification access) · music.send("toggle"|"next"|"previous") · music.open() opens the player.
+     */
+    private fun buildMusicTable(): LuaTable {
+        val music = LuaTable()
+        val control = ohi.andre.consolelauncher.managers.music.ExternalMusicControl
+        music.set("now", ValueFunction(ValueAction { _: Varargs ->
+            if (preview) return@ValueAction PreviewSamples.track(context)
+            requirePermission("media")
+            val now = runCatching { control.nowPlaying(context) }.getOrNull() ?: return@ValueAction LuaValue.NIL
+            if (now.title.isNullOrBlank()) return@ValueAction LuaValue.NIL
+            LuaTable().also {
+                it.set("title", LuaValue.valueOf(now.title))
+                it.set("artist", LuaValue.valueOf(now.artist.orEmpty()))
+                it.set("app", LuaValue.valueOf(appLabel(now.pkg)))
+                it.set("position", LuaValue.valueOf((now.position / 1000L).toInt()))
+                it.set("duration", LuaValue.valueOf((now.duration / 1000L).toInt()))
+                it.set("playing", LuaValue.valueOf(now.playing))
+            }
+        }))
+        music.set("send", ValueFunction(ValueAction { args: Varargs ->
+            if (preview) return@ValueAction LuaValue.FALSE
+            requirePermission("media")
+            val action = when (stringAt(args, 1, "")) {
+                "next" -> ohi.andre.consolelauncher.managers.music.ExternalMusicControl.Action.NEXT
+                "previous", "prev" -> ohi.andre.consolelauncher.managers.music.ExternalMusicControl.Action.PREVIOUS
+                else -> ohi.andre.consolelauncher.managers.music.ExternalMusicControl.Action.PLAY_PAUSE
+            }
+            runCatching { control.send(context, action) }
+            LuaValue.TRUE
+        }))
+        music.set("allowed", ValueFunction(ValueAction { _: Varargs -> LuaValue.valueOf(preview || listenerAllowed()) }))
+        music.set("allow", ValueFunction(ValueAction { _: Varargs -> if (preview) LuaValue.FALSE else { requirePermission("media"); openListenerSettings() } }))
+        music.set("open", ValueFunction(ValueAction { _: Varargs ->
+            if (preview) return@ValueAction LuaValue.FALSE
+            requirePermission("media")
+            LuaValue.valueOf(runCatching { control.open(context) }.getOrDefault(false))
+        }))
+        return music
+    }
+
+    /** Notification access, which both the notification list and the music sessions depend on. */
+    private fun listenerAllowed() = androidx.core.app.NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)
+    private fun openListenerSettings() = LuaValue.valueOf(runCatching {
+        context.startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }.isSuccess)
+
+    private fun appLabel(pkg: String?): String = if (pkg.isNullOrBlank()) "" else runCatching {
+        context.packageManager.getApplicationLabel(context.packageManager.getApplicationInfo(pkg, 0)).toString()
+    }.getOrDefault(pkg)
+
+    /**
+     * notifications.list() → newest first {key, app, title, text, time (epoch s)}; empty without notification access ·
+     * notifications.open(key) · notifications.clear(key).
+     */
+    private fun buildNotificationsTable(): LuaTable {
+        val table = LuaTable()
+        val feed = { ohi.andre.consolelauncher.managers.notifications.NotificationService.feed.filter { !it.groupSummary }.sortedByDescending { it.time } }
+        table.set("list", ValueFunction(ValueAction { _: Varargs ->
+            if (preview) return@ValueAction PreviewSamples.notifications(context)
+            requirePermission("notifications-read")
+            val out = LuaTable()
+            feed().forEachIndexed { k, n ->
+                out.set(k + 1, LuaTable().also {
+                    it.set("key", LuaValue.valueOf(n.key.orEmpty()))
+                    it.set("app", LuaValue.valueOf((n.appName ?: n.pkg).orEmpty()))
+                    it.set("title", LuaValue.valueOf(n.title.orEmpty()))
+                    it.set("text", LuaValue.valueOf((n.body?.takeIf { b -> b.isNotBlank() } ?: n.text).orEmpty().replace('\n', ' ')))
+                    it.set("time", LuaValue.valueOf(n.time / 1000.0))
+                })
+            }
+            out
+        }))
+        table.set("allowed", ValueFunction(ValueAction { _: Varargs -> LuaValue.valueOf(preview || listenerAllowed()) }))
+        table.set("allow", ValueFunction(ValueAction { _: Varargs -> if (preview) LuaValue.FALSE else { requirePermission("notifications-read"); openListenerSettings() } }))
+        table.set("open", ValueFunction(ValueAction { args: Varargs ->
+            if (preview) return@ValueAction LuaValue.FALSE
+            requirePermission("notifications-read")
+            val key = stringAt(args, 1, "")
+            val n = feed().firstOrNull { it.key == key } ?: return@ValueAction LuaValue.FALSE
+            LuaValue.valueOf(runCatching { ohi.andre.consolelauncher.tuils.Tuils.sendPendingIntent(context, n.pendingIntent) }.isSuccess)
+        }))
+        table.set("clear", ValueFunction(ValueAction { args: Varargs ->
+            if (preview) return@ValueAction LuaValue.FALSE
+            requirePermission("notifications-read")
+            ohi.andre.consolelauncher.managers.notifications.NotificationService.requestDismiss(context, stringAt(args, 1, ""))
+            LuaValue.TRUE
+        }))
+        return table
+    }
+
+    /** Tells this engine's Termux results apart from other engines' (two tiles may run the same widget). */
+    private val termuxToken = java.util.UUID.randomUUID().toString().substring(0, 8)
+    private var termuxReceiver: android.content.BroadcastReceiver? = null
+
+    /**
+     * termux.run(command, callback_id) runs a shell line in Termux in the background; the answer arrives as
+     * on_termux_result_<id>(stdout, stderr, code, hint) (or on_termux_result). hint names the package to install when
+     * the command is missing. termux.status() says whether Termux is there and lets the launcher run commands.
+     */
+    private fun buildTermuxTable(): LuaTable {
+        val termux = LuaTable()
+        termux.set("status", ValueFunction(ValueAction { _: Varargs ->
+            val status = ohi.andre.consolelauncher.managers.termux.TermuxBridgeManager.status(context)
+            LuaTable().also {
+                it.set("installed", LuaValue.valueOf(status.termuxInstalled))
+                it.set("allowed", LuaValue.valueOf(status.runCommandGranted))
+            }
+        }))
+        // termux.open(command) opens a Termux session in the launcher's workspace running the line, for things to read.
+        termux.set("open", ValueFunction(ValueAction { args: Varargs ->
+            requirePermission("termux")
+            val command = stringArg(args).trim()
+            if (command.isEmpty()) return@ValueAction LuaValue.FALSE
+            mainHandler.post { ohi.andre.consolelauncher.managers.termux.TermuxWorkspaceActivity.open(context, command) }
+            LuaValue.TRUE
+        }))
+        termux.set("run", ValueFunction(ValueAction { args: Varargs ->
+            requirePermission("termux")
+            val command = stringArg(args)
+            val callbackId = stringAt(args, 2, "")
+            runInTermux(command, callbackId)
+            LuaValue.TRUE
+        }))
+        return termux
+    }
+
+    private fun runInTermux(command: String?, callbackId: String?) {
+        val bridge = ohi.andre.consolelauncher.managers.termux.TermuxBridgeManager
+        val status = bridge.status(context)
+        val problem = when {
+            command.isNullOrBlank() -> "empty command"
+            !status.termuxInstalled -> "Termux is not installed"
+            !status.runCommandGranted -> {
+                bridge.requestRunCommandPermissionIfPossible(context)
+                "allow Re:TUI to run Termux commands (Android settings > Re:TUI > permissions)"
+            }
+            else -> null
+        }
+        if (problem != null) { handleTermuxResult(callbackId, "", problem, -1); return }
+        if (termuxReceiver == null) {
+            termuxReceiver = object : android.content.BroadcastReceiver() {
+                override fun onReceive(c: Context, intent: Intent) {
+                    val path = intent.getStringExtra(ohi.andre.consolelauncher.UIManager.EXTRA_TERMUX_RESULT_PATH) ?: return
+                    val prefix = "$TERMUX_RESULT_PREFIX$termuxToken:"
+                    if (!path.startsWith(prefix)) return
+                    val error = intent.getStringExtra(ohi.andre.consolelauncher.UIManager.EXTRA_TERMUX_RESULT_ERROR)
+                    handleTermuxResult(path.removePrefix(prefix),
+                        intent.getStringExtra(ohi.andre.consolelauncher.UIManager.EXTRA_TERMUX_RESULT_STDOUT).orEmpty(),
+                        listOfNotNull(intent.getStringExtra(ohi.andre.consolelauncher.UIManager.EXTRA_TERMUX_RESULT_STDERR), error).filter { it.isNotBlank() }.joinToString("\n"),
+                        intent.getIntExtra(ohi.andre.consolelauncher.UIManager.EXTRA_TERMUX_RESULT_EXIT_CODE, -1))
+                }
+            }.also {
+                androidx.localbroadcastmanager.content.LocalBroadcastManager.getInstance(context.applicationContext)
+                    .registerReceiver(it, IntentFilter(ohi.andre.consolelauncher.UIManager.ACTION_TERMUX_RESULT))
+            }
+        }
+        runCatching {
+            bridge.startRunCommand(context, bridge.TERMUX_SH, null,
+                bridge.createResultPendingIntent(context, "$TERMUX_RESULT_PREFIX$termuxToken:${callbackId.orEmpty()}", null),
+                arrayOf("-c", command, "retui"))
+        }.onFailure { handleTermuxResult(callbackId, "", it.message ?: "could not reach Termux", -1) }
+    }
+
+    private fun handleTermuxResult(callbackId: String?, stdout: String, stderr: String, code: Int) {
+        if (disposed) return
+        val hint = if (code == 127) missingPackageHint(stderr) else ""
+        workHandler.post(Runnable {
+            if (disposed) return@Runnable
+            val result: RenderResult?
+            synchronized(this@LuaWidgetEngine) {
+                try {
+                    ensureLoaded()
+                    val before = lastResult
+                    newResult()
+                    val values = arrayOf<LuaValue>(LuaValue.valueOf(stdout), LuaValue.valueOf(stderr), LuaValue.valueOf(code), LuaValue.valueOf(hint))
+                    val callback = callbackName("on_termux_result", callbackId)
+                    if (!callIfPresent(callback, *values) && "on_termux_result" != callback) callIfPresent("on_termux_result", *values)
+                    persistPrefs()
+                    // A reply that draws nothing (a failed fetch it ignores) leaves the last drawing up.
+                    if (lastResult.layoutJson.isNullOrEmpty() && lastResult.body.isNullOrEmpty() && lastResult.error.isNullOrEmpty())
+                        lastResult = before.copy().also { it.tickIntervalMs = tickIntervalMs }
+                } catch (e: Throwable) {
+                    lastResult = errorResult(e)
+                }
+                result = lastResult.copy()
+            }
+            notifyUpdate(result!!)
+        })
+    }
+
     private fun handleNetworkResult(
         callbackId: String?,
         body: String,
@@ -1732,12 +2026,13 @@ class LuaWidgetEngine(
         headers: Headers?
     ) {
         if (disposed) return
-        mainHandler.post(Runnable {
+        workHandler.post(Runnable {
             if (disposed) return@Runnable
             val result: RenderResult?
             synchronized(this@LuaWidgetEngine) {
                 try {
                     ensureLoaded()
+                    val before = lastResult
                     newResult()
                     val callback: String? = callbackName("on_network_result", callbackId)
                     val headerTable: LuaTable = headersToLua(headers)
@@ -1757,6 +2052,9 @@ class LuaWidgetEngine(
                         )
                     }
                     persistPrefs()
+                    // A reply that draws nothing (a failed fetch it ignores) leaves the last drawing up.
+                    if (lastResult.layoutJson.isNullOrEmpty() && lastResult.body.isNullOrEmpty() && lastResult.error.isNullOrEmpty())
+                        lastResult = before.copy().also { it.tickIntervalMs = tickIntervalMs }
                 } catch (e: Throwable) {
                     lastResult = errorResult(e)
                 }
@@ -1768,12 +2066,13 @@ class LuaWidgetEngine(
 
     private fun handleNetworkError(callbackId: String?, error: String?) {
         if (disposed) return
-        mainHandler.post(Runnable {
+        workHandler.post(Runnable {
             if (disposed) return@Runnable
             val result: RenderResult?
             synchronized(this@LuaWidgetEngine) {
                 try {
                     ensureLoaded()
+                    val before = lastResult
                     newResult()
                     val callback: String? = callbackName("on_network_error", callbackId)
                     if (!callIfPresent(
@@ -1792,6 +2091,9 @@ class LuaWidgetEngine(
                             context.getString(R.string.lua_runtime_luawidgetengine_network_error_116eb, (if (error == null) "unknown" else error))
                     }
                     persistPrefs()
+                    // A reply that draws nothing (a failed fetch it ignores) leaves the last drawing up.
+                    if (lastResult.layoutJson.isNullOrEmpty() && lastResult.body.isNullOrEmpty() && lastResult.error.isNullOrEmpty())
+                        lastResult = before.copy().also { it.tickIntervalMs = tickIntervalMs }
                 } catch (e: Throwable) {
                     lastResult = errorResult(e)
                 }
@@ -1811,6 +2113,8 @@ class LuaWidgetEngine(
         if (preview && !previewReadOnly && permission != "active-tick") {
             throw LuaError("Preview blocked $permission access. Open the approved module to use this capability.")
         }
+        // A preview's ticks never fire, so asking for one is harmless even before approval.
+        if (preview && permission == "active-tick") return
         val normalized = if (permission == null) "" else permission.trim { it <= ' ' }.lowercase()
         if (!approvedPermissions.contains(normalized)) {
             throw LuaError(
@@ -2333,7 +2637,8 @@ class LuaWidgetEngine(
         if (context == null || TextUtils.isEmpty(text)) {
             return
         }
-        Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
+        // Scripts may run off the main thread; a toast belongs on it.
+        mainHandler.post { Toast.makeText(context, text, Toast.LENGTH_SHORT).show() }
     }
 
     private fun openUrl(url: String?) {
@@ -2425,6 +2730,48 @@ class LuaWidgetEngine(
             ) LuaValue.TRUE else LuaValue.FALSE
         )
         table.set("plugged", LuaValue.valueOf(plugged))
+        table.set("temp", LuaValue.valueOf(battery.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10.0))
+        table.set("volt", LuaValue.valueOf(battery.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0) / 1000.0))
+        return table
+    }
+
+    /** RAM in bytes (total, available, used) and the used share as a whole percent. */
+    private fun memoryInfo(): LuaTable {
+        val table = LuaTable()
+        val manager = context?.getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager ?: return table
+        val info = android.app.ActivityManager.MemoryInfo().also { manager.getMemoryInfo(it) }
+        return usage(table, info.totalMem, info.availMem).also { it.set("low", LuaValue.valueOf(info.lowMemory)) }
+    }
+
+    /** The phone's own storage (the data partition) in bytes, as [memoryInfo] does RAM. */
+    /** The wall clock in timezone [id] ("Europe/Paris"); valid is false (and the time is the phone's) for an unknown id. */
+    private fun zoneTime(id: String): LuaTable {
+        val valid = id.isNotBlank() && java.util.TimeZone.getAvailableIDs().contains(id)
+        val zone = if (valid) java.util.TimeZone.getTimeZone(id) else java.util.TimeZone.getDefault()
+        val now = java.util.Calendar.getInstance(zone)
+        return LuaTable().also {
+            it.set("valid", LuaValue.valueOf(valid))
+            it.set("hour", LuaValue.valueOf(now.get(java.util.Calendar.HOUR_OF_DAY)))
+            it.set("min", LuaValue.valueOf(now.get(java.util.Calendar.MINUTE)))
+            it.set("sec", LuaValue.valueOf(now.get(java.util.Calendar.SECOND)))
+            it.set("day", LuaValue.valueOf(now.get(java.util.Calendar.DAY_OF_MONTH)))
+            it.set("month", LuaValue.valueOf(now.get(java.util.Calendar.MONTH) + 1))
+            it.set("wday", LuaValue.valueOf(now.get(java.util.Calendar.DAY_OF_WEEK)))
+            it.set("offset", LuaValue.valueOf(zone.getOffset(now.timeInMillis) / 60000))
+        }
+    }
+
+    private fun storageInfo(): LuaTable {
+        val table = LuaTable()
+        val stat = runCatching { android.os.StatFs(android.os.Environment.getDataDirectory().path) }.getOrNull() ?: return table
+        return usage(table, stat.totalBytes, stat.availableBytes)
+    }
+
+    private fun usage(table: LuaTable, total: Long, free: Long): LuaTable {
+        table.set("total", LuaValue.valueOf(total.toDouble()))
+        table.set("free", LuaValue.valueOf(free.toDouble()))
+        table.set("used", LuaValue.valueOf((total - free).toDouble()))
+        table.set("percent", LuaValue.valueOf(if (total <= 0L) 0 else Math.round((total - free) * 100.0 / total).toInt()))
         return table
     }
 
@@ -2551,34 +2898,9 @@ class LuaWidgetEngine(
         }
     }
 
-    private inner class GuardedDebugLib : DebugLib() {
-        override fun onInstruction(pc: Int, v: Varargs?, top: Int) {
-            checkTimeout()
-            super.onInstruction(pc, v, top)
-        }
-    }
-
-    private inner class RequireFunction : VarArgFunction() {
-        override fun invoke(args: Varargs): Varargs? {
-            val name: String = stringArg(args)
-            if ("prefs" == name) {
-                return prefsTable ?: LuaValue.NIL
-            }
-            if ("json" == name) {
-                return globals?.get("json") ?: LuaValue.NIL
-            }
-            if ("date" == name || "fmt" == name || "strings" == name
-                || "colors" == name || "debug" == name || "files" == name
-                || "http" == name || "system" == name || "ui" == name
-                || "suggest" == name || "aio" == name || "clock" == name
-                || "reminders" == name || "notify" == name
-                || "launcher" == name || "apps" == name || "intents" == name
-                || "shortcuts" == name
-            ) {
-                return globals?.get(name) ?: LuaValue.NIL
-            }
-            return LuaValue.error("module not found: " + name)
-        }
+    @Suppress("unused")
+    protected fun finalize() {
+        vm?.close()
     }
 
     fun interface UpdateListener {
@@ -2586,9 +2908,18 @@ class LuaWidgetEngine(
     }
 
     companion object {
+        /** Result path of a Lua widget's termux.run; the launcher leaves these to the engine that asked. */
+        const val TERMUX_RESULT_PREFIX = "lua-run:"
+
+        /** "pkg install <name>" for the command a shell said it could not find, or "" when it named none. */
+        fun missingPackageHint(stderr: String): String {
+            val name = Regex("""([A-Za-z0-9._+-]+): (?:command )?not found""").findAll(stderr).lastOrNull()?.groupValues?.get(1)
+                ?: return ""
+            return "pkg install $name"
+        }
+
         private val ALARM_INTERVAL_MS = 30L * 60L * 1000L
         private const val EXECUTION_TIMEOUT_MS = 1500L
-        private const val INSTRUCTION_CHECK_INTERVAL = 2048
         private val MAX_HTTP_RESPONSE_BYTES = 256 * 1024
         private val MAX_WIDGET_FILE_BYTES = 256L * 1024L
         private val MAX_WIDGET_FILES_TOTAL_BYTES = 1024L * 1024L
@@ -2600,8 +2931,86 @@ class LuaWidgetEngine(
         private const val PROGRESS_FULL = "\u2588"
         private val TEXT_MEDIA_TYPE: MediaType? = "text/plain; charset=utf-8".toMediaTypeOrNull()
         private val HTTP_CLIENT: OkHttpClient = OkHttpClient()
+        internal const val WIDGET_USER_AGENT = "ReTUI-Launcher (Lua widget)"
         private const val PREF_EXPANDABLE = "_retui_expandable"
         private const val PREF_EXPANDED = "_retui_expanded"
+
+        /** Runs after the API tables are installed: prefs helpers, require, and aliases. */
+        private val API_PRELUDE = """
+            local G, P = _G, prefs
+            local type, tostring, tonumber, select, rawequal, error = type, tostring, tonumber, select, rawequal, error
+            local function args(...)
+              if rawequal((...), P) then return select(2, ...) end
+              return ...
+            end
+            local function key(k) if k == nil then return "" end return tostring(k) end
+            local function writable(k) return k ~= "" and k:sub(1, 1) ~= "_" end
+            local function truthy(v)
+              if type(v) == "boolean" then return v end
+              local n = tonumber(v)
+              if n ~= nil then return n ~= 0 end
+              if type(v) == "string" then
+                local t = v:match("^%s*(.-)%s*$"):lower()
+                return t == "true" or t == "yes" or t == "1" or t == "on"
+              end
+              return nil
+            end
+            P.get = function(...)
+              local k, fallback = args(...)
+              local v = P[key(k)]
+              if v == nil then return fallback end
+              return v
+            end
+            P.set = function(...)
+              local k, v = args(...)
+              k = key(k)
+              if not writable(k) then return false end
+              P[k] = v
+              return true
+            end
+            P.has = function(...) local k = args(...) return P[key(k)] ~= nil end
+            P.unset = function(...)
+              local k = args(...)
+              k = key(k)
+              if not writable(k) then return false end
+              P[k] = nil
+              return true
+            end
+            P.number = function(...)
+              local k, fallback = args(...)
+              local v = tonumber(P[key(k)])
+              if v ~= nil then return v end
+              return tonumber(fallback) or 0
+            end
+            P.bool = function(...)
+              local k, fallback = args(...)
+              local v = truthy(P[key(k)])
+              if v ~= nil then return v end
+              if fallback == nil then return false end
+              local f = truthy(fallback)
+              if f == nil then return false end
+              return f
+            end
+            P.inc = function(...)
+              local k, step = args(...)
+              k = key(k)
+              if not writable(k) then return nil end
+              local value = (tonumber(P[k]) or 0) + (tonumber(step) or 1)
+              P[k] = value
+              return value
+            end
+            notify = reminders
+            local modules = {}
+            for _, name in ipairs({ "prefs", "json", "date", "fmt", "strings", "colors", "debug", "files", "http",
+                "system", "ui", "suggest", "aio", "clock", "reminders", "notify", "launcher", "apps", "intents",
+                "shortcuts" }) do
+              modules[name] = true
+            end
+            require = function(name)
+              if modules[name] then return G[name] end
+              error("module not found: " .. tostring(name), 2)
+            end
+        """.trimIndent()
 
         @Throws(IOException::class)
         private fun readLimitedResponse(responseBody: ResponseBody): String {
@@ -2749,20 +3158,90 @@ class LuaWidgetEngine(
             return out.toString()
         }
 
-        private fun osDate(pattern: String, seconds: Double): String {
-            return SimpleDateFormat(convertLuaDatePattern(pattern), Locale.getDefault())
-                .format(Date((seconds * 1000.0).toLong()))
+        /** os.date as Lua 5.2 has it: strftime conversions, "*t" for a table, a leading "!" for UTC. */
+        /**
+         * os.time{year, month, day, hour = 12, min = 0, sec = 0} in local time, as standard Lua: fields out of range roll
+         * over (day 0 is the last day of the month before), like C's mktime.
+         */
+        internal fun osTimeOf(table: LuaValue): Double {
+            fun field(name: String, fallback: Int): Int { val v = table.get(name); return if (v.isnil()) fallback else v.toint() }
+            val cal = java.util.Calendar.getInstance()
+            cal.isLenient = true
+            cal.clear()
+            cal.set(field("year", 1970), field("month", 1) - 1, field("day", 1), field("hour", 12), field("min", 0), field("sec", 0))
+            return (cal.timeInMillis / 1000L).toDouble()
         }
 
-        private fun convertLuaDatePattern(pattern: String): String {
-            return pattern
-                .replace("%Y", "yyyy")
-                .replace("%y", "yy")
-                .replace("%m", "MM")
-                .replace("%d", "dd")
-                .replace("%H", "HH")
-                .replace("%M", "mm")
-                .replace("%S", "ss")
+        internal fun osDateValue(format: String, seconds: Double): LuaValue {
+            var pattern = format
+            val utc = pattern.startsWith("!")
+            if (utc) pattern = pattern.substring(1)
+            val cal = java.util.Calendar.getInstance(if (utc) java.util.TimeZone.getTimeZone("UTC") else java.util.TimeZone.getDefault())
+            cal.timeInMillis = (seconds * 1000.0).toLong()
+            if (pattern.startsWith("*t")) {
+                val t = LuaTable()
+                t.set("year", cal.get(java.util.Calendar.YEAR))
+                t.set("month", cal.get(java.util.Calendar.MONTH) + 1)
+                t.set("day", cal.get(java.util.Calendar.DAY_OF_MONTH))
+                t.set("hour", cal.get(java.util.Calendar.HOUR_OF_DAY))
+                t.set("min", cal.get(java.util.Calendar.MINUTE))
+                t.set("sec", cal.get(java.util.Calendar.SECOND))
+                t.set("wday", cal.get(java.util.Calendar.DAY_OF_WEEK))
+                t.set("yday", cal.get(java.util.Calendar.DAY_OF_YEAR))
+                t.set("isdst", LuaValue.valueOf(cal.timeZone.inDaylightTime(cal.time)))
+                return t
+            }
+            return LuaValue.valueOf(strftime(pattern, cal))
+        }
+
+        internal fun strftime(pattern: String, cal: java.util.Calendar): String {
+            val symbols = java.text.DateFormatSymbols.getInstance(Locale.getDefault())
+            val out = StringBuilder()
+            fun two(n: Int) = (if (n < 10) "0" else "") + n
+            var i = 0
+            while (i < pattern.length) {
+                val c = pattern[i]
+                if (c != '%' || i + 1 >= pattern.length) { out.append(c); i++; continue }
+                val k = pattern[i + 1]
+                i += 2
+                val hour = cal.get(java.util.Calendar.HOUR_OF_DAY)
+                when (k) {
+                    'Y' -> out.append(cal.get(java.util.Calendar.YEAR))
+                    'y' -> out.append(two(cal.get(java.util.Calendar.YEAR) % 100))
+                    'm' -> out.append(two(cal.get(java.util.Calendar.MONTH) + 1))
+                    'd' -> out.append(two(cal.get(java.util.Calendar.DAY_OF_MONTH)))
+                    'e' -> out.append(cal.get(java.util.Calendar.DAY_OF_MONTH).toString().padStart(2, ' '))
+                    'H' -> out.append(two(hour))
+                    'I' -> out.append(two(if (hour % 12 == 0) 12 else hour % 12))
+                    'M' -> out.append(two(cal.get(java.util.Calendar.MINUTE)))
+                    'S' -> out.append(two(cal.get(java.util.Calendar.SECOND)))
+                    'p' -> out.append(symbols.amPmStrings[if (hour < 12) 0 else 1])
+                    'A' -> out.append(symbols.weekdays[cal.get(java.util.Calendar.DAY_OF_WEEK)])
+                    'a' -> out.append(symbols.shortWeekdays[cal.get(java.util.Calendar.DAY_OF_WEEK)])
+                    'B' -> out.append(symbols.months[cal.get(java.util.Calendar.MONTH)])
+                    'b', 'h' -> out.append(symbols.shortMonths[cal.get(java.util.Calendar.MONTH)])
+                    'j' -> out.append(cal.get(java.util.Calendar.DAY_OF_YEAR).toString().padStart(3, '0'))
+                    'w' -> out.append(cal.get(java.util.Calendar.DAY_OF_WEEK) - 1)
+                    'u' -> out.append((cal.get(java.util.Calendar.DAY_OF_WEEK) + 5) % 7 + 1)
+                    'c' -> out.append(strftime("%a %b %e %H:%M:%S %Y", cal))
+                    'x', 'D' -> out.append(strftime("%m/%d/%y", cal))
+                    'X', 'T' -> out.append(strftime("%H:%M:%S", cal))
+                    'F' -> out.append(strftime("%Y-%m-%d", cal))
+                    'R' -> out.append(strftime("%H:%M", cal))
+                    'Z' -> out.append(cal.timeZone.getDisplayName(cal.timeZone.inDaylightTime(cal.time), java.util.TimeZone.SHORT))
+                    'z' -> {
+                        val minutes = (cal.get(java.util.Calendar.ZONE_OFFSET) + cal.get(java.util.Calendar.DST_OFFSET)) / 60000
+                        val abs = kotlin.math.abs(minutes)
+                        out.append(if (minutes < 0) '-' else '+').append(two(abs / 60)).append(two(abs % 60))
+                    }
+                    'n' -> out.append('\n')
+                    't' -> out.append('\t')
+                    '%' -> out.append('%')
+                    // Lua 5.2 refuses unknown conversions rather than guessing.
+                    else -> throw LuaError("bad argument #1 to 'date' (invalid conversion specifier '%$k')")
+                }
+            }
+            return out.toString()
         }
 
         private fun titleCase(text: String): String {

@@ -10,7 +10,7 @@ enum class Rss(
     private val info: Int,
     private val type: String
 ) : XMLPrefsSave {
-    rss_item_text_color("#f44336", R.string.setting_rss_rss_item_text_color_description, XMLPrefsSave.COLOR),
+    rss_item_text_color("#FF5CE1E6", R.string.setting_rss_rss_item_text_color_description, XMLPrefsSave.COLOR),
     rss_default_format(
         "%[50][green]title ### %[100][teal]description (%pubDate)",
         R.string.setting_rss_rss_default_format_description,

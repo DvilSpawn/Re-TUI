@@ -50,13 +50,17 @@ class SettingsColorSafetyTest {
         }
     }
 
-    @Test fun readableCustomColorsAndUnrelatedRolesStayExact() {
-        val values = mapOf(Theme.settings_panel_background_color to "#FF102030",
-            Theme.settings_panel_text_color to "#FFE0EEEE",
+    @Test fun screensFollowTheHomeColoursAndIgnoreSettingsOnlyOnes() {
+        val values = mapOf(Theme.background_color to "#FF24283B", Theme.output_background_color to "#00000000",
+            Theme.output_text_color to "#FFC0CAF5", Theme.input_text_color to "#FF7AA2F7",
+            Theme.settings_panel_background_color to "#FFFF0000", Theme.settings_panel_text_color to "#FFFF0000",
             Theme.terminal_border_color to "#00112233")
-        fun raw(role: Theme) = ThemeColorResolver.resolve(role, values::get, emptyMap())
-        assertEquals(raw(Theme.settings_panel_text_color), SettingsColorSafety.color(Theme.settings_panel_text_color, ::raw))
-        assertEquals(0x00112233, SettingsColorSafety.color(Theme.terminal_border_color, ::raw))
+        fun safe(role: Theme) = SettingsColorSafety.color(role) { ThemeColorResolver.resolve(it, values::get, emptyMap()) }
+        assertEquals(0xFF24283B.toInt(), safe(Theme.settings_panel_background_color))
+        assertEquals(0xFFC0CAF5.toInt(), safe(Theme.settings_panel_text_color))
+        assertEquals(0xFF7AA2F7.toInt(), safe(Theme.button_text_color))
+        assertEquals("A clear border must not hide the cursor", 0xFF7AA2F7.toInt(), safe(Theme.focus_color))
+        assertEquals("Other roles are left alone", 0x00112233, safe(Theme.terminal_border_color))
     }
 
     @Test fun transparentForegroundKeepsItsHueWhenOpacityAloneIsEnough() {

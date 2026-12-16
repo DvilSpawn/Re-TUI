@@ -32,7 +32,8 @@ object CommunityPresets {
     data class Item(
         val id: String, val name: String, val description: String, val tags: List<String>, val submitter: String?,
         val appVersion: String?, val screenshotUrl: String, val presetUrl: String, val presetBytes: Int,
-        val wallpaperUrl: String?, val wallpaperBytes: Int?, val fontUrl: String?, val downloads: Int
+        val wallpaperUrl: String?, val wallpaperBytes: Int?, val fontUrl: String?, val downloads: Int,
+        val asciiUrl: String? = null, val asciiBytes: Int? = null
     )
 
     /** What a downloaded package changes, read before anything is saved. */
@@ -81,7 +82,10 @@ object CommunityPresets {
             id, name, o.text("description")?.clean(400).orEmpty(), tags, o.text("submitterName")?.clean(80),
             o.text("appVersion")?.clean(64), resolve(o.getString("screenshotUrl")), resolve(o.getString("downloadUrl")), size,
             o.text("wallpaperUrl")?.let(::resolve), o.optInt("wallpaperSize", 0).takeIf { it > 0 }, font,
-            o.optInt("downloadCount", 0).coerceAtLeast(0)
+            o.optInt("downloadCount", 0).coerceAtLeast(0),
+            // Art over the launcher's preset limit could not be applied, so it is not offered.
+            o.text("asciiUrl")?.let(::resolve)?.takeIf { o.optInt("asciiSize", 0) in 1..PresetManager.MAX_ASCII_BYTES },
+            o.optInt("asciiSize", 0).takeIf { it > 0 }
         )
     }
 
@@ -110,18 +114,27 @@ object CommunityPresets {
         }
     }
 
+    /** [replace]: the saved preset to overwrite (see [PresetManager.existingFor]); null saves a new one. */
     @Synchronized
-    fun install(context: Context, item: Item, withWallpaper: Boolean, cancelled: () -> Boolean, progress: (Int) -> Unit): String {
+    fun install(context: Context, item: Item, withWallpaper: Boolean, cancelled: () -> Boolean, progress: (Int) -> Unit,
+                withAscii: Boolean = true, replace: String? = null): String {
         val bytes = PresetMarketplace.download(item.presetUrl, MAX_PRESET, cancelled, progress)
         val wallpaper = if (withWallpaper && item.wallpaperUrl != null)
             PresetMarketplace.download(item.wallpaperUrl, MAX_IMAGE, cancelled) {}.also {
                 require(decode(it, 64) != null) { "The wallpaper is not a readable image" }
             } else null
+        // The site keeps uploaded ASCII art beside the preset, not inside it.
+        val ascii = if (withAscii && item.asciiUrl != null)
+            asText(PresetMarketplace.download(item.asciiUrl, PresetManager.MAX_ASCII_BYTES, cancelled) {})
+                ?: throw IllegalArgumentException("The preset's ASCII art is not readable text")
+            else null
         Tuils.init(context)
         return BackupManager.inspectPreset(bytes.inputStream(), File(context.cacheDir, "preset-community")).use { staged ->
             if (cancelled()) throw CancellationException()
-            val name = staged.save(item.name)
+            val name = staged.save(replace ?: item.name, replace != null)
+            PresetManager.markSource(name, item.id)
             if (wallpaper != null) PresetManager.saveWallpaper(name, wallpaper)
+            if (ascii != null) PresetManager.saveAscii(name, ascii)
             name
         }
     }
@@ -131,7 +144,11 @@ object CommunityPresets {
         Tuils.init(context)
         val file = File(Tuils.getFolder(), "ascii.txt")
         if (!file.isFile || file.length() !in 1..MAX_ASCII.toLong()) return null
-        val bytes = file.readBytes()
+        return asText(file.readBytes())
+    }
+
+    /** [bytes] when they are UTF-8 text the launcher can show: not blank, no NULs. */
+    internal fun asText(bytes: ByteArray): ByteArray? {
         val text = runCatching { Charsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString() }.getOrNull() ?: return null
         return bytes.takeIf { text.isNotBlank() && '\u0000' !in text }
     }

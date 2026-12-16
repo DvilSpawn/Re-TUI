@@ -48,12 +48,12 @@ class RipplesView(context: Context) : PixelWallpaperView(context, 240f) {
 
     override fun render() {
         val f = field ?: return
-        val palette = if (style == LIGHT) intArrayOf(WHITE, BLACK) else intArrayOf(BLACK, WHITE)
-        for (y in 0 until gh) for (x in 0 until gw) {
-            // Only the moving water shows: rings are drawn by how steep the surface is, on a plain ground.
-            val slope = f.height(x - 1, y) - f.height(x + 1, y) + f.height(x, y - 1) - f.height(x, y + 1)
-            px[y * gw + x] = PixelDither.pick(kotlin.math.abs(slope) * 0.12f, x, y, palette)
-        }
+        val ground = if (style == LIGHT) WHITE else BLACK
+        val ink = if (style == LIGHT) BLACK else WHITE
+        val out = px
+        // A settled surface is flat: every cell is ground.
+        if (f.quiet) { out.fill(ground); return }
+        renderRippleSlopes(f, out, gw, gh, ground, ink)
     }
 
     // A settled surface waits for the next drop instead of redrawing the same frame.
@@ -70,6 +70,31 @@ class RipplesView(context: Context) : PixelWallpaperView(context, 240f) {
     }
 
     override fun signatureColors() = if (style == LIGHT) intArrayOf(WHITE, 0xFF808080.toInt(), BLACK) else intArrayOf(BLACK, 0xFF808080.toInt(), WHITE)
+}
+
+/**
+ * Fills [out] with the ripple rings for [field]: runs for every cell 30 times a second, so it reads the heights
+ * directly (cells off the grid count as flat) and dithers inline, drawing the same picture as
+ * PixelDither.pick with the two-colour palette [ground], [ink].
+ */
+internal fun renderRippleSlopes(field: RippleField, out: IntArray, w: Int, h: Int, ground: Int, ink: Int) {
+    val hgt = field.heights()
+    val thresholds = PixelDither.thresholds
+    for (y in 0 until h) {
+        val row = y * w
+        val bayerRow = (y and 3) * 4
+        for (x in 0 until w) {
+            val i = row + x
+            // Only the moving water shows: rings are drawn by how steep the surface is, on a plain ground.
+            val left = if (x > 0) hgt[i - 1] else 0f
+            val right = if (x < w - 1) hgt[i + 1] else 0f
+            val up = if (y > 0) hgt[i - w] else 0f
+            val down = if (y < h - 1) hgt[i + w] else 0f
+            val slope = left - right + up - down
+            val value = (if (slope < 0f) -slope else slope) * 0.12f
+            out[i] = if (value >= 1f || value > thresholds[bayerRow + (x and 3)]) ink else ground
+        }
+    }
 }
 
 /**

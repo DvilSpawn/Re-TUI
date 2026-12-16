@@ -1,6 +1,5 @@
 package ohi.andre.consolelauncher.managers.apps
 
-import android.app.Activity
 import android.app.role.RoleManager
 import android.content.BroadcastReceiver
 import android.content.ActivityNotFoundException
@@ -54,16 +53,9 @@ import java.util.Arrays
 import java.util.Collections
 import java.util.Locale
 import java.util.regex.Pattern
-import android.content.pm.ActivityInfo
-import android.content.pm.LauncherActivityInfo
-import android.content.pm.ServiceInfo
-import androidx.annotation.NonNull
-import org.w3c.dom.NodeList
 import java.util.ArrayList
 import java.util.Comparator
-import java.util.Iterator
 import java.util.LinkedHashMap
-import java.util.Map
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager.VALUE_ATTRIBUTE
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager.resetFile
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager.set
@@ -240,6 +232,7 @@ class AppsManager(context: Context) : XMLPrefsElement {
     fun fill() {
         val allApps = createAppMap(context!!.getPackageManager())
         hiddenApps = ArrayList<LaunchInfo>()
+        Group.hiddenCheck = { info -> info.write().let { id -> hiddenApps?.toList()?.any { it.write() == id } == true } }
         privateShownApps = ArrayList(allApps.filter { it.isPrivateProfile })
         privateHiddenApps = ArrayList()
 
@@ -811,6 +804,23 @@ class AppsManager(context: Context) : XMLPrefsElement {
         if (appsHolder != null) appsHolder!!.update(true)
     }
 
+    /**
+     * Opens [info] from a tap anywhere (Mono tiles, Dot rings, search results, the drawer, keyboard shortcuts): the
+     * launch sound on success, the failure sound and a message saying why on failure. Typed commands go through
+     * MainManager.performLaunch, which also prints the history line.
+     */
+    fun open(launchContext: Context?, info: LaunchInfo?): Boolean {
+        if (launchContext == null || info == null) return false
+        if (launch(launchContext, info)) {
+            ohi.andre.consolelauncher.managers.LauncherSoundManager.play(launchContext, ohi.andre.consolelauncher.managers.LauncherSoundManager.Event.SUCCESS)
+            return true
+        }
+        ohi.andre.consolelauncher.managers.LauncherSoundManager.play(launchContext, ohi.andre.consolelauncher.managers.LauncherSoundManager.Event.ERROR)
+        android.widget.Toast.makeText(launchContext, if (info.isPrivateProfile && isPrivateSpaceLocked()) R.string.output_private_space_not_ready
+            else R.string.output_app_launch_failed, android.widget.Toast.LENGTH_LONG).show()
+        return false
+    }
+
     fun launch(launchContext: Context?, info: LaunchInfo?): Boolean {
         if (launchContext == null || info == null) {
             return false
@@ -1039,6 +1049,33 @@ class AppsManager(context: Context) : XMLPrefsElement {
         return null
     }
 
+    /** A group's shown apps in the order they were added (or moved), whatever the group's sort setting. */
+    fun groupInOrder(group: String?): List<LaunchInfo> {
+        val index = Tuils.find(group, groups)
+        if (index == -1) return emptyList()
+        return groups[index].shown().sortedBy { it.initialIndex }
+    }
+
+    /** Moves [app] [delta] places within [group]'s saved list; the group's own sort still decides other views. */
+    fun moveAppInGroup(group: String?, app: LaunchInfo?, delta: Int): String? {
+        if (app == null || delta == 0) return null
+        val o = try { XMLPrefsManager.buildDocument(file, null) } catch (e: Exception) { return e.toString() }
+        if (o == null) { Tuils.sendXMLParseError(context, PATH); return null }
+        val node = XMLPrefsManager.findNode(o[1] as Element?, group) as? Element ?: return context.getString(R.string.output_groupnotfound)
+        val items = node.getAttribute(APPS_ATTRIBUTE).split(APPS_SEPARATOR).filter { it.isNotEmpty() }.toMutableList()
+        val from = items.indexOfFirst { app.`is`(it) }
+        if (from == -1) return null
+        val to = (from + delta).coerceIn(0, items.lastIndex)
+        if (to == from) return null
+        items.add(to, items.removeAt(from))
+        node.setAttribute(APPS_ATTRIBUTE, items.joinToString(APPS_SEPARATOR))
+        XMLPrefsManager.writeTo(o[0] as Document?, file)
+        val index = Tuils.find(group, groups)
+        if (index != -1) groups[index].apps.forEach { member -> items.indexOfFirst { member.`is`(it) }.takeIf { it >= 0 }?.let { member.initialIndex = it } }
+        if (index != -1) groups[index].sort()
+        return null
+    }
+
     fun listGroup(group: String?): String? {
         val o: Array<Any?>?
         try {
@@ -1120,6 +1157,10 @@ class AppsManager(context: Context) : XMLPrefsElement {
     fun hiddenApps(): MutableList<LaunchInfo> {
         return ArrayList(hiddenApps?.filter { !it.isPrivateProfile } ?: emptyList())
     }
+
+    /** Names that must not turn up by themselves: hidden apps, and every Private Space app known so far. */
+    fun unlistedLabels(): List<String> =
+        (hiddenApps.orEmpty() + privateShownApps + privateHiddenApps).mapNotNull { it.publicLabel }
 
     fun hasPrivateSpace(): Boolean = XMLPrefsManager.getBoolean(Behavior.enable_private_command) &&
         privateProfile != null && privateSpaceAccessAllowed()
@@ -1344,6 +1385,12 @@ class AppsManager(context: Context) : XMLPrefsElement {
             apps = ArrayList<GroupLaunchInfo>()
         }
 
+        /** The members to show and open: an app hidden with `apps -hide` stays hidden inside its groups too. */
+        fun shown(): List<GroupLaunchInfo> {
+            val hidden = hiddenCheck ?: return apps
+            return apps.filter { !hidden(it) }
+        }
+
         fun add(info: LaunchInfo, sort: Boolean) {
             apps.add(GroupLaunchInfo(info, apps.size))
 
@@ -1379,14 +1426,14 @@ class AppsManager(context: Context) : XMLPrefsElement {
         }
 
         override fun members(): MutableList<out Any> {
-            return apps
+            return shown().toMutableList()
         }
 
         override fun use(mainPack: MainPack, input: String): Boolean {
-            val info: LaunchInfo? = AppUtils.findLaunchInfoWithLabel(apps, input)
+            val info: LaunchInfo? = AppUtils.findLaunchInfoWithLabel(shown().toMutableList(), input)
             if (info == null) return false
 
-            return mainPack.appsManager.launch(mainPack.context, info)
+            return mainPack.appsManager.open(mainPack.context, info)
         }
 
         override fun name(): String {
@@ -1423,6 +1470,8 @@ class AppsManager(context: Context) : XMLPrefsElement {
         }
 
         companion object {
+            /** Set by AppsManager: whether an app is hidden. */
+            @Volatile var hiddenCheck: ((LaunchInfo) -> Boolean)? = null
             const val ALPHABETIC_UP_DOWN: Int = 0
             const val ALPHABETIC_DOWN_UP: Int = 1
             const val TIME_UP_DOWN: Int = 2
@@ -2144,13 +2193,5 @@ class AppsManager(context: Context) : XMLPrefsElement {
                 else -> LaunchInfo.ProfileType.OTHER
             }
         }
-
-        internal fun isNormalSurfaceProfile(type: LaunchInfo.ProfileType): Boolean =
-            type != LaunchInfo.ProfileType.PRIVATE
-
-        internal fun isPrivateSurfaceProfile(
-            type: LaunchInfo.ProfileType,
-            unlocked: Boolean
-        ): Boolean = unlocked && type == LaunchInfo.ProfileType.PRIVATE
     }
 }

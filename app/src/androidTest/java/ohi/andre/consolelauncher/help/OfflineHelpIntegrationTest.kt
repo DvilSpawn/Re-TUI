@@ -43,21 +43,14 @@ class OfflineHelpIntegrationTest {
         pack.currentDirectory = context.cacheDir
         return pack
     }
-    @Test fun undocumentedCommandsShowFallbackInQuickAndManualReference() = withHelp("reference") { activity ->
-        val pack = fixturePack().apply { context = activity }
-        pack.clear()
-        val quick = CommandTuils.parse("help credits", pack)!!.exec(pack)
-        assertTrue(quick!!.contains("No command reference is available"))
+    @Test fun everyListedCommandHasAReferenceAndAMissingOneFallsBack() {
+        ohi.andre.consolelauncher.tuils.Tuils.init(context)
+        ohi.andre.consolelauncher.managers.xml.XMLPrefsManager.loadCommons(context)
+        val missing = context.getString(R.string.offline_help_no_reference)
         val commands = OfflineHelpReference.commands(context)
-        val commandIndex = commands.indexOfFirst { it.javaClass.simpleName == "credits" }
-        val index = OfflineHelpCatalog.topics.count { it.category == "reference" } + commandIndex
-        assertTrue(commandIndex >= 0)
-        assertEquals(0, commands[commandIndex].helpRes())
-        val input = activity.findViewById<EditText>(R.id.offline_help_input)
-        fun enter(value: String) { input.setText(value); activity.findViewById<View>(R.id.offline_help_enter).performClick() }
-        repeat(index / 7) { enter("9") }
-        enter((index % 7 + 1).toString())
-        assertTrue(activity.findViewById<TextView>(R.id.offline_help_output).text.contains("No command reference is available"))
+        assertTrue(commands.isNotEmpty())
+        assertEquals(emptyList<String>(), commands.filter { OfflineHelpReference.text(context, it) == missing }.map { it.javaClass.simpleName })
+        assertEquals(missing, OfflineHelpReference.text(context, ohi.andre.consolelauncher.commands.main.raw.themer()))
     }
     @Test fun parserDispatchesBareHelpAndTopicsButKeepsCommandQuickReference() {
         ohi.andre.consolelauncher.tuils.Tuils.init(context)
@@ -136,15 +129,14 @@ class OfflineHelpIntegrationTest {
             manager.clickSuggestion(generic)
             assertEquals(count, dispatched.size)
             assertEquals("help ", terminal.input)
-            terminal.restoreState(ohi.andre.consolelauncher.managers.terminal.TerminalManager.State("launcher draft", "launcher output", listOf("help apps"), 0, false))
+            terminal.restoreState(ohi.andre.consolelauncher.managers.terminal.TerminalManager.State("launcher draft", "launcher output", 0, false))
             val saved = terminal.snapshotState()
             val prefsBefore = guide.all.toMap()
             activity.findViewById<EditText>(R.id.offline_help_input).setText("1")
             activity.findViewById<View>(R.id.offline_help_enter).performClick()
             activity.onBackPressedDispatcher.onBackPressed()
             assertEquals(saved.input, terminal.input)
-            assertEquals(saved.output.toString(), terminal.terminalText)
-            assertEquals(saved.commands, terminal.snapshotState().commands)
+            assertEquals(saved.output.toString(), terminal.snapshotState().output.toString())
             assertEquals(saved.historyPosition, terminal.snapshotState().historyPosition)
             assertEquals(prefsBefore, guide.all)
         } finally {

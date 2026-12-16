@@ -25,6 +25,9 @@ class cd : CommandAbstraction {
         internal fun changeDirectory(info: MainPack, target: String): String {
             val path = RetuiFilesContract.resolveDirectory(info.context, target)
             if (path == null) {
+                if (info.context.packageManager.resolveContentProvider(RetuiFilesContract.PROVIDER_AUTHORITY, 0) == null) {
+                    return info.res.getString(R.string.integration_retuifilescontract_re_t_ui_files_is_not_installed_fb10e)
+                }
                 return info.res.getString(R.string.output_filenotfound)
             }
             val folder = File(path)

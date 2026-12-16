@@ -71,7 +71,7 @@ class PresetImportActivity : LocalizedComponentActivity() {
             setText(R.string.portable_preset_confirm)
             isEnabled = false
             TuixtTheme.styleButton(this@PresetImportActivity, this, true)
-            setOnClickListener { savePreset() }
+            setOnClickListener { askAndSave() }
         }
         layout.addView(confirm)
         chooseFile = Button(this).apply {
@@ -87,6 +87,8 @@ class PresetImportActivity : LocalizedComponentActivity() {
             setOnClickListener { if (!saving) finish() }
         })
         setContentView(layout)
+        // As in the marketplace: the inset listener alone can leave no margin, so start with it.
+        layout.setPadding(dp(12), dp(12), dp(12), dp(12))
         ViewCompat.setOnApplyWindowInsetsListener(layout) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             view.setPadding(bars.left + dp(12), bars.top + dp(12), bars.right + dp(12), bars.bottom + dp(12))
@@ -140,7 +142,7 @@ class PresetImportActivity : LocalizedComponentActivity() {
         confirm.visibility = View.VISIBLE
         confirm.isEnabled = false
         confirm.setText(R.string.portable_preset_confirm)
-        confirm.setOnClickListener { savePreset() }
+        confirm.setOnClickListener { askAndSave() }
         chooseFile.visibility = View.GONE
         preview.setText(R.string.portable_preset_inspecting)
         worker.execute {
@@ -180,14 +182,27 @@ class PresetImportActivity : LocalizedComponentActivity() {
         }
     }
 
-    private fun savePreset() {
+    /** A preset of the same name is already saved: ask whether to replace it or keep both. */
+    private fun askAndSave() {
+        val result = staged ?: return
+        ohi.andre.consolelauncher.tuils.Tuils.init(applicationContext)
+        val existing = PresetManager.existingFor(null, shownName(result))
+        if (existing != null) PresetPartsSheet.askReplace(this, existing) { savePreset(it) } else savePreset(null)
+    }
+
+    private fun savePreset(replace: String?) {
         confirm.isEnabled = false
         saving = true
         worker.execute {
             try {
                 ohi.andre.consolelauncher.tuils.Tuils.init(applicationContext)
-                val saved = requireNotNull(staged).let { it.save(fileName?.takeIf { _ -> !it.hasOwnName }) }
+                val saved = requireNotNull(staged).let { it.save(replace ?: fileName?.takeIf { _ -> !it.hasOwnName }, replace != null) }
                 runOnUiThread {
+                    // Opened from the settings page: back to it, where the new preset's apply sheet opens.
+                    if (!leaving && ohi.andre.consolelauncher.presentation.HomeEditMode.isOn()) {
+                        ohi.andre.consolelauncher.presentation.SettingsPane.offer = saved
+                        saving = false; finish(); return@runOnUiThread
+                    }
                     if (!leaving) {
                         preview.text = getString(R.string.portable_preset_saved, saved)
                         confirm.setText(R.string.portable_preset_done)

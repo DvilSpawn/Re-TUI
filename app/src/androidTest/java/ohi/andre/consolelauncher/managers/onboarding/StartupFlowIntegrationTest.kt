@@ -229,16 +229,16 @@ class StartupFlowIntegrationTest {
             next(scenario)
             scenario.onActivity {
                 val checkbox = it.findViewById<CheckBox>(R.id.startup_default_launcher)
-                assertFalse(checkbox.isChecked)
+                assertTrue("On unless unticked", checkbox.isChecked)
                 checkbox.performClick()
-                assertTrue(StartupMenuManager.defaultLauncher(it))
+                assertFalse(StartupMenuManager.defaultLauncher(it))
                 assertNull("Preview never changes the default Home app", StartupMenuManager.defaultLauncherRequest(it))
-                assertFalse("Preview choice stays separate from real setup", StartupMenuManager.defaultLauncher(context))
+                assertTrue("Preview choice stays separate from real setup", StartupMenuManager.defaultLauncher(context))
             }
             scenario.recreate(); idle()
             scenario.onActivity {
                 val checkbox = it.findViewById<CheckBox>(R.id.startup_default_launcher)
-                assertTrue(checkbox.isChecked)
+                assertFalse(checkbox.isChecked)
                 val scroll = it.findViewById<ScrollView>(R.id.startup_scroll)
                 scroll.scrollTo(0, 0)
             }
@@ -248,7 +248,6 @@ class StartupFlowIntegrationTest {
     }
 
     @Test fun defaultLauncherOptOutNeverRequestsHomeRole() {
-        assertNull(StartupMenuManager.defaultLauncherRequest(context))
         StartupMenuManager.setDefaultLauncher(context, true)
         val roles = if (android.os.Build.VERSION.SDK_INT >= 29) context.getSystemService(android.app.role.RoleManager::class.java) else null
         if (roles != null && roles.isRoleAvailable(android.app.role.RoleManager.ROLE_HOME)) {

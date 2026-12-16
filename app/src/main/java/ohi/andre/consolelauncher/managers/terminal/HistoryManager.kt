@@ -6,12 +6,8 @@ import org.w3c.dom.Document
 import org.w3c.dom.Element
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager
 import ohi.andre.consolelauncher.tuils.Tuils
-import android.content.Context
-import org.w3c.dom.Node
-import org.w3c.dom.NodeList
 import java.util.ArrayList
 import java.util.HashMap
-import java.util.Map
 
 class HistoryManager {
     private var history: MutableMap<String, MutableList<String>> = HashMap()

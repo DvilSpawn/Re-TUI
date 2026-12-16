@@ -8,9 +8,6 @@ import java.util.Collections
 import java.util.Locale
 import ohi.andre.consolelauncher.commands.main.specific.APICommand
 import ohi.andre.consolelauncher.tuils.Tuils
-import java.lang.reflect.Constructor
-import java.util.Arrays
-import java.util.Iterator
 
 class CommandGroup(private val packageName: String) {
     var commands: Array<CommandAbstraction> = emptyArray()
@@ -31,11 +28,11 @@ class CommandGroup(private val packageName: String) {
                     listOf(
                         "alias", "apps", "beep", "bluetooth", "books", "breach", "brightness", "calc", "call", "cd",
                         "changelog", "clear", "cntcts", "config", "contacts", "credits", "ctrlc", "debug", "devutils",
-                        "donate", "duo", "events", "exit", "files", "flash", "guide", "hack", "help", "htmlextract", "install",
+                        "donate", "duo", "edit", "events", "exit", "files", "flash", "guide", "hack", "help", "htmlextract", "install",
                         "inspect", "intent", "irc", "journal", "landscape", "location", "lockdown", "ls", "lua", "media", "module", "music", "notes", "notifications", "open",
                         "mode", "orientation", "pixelgrid", "podcast", "pomodoro", "portrait", "post", "preset", "private", "profile", "pwd", "rate", "refresh", "regex",
-                        "reminder", "reply", "restart", "retuitoken", "rss", "search", "settings", "share", "shell", "shortcut",
-                        "space", "status", "stopwatch", "tasker", "tbridge", "termux", "termuxopen", "themer", "time", "timer", "tmux",
+                        "reminder", "reply", "restart", "retuitoken", "rss", "search", "set", "settings", "share", "shell", "shortcut",
+                        "space", "status", "stopwatch", "style", "tasker", "tbridge", "termux", "termuxopen", "themer", "time", "timer", "tmux",
                         "tui", "tuiweather", "tuixt", "tutorial", "uninstall", "username", "vibrate", "volume",
                         "wallet", "wallpaper", "webhook", "widget", "wifi"
                     )

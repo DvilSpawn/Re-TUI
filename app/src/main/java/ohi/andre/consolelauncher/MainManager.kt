@@ -9,7 +9,6 @@ import android.graphics.Color
 import android.os.Parcelable
 import android.text.SpannableString
 import android.text.Spanned
-import android.text.style.ForegroundColorSpan
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import ohi.andre.consolelauncher.commands.CommandGroup
 import ohi.andre.consolelauncher.commands.CommandTuils.parse
@@ -60,10 +59,6 @@ import java.util.Locale
 import java.util.regex.Matcher
 import java.util.regex.Pattern
 import ohi.andre.consolelauncher.commands.Command
-import ohi.andre.consolelauncher.commands.CommandTuils
-import ohi.andre.consolelauncher.managers.ChangelogManager
-import ohi.andre.consolelauncher.managers.time.TimeManager
-import ohi.andre.consolelauncher.managers.settings.MusicSettings
 
 /*Copyright Francesco Andreuzzi
 
@@ -321,39 +316,6 @@ class MainManager(private val mContext: LauncherActivity) {
             .cache(Cache(mContext.getCacheDir(), (10 * 1024 * 1024).toLong()))
             .build()
 
-        //        new Thread() {
-//            @Override
-//            public void run() {
-//                super.run();
-//
-//                int lat = -90, lon = 0;
-//
-//                for(int j = 0; j < 120; j++) {
-//                    Tuils.log("----------------" + j + "----------------");
-//
-//                    try {
-//                        Request.Builder builder = new Request.Builder()
-//                                .url("http://api.openweathermap.org/data/2.5/weather?lat=" + lat++ + "&lon=" + lon++ + "&appid=1f798f99228596c20ccfda51b9771a86&units=metric")
-//                                .cacheControl(CacheControl.FORCE_NETWORK)
-//                                .get();
-//
-//                        Response response = client.newCall(builder.build()).execute();
-//
-//                        Tuils.log("code", response.code());
-//                        if (!response.isSuccessful()) {
-//                            Tuils.log("not succesfull");
-//                            return;
-//                        }
-//
-//                        InputStream inputStream = response.body().byteStream();
-//                        String json = Tuils.inputStreamToString(inputStream);
-//                        Tuils.log(json);
-//                    } catch (Exception e) {
-//                        Tuils.log(e);
-//                    }
-//                }
-//            }
-//        }.start();
         rssManager = RssManager(mContext, client)
         musicManager2 = if (enabled()) MusicManager2(mContext) else null
         val podcastPlayer = musicManager2 ?: MusicManager2(mContext, false)
@@ -656,6 +618,7 @@ class MainManager(private val mContext: LauncherActivity) {
             // Check if input exactly matches an app label or component
             val i = appsManager.findLaunchInfoWithLabel(input, AppsManager.SHOWN_APPS)
                 ?: appsManager.findPrivateApp(input)
+                ?: forgivingApp(input)
             if (i != null) {
                 // If it matches exactly, and we have arguments, maybe it's NOT an app launch but a command with same name
                 // But TuiCommandTrigger should have caught it first.
@@ -664,6 +627,14 @@ class MainManager(private val mContext: LauncherActivity) {
             }
             return false
         }
+    }
+
+    /** A name typed with a slip, or only partly, when one app clearly fits; never what could be a shell command. */
+    private fun forgivingApp(input: String): AppsManager.LaunchInfo? {
+        if (ohi.andre.consolelauncher.managers.net.WebSearchFallback.mayBeShell(input,
+                !XMLPrefsManager.getBoolean(Behavior.shell_requires_prefix))) return null
+        return ohi.andre.consolelauncher.managers.apps.ForgivingAppNames.find(input, appsManager.shownApps(),
+            { it.publicLabel }, { it.launchedTimes })
     }
 
     private inner class TermuxWorkspaceLauncherTrigger : CmdTrigger {
@@ -686,6 +657,8 @@ class MainManager(private val mContext: LauncherActivity) {
             if (input == null || input.isEmpty()) return false
 
             val trimmed = input.trim { it <= ' ' }
+            // "open camera" is the app Open Camera when it is installed, not the open command.
+            if (trimmed.contains(' ') && appsManager.shownApps().any { trimmed.equals(it.publicLabel, ignoreCase = true) }) return false
             val command = parse(trimmed, info)
             if (command == null) {
                 val parts = Tuils.splitArgs(trimmed)

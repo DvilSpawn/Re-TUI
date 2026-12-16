@@ -1,16 +1,13 @@
 package ohi.andre.consolelauncher.managers.mediaplayer
 
-import android.annotation.SuppressLint
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.ColorFilter
 import android.graphics.Paint
 import android.graphics.PixelFormat
-import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.BitmapDrawable
 import android.media.MediaMetadataRetriever
@@ -21,9 +18,7 @@ import android.os.Looper
 import android.text.InputType
 import android.text.TextUtils
 import android.view.Gravity
-import android.view.MotionEvent
 import android.view.View
-import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
@@ -35,9 +30,7 @@ import android.widget.Space
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.addCallback
-import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import androidx.recyclerview.widget.ItemTouchHelper
@@ -46,8 +39,6 @@ import androidx.recyclerview.widget.RecyclerView
 import ohi.andre.consolelauncher.LauncherActivity
 import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.commands.tuixt.TuixtDialog
-import ohi.andre.consolelauncher.commands.tuixt.TuixtLayout
-import ohi.andre.consolelauncher.help.PanelBackdrop
 import ohi.andre.consolelauncher.managers.media.WorkspaceActivity
 import ohi.andre.consolelauncher.managers.media.Channels
 import ohi.andre.consolelauncher.managers.media.MediaLibrary
@@ -59,15 +50,10 @@ import ohi.andre.consolelauncher.managers.music.Song
 import ohi.andre.consolelauncher.managers.podcast.PodcastEpisode
 import ohi.andre.consolelauncher.managers.podcast.PodcastManager
 import ohi.andre.consolelauncher.managers.podcast.PodcastShow
-import ohi.andre.consolelauncher.managers.settings.AppearanceSettings
 import ohi.andre.consolelauncher.managers.settings.ThemeColorResolver
 import ohi.andre.consolelauncher.managers.xml.options.Theme
-import ohi.andre.consolelauncher.tuils.LauncherFontScale
 import ohi.andre.consolelauncher.tuils.LauncherSystemUi
 import ohi.andre.consolelauncher.tuils.Tuils
-import ohi.andre.consolelauncher.tuils.frame.FrameTarget
-import ohi.andre.consolelauncher.tuils.frame.TerminalBorderRuntime
-import java.util.Collections
 import java.util.Locale
 
 /**

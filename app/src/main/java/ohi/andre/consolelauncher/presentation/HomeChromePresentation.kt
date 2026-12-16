@@ -35,10 +35,12 @@ internal object HomeChromePresentation {
             if(saved==null || appearance.changed(panel.margins,saved)) margins(view,appearance,panel.margins)
             val radius=if(panel.surface==SurfaceBorder.OUTPUT) appearance.radius(Ui.output_corner_radius)
                 else appearance.number(Ui.dashed_border_corner_radius).toInt().coerceIn(0,48)
+            // In the unified pane one frame goes round every section, so the sections draw no borders of their own.
+            val unified=HomeLayoutPresentation.unifiedPane(appearance) && view.id!=R.id.module_suggestions_container
             HomeAppearance.surface(view.context,view,appearance.color(panel.fill),
                 SurfaceBorder.resolveColor(appearance.raw(panel.surface.color),appearance.color(Theme.terminal_border_color)),
                 Tuils.dpToPx(view.context,radius).toFloat(),appearance.bool(Ui.enable_dashed_border),panel.notch,
-                panel.surface,true,true,appearance)
+                panel.surface,!unified,true,appearance)
         } catch (error: Exception) { Tuils.toFile(error);Tuils.log(error) }
         return true
     }

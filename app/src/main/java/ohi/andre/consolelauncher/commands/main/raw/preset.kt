@@ -2,11 +2,11 @@ package ohi.andre.consolelauncher.commands.main.raw
 
 import java.util.Locale
 import ohi.andre.consolelauncher.R
-import ohi.andre.consolelauncher.LauncherActivity
 import ohi.andre.consolelauncher.commands.CommandAbstraction
 import ohi.andre.consolelauncher.commands.ExecutePack
 import ohi.andre.consolelauncher.commands.main.MainPack
 import ohi.andre.consolelauncher.commands.main.specific.ParamCommand
+import ohi.andre.consolelauncher.commands.tuixt.PresetPartsSheet
 import ohi.andre.consolelauncher.commands.tuixt.TuixtDialog
 import ohi.andre.consolelauncher.managers.preset.PresetManager
 import ohi.andre.consolelauncher.managers.preset.PresetWallpaper
@@ -20,40 +20,16 @@ class preset : ParamCommand() {
             override fun exec(pack: ExecutePack): String {
                 val name = pack.getString()!!
                 val context = pack.context
-                // First, what the preset should hold: everything is ticked, untick what it should leave alone.
-                val parts = LinkedHashSet(PresetManager.Part.entries)
-                val list = android.widget.LinearLayout(context).apply {
-                    orientation = android.widget.LinearLayout.VERTICAL
-                    addView(android.widget.TextView(context).apply {
-                        text = context.getString(R.string.command_preset_parts_note)
-                        typeface = Tuils.getTypeface(context); textSize = 12f
-                        setTextColor(ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.textColor())
-                        setPadding(0, 0, 0, Tuils.dpToPx(context, 8))
-                    })
-                    PresetManager.Part.entries.forEach { part ->
-                        addView(android.widget.CheckBox(context).apply {
-                            text = context.getString(Parts.partLabel(part))
-                            isChecked = true
-                            typeface = Tuils.getTypeface(context); textSize = 13f
-                            setTextColor(ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.textColor())
-                            buttonTintList = android.content.res.ColorStateList.valueOf(ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.accentColor())
-                            minHeight = Tuils.dpToPx(context, 44)
-                            setOnCheckedChangeListener { _, on -> if (on) parts.add(part) else parts.remove(part) }
-                        })
+                PresetPartsSheet.askSave(context, name) { parts ->
+                    val message = try {
+                        if (PresetManager.save(context, name, parts) == PresetWallpaper.Saved.UNKNOWN)
+                            PresetWallpaperPickerActivity.ask(context, name.trim())
+                        context.getString(R.string.command_preset_saved_preset_4a339, name.trim())
+                    } catch (e: Exception) {
+                        e.message ?: context.getString(R.string.output_error)
                     }
+                    if (context is Reloadable) context.addMessage("preset", message)
                 }
-                TuixtDialog.showContent(context, context.getString(R.string.command_preset_parts_title, name.trim()), list,
-                    context.getString(R.string.command_preset_save), context.getString(R.string.command_preset_cancel_77dfd),
-                    TuixtDialog.ConfirmAction {
-                        val message = try {
-                            if (PresetManager.save(context, name, parts) == PresetWallpaper.Saved.UNKNOWN)
-                                PresetWallpaperPickerActivity.ask(context, name.trim())
-                            context.getString(R.string.command_preset_saved_preset_4a339, name.trim())
-                        } catch (e: Exception) {
-                            e.message ?: context.getString(R.string.output_error)
-                        }
-                        if (context is Reloadable) context.addMessage("preset", message)
-                    })
                 return context.getString(R.string.command_preset_choose_parts, name.trim())
             }
 
@@ -62,20 +38,10 @@ class preset : ParamCommand() {
         apply {
             override fun exec(pack: ExecutePack): String {
                 val name = pack.getString()!!
-                try {
-                    PresetManager.apply(name)
-                    runCatching { PresetManager.applyWallpaper(pack.context, name) }
-
-                    if (pack.context is Reloadable) {
-                        (pack.context as Reloadable).addMessage("preset", pack.context.getString(R.string.command_preset_applied_preset_c132b, name.trim()))
-                    }
-
-                    return pack.context.getString(R.string.command_preset_preset_applied_0611f, name.trim())
-                } catch (e: IllegalArgumentException) {
-                    return e.message!!
-                } catch (e: Exception) {
-                    return e.message ?: pack.context.getString(R.string.output_error)
-                }
+                val context = pack.context
+                // The parts checklist first: what this preset replaces, what it leaves as yours.
+                PresetPartsSheet.askApply(context, name) { parts -> Apply.report(context, Apply.applyParts(context, name, parts)) }
+                return context.getString(R.string.preset_apply_title, name.trim())
             }
 
             override fun args(): IntArray = intArrayOf(CommandAbstraction.PRESET_NAME)
@@ -105,6 +71,29 @@ class preset : ParamCommand() {
             }
 
             override fun args(): IntArray = intArrayOf(CommandAbstraction.SAVED_PRESET_NAME)
+        },
+        undo {
+            override fun exec(pack: ExecutePack): String = try {
+                PresetManager.undo()
+                pack.context.getString(R.string.command_preset_undone)
+            } catch (e: Exception) {
+                e.message ?: pack.context.getString(R.string.output_error)
+            }
+
+            override fun args(): IntArray = IntArray(0)
+        },
+        reset {
+            override fun exec(pack: ExecutePack): String {
+                val context = pack.context
+                PresetPartsSheet.askReset(context) { parts ->
+                    Apply.report(context, try { PresetPartsSheet.summary(context, PresetManager.reset(parts)) } catch (e: Exception) {
+                        e.message ?: context.getString(R.string.output_error)
+                    })
+                }
+                return context.getString(R.string.preset_reset_title)
+            }
+
+            override fun args(): IntArray = IntArray(0)
         },
         ls {
             override fun exec(pack: ExecutePack): String {
@@ -172,14 +161,21 @@ class preset : ParamCommand() {
 
     override fun params(): Array<String> = Param.labels()
 
-    private object Parts {
-        fun partLabel(part: PresetManager.Part): Int = when (part) {
-            PresetManager.Part.COLOURS -> R.string.command_preset_part_colours
-            PresetManager.Part.LOOK -> R.string.command_preset_part_look
-            PresetManager.Part.MODE -> R.string.command_preset_part_mode
-            PresetManager.Part.MONO -> R.string.command_preset_part_mono
-            PresetManager.Part.BEHAVIOUR -> R.string.command_preset_part_behaviour
-            PresetManager.Part.WALLPAPER -> R.string.command_preset_part_wallpaper
+    internal object Apply {
+        /** Applies the chosen [parts] of preset [name], its wallpaper too when that part was chosen. */
+        fun applyParts(context: android.content.Context, name: String, parts: Set<PresetManager.Part>): String = try {
+            val result = PresetManager.apply(name, parts)
+            val wallpaper = if (PresetManager.Part.WALLPAPER in result.parts)
+                runCatching { PresetManager.applyWallpaper(context, name) }.exceptionOrNull() else null
+            listOfNotNull(context.getString(R.string.command_preset_preset_applied_0611f, name.trim()),
+                PresetPartsSheet.summary(context, result), wallpaper?.let { it.message ?: context.getString(R.string.output_error) })
+                .joinToString("\n")
+        } catch (e: Exception) {
+            e.message ?: context.getString(R.string.output_error)
+        }
+
+        fun report(context: android.content.Context, message: String) {
+            if (context is Reloadable) context.addMessage("preset", message)
         }
     }
 

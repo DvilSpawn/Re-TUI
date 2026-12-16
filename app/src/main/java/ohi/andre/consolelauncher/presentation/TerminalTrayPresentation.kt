@@ -111,9 +111,6 @@ internal object TerminalTrayPresentation {
         applyContentInsets(root,appearance)
     }
 
-    fun prepare(root:View,appearance:HomeAppearance) = applyEdgeInsets(root,
-        root.resources.configuration.orientation==Configuration.ORIENTATION_LANDSCAPE && appearance.number(Behavior.orientation).toInt()!=1,appearance)
-
     fun applyContentInsets(root:View,appearance:HomeAppearance) {
         val border=root.findViewById<View>(R.id.terminal_output_border)?:return
         val margins=appearance.raw(Ui.output_field_margins).orEmpty().replace(Regex("[\\[\\]\\s]"),"").split(',').map { it.trim().toIntOrNull()?:0 }
@@ -151,8 +148,7 @@ internal object TerminalTrayPresentation {
         val native=mode=="native"
         val auto=mode=="auto"
         val expanded=if(auto) !state.hasActiveModule else state.expanded
-        val landscape=!appearance.bool(SurfaceBorderOption.unified_status_border) &&
-            root.resources.configuration.orientation==Configuration.ORIENTATION_LANDSCAPE && appearance.number(Behavior.orientation).toInt()!=1
+        val landscape=root.resources.configuration.orientation==Configuration.ORIENTATION_LANDSCAPE && appearance.number(Behavior.orientation).toInt()!=1
         val fullLandscape=landscape && ((!toggled && !autoHide && !state.duo) || ((toggled || autoHide) && expanded))
         border?.visibility=if((autoHide || toggled) && !expanded) View.INVISIBLE else View.VISIBLE
         if(landscape) (tray?.layoutParams as? FrameLayout.LayoutParams)?.let {

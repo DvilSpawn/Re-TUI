@@ -1,5 +1,6 @@
 package ohi.andre.consolelauncher.managers.ui
 
+import ohi.andre.consolelauncher.tuils.onEnter
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
@@ -9,7 +10,6 @@ import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.AbsListView
 import android.widget.AdapterView
@@ -20,7 +20,6 @@ import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.RelativeLayout
 import android.widget.TextView
-import android.widget.Toast
 import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.commands.main.MainPack
 import ohi.andre.consolelauncher.managers.apps.AppFinder
@@ -28,19 +27,13 @@ import ohi.andre.consolelauncher.managers.apps.AppsManager
 import ohi.andre.consolelauncher.managers.apps.AppsManager.LaunchInfo
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.dashedBorders
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.moduleCornerRadius
-import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.terminalBorderColor
-import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.terminalHeaderTabBackground
-import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.terminalWindowBackground
 import ohi.andre.consolelauncher.managers.settings.ThemeColorResolver
-import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager
 import ohi.andre.consolelauncher.managers.xml.options.Theme
 import ohi.andre.consolelauncher.tuils.frame.TerminalBorderRuntime
 import ohi.andre.consolelauncher.tuils.frame.FrameTarget
 import ohi.andre.consolelauncher.tuils.Tuils
 import java.util.Collections
 import java.util.Locale
-import kotlin.math.max
-import kotlin.math.min
 
 class AppDrawerPaneManager(
     private val context: Context,
@@ -178,15 +171,9 @@ class AppDrawerPaneManager(
                 AdapterView.OnItemClickListener { _: AdapterView<*>?, _: View?, position: Int, _: Long ->
                     val entry = entries[position]
                     if (entry is AppEntry) {
-                        if (appsManager.launch(context, entry.app)) {
+                        if (appsManager.open(context, entry.app)) {
                             hide()
                         } else {
-                            val message = if (entry.app.isPrivateProfile && appsManager.isPrivateSpaceLocked()) {
-                                R.string.output_private_space_not_ready
-                            } else {
-                                R.string.output_app_launch_failed
-                            }
-                            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
                             showDrawer()
                         }
                     } else if (entry is PrivateActionEntry) {
@@ -259,12 +246,10 @@ class AppDrawerPaneManager(
             }
         })
         // Go launches the best match, so "mus" + Enter opens the music app.
-        input.setOnEditorActionListener { _, actionId, _ ->
-            if (actionId != EditorInfo.IME_ACTION_GO && actionId != EditorInfo.IME_ACTION_DONE) return@setOnEditorActionListener false
-            val first = entries.firstOrNull { it is AppEntry } as? AppEntry ?: return@setOnEditorActionListener true
-            val appsManager = mainPackProvider()?.appsManager ?: return@setOnEditorActionListener true
-            if (appsManager.launch(context, first.app)) hide()
-            true
+        input.onEnter {
+            val first = entries.firstOrNull { it is AppEntry } as? AppEntry ?: return@onEnter
+            val appsManager = mainPackProvider()?.appsManager ?: return@onEnter
+            if (appsManager.open(context, first.app)) hide()
         }
     }
 

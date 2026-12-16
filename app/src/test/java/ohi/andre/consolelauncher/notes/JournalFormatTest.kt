@@ -28,4 +28,11 @@ class JournalFormatTest {
     fun quickNotesStayOneLine() {
         assertEquals("pick up laundry today", QuickNoteFormat.clean("  pick up laundry\n today "))
     }
+
+    @Test
+    fun picturesFitTheLogAndNeverGrow() {
+        assertEquals(486 to 1080, JournalImages.fit(922, 2048, 750, 1080))
+        assertEquals(750 to 1000, JournalImages.fit(1536, 2048, 750, 1080))
+        assertEquals(200 to 100, JournalImages.fit(200, 100, 750, 1080))
+    }
 }

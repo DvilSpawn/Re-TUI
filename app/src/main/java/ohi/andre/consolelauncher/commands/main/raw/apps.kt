@@ -202,12 +202,8 @@ class apps : ParamCommand() {
             }
 
             override fun exec(pack: ExecutePack): String? {
-                pack.context.startActivity(
-                    Tuils.openFile(
-                        pack.context,
-                        File(Tuils.getFolder(), AppsManager.PATH)
-                    )
-                )
+                // The launcher's own editor, like alias -file and config: a phone may have no app for text/xml.
+                ohi.andre.consolelauncher.commands.tuixt.WidgetEditorActivity.openFile(pack.context, File(Tuils.getFolder(), AppsManager.PATH))
                 return null
             }
         },

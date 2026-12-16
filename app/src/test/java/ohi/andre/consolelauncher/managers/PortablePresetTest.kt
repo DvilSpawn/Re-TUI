@@ -119,6 +119,45 @@ class PortablePresetTest {
     }
 
     @Test
+    fun aDownloadAlreadySavedIsFoundAndCanBeReplacedInPlace() {
+        val root = Files.createTempDirectory("portable-replace").toFile()
+        val field = ohi.andre.consolelauncher.tuils.Tuils.javaClass.getDeclaredField("folder").apply { isAccessible = true }
+        val previous = field.get(ohi.andre.consolelauncher.tuils.Tuils)
+        try {
+            field.set(ohi.andre.consolelauncher.tuils.Tuils, root)
+            val source = File(root, "source").apply { mkdir() }
+            File(source, "theme.xml").writeText("<THEME/>")
+            File(source, "suggestions.xml").writeText("<SUGGESTIONS/>")
+            assertNull(PresetManager.existingFor("site-1", "Neon"))
+            assertEquals("Neon", PresetManager.importExtractedFolder("Neon", source))
+            PresetManager.markSource("Neon", "site-1")
+            assertEquals("Neon", PresetManager.existingFor(null, "neon"))
+            // Renamed on the phone, it is still recognised by the site's id.
+            assertTrue(File(PresetManager.presetsDir, "Neon").renameTo(File(PresetManager.presetsDir, "Mine")))
+            assertEquals("Mine", PresetManager.existingFor("site-1", "Neon"))
+            assertNull(PresetManager.existingFor(null, "blue"))
+
+            File(PresetManager.getSavedPresetFolder("Mine"), "old.txt").writeText("old")
+            File(source, "ascii.txt").writeText("new art")
+            assertEquals("Mine", PresetManager.importExtractedFolder("Mine", source, null, replace = true))
+            val replaced = PresetManager.getSavedPresetFolder("Mine")
+            assertFalse(File(replaced, "old.txt").exists())
+            assertEquals("new art", File(replaced, "ascii.txt").readText())
+            assertEquals(listOf("Mine"), PresetManager.listSavedPresetFolders())
+
+            // Keep both: the same download beside it as a copy.
+            assertEquals("Mine (2)", PresetManager.importExtractedFolder("Mine", source, null))
+            // Keep both of the copy: the next free number, not "Mine (2) (2)".
+            assertEquals("Mine (3)", PresetManager.importExtractedFolder("Mine (2)", source, null))
+            assertEquals("Mine (2)", PresetManager.importExtractedFolder("Mine (2)", source, null, replace = true))
+            // A duplicate made on the phone is the user's own, not the download.
+            PresetManager.markSource("Mine", "site-1")
+            PresetManager.duplicate("Mine", "Copy")
+            assertFalse(File(PresetManager.getSavedPresetFolder("Copy"), "source.txt").exists())
+        } finally { field.set(ohi.andre.consolelauncher.tuils.Tuils, previous); root.deleteRecursively() }
+    }
+
+    @Test
     fun inspectionUsesPrivateStagingWithoutSavingAndCloseCleansUp() {
         val root = Files.createTempDirectory("portable-preset-test").toFile()
         try {

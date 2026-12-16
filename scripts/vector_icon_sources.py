@@ -2,7 +2,7 @@
 
 Android resource identifiers/intrinsic sizes are preserved. Callers apply the
 emitted patch and remove only the listed obsolete PNGs. Full upstream paths stay
-in the vector source. Official brand marks are tracked in third_party/brand-icons.json.
+in the vector source.
 """
 import concurrent.futures
 import hashlib
@@ -28,7 +28,6 @@ OUTLINED = {
     "ic_tuixt_delete_24": "delete",
     "ic_tuixt_lock_24": "lock",
     "ic_tuixt_lock_open_24": "lock_open",
-    "ic_tuixt_web_24": "language", "ic_widget_resize_arrow": "arrow_drop_up",
     "ic_workspace_add_24": "add", "ic_workspace_keyboard_24": "keyboard",
     "ic_workspace_layout_24": "view_quilt", "open_in_full_24": "open_in_full",
     "pip_24": "picture_in_picture", "remember_ic_add_notes": "note_add",
@@ -46,13 +45,11 @@ OUTLINED = {
     "remember_ic_format_h3": "format_h3",
 }
 ROUNDED = {
-    "ic_material_calculate_24": "calculate", "ic_material_help_24": "help",
+    "ic_material_help_24": "help",
     "ic_material_keyboard_arrow_up_24": "keyboard_arrow_up", "ic_material_partly_cloudy_day_24": "partly_cloudy_day",
-    "ic_material_sd_card_24": "sd_card", "ic_material_signal_cellular_alt_24": "signal_cellular_alt",
-    "ic_material_smartphone_24": "smartphone", "ic_status_code_40": "code",
-    "ic_status_devices_40": "devices", "ic_status_edit_note_40": "edit_note",
-    "ic_status_lock_open_40": "lock_open", "ic_status_memory_40": "memory",
-    "ic_status_storage_40": "storage", "ic_status_wifi_40": "wifi",
+    "ic_material_sd_card_24": "sd_card",
+    "ic_material_smartphone_24": "smartphone",
+    "ic_status_memory_40": "memory",
 }
 
 

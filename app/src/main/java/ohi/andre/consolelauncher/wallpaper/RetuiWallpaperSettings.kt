@@ -1,5 +1,6 @@
 package ohi.andre.consolelauncher.wallpaper
 
+import ohi.andre.consolelauncher.wallpaper.pixel.BlossomsView
 import android.content.Context
 import java.io.File
 import kotlin.random.Random
@@ -21,6 +22,10 @@ object RetuiWallpaperSettings {
     private const val ASTRO_MONO = "astro_mono"
     private const val PIXEL_LOOK = "pixel_look_"
     private const val DOOM_FIRE_COLORS = "doom_fire_colors"
+    private const val INK_COLOR = "ink_color_"
+    private const val CIRCUIT_SEED = "circuit_seed"
+    private const val BLACK_HOLE_SEED = "black_hole_seed"
+    private const val BLOSSOMS_SEED = "blossoms_seed"
     private const val PHOTO_RIPPLES = "photo_ripples"
     private const val PHOTO_OFFSET = "photo_offset"
     private const val SHORE_OFFSET_X = "shore_offset_x"
@@ -31,16 +36,8 @@ object RetuiWallpaperSettings {
     private const val MATRIX_GLYPHS = "matrix_glyphs"
     private const val BLACK_HOLE_PALETTE = "black_hole_palette"
     private const val SOLID_COLOR = "solid_color"
-    private const val TOPO_OFFSET_X = "topo_offset_x"
-    private const val TOPO_OFFSET_Y = "topo_offset_y"
-    private const val TOPO_SCALE = "topo_scale"
-    private const val TOPO_RELIEF = "topo_relief"
-    private const val TOPO_DENSITY = "topo_density"
     private const val TOPO_SEED = "topo_seed"
-    private const val TOPO_PALETTE = "topo_palette"
-    private const val TOPO_BACKGROUND = "topo_background"
-    private const val TOPO_LINE = "topo_line"
-    private const val TOPO_INDEX = "topo_index"
+    private const val SCENE_SEED = "scene_seed_"
     private const val PIXEL_PALETTE = "pixel_palette"
     private const val PIXEL_SEED = "pixel_seed"
     private const val PIXEL_BACKGROUND = "pixel_background"
@@ -58,13 +55,8 @@ object RetuiWallpaperSettings {
     fun height(context: Context): Float = prefs(context).getFloat(HEIGHT, 0.72f)
     fun treeWidth(context: Context): Float = prefs(context).getFloat(CANOPY_WIDTH, 1f)
     fun petalDensity(context: Context): Int = prefs(context).getInt(PETAL_DENSITY, 5)
-    fun treeSeed(context: Context): Int {
-        val prefs = prefs(context)
-        if (prefs.contains(TREE_SEED)) return prefs.getInt(TREE_SEED, 0)
-        return Random.nextInt().also { prefs.edit().putInt(TREE_SEED, it).apply() }
-    }
-    fun palette(context: Context): String = prefs(context).getString(PALETTE, "sakura") ?: "sakura"
-    fun scene(context: Context): String = when (val saved = prefs(context).getString(SCENE, "csakura") ?: "csakura") {
+    fun scene(context: Context): String = when (val saved = prefs(context).getString(SCENE, BlossomsView.SCENE) ?: BlossomsView.SCENE) {
+        "csakura" -> BlossomsView.SCENE
         "waterfall" -> "black hole"
         "clouds 8" -> CloudsView.SCENE
         else -> saved
@@ -110,6 +102,19 @@ object RetuiWallpaperSettings {
         prefs(context).edit().putString(DOOM_FIRE_COLORS, colors.joinToString(",") { "%08X".format(it) }).apply()
     }
 
+    /** A pixel wallpaper's ink: "theme", a preset name, or a custom colour as #AARRGGBB. */
+    fun inkColor(context: Context, scene: String, default: String = "theme"): String = prefs(context).getString(INK_COLOR + scene, null) ?: default
+    fun saveInkColor(context: Context, scene: String, color: String) { prefs(context).edit().putString(INK_COLOR + scene, color).apply() }
+    /** Which circuit board is drawn: a seed, so the same board comes back after a restart. */
+    /** Which particle layout the black hole draws; 404 is the original one. */
+    fun blackHoleSeed(context: Context): Int = prefs(context).getInt(BLACK_HOLE_SEED, 404)
+    fun saveBlackHoleSeed(context: Context, seed: Int) { prefs(context).edit().putInt(BLACK_HOLE_SEED, seed).apply() }
+    fun circuitSeed(context: Context): Int = prefs(context).getInt(CIRCUIT_SEED, 1)
+    fun saveCircuitSeed(context: Context, seed: Int) { prefs(context).edit().putInt(CIRCUIT_SEED, seed).apply() }
+    /** Which blossom branch is drawn. */
+    fun blossomsSeed(context: Context): Int = prefs(context).getInt(BLOSSOMS_SEED, 3)
+    fun saveBlossomsSeed(context: Context, seed: Int) { prefs(context).edit().putInt(BLOSSOMS_SEED, seed).apply() }
+
     fun matrixStyle(context: Context): String = prefs(context).getString(MATRIX_STYLE, "classic") ?: "classic"
     fun matrixGlyphs(context: Context): String = prefs(context).getString(MATRIX_GLYPHS, "katakana") ?: "katakana"
 
@@ -124,20 +129,14 @@ object RetuiWallpaperSettings {
         prefs(context).getString(BLACK_HOLE_PALETTE, "amber") ?: "amber"
     fun solidColor(context: Context): String =
         prefs(context).getString(SOLID_COLOR, "#FF000000") ?: "#FF000000"
-    fun topoOffsetX(context: Context): Float = prefs(context).getFloat(TOPO_OFFSET_X, 0f)
-    fun topoOffsetY(context: Context): Float = prefs(context).getFloat(TOPO_OFFSET_Y, 0f)
-    fun topoScale(context: Context): Float = prefs(context).getFloat(TOPO_SCALE, 1f)
-    fun topoRelief(context: Context): Float = prefs(context).getFloat(TOPO_RELIEF, 0.72f)
-    fun topoDensity(context: Context): Int = prefs(context).getInt(TOPO_DENSITY, 5)
+    /** A scene's seed (which layout it draws), so the same one comes back after a restart. */
+    fun sceneSeed(context: Context, scene: String, default: Int = 1): Int = prefs(context).getInt(SCENE_SEED + scene, default)
+    fun saveSceneSeed(context: Context, scene: String, seed: Int) { prefs(context).edit().putInt(SCENE_SEED + scene, seed).apply() }
     fun topoSeed(context: Context): Int {
         val prefs = prefs(context)
         if (prefs.contains(TOPO_SEED)) return prefs.getInt(TOPO_SEED, 0)
         return Random.nextInt().also { prefs.edit().putInt(TOPO_SEED, it).apply() }
     }
-    fun topoPalette(context: Context): String = prefs(context).getString(TOPO_PALETTE, "graphite") ?: "graphite"
-    fun topoBackground(context: Context): Int = prefs(context).getInt(TOPO_BACKGROUND, 0xFF0A0B0F.toInt())
-    fun topoLine(context: Context): Int = prefs(context).getInt(TOPO_LINE, 0xFF5C5C5C.toInt())
-    fun topoIndex(context: Context): Int = prefs(context).getInt(TOPO_INDEX, 0xFFDCDCDC.toInt())
     fun pixelDreamPalette(context: Context): String {
         val saved = prefs(context).getString(PIXEL_PALETTE, PixelDreamThemes.DEFAULT_ID)
         return when {
@@ -174,32 +173,7 @@ object RetuiWallpaperSettings {
         prefs(context).edit().putString(SOLID_COLOR, color).apply()
     }
 
-    fun saveTopo(
-        context: Context,
-        offsetX: Float,
-        offsetY: Float,
-        scale: Float,
-        relief: Float,
-        density: Int,
-        seed: Int,
-        palette: String,
-        background: Int,
-        line: Int,
-        index: Int
-    ) {
-        prefs(context).edit()
-            .putFloat(TOPO_OFFSET_X, offsetX)
-            .putFloat(TOPO_OFFSET_Y, offsetY)
-            .putFloat(TOPO_SCALE, scale.coerceIn(0.5f, 2f))
-            .putFloat(TOPO_RELIEF, relief.coerceIn(0.45f, 1f))
-            .putInt(TOPO_DENSITY, density.coerceIn(1, 10))
-            .putInt(TOPO_SEED, seed)
-            .putString(TOPO_PALETTE, palette)
-            .putInt(TOPO_BACKGROUND, background)
-            .putInt(TOPO_LINE, line)
-            .putInt(TOPO_INDEX, index)
-            .apply()
-    }
+    fun saveTopoSeed(context: Context, seed: Int) { prefs(context).edit().putInt(TOPO_SEED, seed).apply() }
 
     fun savePixelDream(
         context: Context,
@@ -225,7 +199,7 @@ object RetuiWallpaperSettings {
     }
 
     fun save(context: Context, offsetX: Float, offsetY: Float, scale: Float, height: Float,
-             treeWidth: Float, petalDensity: Int, treeSeed: Int, palette: String) {
+             treeWidth: Float, petalDensity: Int) {
         prefs(context).edit()
             .putFloat(OFFSET_X, offsetX)
             .putFloat(OFFSET_Y, offsetY)
@@ -233,8 +207,9 @@ object RetuiWallpaperSettings {
             .putFloat(HEIGHT, height.coerceIn(0.45f, 1f))
             .putFloat(CANOPY_WIDTH, treeWidth.coerceIn(0.75f, 2.5f))
             .putInt(PETAL_DENSITY, petalDensity.coerceIn(1, 10))
-            .putInt(TREE_SEED, treeSeed)
-            .putString(PALETTE, palette)
+            // Left over from the retired sakura scene.
+            .remove(TREE_SEED)
+            .remove(PALETTE)
             .apply()
     }
 
@@ -257,6 +232,20 @@ object RetuiWallpaperSettings {
 
     /** Replaces the applied settings with a [snapshot] and drops any choice staged in the picker. */
     fun restore(context: Context, saved: org.json.JSONObject) {
+        val editor = prefs(context).edit().clear()
+        copy(parse(saved), editor)
+        editor.commit()
+        discardPending(context)
+    }
+
+    /** Stages a [snapshot] for Android's apply page: it previews it, and the running wallpaper keeps its own until applied. */
+    fun stage(context: Context, saved: org.json.JSONObject) {
+        val pending = context.getSharedPreferences(PENDING, Context.MODE_PRIVATE).edit().clear()
+        copy(parse(saved), pending)
+        pending.putBoolean(PENDING_MARK, true).putLong(APPLY_STARTED, System.currentTimeMillis()).commit()
+    }
+
+    private fun parse(saved: org.json.JSONObject): Map<String, Any> {
         val values = linkedMapOf<String, Any>()
         for (key in saved.keys()) {
             val entry = saved.optJSONObject(key) ?: continue
@@ -267,10 +256,7 @@ object RetuiWallpaperSettings {
                 else -> continue
             }
         }
-        val editor = prefs(context).edit().clear()
-        copy(values, editor)
-        editor.commit()
-        discardPending(context)
+        return values
     }
 
     // Use on phone stages the picker's choices here. Android's apply page previews them (its engine reads through

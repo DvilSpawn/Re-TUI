@@ -2,7 +2,6 @@ package ohi.andre.consolelauncher.managers.reader
 
 import android.net.Uri
 import android.os.Bundle
-import android.view.View
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.Space
@@ -18,7 +17,6 @@ import ohi.andre.consolelauncher.managers.settings.ThemeColorResolver
 import ohi.andre.consolelauncher.managers.xml.options.Theme
 import ohi.andre.consolelauncher.tuils.LauncherSystemUi
 import ohi.andre.consolelauncher.tuils.Tuils
-import java.util.Locale
 
 /** The books: what was being read, then everything in the chosen folders, filtered by kind or by name. */
 class ReaderLibraryActivity : WorkspaceActivity() {

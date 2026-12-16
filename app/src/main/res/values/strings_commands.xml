@@ -9,11 +9,9 @@
     <!-- breach.kt: exec -->
     <string name="command_breach_opening_breach_192de" formatted="false">"Opening breach..."</string>
     <!-- cntcts.kt: exec -->
-    <string name="command_cntcts_contacted_53402" formatted="false">"Contacted "</string>
     <!-- cntcts.kt: exec -->
     <string name="command_cntcts_id_f63a6" formatted="false">"ID: "</string>
     <!-- cntcts.kt: exec -->
-    <string name="command_cntcts_time_s_2e6ee" formatted="false">" time(s)"</string>
     <!-- config.kt: exec -->
     <string name="command_config_path_e8427">"Path: %1$s"</string>
     <!-- config.kt: exec -->
@@ -222,9 +220,7 @@
     <!-- LuaModuleCommands.kt: exec -->
     <string name="command_luamodulecommands_unknown_lua_module_ef4ca">"Unknown Lua module: %1$s"</string>
     <!-- mode.kt: exec -->
-    <string name="command_mode_classic_mode_enabled_dd49a" formatted="false">"Classic mode enabled."</string>
     <!-- mode.kt: exec -->
-    <string name="command_mode_search_mode_enabled_ba524" formatted="false">"Search mode enabled."</string>
     <!-- mode.kt: exec -->
     <string name="command_mode_unknown_launcher_mode_usage_mode_search_cl_a86ba">"Unknown launcher mode: %1$s\nUsage: mode classic|search|terminal|dot|mono"</string>
     <string name="command_mode_enabled">"%1$s mode enabled."</string>
@@ -284,11 +280,11 @@
     <!-- notifications.kt: setNotificationTerminal -->
     <string name="command_notifications_notification_module_removed_from_dock_70376" formatted="false">"Notification module removed from dock."</string>
     <!-- orientation.kt: apply -->
-    <string name="command_orientation_auto_orientation_preference_saved_re_t_ui_218c8" formatted="false">"Auto orientation preference saved. Re:T-UI will adapt to the current device or window orientation."</string>
+    <string name="command_orientation_auto_orientation_preference_saved_re_t_ui_218c8" formatted="false">"Auto orientation preference saved. Re:TUI will adapt to the current device or window orientation."</string>
     <!-- orientation.kt: apply -->
-    <string name="command_orientation_landscape_preference_saved_re_t_ui_will_us_4c485" formatted="false">"Landscape preference saved. Re:T-UI will use the split layout only when the window is wide enough."</string>
+    <string name="command_orientation_landscape_preference_saved_re_t_ui_will_us_4c485" formatted="false">"Landscape preference saved. Re:TUI will use the split layout only when the window is wide enough."</string>
     <!-- orientation.kt: apply -->
-    <string name="command_orientation_portrait_preference_saved_re_t_ui_will_kee_d0e0b" formatted="false">"Portrait preference saved. Re:T-UI will keep the portrait layout even if Android reports landscape."</string>
+    <string name="command_orientation_portrait_preference_saved_re_t_ui_will_kee_d0e0b" formatted="false">"Portrait preference saved. Re:TUI will keep the portrait layout even if Android reports landscape."</string>
     <!-- orientation.kt: apply -->
     <string name="command_orientation_unknown_orientation_usage_orientation_port_4d4ad">"Unknown orientation: %1$s\nUsage: orientation portrait|landscape|auto"</string>
     <!-- orientation.kt: apply -->
@@ -328,7 +324,31 @@
     <!-- post.kt: exec -->
     <string name="command_post_sending_post_request_2dba0" formatted="false">"Sending POST request..."</string>
     <!-- preset.kt: exec -->
-    <string name="command_preset_applied_preset_c132b">"Applied preset: %1$s"</string>
+    <string name="command_preset_undo_hint">"preset -undo puts your previous setup back."</string>
+    <string name="preset_part_not_in_preset">not in this preset · yours stays</string>
+    <string name="preset_part_not_available">not available here</string>
+    <string name="preset_part_kept">yours is kept</string>
+    <string name="preset_part_left_out">left out</string>
+    <string name="preset_part_adds">added to yours</string>
+    <string name="preset_part_sets_wallpaper">sets the wallpaper</string>
+    <string name="preset_part_replaces">replaces yours</string>
+    <string name="preset_part_to_default">back to default</string>
+    <string name="preset_part_included">included</string>
+    <string name="preset_part_ascii">ASCII art</string>
+    <string name="preset_part_included_no_art">included · ASCII art only if ticked below</string>
+    <string name="preset_apply_title">Apply preset %1$s</string>
+    <string name="preset_apply_note">Ticked parts replace yours. Untick one to keep your own. Your setup is saved first, so preset -undo puts it back.</string>
+    <string name="preset_apply_button">Apply</string>
+    <string name="preset_reset_title">Reset to defaults</string>
+    <string name="preset_reset_note">Ticked parts go back to how Re:TUI looks on a fresh install. Your setup is saved first, so preset -undo puts it back.</string>
+    <string name="preset_reset_button">Reset</string>
+    <string name="preset_summary_changed">Replaced: %1$s</string>
+    <string name="preset_summary_kept">Kept yours: %1$s</string>
+    <string name="preset_warning_mono">You are in Mono, which draws in its own ink and paper: new colours are kept and show when you leave Mono.</string>
+    <string name="preset_warning_colours_only">A built-in preset sets colours only; the rest of your setup stays.</string>
+    <string name="preset_warning_live_wallpaper">Its wallpaper is a live one: Android asks you to confirm it.</string>
+    <string name="command_preset_skipped">"Left out %1$d setting(s) this version does not accept: %2$s"</string>
+    <string name="command_preset_undone">"Your previous setup is back. Run preset -undo again to swap."</string>
     <!-- preset.kt: exec -->
     <string name="command_preset_cancel_77dfd" formatted="false">"Cancel"</string>
     <!-- preset.kt: exec -->
@@ -348,12 +368,11 @@
     <!-- preset.kt: exec -->
     <string name="command_preset_preset_removed_0fa34">"Preset \'%1$s\' removed."</string>
     <!-- preset.kt: exec -->
-    <string name="command_preset_preset_saved_c599d">"Preset \'%1$s\' saved."</string>
     <!-- preset.kt: exec -->
     <string name="command_preset_parts_title">Save preset %1$s</string>
     <string name="command_preset_parts_note">Choose what this preset keeps. Anything left out stays as it is when the preset is applied.</string>
     <string name="command_preset_part_colours">Colours: theme and suggestion colours</string>
-    <string name="command_preset_part_look">Look: fonts, borders, status rows, frames, cyberdeck, CRT and ASCII effects</string>
+    <string name="command_preset_part_look">Look: fonts, borders, status rows, frames, ASCII art and its effect, cyberdeck and CRT</string>
     <string name="command_preset_part_mode">Mode: launcher mode, orientation and Duo layout</string>
     <string name="command_preset_part_mono">Mono: preset, ink and paper, and panel layout</string>
     <string name="command_preset_part_behaviour">Behaviour: sounds, output, gestures and everything else</string>
@@ -464,7 +483,6 @@
     <!-- search.kt: exec -->
     <string name="command_search_search_provider_removed_1f35a">"Search provider -%1$s removed."</string>
     <!-- search.kt: exec -->
-    <string name="command_search_search_provider_saved_c4c69">"Search provider -%1$s saved."</string>
     <!-- search.kt: exec -->
     <string name="command_search_search_providers_reset_1120e" formatted="false">"Search providers reset."</string>
     <!-- search.kt: exec -->
@@ -512,13 +530,13 @@
     <!-- tbridge.kt: localStatus -->
     <string name="command_tbridge_current_path_c14e7" formatted="false">"current path: "</string>
     <!-- tbridge.kt: localStatus -->
-    <string name="command_tbridge_files_use_the_files_command_re_t_ui_files_4f43d" formatted="false">"files: use the files command / Re:T-UI Files app"</string>
+    <string name="command_tbridge_files_use_the_files_command_re_t_ui_files_4f43d" formatted="false">"files: use the files command / Re:TUI Files app"</string>
     <!-- tbridge.kt: ensureReady -->
-    <string name="command_tbridge_grant_re_t_ui_the_termux_run_command_permi_44e22" formatted="false">"Grant Re:T-UI the Termux RUN_COMMAND permission, then retry."</string>
+    <string name="command_tbridge_grant_re_t_ui_the_termux_run_command_permi_44e22" formatted="false">"Grant Re:TUI the Termux RUN_COMMAND permission, then retry."</string>
     <!-- tbridge.kt: localStatus -->
     <string name="command_tbridge_probe_tbridge_probe_b2fb9" formatted="false">"probe: tbridge -probe"</string>
     <!-- tbridge.kt: localStatus -->
-    <string name="command_tbridge_re_t_ui_termux_bridge_ca56e" formatted="false">"Re:T-UI Termux Bridge"</string>
+    <string name="command_tbridge_re_t_ui_termux_bridge_ca56e" formatted="false">"Re:TUI Termux Bridge"</string>
     <!-- tbridge.kt: localStatus -->
     <string name="command_tbridge_role_scripts_modules_callbacks_automation_d1885" formatted="false">"role: scripts, modules, callbacks, automation"</string>
     <!-- tbridge.kt: localStatus -->
@@ -556,7 +574,6 @@
     <!-- volume.kt: exec -->
     <string name="command_volume_can_only_be_fef3f">"%1$s can only be %2$d-%3$d."</string>
     <!-- wallpaper.kt: enableWallpaperAuto -->
-    <string name="command_wallpaper_applied_wallpaper_colors_once_387a7" formatted="false">"Applied wallpaper colors once"</string>
     <!-- wallpaper.kt: onRedirect -->
     <string name="command_wallpaper_please_answer_yes_or_no_867a9" formatted="false">"Please answer Yes or No."</string>
     <!-- wallpaper.kt: exec -->

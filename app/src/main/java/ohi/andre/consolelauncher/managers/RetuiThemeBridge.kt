@@ -13,10 +13,8 @@ import com.dvil.retui.contract.RetuiVisualContract
 import java.io.File
 import java.io.FileOutputStream
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings
-import ohi.andre.consolelauncher.managers.settings.LauncherSettings
 import ohi.andre.consolelauncher.managers.settings.ThemeColorResolver
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager
-import ohi.andre.consolelauncher.managers.xml.options.Suggestions
 import ohi.andre.consolelauncher.managers.xml.options.Theme
 import ohi.andre.consolelauncher.managers.xml.options.Ui
 import ohi.andre.consolelauncher.tuils.frame.FrameManager

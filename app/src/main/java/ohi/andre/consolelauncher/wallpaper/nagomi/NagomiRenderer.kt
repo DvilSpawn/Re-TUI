@@ -15,7 +15,7 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.roundToInt
 
-/** One EGL owner per surface. Called only on the main thread, including disposal. */
+/** One EGL owner per surface. Always called from one thread, including disposal: the picker's main thread or the wallpaper's drawing thread. */
 internal class NagomiRenderer(private val context: Context) {
     val school = NagomiSchool()
     var background: File? = NagomiBackground.saved(context).takeIf { it.isFile }

@@ -1,5 +1,6 @@
 package ohi.andre.consolelauncher.managers.terminal
 
+import kotlin.math.max
 import android.app.Activity
 import android.content.Context
 import android.graphics.Color
@@ -34,11 +35,7 @@ import ohi.andre.consolelauncher.tuils.PrivateIOReceiver
 import ohi.andre.consolelauncher.tuils.Tuils
 import ohi.andre.consolelauncher.tuils.interfaces.CommandExecuter
 import java.util.Locale
-import android.content.res.ColorStateList
-import android.text.Layout
-import java.lang.reflect.Field
 import java.util.ArrayList
-import ohi.andre.consolelauncher.tuils.LongClickMovementMethod
 import ohi.andre.consolelauncher.UIManager
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import android.content.Intent
@@ -75,7 +72,6 @@ class TerminalManager(
     data class State(
         val input: String,
         val output: CharSequence,
-        val commands: List<String>,
         val historyPosition: Int,
         val root: Boolean,
         val selectionStart: Int = input.length,
@@ -84,7 +80,6 @@ class TerminalManager(
     )
 
     private val SCROLL_DELAY = 200
-    private val CMD_LIST_SIZE = 40
 
     private var lastEnter: Long = 0
 
@@ -98,15 +93,27 @@ class TerminalManager(
     private val mPrefix: TextView?
     private var suMode = false
 
-    private val cmdList: MutableList<String> = ArrayList<String>(CMD_LIST_SIZE)
+    private val history = CommandHistoryStore.history
     private var howBack = -1
+
+    /** What was typed before stepping through the history; only lines that start with it come up. */
+    private var howBackStart = Tuils.EMPTYSTRING
+    private val assist: CommandLineAssist
+
+    /** The newest line is showing, so it should stay showing when the box changes size (keyboard, status lines). */
+    private var atEnd = true
+
+    /** The scroll that shows the last line above the box's bottom padding, where the tabs float. */
+    private fun endScroll(): Int {
+        val child = mScrollView.getChildAt(0) ?: return 0
+        return max(0, child.height + mScrollView.paddingTop + mScrollView.paddingBottom - mScrollView.height)
+    }
 
     private val mScrollRunnable: Runnable = object : Runnable {
         override fun run() {
             val restoreInputFocus = mInputView != null && mInputView!!.hasFocus()
-            val child = if (mScrollView.childCount > 0) mScrollView.getChildAt(0) else null
-            val scrollY = if (child == null) 0 else child.bottom - mScrollView.height
-            mScrollView.scrollTo(0, if (scrollY > 0) scrollY else 0)
+            mScrollView.scrollTo(0, endScroll())
+            atEnd = true
             if (restoreInputFocus && mInputView != null) {
                 mInputView!!.requestFocus()
             }
@@ -189,25 +196,11 @@ class TerminalManager(
 
             writeToView(input, CATEGORY_INPUT)
 
-            if (cmdList.size == CMD_LIST_SIZE) {
-                cmdList.removeAt(0)
-            }
-            cmdList.add(cmdList.size, cmd)
+            assist.remember(input.toString())
             howBack = -1
         }
 
-        //        DO NOT USE THE INTENT APPROACH
-//        apps are not launching properly, when one has been launched, an other attempt will show always the same
-//
-//        Intent intent = new Intent(MainManager.ACTION_EXEC);
-//        intent.putExtra(MainManager.CMD, cmd);
-//        intent.putExtra(MainManager.CMD_COUNT, MainManager.commandCount);
-//
-//        Parcelable p = null;
-//        if(obj instanceof Parcelable) p = (Parcelable) obj;
-//        intent.putExtra(MainManager.PARCELABLE, p);
-//
-//        LocalBroadcastManager.getInstance(mContext.getApplicationContext()).sendBroadcast(intent);
+        // Run directly, not through an intent: a second app launch would repeat the first one.
         executer.execute(cmd, obj)
 
         setupNewInput()
@@ -245,31 +238,30 @@ class TerminalManager(
         get() = mTerminalView!!.getText().toString()
 
     fun onBackPressed() {
-        if (cmdList.size > 0) {
-            if (howBack == -1) {
-                howBack = cmdList.size
-            } else if (howBack == 0) {
-                return
-            }
-            howBack--
-
-            this.input = cmdList.get(howBack)
-        }
+        val stepping = isStepping()
+        val start = if (stepping) howBackStart else this.input
+        val at = history.before(if (stepping) howBack else Int.MAX_VALUE, start)
+        if (at < 0) return
+        howBackStart = start
+        howBack = at
+        this.input = history.at(at)!!
     }
 
+    /** The line still shows what the history put there; once edited, it counts as typed. */
+    private fun isStepping(): Boolean = howBack >= 0 && history.at(howBack) == this.input
+
     fun onNextPressed() {
-        if (howBack != -1 && howBack < cmdList.size) {
-            howBack++
-
-            val input: String
-            if (howBack == cmdList.size) {
-                input = Tuils.EMPTYSTRING
-            } else {
-                input = cmdList.get(howBack)
-            }
-
-            this.input = input
+        if (!isStepping()) {
+            assist.complete()
+            return
         }
+        howBack = history.after(howBack, howBackStart)
+        this.input = history.at(howBack) ?: howBackStart
+    }
+
+    /** See [CommandLineAssist.plainWordsSearch]. */
+    fun setPlainWordsSearch(search: Boolean) {
+        assist.plainWordsSearch = search
     }
 
     init {
@@ -375,6 +367,11 @@ class TerminalManager(
             v = v!!.getParent() as View
         } while (v !is ScrollView)
         this.mScrollView = v
+        // A scroll by the user or by code moves away from the end or back to it; one the layout makes does not count.
+        v.setOnScrollChangeListener { _, _, y, _, _ -> if (!v.isInLayout) atEnd = y >= endScroll() }
+        v.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            if (atEnd && v.scrollY != endScroll()) v.post { if (atEnd) v.scrollTo(0, endScroll()) }
+        }
 
         this.mInputView = inputView
         HomeChromePresentation.styleTerminalText(this.mInputView!!,appearance,true)
@@ -383,6 +380,7 @@ class TerminalManager(
         this.mInputView!!.setInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)
         Tuils.setCursorDrawableColor(this.mInputView!!, XMLPrefsManager.getColor(Theme.cursor_color))
         this.mInputView!!.setHighlightColor(Color.TRANSPARENT)
+        this.assist = CommandLineAssist(context, inputView, mainPack) { defaultHint }
         this.mInputView!!.setOnEditorActionListener(OnEditorActionListener { v1: TextView?, actionId: Int, event: KeyEvent? ->
             if (!mInputView!!.hasFocus()) mInputView!!.requestFocus()
             //                physical enter
@@ -403,18 +401,6 @@ class TerminalManager(
             }
             true
         })
-        //        if(autoLowerFirstChar) {
-//            this.mInputView.setFilters(new InputFilter[] {new InputFilter() {
-//                @Override
-//                public CharSequence filter(CharSequence source, int start, int end, Spanned dest, int dstart, int dend) {
-//                    if (dstart == 0 && dend == 0 && start == 0 && end == 1 && source.length() > 0) {
-//                        return TextUtils.concat(source.toString().toLowerCase().charAt(0) + Tuils.EMPTYSTRING, source.subSequence(1,source.length()));
-//                    }
-//
-//                    return source;
-//                }
-//            }});
-//        }
     }
 
     private fun writeToView(text: CharSequence, type: Int) {
@@ -424,8 +410,13 @@ class TerminalManager(
         writeToView(text)
     }
 
+    /** Output posted but not yet on screen, so a rebuild taken in between still carries it. */
+    private val unwritten = ArrayList<CharSequence>()
+
     private fun writeToView(text: CharSequence?) {
+        if (text != null) synchronized(unwritten) { unwritten.add(text) }
         mTerminalView!!.post(Runnable {
+            synchronized(unwritten) { unwritten.remove(text) }
             val view = mTerminalView ?: return@Runnable
             view.append(text)
             // Unlimited output (max_lines -1) let notifications pile up spans until drawing caused ANRs.
@@ -440,6 +431,8 @@ class TerminalManager(
         var s: CharSequence?
         when (type) {
             CATEGORY_INPUT -> {
+                // A line that launched an app launches that app again: its name alone could be a command's.
+                val app = (t as? Spanned)?.getSpans(0, t.length, LaunchInfo::class.java)?.firstOrNull()
                 t = t.toString()
 
                 val su = t.toString().startsWith("su ") || suMode
@@ -447,7 +440,7 @@ class TerminalManager(
                 val si = ThemeColorSpan.text(inputFormat, Theme.input_text_color)
                 if (clickCommands || longClickCommands) si.setSpan(
                     LongClickableSpan(
-                        if (clickCommands) t.toString() else null,
+                        if (clickCommands) app ?: t.toString() else null,
                         if (longClickCommands) t.toString() else null,
                         PrivateIOReceiver.ACTION_INPUT
                     ), 0,
@@ -585,14 +578,13 @@ class TerminalManager(
 
     fun clear() {
         mTerminalView!!.post(Runnable { mTerminalView!!.setText(Tuils.EMPTYSTRING) })
-        cmdList.clear()
         clearCmdsCount = 0
     }
 
     fun snapshotState(): State = State(
         input,
-        SpannableString(mTerminalView?.text ?: Tuils.EMPTYSTRING),
-        cmdList.toList(),
+        SpannableString(TextUtils.concat(mTerminalView?.text ?: Tuils.EMPTYSTRING,
+            *synchronized(unwritten) { unwritten.toTypedArray() })),
         howBack,
         suMode,
         mInputView?.selectionStart ?: input.length,
@@ -604,9 +596,8 @@ class TerminalManager(
         mTerminalView?.text = ThemeColorSpan.refresh(state.output)
         input = state.input
         mInputView?.setSelection(state.selectionStart.coerceIn(0, state.input.length), state.selectionEnd.coerceIn(0, state.input.length))
-        cmdList.clear()
-        cmdList.addAll(state.commands)
-        howBack = state.historyPosition.coerceIn(-1, cmdList.size)
+        howBack = state.historyPosition
+        howBackStart = Tuils.EMPTYSTRING
         if (state.root) onRoot() else onStandard()
         mScrollView.removeCallbacks(mScrollRunnable)
         mScrollView.post { mScrollView.scrollTo(0, state.scrollY) }

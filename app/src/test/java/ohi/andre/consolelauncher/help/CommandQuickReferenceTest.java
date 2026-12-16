@@ -43,8 +43,8 @@ public class CommandQuickReferenceTest {
         requireText(resources, failures, "help_shortcut", "-ls", "-use", "@", "25");
         requireText(resources, failures, "help_weather", "-update", "-set_location", "met.no", "network");
         requireText(resources, failures, "help_termux", "-run", "-status", "-open", "-app", "-apps", "tmux save", "tbridge -setup");
-        requireText(resources, failures, "help_tbridge", "-status", "-doctor", "-setup", "-probe", "Re:T-UI Files", "permission");
-        requireText(resources, failures, "help_ls", "cd", "Re:T-UI Files", "ignored");
+        requireText(resources, failures, "help_tbridge", "-status", "-doctor", "-setup", "-probe", "Re:TUI Files", "permission");
+        requireText(resources, failures, "help_ls", "cd", "Re:TUI Files", "ignored");
         requireText(resources, failures, "help_tuixt", "known", "config -file", "saving");
         requireText(resources, failures, "help_notifications", "-open", "launcher", "-clear", "dismiss", "access");
         requireText(resources, failures, "help_rss", "-entry_tag [ID] [tag]", "-rm_format [ID] ->", "-menu [ID]", "-time_format [ID]", "network", "commands");

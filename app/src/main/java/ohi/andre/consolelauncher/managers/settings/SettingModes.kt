@@ -35,7 +35,7 @@ object SettingModes {
         listOf(Behavior.mono_preset, Behavior.mono_ink_color, Behavior.mono_paper_color, Behavior.mono_layout,
             Behavior.mono_layout_style).forEach { put(it, setOf(LauncherMode.MONO)) }
         put(Behavior.dot_apps, setOf(LauncherMode.DOT))
-        listOf(Behavior.dot_blink, Behavior.dot_ripples, Behavior.dot_rings, Behavior.dot_notifications, Behavior.dot_hint,
+        listOf(Behavior.dot_blink, Behavior.dot_ripples, Behavior.dot_dial, Behavior.dot_rings, Behavior.dot_notifications, Behavior.dot_hint,
             Theme.dot_ink_color).forEach { put(it, setOf(LauncherMode.DOT)) }
         put(Theme.terminal_overlay_color, setOf(LauncherMode.TERMINAL))
         put(Theme.terminal_pill_color, setOf(LauncherMode.TERMINAL))
@@ -45,7 +45,10 @@ object SettingModes {
         listOf(Behavior.duo_swap_top_panes, Ui.split_duo_launcher, Ui.show_ascii_landscape, Ui.display_margin_landscape_mm)
             .forEach { put(it, CLASSIC) }
         // The search bar homes.
-        listOf(Behavior.search_category_tabs).forEach { put(it, SEARCH_HOMES) }
+        listOf(Behavior.search_category_tabs, SurfaceBorderOption.search_results_border_color).forEach { put(it, SEARCH_HOMES) }
+        // The old switch between Classic and Search, read only while launcher_mode is empty: launcher_mode sets the
+        // mode now, so only the search home's own section shows it.
+        put(Behavior.search_only_mode, setOf(LauncherMode.SEARCH))
         // Classic's module dock and the ASCII art above it.
         listOf(Behavior.show_module_dock, Behavior.ascii_animation, Behavior.ascii_animation_frame_delay_ms,
             Behavior.ascii_animation_max_file_kb, Behavior.ascii_effect, Behavior.ascii_effect_loop_seconds,
@@ -53,10 +56,18 @@ object SettingModes {
             Ui.enable_battery_status).forEach { put(it, CLASSIC) }
         // Weather shows in Classic's status, Mono's weather panel and Dot's temperature ring.
         listOf(Behavior.weather_location, Behavior.weather_temperature_measure,
-            Behavior.weather_update_time, Behavior.show_weather_updates, Behavior.weather_format)
+            Behavior.weather_update_time, Behavior.show_weather_updates, Behavior.weather_format,
+            Behavior.location_update_mintime, Behavior.location_update_mindistance)
             .forEach { put(it, setOf(LauncherMode.CLASSIC, LauncherMode.MONO, LauncherMode.DOT)) }
         put(Ui.show_weather, setOf(LauncherMode.CLASSIC, LauncherMode.MONO))
-    }
+        // Terminal's fetch draws the ASCII art in its colour and height, and the user@device line Classic's session line has.
+        listOf(Theme.ascii_text_color, Ui.ascii_pane_height_rows, Ui.username, Ui.deviceName).forEach { put(it, setOf(LauncherMode.CLASSIC, LauncherMode.TERMINAL)) }
+        // Classic's toolbar, module dock and unified status pane; the other homes do not draw them.
+        listOf(Theme.toolbar_icon_color, Theme.toolbar_background_color, Ui.toolbar_margins, Theme.unified_status_background_color,
+            Theme.module_dock_background_color, Theme.module_dock_text_color, Theme.module_dock_border_color,
+            Behavior.show_tmux_workspace_button, Behavior.show_android_widget_drawer_button).forEach { put(it, CLASSIC) }
+        // The search bar homes show the time in the clock tab beside the bar.
+        put(Theme.time_text_color, CLASSIC + SEARCH_HOMES)    }
 
     /** The modes [setting] changes. */
     fun of(setting: XMLPrefsSave): Set<String> {

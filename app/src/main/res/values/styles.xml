@@ -1,11 +1,22 @@
-<resources xmlns:android="http://schemas.android.com/apk/res/android">
+<resources xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <style name="Custom.Solid" parent="Theme.AppCompat.NoActionBar">
+        <!-- A clear navigation bar, as on the home screen: Android's default here is a white strip under the panes. -->
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:enforceNavigationBarContrast" tools:targetApi="q">false</item>
+        <!-- Focused text views would get Android's grey focus wash over Re:TUI's own surfaces. -->
+        <item name="android:defaultFocusHighlightEnabled" tools:targetApi="o">false</item>
         <item name="android:textColorHint">@color/hint_color</item>
         <item name="android:windowFullscreen">false</item>
     </style>
 
     <style name="Custom.SystemWP" parent="Theme.AppCompat.NoActionBar">
+        <!-- A clear navigation bar, as on the home screen: Android's default here is a white strip under the panes. -->
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:enforceNavigationBarContrast" tools:targetApi="q">false</item>
+        <!-- Focused text views would get Android's grey focus wash over Re:TUI's own surfaces. -->
+        <item name="android:defaultFocusHighlightEnabled" tools:targetApi="o">false</item>
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowShowWallpaper">true</item>
         <item name="android:windowDisablePreview">true</item>
@@ -13,6 +24,11 @@
     </style>
 
     <style name="Custom.Popup" parent="Theme.AppCompat.NoActionBar">
+        <!-- A clear navigation bar, as on the home screen: Android's default here is a white strip under the panes. -->
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:enforceNavigationBarContrast" tools:targetApi="q">false</item>
+        <!-- Focused text views would get Android's grey focus wash over Re:TUI's own surfaces. -->
+        <item name="android:defaultFocusHighlightEnabled" tools:targetApi="o">false</item>
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:backgroundDimEnabled">false</item>

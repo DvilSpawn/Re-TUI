@@ -29,7 +29,6 @@
     <!-- lua.kt: validateApp -->
     <string name="lua_detail_lua_script_is_not_a_lua_app_use_lua_new_app_na_1623c">"Script is not a Lua app: %1$s\nUse lua -new app [name] for the app surface."</string>
     <!-- lua.kt: trustSummary -->
-    <string name="lua_detail_lua_to_allow_this_app_81fdd" formatted="false">" to allow this app."</string>
     <!-- lua.kt: appInfo -->
     <string name="lua_detail_lua_unknown_50d8b" formatted="false">"unknown"</string>
     <!-- lua.kt: validateApp -->
@@ -37,7 +36,6 @@
     <!-- lua.kt: trustSummary -->
     <string name="lua_detail_lua_unsupported_50a59" formatted="false">"\nUnsupported: "</string>
     <!-- lua.kt: trustSummary -->
-    <string name="lua_detail_lua_use_lua_approve_4747a" formatted="false">"\nUse lua -approve "</string>
     <!-- LuaModuleCommands.kt: trustSummary -->
     <string name="lua_detail_luamodulecommands_declare_first_9cbcd" formatted="false">"\nDeclare first: "</string>
     <!-- LuaModuleCommands.kt: trustSummary -->
@@ -47,11 +45,9 @@
     <!-- LuaModuleCommands.kt: trustSummary -->
     <string name="lua_detail_luamodulecommands_permissions_f56cd" formatted="false">"\nPermissions: "</string>
     <!-- LuaModuleCommands.kt: trustSummary -->
-    <string name="lua_detail_luamodulecommands_to_allow_this_script_ef43a" formatted="false">" to allow this script."</string>
     <!-- LuaModuleCommands.kt: trustSummary -->
     <string name="lua_detail_luamodulecommands_unsupported_50a59" formatted="false">"\nUnsupported: "</string>
     <!-- LuaModuleCommands.kt: trustSummary -->
-    <string name="lua_detail_luamodulecommands_use_module_approve_24caa" formatted="false">"\nUse module -approve "</string>
     <string name="lua_approve_app_instruction">"\nUse lua -approve %1$s to allow this app."</string>
     <string name="lua_approve_module_instruction">"\nUse module -approve %1$s to allow this script."</string>
 </resources>

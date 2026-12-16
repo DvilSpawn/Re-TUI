@@ -118,6 +118,28 @@ class PresetManagerTest {
         assertFalse(destination.exists())
     }
 
+    @Test fun savedPartsListDecidesWhatAPresetReplaces() {
+        val folder = Files.createTempDirectory("preset-parts").toFile()
+        File(folder, "parts.txt").writeText("COLOURS,LOOK")
+        assertEquals(setOf(PresetManager.Part.COLOURS, PresetManager.Part.LOOK) to true, PresetManager.partsOf(folder))
+    }
+
+    @Test fun olderPresetsHaveTheirPartsWorkedOutFromTheirFiles() {
+        val folder = Files.createTempDirectory("preset-parts-old").toFile()
+        File(folder, "theme.xml").writeText("<THEME><input_text_color value=\"#112233\" /></THEME>")
+        File(folder, "suggestions.xml").writeText("<SUGGESTIONS />")
+        File(folder, "ui.xml").writeText("<UI />")
+        File(folder, "behavior.xml").writeText("<BEHAVIOR><mono_ink_color value=\"#FF112233\" /><enable_cyberdeck_mode value=\"true\" /></BEHAVIOR>")
+        val (parts, explicit) = PresetManager.partsOf(folder)
+        assertFalse(explicit)
+        assertEquals(setOf(PresetManager.Part.COLOURS, PresetManager.Part.LOOK, PresetManager.Part.MONO), parts)
+
+        File(folder, "theme.xml").writeText("<THEME />")
+        File(folder, "ui.xml").delete()
+        File(folder, "behavior.xml").writeText("<BEHAVIOR><launcher_mode value=\"mono\" /><auto_scroll value=\"false\" /></BEHAVIOR>")
+        assertEquals(setOf(PresetManager.Part.MODE, PresetManager.Part.BEHAVIOUR), PresetManager.partsOf(folder).first)
+    }
+
     @Test fun sanitizerRemovesPersonalTextUnknownFieldsAndInvalidValues() {
         val behavior = Files.createTempFile("preset-behavior", ".xml").toFile()
         behavior.writeText(
@@ -230,11 +252,12 @@ class PresetManagerTest {
         assertFalse(xml.contains("weather_location"))
     }
 
-    @Test fun defaultBehaviorConsentRemainsPiSafe() {
+    @Test fun sharingStartsWithTheLookOnly() {
         val defaults = PresetManager.defaultShareableBehaviorLabels()
-        assertTrue("enable_cyberdeck_mode" in defaults)
-        assertFalse("status_time_format" in defaults)
-        assertFalse("double_tap_cmd" in defaults)
+        listOf("enable_cyberdeck_mode", "status_time_format", "device_format").forEach { assertTrue(it, it in defaults) }
+        listOf("home_path", "double_tap_cmd", "double_tap_lock", "enable_music", "back_button_enabled", "launcher_sounds",
+            "auto_show_keyboard", "swipe_up_apps_drawer", "songs_folder", "weather_location", "preferred_music_app",
+            "tui_notification_title", "tui_notification_click_cmd", "launcher_mode").forEach { assertFalse(it, it in defaults) }
     }
 
     @Test fun sanitizerMigratesLegacyPresetColors() {
@@ -279,8 +302,15 @@ class PresetManagerTest {
         assertEquals("false", ohi.andre.consolelauncher.managers.xml.options.SurfaceBorderOption.unified_status_border.defaultValue())
     }
 
-    @Test fun unifiedStatusPaneHasItsOwnTransparentThemeColor() {
-        assertEquals("#00000000", Theme.unified_status_background_color.defaultValue())
+    @Test fun unifiedStatusPaneFollowsTheStatusBackgroundUnlessSet() {
+        assertEquals("auto", Theme.unified_status_background_color.defaultValue())
+        val resolve = { values: Map<Theme, String> ->
+            ohi.andre.consolelauncher.managers.settings.ThemeColorResolver.resolve(Theme.unified_status_background_color, { values[it] }, emptyMap())
+        }
+        // Black on a fresh install; a preset without the key takes its status lines' background, not black.
+        assertEquals(0xFF000000.toInt(), resolve(emptyMap()))
+        assertEquals(0xFFFFF5EB.toInt(), resolve(mapOf(Theme.time_status_background_color to "#fff5eb")))
+        assertEquals(0x99000000.toInt(), resolve(mapOf(Theme.unified_status_background_color to "#99000000")))
         assertEquals("Status Lines", XMLPrefsManager.sectionFor(Theme.unified_status_background_color))
     }
 

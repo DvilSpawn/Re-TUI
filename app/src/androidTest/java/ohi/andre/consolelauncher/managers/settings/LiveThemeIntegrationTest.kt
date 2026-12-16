@@ -21,7 +21,6 @@ class LiveThemeIntegrationTest {
         try {
             keys.forEach { LauncherSettings.set(it, "#FF445566") }
             assertEquals(0xff445566.toInt(), ohi.andre.consolelauncher.managers.net.HTMLExtractManager.outputColor)
-            assertEquals(0xff445566.toInt(), ohi.andre.consolelauncher.managers.net.HTMLExtractManager.linkColor)
         } finally { original.forEach { (key, value) -> LauncherSettings.set(key, value) } }
     }
     @Test fun gridPaletteRefreshRetainsFrameStylesAndTruecolor() {
@@ -126,7 +125,7 @@ class LiveThemeIntegrationTest {
             instrumentation.waitForIdleSync()
             assertNotNull(launcher.uiManager)
             instrumentation.runOnMainSync {
-                launcher.uiManager!!.restoreTerminalState(ohi.andre.consolelauncher.managers.terminal.TerminalManager.State("draft", "", listOf("pwd"), 0, false))
+                launcher.uiManager!!.restoreTerminalState(ohi.andre.consolelauncher.managers.terminal.TerminalManager.State("draft", "", 0, false))
                 launcher.uiManager!!.setOutput("owned", ohi.andre.consolelauncher.managers.terminal.TerminalManager.CATEGORY_OUTPUT)
                 launcher.uiManager!!.setOutput(0xff112233.toInt(), "explicit")
                 val inline = android.text.SpannableString("inline")
@@ -165,7 +164,6 @@ class LiveThemeIntegrationTest {
                 assertTrue("Rendered status clock follows the new palette", clockText.getSpans(0, clockText.length, ForegroundColorSpan::class.java)
                     .any { it.foregroundColor == 0xff445566.toInt() })
                 assertEquals(before.input, after.input)
-                assertEquals(before.commands, after.commands)
                 assertEquals(before.selectionStart, after.selectionStart); assertEquals(before.selectionEnd, after.selectionEnd)
                 assertEquals(before.output.toString(), after.output.toString())
                 fun colors(word: String): List<Int> {

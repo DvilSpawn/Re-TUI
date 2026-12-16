@@ -10,14 +10,13 @@ import ohi.andre.consolelauncher.managers.xml.classes.XMLPrefsSave
 import ohi.andre.consolelauncher.managers.xml.options.Behavior
 import ohi.andre.consolelauncher.managers.xml.options.Theme
 import ohi.andre.consolelauncher.tuils.NetUtils.getIPAddress
+import ohi.andre.consolelauncher.tuils.NetUtils
+import ohi.andre.consolelauncher.tuils.TrafficRate
 import ohi.andre.consolelauncher.tuils.Tuils
 import java.lang.reflect.Method
 import java.util.Locale
 import java.util.regex.Pattern
-import android.net.NetworkInfo
-import android.net.wifi.WifiInfo
 import java.util.regex.Matcher
-import ohi.andre.consolelauncher.tuils.NetUtils
 
 class NetworkManager(
     context: Context,
@@ -59,6 +58,10 @@ class NetworkManager(
     private val b3: Pattern = Pattern.compile("%b3", Pattern.CASE_INSENSITIVE or Pattern.LITERAL)
     private val b4: Pattern = Pattern.compile("%b4", Pattern.CASE_INSENSITIVE or Pattern.LITERAL)
     private val ip4: Pattern = Pattern.compile("%ip4", Pattern.CASE_INSENSITIVE or Pattern.LITERAL)
+    private val ip6Global: Pattern = Pattern.compile("%ip6a", Pattern.CASE_INSENSITIVE or Pattern.LITERAL)
+    private val ip6Local: Pattern = Pattern.compile("%ip6b", Pattern.CASE_INSENSITIVE or Pattern.LITERAL)
+    private val rxRate: Pattern = Pattern.compile("%rxrate", Pattern.CASE_INSENSITIVE or Pattern.LITERAL)
+    private val txRate: Pattern = Pattern.compile("%txrate", Pattern.CASE_INSENSITIVE or Pattern.LITERAL)
     private val ip6: Pattern = Pattern.compile("%ip6", Pattern.CASE_INSENSITIVE or Pattern.LITERAL)
     private val dt: Pattern = Pattern.compile("%dt", Pattern.CASE_INSENSITIVE or Pattern.LITERAL)
 
@@ -84,6 +87,7 @@ class NetworkManager(
     private var method: Method? = null
 
     private var maxDepth = 0
+    private val secondReading = Runnable { if (running) update() }
 
     init {
         connectivityManager =
@@ -205,8 +209,18 @@ class NetworkManager(
         copy = b2.matcher(copy).replaceAll(if (bluetoothOn) ON else OFF)
         copy = b3.matcher(copy).replaceAll(if (bluetoothOn) _true else _false)
         copy = b4.matcher(copy).replaceAll(if (bluetoothOn) TRUE else FALSE)
-        copy = ip4.matcher(copy).replaceAll(getIPAddress(true))
-        copy = ip6.matcher(copy).replaceAll(getIPAddress(false))
+        // Looking up an address walks every network interface; only do it when the format shows one.
+        ip4.matcher(copy).let { if (it.find()) copy = it.replaceAll(Matcher.quoteReplacement(getIPAddress(true))) }
+        // Before %ip6, which they start with.
+        ip6Global.matcher(copy).let { if (it.find()) copy = it.replaceAll(activeIpv6(linkLocal = false)) }
+        ip6Local.matcher(copy).let { if (it.find()) copy = it.replaceAll(activeIpv6(linkLocal = true)) }
+        ip6.matcher(copy).let { if (it.find()) copy = it.replaceAll(Matcher.quoteReplacement(getIPAddress(false))) }
+        if (rxRate.matcher(copy).find() || txRate.matcher(copy).find()) {
+            // The first reading has nothing to compare with; take the second soon instead of after a whole delay.
+            if (!traffic.sample() && running) { handler.removeCallbacks(secondReading); handler.postDelayed(secondReading, 1000) }
+            copy = rxRate.matcher(copy).replaceAll(if (TrafficRate.supported) TrafficRate.label(traffic.down) else "")
+            copy = txRate.matcher(copy).replaceAll(if (TrafficRate.supported) TrafficRate.label(traffic.up) else "")
+        }
         copy = dt.matcher(copy).replaceAll(mobileType)
         copy = Tuils.patternNewline.matcher(copy).replaceAll(Tuils.NEWLINE)
 
@@ -214,6 +228,17 @@ class NetworkManager(
             listener.onUpdate(UIManager.Label.network, Tuils.span(context, copy, color, size))
         }
     }
+
+    companion object {
+        /** Shared, so the settings preview shows the home screen's rate instead of starting from nothing. */
+        private val traffic = TrafficRate()
+    }
+
+    /** An IPv6 address of the network in use, current ones before those being phased out. */
+    private fun activeIpv6(linkLocal: Boolean): String = runCatching {
+        val links = connectivityManager.getLinkProperties(connectivityManager.activeNetwork)?.linkAddresses.orEmpty()
+        NetUtils.ipv6(links.sortedBy { it.flags and android.system.OsConstants.IFA_F_DEPRECATED }.map { it.address }, linkLocal)
+    }.getOrDefault("")
 
     private fun cleanWifiName(rawSsid: String?): String? {
         val ssid = rawSsid

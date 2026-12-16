@@ -16,7 +16,7 @@ enum class Notifications(
         "true",
         R.string.setting_notifications_app_notification_enabled_default_description
     ),
-    notification_text_color("#00FF00", R.string.setting_notifications_notification_text_color_description, XMLPrefsSave.COLOR),
+    notification_text_color("#FF5CE1E6", R.string.setting_notifications_notification_text_color_description, XMLPrefsSave.COLOR),
     notification_format("[%t] %pkg: %[100][teal]title --- %text", R.string.setting_notifications_notification_format_description, XMLPrefsSave.TEXT),
     click_notification(
         "true",

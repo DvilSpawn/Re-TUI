@@ -101,7 +101,8 @@ internal class StartupBuildView(context: Context) : View(context) {
 
     private fun status(i: Int): String = when {
         i < position.toInt() || position >= stages.size -> "OK"
-        i == position.toInt() -> "${((position - i) * 100).toInt().coerceIn(0, 99)}%"
+        // Dots, not a percentage: one stage's own progress beside the overall bar read as two disagreeing numbers.
+        i == position.toInt() -> ".".repeat(1 + ((position - i) * 3).toInt().coerceIn(0, 2))
         else -> ""
     }
 

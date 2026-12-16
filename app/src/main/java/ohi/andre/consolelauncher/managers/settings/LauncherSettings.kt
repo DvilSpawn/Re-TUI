@@ -2,25 +2,15 @@ package ohi.andre.consolelauncher.managers.settings
 
 import android.content.Context
 import android.graphics.Color
-import android.os.Handler
-import android.os.Looper
 import androidx.annotation.WorkerThread
-import ohi.andre.consolelauncher.LauncherActivity
 import java.util.HashMap
 import java.util.Locale
-import ohi.andre.consolelauncher.managers.notifications.NotificationService
-import ohi.andre.consolelauncher.managers.termux.TermuxWorkspaceActivity
 import ohi.andre.consolelauncher.managers.xml.AutoColorManager
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager
-import ohi.andre.consolelauncher.managers.xml.classes.XMLPrefsElement
 import ohi.andre.consolelauncher.managers.xml.classes.XMLPrefsSave
-import ohi.andre.consolelauncher.managers.xml.options.Behavior
-import ohi.andre.consolelauncher.managers.xml.options.Notifications
-import ohi.andre.consolelauncher.managers.xml.options.SurfaceBorderOption
 import ohi.andre.consolelauncher.managers.xml.options.Theme
 import ohi.andre.consolelauncher.managers.xml.options.Ui
 import ohi.andre.consolelauncher.tuils.Tuils
-import ohi.andre.consolelauncher.tuils.UIUtils
 import java.io.File
 import android.util.AtomicFile
 import javax.xml.parsers.DocumentBuilderFactory
@@ -54,6 +44,10 @@ object LauncherSettings {
 
         return XMLPrefsManager.get(value)
     }
+
+    /** The user's own value, or the default when they have none; never Mono's stand-in. */
+    @JvmStatic
+    fun own(value: XMLPrefsSave): String = raw(value)?.takeIf { it.isNotEmpty() } ?: value.defaultValue().orEmpty()
 
     @JvmStatic
     fun getBoolean(value: XMLPrefsSave?): Boolean = java.lang.Boolean.parseBoolean(getOrDefault(value))
@@ -172,7 +166,9 @@ object LauncherSettings {
         val owner = context?.applicationContext ?: XMLPrefsManager.settingsContext
         SettingsFiles.recover(owner)
         val previous = currentSnapshot()
-        val edits = changes.filter { (setting, raw) -> (raw ?: "") != get(setting) }
+        // Compare with the user's own value: in Mono, get() is Mono's stand-in, and a value that happened to match it
+        // would be skipped and the user's old value would come back on leaving Mono.
+        val edits = changes.filter { (setting, raw) -> (raw ?: "") != (raw(setting) ?: "") }
         for ((setting, raw) in edits) {
             val error = if (setting in clear && raw.isNullOrEmpty()) null else SettingsValidation.error(setting, raw)
             require(error == null) { "${setting.label()}: ${owner?.getString(error!!) ?: "Invalid setting value"}" }

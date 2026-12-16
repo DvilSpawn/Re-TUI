@@ -8,6 +8,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.managers.termux.TerminalHomeView
+import ohi.andre.consolelauncher.tuils.onWindowLayout
 import ohi.andre.consolelauncher.tuils.Tuils
 
 /** Terminal mode: a live terminal as the home, with the search bar layout opening over it on demand. */
@@ -27,29 +28,38 @@ internal class TerminalHomeMode(private val host: HomeModeHost) : HomeMode {
         val parent = tray.parent as? FrameLayout ?: return
         val home = TerminalHomeView(host.context)
         this.home = home
+        home.doubleTap = host.doubleTap
         parent.addView(home, parent.indexOfChild(tray), FrameLayout.LayoutParams(-1, -1))
         // The pane opens with the launcher's own fetch; the sessions follow below it.
         val fetch = TerminalFetchView(host.context, apps = { runCatching { host.pack.appsManager.shownApps().size }.getOrDefault(0) }, now = ::nowLines)
         this.fetch = fetch
         home.setHeader(fetch)
-        // Search results open above the bar and grow the tray; the pane gives up that room instead of being dimmed.
+        // Widgets are Mono's panels, reading the same data; text a panel offers goes on the search line.
+        home.setPanels(host.panelSource(run = { command -> host.executeSearchCommand(command) }, settingsPath = "home/terminal")) { text ->
+            host.root?.findViewById<android.widget.EditText>(R.id.input_view)?.let { input ->
+                input.setText(text); input.setSelection(input.text.length); host.activateInput()
+            }
+        }
+        // The bar's height can change (a second line of input, the tab row hiding); the pane's clearance follows it.
         tray.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
             if (bottom - top != oldBottom - oldTop) host.applyDisplayMargins()
         }
         // Shared layout code (theme redraws, the home snapshot, suggestion refreshes) can show the results area again;
-        // in Terminal mode it only belongs on screen while searching, or the pane keeps its room blank.
+        // in Terminal mode it only belongs on screen while searching and showing something (the list is invisible while
+        // the bar is idle, e.g. after the keyboard went down), or the pane keeps its room blank.
         host.root?.findViewById<View>(R.id.search_mode_results_scroll)?.let { results ->
-            results.viewTreeObserver.addOnGlobalLayoutListener {
-                if (!searchOpen && results.visibility == View.VISIBLE) results.visibility = View.GONE
+            results.onWindowLayout {
+                val wanted = if (resultsShown()) View.VISIBLE else View.GONE
+                if (results.visibility != wanted) results.visibility = wanted
             }
         }
         host.root?.findViewById<View>(R.id.terminal_home_add_tab)?.setOnClickListener {
-            setSearchOpen(false); home.showAddTerminal()
+            setSearchOpen(false); home.showAdd()
         }
         host.root?.findViewById<View>(R.id.terminal_home_settings_tab)?.setOnClickListener {
-            // Like mono's soft key: the settings that matter here, with all of them one tap away.
+            // Like mono's soft key: the settings page, opened on this mode's section.
             setSearchOpen(false)
-            host.context.startActivity(ohi.andre.consolelauncher.commands.tuixt.TuixtActivity.terminalSettingsIntent(host.context))
+            ohi.andre.consolelauncher.presentation.HomeEditMode.openSettingsFrom(host.context, "home/terminal")
         }
         host.inputBar?.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
             if (bottom - top != oldBottom - oldTop) host.applyDisplayMargins()
@@ -74,6 +84,9 @@ internal class TerminalHomeMode(private val host: HomeModeHost) : HomeMode {
         host.applyDisplayMargins()
         home.resume()
     }
+
+    private fun resultsShown() = searchOpen &&
+        host.root?.findViewById<View>(R.id.search_mode_results_group)?.visibility == View.VISIBLE
 
     private fun setSearchOpen(show: Boolean) {
         if (!show) host.closeSearchModules()
@@ -116,7 +129,7 @@ internal class TerminalHomeMode(private val host: HomeModeHost) : HomeMode {
         tray.visibility = View.VISIBLE
         // The results sit above the bar at their own height, so the tray only grows by what they need.
         host.root?.findViewById<View>(R.id.search_mode_results_scroll)?.let { results ->
-            results.visibility = if (searchOpen) View.VISIBLE else View.GONE
+            results.visibility = if (resultsShown()) View.VISIBLE else View.GONE
             (results.layoutParams as? LinearLayout.LayoutParams)?.let { params ->
                 if (params.height != ViewGroup.LayoutParams.WRAP_CONTENT || params.weight != 0f) {
                     params.height = ViewGroup.LayoutParams.WRAP_CONTENT; params.weight = 0f
@@ -150,10 +163,14 @@ internal class TerminalHomeMode(private val host: HomeModeHost) : HomeMode {
     }
 
     override fun onDisplayMargins(topMm: IntArray, bottomMm: IntArray, metrics: DisplayMetrics?, imeOffset: Int, searchInset: Int, systemTop: Int) {
-        // The whole tray (bar plus any results above it) is room the pane gives up.
-        val bottomChrome = host.tray?.height ?: host.inputBar?.height ?: 0
+        // The pane gives up room for the bar and its tab row only: search results float over the pane rather than
+        // pushing it up, so it stays still while they open, change and close.
+        val tray = host.tray
+        val bar = host.root?.findViewById<View>(R.id.persistent_input_container)
+        val bottomChrome = if (tray != null && bar != null && bar.parent === tray) (tray.height - bar.top).coerceAtLeast(0)
+            else tray?.height ?: host.inputBar?.height ?: 0
         val bottomClearance = bottomChrome + searchInset + Tuils.mmToPx(metrics, bottomMm[3])
-        home?.setSearchBarClearance(bottomClearance, bottomChrome, push = searchOpen)
+        home?.setSearchBarClearance(bottomClearance, bottomChrome, push = false)
         host.applySectionMargins(home, topMm, metrics, imeOffset, systemTop)
     }
 
@@ -172,6 +189,7 @@ internal class TerminalHomeMode(private val host: HomeModeHost) : HomeMode {
 
     override fun onDataChanged() {
         fetch?.let { view -> host.onMain { view.refreshLive() } }
+        home?.let { view -> host.onMain { view.refreshWidgets() } }
     }
 
     /** The live lines under the fetch: the time and date, the weather, what's playing, the next alarm. */
@@ -210,7 +228,7 @@ internal class TerminalHomeMode(private val host: HomeModeHost) : HomeMode {
     }
 
     override fun dispose() {
-        home?.pause()
+        home?.dispose()
         home = null
     }
 }

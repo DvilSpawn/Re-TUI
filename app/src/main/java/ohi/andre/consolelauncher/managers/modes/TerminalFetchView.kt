@@ -36,21 +36,36 @@ internal class TerminalFetchView(context: Context, private val apps: () -> Int, 
     LinearLayout(context) {
     private val art = AsciiArtTextView(context)
     private val details = LinearLayout(context).apply { orientation = VERTICAL }
-    private val swatches = LinearLayout(context).apply { orientation = VERTICAL }
     private val live = LinearLayout(context).apply { orientation = VERTICAL }
+    /** The details and live lines: under the art, or beside it once the fetch is wide (a phone held sideways). */
+    private val info = LinearLayout(context).apply { orientation = VERTICAL }
     private val tick = object : Runnable {
         override fun run() { refreshLive(); postDelayed(this, 30_000L) }
     }
 
     init {
         orientation = VERTICAL
-        setPadding(dp(4), dp(8), dp(4), dp(12))
+        // Little below: the first tiles' own half gap makes up the 8dp that parts every row of tiles.
+        setPadding(dp(4), dp(8), dp(4), dp(4))
+        info.addView(details, LayoutParams(-1, -2))
+        info.addView(live, LayoutParams(-1, -2).apply { topMargin = dp(12) })
         addView(art, LayoutParams(-1, -2))
-        addView(details, LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        addView(swatches, LayoutParams(-2, -2).apply { topMargin = dp(10) })
-        addView(live, LayoutParams(-1, -2).apply { topMargin = dp(12) })
+        addView(info, LayoutParams(-1, -2).apply { topMargin = dp(8) })
         refresh()
     }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val wide = MeasureSpec.getSize(widthMeasureSpec) >= dp(WIDE_DP)
+        if (wide != (orientation == HORIZONTAL)) {
+            orientation = if (wide) HORIZONTAL else VERTICAL
+            // The art fits its text to its width, so beside the details it takes a share of the line, not its own size.
+            art.layoutParams = if (wide) LayoutParams(0, -2, 1f) else LayoutParams(-1, -2)
+            // Halves with the tiles' 8dp gap between, so the details start where the pane's right half of tiles does.
+            info.layoutParams = if (wide) LayoutParams(0, -2, 1f).apply { marginStart = dp(8) } else LayoutParams(-1, -2).apply { topMargin = dp(8) }
+        }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+    }
+
 
     private val key get() = ThemeColorResolver.color(Theme.input_text_color)
     private val value get() = ThemeColorResolver.color(Theme.output_text_color)
@@ -74,7 +89,7 @@ internal class TerminalFetchView(context: Context, private val apps: () -> Int, 
         details.addView(line("─".repeat((user.length + device.length + 1).coerceIn(8, 28)), dim(value)))
         val font = if (AppearanceSettings.useSystemFont()) "system" else AppearanceSettings.fontFile()?.substringAfterLast('/')?.substringBeforeLast('.').orEmpty().ifBlank { "system" }
         listOf(
-            R.string.term_fetch_launcher to "Re:TUI ${BuildConfig.VERSION_NAME} · ${BuildConfig.VERSION_CODE}",
+            R.string.term_fetch_launcher to "v${BuildConfig.VERSION_NAME} · ${BuildConfig.VERSION_CODE}",
             R.string.term_fetch_android to Build.VERSION.RELEASE,
             R.string.term_fetch_device to "${Build.MANUFACTURER} ${Build.MODEL}".trim(),
             R.string.term_fetch_uptime to uptime(),
@@ -92,25 +107,28 @@ internal class TerminalFetchView(context: Context, private val apps: () -> Int, 
                     if (label == appsLabel) appsValue = row.getChildAt(1) as? TextView
                     addView(row, LayoutParams(0, -2, 1f))
                 }
-                if (pair.size == 1) addView(View(context), LayoutParams(0, 0, 1f))
+                // The odd line's free half holds the theme's colours, so they take no line of their own.
+                if (pair.size == 1) addView(android.widget.FrameLayout(context).apply {
+                    addView(swatches(), android.widget.FrameLayout.LayoutParams(-2, dp(11), Gravity.CENTER_VERTICAL))
+                }, LayoutParams(0, -1, 1f))
             })
         }
 
-        swatches.removeAllViews()
-        listOf(
-            listOf(Theme.device_text_color, Theme.battery_text_high, Theme.ascii_text_color, Theme.time_text_color,
-                Theme.storage_text_color, Theme.ram_text_color, Theme.network_info_text_color, Theme.weather_text_color),
-            listOf(Theme.input_text_color, Theme.output_text_color, Theme.cursor_color, Theme.enter_icon_color,
-                Theme.unlock_counter_text_color, Theme.battery_text_medium, Theme.battery_text_low, Theme.session_info_text_color)
-        ).forEach { roles ->
-            swatches.addView(LinearLayout(context).apply {
-                roles.forEach { role -> addView(View(context).apply { setBackgroundColor(ThemeColorResolver.color(role)) }, LayoutParams(dp(22), dp(11))) }
-            })
-        }
         refreshLive()
     }
 
     /** The live lines only: time, weather, music, the next alarm. */
+    /** The theme's colours, each shown once, in one strip; sixteen still fit half a phone's width. */
+    private fun swatches() = LinearLayout(context).apply {
+        orientation = HORIZONTAL
+        listOf(Theme.device_text_color, Theme.battery_text_high, Theme.ascii_text_color, Theme.time_text_color,
+            Theme.storage_text_color, Theme.ram_text_color, Theme.network_info_text_color, Theme.weather_text_color,
+            Theme.input_text_color, Theme.output_text_color, Theme.cursor_color, Theme.enter_icon_color,
+            Theme.unlock_counter_text_color, Theme.battery_text_medium, Theme.battery_text_low, Theme.session_info_text_color)
+            .map { ThemeColorResolver.color(it) }.distinct()
+            .forEach { color -> addView(View(context).apply { setBackgroundColor(color) }, LayoutParams(dp(12), -1)) }
+    }
+
     fun refreshLive() {
         live.removeAllViews()
         now().forEach { (label, text) -> live.addView(row(label, text, width = 6)) }
@@ -128,7 +146,9 @@ internal class TerminalFetchView(context: Context, private val apps: () -> Int, 
         orientation = HORIZONTAL
         gravity = Gravity.TOP
         addView(line(label, key).apply { minEms = width / 2 + 2 }, LayoutParams(-2, -2).apply { marginEnd = dp(10) })
-        addView(line(text, value), LayoutParams(0, -2, 1f))
+        // One line, cut short: a long value wrapped or ran into the next column ("Re:TUI 7 · 900Android").
+        addView(line(text, value).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END },
+            LayoutParams(0, -2, 1f).apply { marginEnd = dp(8) })
     }
 
     private fun line(text: String, color: Int) = TextView(context).apply {
@@ -170,5 +190,9 @@ internal class TerminalFetchView(context: Context, private val apps: () -> Int, 
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).roundToInt()
 
-    private companion object { const val GIB = 1024.0 * 1024.0 * 1024.0 }
+    private companion object {
+        const val GIB = 1024.0 * 1024.0 * 1024.0
+        /** From this width the art and the details sit side by side. */
+        const val WIDE_DP = 600
+    }
 }

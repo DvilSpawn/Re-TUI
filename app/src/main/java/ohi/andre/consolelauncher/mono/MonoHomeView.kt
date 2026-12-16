@@ -31,6 +31,14 @@ import kotlin.math.roundToInt
  */
 @SuppressLint("ViewConstructor")
 class MonoHomeView(context: Context, private val source: Source) : FrameLayout(context) {
+    /** The launcher's double tap, for double taps on the home's free space (gaps, display-only panels, the status line). */
+    var doubleTap: ohi.andre.consolelauncher.managers.modes.HomeDoubleTap? = null
+
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        doubleTap?.watch(this, ev)
+        return super.dispatchTouchEvent(ev)
+    }
+
     /** What the home shows and what its keys do, supplied by the launcher. */
     class Source(
         val directory: () -> String,
@@ -55,6 +63,8 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
     class Tab(val name: String, val apps: List<Action>)
 
     private companion object {
+        /** A page swiped to catches up this long after it lands, so a quick run through the pages doesn't stop at each. */
+        const val PAGE_CATCH_UP_MS = 600L
         /** Panel state that outlives a visit and the layout being rebuilt, such as the selected app tab. */
         val panelState = HashMap<String, String>()
         const val ANSWER_WINDOW_MS = 4_000L
@@ -69,7 +79,7 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
     private val kit = MonoKit(context, ink, paper, face)
     private val handler = Handler(Looper.getMainLooper())
 
-    private val panelHost = MonoPanelHost(source, panelState) { text -> prefill(text) }
+    private val panelHost = MonoPanelHost(source, panelState, { text -> prefill(text) })
     private val panels = ArrayList<MonoPanel>()
     private var started = false
 
@@ -79,9 +89,8 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
     private var pager: Pager? = null
     private val dots = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
-        gravity = Gravity.CENTER
-        visibility = GONE
-        // Holding the squares adds or removes a page.
+        gravity = Gravity.CENTER_VERTICAL or Gravity.START
+        // Holding the numbers adds or removes a page.
         setOnLongClickListener { performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS); choosePages(); true }
     }
     private val terms = MonoTerms(context)
@@ -140,7 +149,7 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
     }
 
     /** The input line; the launcher wires its suggestions and commands to these. */
-    val input = android.widget.EditText(context).apply {
+    val input = ohi.andre.consolelauncher.tuils.OutlineEditText(context).apply {
         background = null
         isSingleLine = true
         includeFontPadding = false
@@ -171,6 +180,9 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
     }
     val submit = android.widget.ImageView(context).apply { visibility = GONE }
     /** Where the search suggestions go: above the command line, over the panels, only while typing. */
+    /** The pieces the settings page's preview can light: the status strip, the panels and the page dots. */
+    val editParts: Map<String, View> get() = mapOf("mono" to statusStrip, "panels" to panelsFrame, "pages" to dots)
+
     val results = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.BOTTOM }
     private val resultsScroll = CappedScroll().apply {
         isVerticalScrollBarEnabled = false
@@ -201,14 +213,10 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
             } else DualScreen.swap(this@MonoHomeView, layoutNow)
         }
     }
-    /** Slimmer chrome for a phone held sideways. */
-    private var compactChrome = false
     /** Where each page's left and right panels sit in the two sections, on a phone held sideways. */
     private val leftSlot = View(context)
     private val rightSlot = View(context)
     private val rightTop = View(context)
-    private val rightDots = View(context)
-    private val leftDots = View(context)
     /** Each page's two halves, so the gap between them can follow the gap between the sections. */
     private val pageHalves = ArrayList<LinearLayout>()
     private var sidewaysHost: SidewaysHost? = null
@@ -222,7 +230,6 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
             addView(row, LayoutParams(-1, -1))
             addView(panelArea, LayoutParams(0, 0))
             addView(answers, LayoutParams(0, 0))
-            addView(dots, LayoutParams(0, 0))
         }
 
         private fun bounds(view: View): android.graphics.Rect {
@@ -234,7 +241,6 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
         /** Where the pages and the answers go, from the last layout of the two sections. */
         private val pagesRect = android.graphics.Rect()
         private val answersRect = android.graphics.Rect()
-        private val dotsRect = android.graphics.Rect()
 
         private fun exactly(view: View, rect: android.graphics.Rect) = view.measure(
             MeasureSpec.makeMeasureSpec(rect.width().coerceAtLeast(0), MeasureSpec.EXACTLY),
@@ -247,7 +253,6 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
             setMeasuredDimension(row.measuredWidth, row.measuredHeight)
             exactly(panelArea, pagesRect)
             exactly(answers, answersRect)
-            exactly(dots, dotsRect)
         }
 
         override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
@@ -264,14 +269,10 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
             val pages = android.graphics.Rect(pagesLeft.left, minOf(left.top, right.top), pagesRight.right, maxOf(left.bottom, right.bottom))
             // Answers and suggestions open over the command line's section.
             val answersAt = bounds(rightSlot)
-            // The page marks sit in their band, centred on the whole frame for symmetry.
-            val band = bounds(leftDots)
-            val dotsAt = android.graphics.Rect(0, band.top, r - l, band.bottom)
-            if (pages != pagesRect || answersAt != answersRect || dotsAt != dotsRect) {
-                pagesRect.set(pages); answersRect.set(answersAt); dotsRect.set(dotsAt)
-                exactly(panelArea, pagesRect); exactly(answers, answersRect); exactly(dots, dotsRect)
+            if (pages != pagesRect || answersAt != answersRect) {
+                pagesRect.set(pages); answersRect.set(answersAt)
+                exactly(panelArea, pagesRect); exactly(answers, answersRect)
             }
-            dots.layout(dotsRect.left, dotsRect.top, dotsRect.right, dotsRect.bottom)
             panelArea.layout(pagesRect.left, pagesRect.top, pagesRect.right, pagesRect.bottom)
             answers.layout(answersRect.left, answersRect.top, answersRect.right, answersRect.bottom)
             if (again) post { requestLayout() }
@@ -285,12 +286,24 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
     private val statusRule = View(context).apply { setBackgroundColor(ink) }
     private val panelsFrame = FrameLayout(context)
 
+    private val tickRect = android.graphics.Rect()
+    private var layoutWaits = 0
     private val tick = object : Runnable {
         override fun run() {
             var fast = false
+            var seen = false
             refreshStatus()
-            panels.forEach { if (it.tick()) fast = true }
-            handler.postDelayed(this, if (fast) 1_000L else 10_000L)
+            // Only what is on screen: a page swiped away waits, and catches up when it comes back (see Pager.go).
+            panels.forEach { panel ->
+                if (!panel.view.isShown || !panel.view.getGlobalVisibleRect(tickRect)) return@forEach
+                seen = true
+                if (panel is LuaPanel && panel.stale) catchUp(panel)
+                if (panel.tick()) fast = true
+            }
+            // Just built and not laid out yet: look again shortly, so the first page doesn't wait for the slow tick.
+            val waiting = !seen && panels.isNotEmpty() && layoutWaits++ < 20
+            if (seen) layoutWaits = 0
+            handler.postDelayed(this, if (waiting) 100L else if (fast) 1_000L else 10_000L)
         }
     }
 
@@ -319,12 +332,12 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
             insets
         }
 
-        // Status strip, like a handheld's: the name in an inverted block, then the signal, the time and the battery.
+        // Status strip, like a handheld's: the page numbers (the current one in an inverted block), then the signal,
+        // the time and the battery.
         statusStrip.apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            addView(kit.tab("Re:TUI", 22f).apply { isAllCaps = false; text = "Re:TUI" }, LinearLayout.LayoutParams(-2, -1))
-            addView(kit.text("MONO", MonoKit.SMALL_SP, kit.dim), LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(8) })
+            addView(dots, LinearLayout.LayoutParams(0, -1, 1f))
             addView(statusSignal, LinearLayout.LayoutParams(dp(14), dp(14)).apply { marginEnd = dp(10) })
             addView(statusTime, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(10) })
             addView(statusBattery, LinearLayout.LayoutParams(dp(26), dp(12)))
@@ -439,12 +452,11 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
         if (key == arrangedAs) return
         arrangedAs = key
         layoutNow = layout
-        val pieces = listOf(statusStrip, statusRule, panelsFrame, panelArea, answers, dots, commandLine, bottomBar,
-            leftSlot, rightSlot, rightTop, rightDots, leftDots)
+        val pieces = listOf(statusStrip, statusRule, panelsFrame, panelArea, answers, commandLine, bottomBar,
+            leftSlot, rightSlot, rightTop)
         pieces.forEach { (it.parent as? ViewGroup)?.removeView(it) }
         sidewaysHost?.let { (it.parent as? ViewGroup)?.removeView(it); it.row.removeAllViews() }
         sidewaysHost = null
-        compactChrome = sideways
         showDots()
         listOf(mainBezel, pagesBezel, inputBezel).forEach { columnOf(it).removeAllViews(); (it.parent as? ViewGroup)?.removeView(it) }
         val margin = dp(6)
@@ -461,9 +473,8 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
             panelsFrame.addView(panelArea, LayoutParams(-1, -1))
             panelsFrame.addView(answers, LayoutParams(-1, -1))
             column.addView(panelsFrame, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(8) })
-            column.addView(dots, LinearLayout.LayoutParams(-1, dp(18)).apply { topMargin = dp(4) })
             column.addView(commandLine, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(8) })
-            column.addView(bottomBar, LinearLayout.LayoutParams(-1, dp(50)).apply { topMargin = dp(8) })
+            column.addView(bottomBar, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(8) })
         }
         /**
          * A phone held sideways: one frame, as in portrait, holding two sections side by side (see [SidewaysHost]).
@@ -476,14 +487,11 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
             frame.addView(statusRule, LinearLayout.LayoutParams(-1, kit.line))
             val keys = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
             keys.addView(leftSlot, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(8) })
-            // A band for the page marks, which the host centres across the whole frame; the soft keys match the
-            // command line's height.
-            keys.addView(leftDots, LinearLayout.LayoutParams(-1, dp(5)).apply { topMargin = dp(3) })
-            keys.addView(bottomBar, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(3) })
+            // The soft keys match the command line's height.
+            keys.addView(bottomBar, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(8) })
             val line = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
             line.addView(rightSlot, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(8) })
-            line.addView(rightDots, LinearLayout.LayoutParams(-1, dp(5)).apply { topMargin = dp(3) })
-            line.addView(commandLine, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(3) })
+            line.addView(commandLine, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(8) })
             val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
             row.addView(if (inputLeft) line else keys, LinearLayout.LayoutParams(0, -1, 1f))
             row.addView(if (inputLeft) keys else line, LinearLayout.LayoutParams(0, -1, 1f).apply { marginStart = dp(8) })
@@ -517,8 +525,7 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
                 pages.addView(statusRule, LinearLayout.LayoutParams(-1, kit.line))
                 panelsFrame.addView(panelArea, LayoutParams(-1, -1))
                 pages.addView(panelsFrame, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(8) })
-                pages.addView(dots, LinearLayout.LayoutParams(-1, dp(18)).apply { topMargin = dp(4) })
-                pages.addView(bottomBar, LinearLayout.LayoutParams(-1, dp(50)).apply { topMargin = dp(8) })
+                pages.addView(bottomBar, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(8) })
                 val inputs = columnOf(inputBezel)
                 inputs.addView(answers, LinearLayout.LayoutParams(-1, 0, 1f))
                 inputs.addView(commandLine, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(8) })
@@ -578,9 +585,11 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
             MonoLayout.place(items).forEachIndexed { at, spot ->
                 val index = indices[at]
                 val item = spot.item
-                val panel = if (item.kind == MonoLayout.Kind.TERM)
-                    MonoTermPanel(kit, panelHost, terms, item, tile++, termEvents).also { termSlots[it] = page to index }
-                else MonoPanel.create(item.kind, kit, panelHost)
+                val panel = when (item.kind) {
+                    MonoLayout.Kind.TERM -> MonoTermPanel(kit, panelHost, terms, item, tile++, termEvents).also { termSlots[it] = page to index }
+                    MonoLayout.Kind.LUA -> LuaPanel(kit, panelHost, item)
+                    else -> MonoPanel.create(item.kind, kit, panelHost)
+                }
                 panels += panel
                 grid.put(HoldFrame(panel.view) { hold(page, index, panel) }, spot.column, rowOffset + spot.row, item.columns, item.rows)
             }
@@ -641,6 +650,7 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
         showDots()
         if (termSlots.isNotEmpty()) terms.start()
         refresh()
+        layoutWaits = 0
         handler.removeCallbacks(tick)
         handler.post(tick)
     }
@@ -651,6 +661,7 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
         lifted?.let { termEvents.drop(it) }
         started = false
         handler.removeCallbacks(tick)
+        removeCallbacks(catchUpNext); catchUpQueue.clear()
         panels.forEach { it.release() }
         panels.clear()
         termSlots.clear()
@@ -660,15 +671,60 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
         chooser.visibility = GONE
     }
 
-    /** Re-reads what the panels show. */
-    fun refresh() {
-        panels.forEach { it.refresh() }
+    /**
+     * Re-reads what the panels show. A Lua widget off screen only notes it and catches up when its page comes into
+     * view: running two dozen scripts at once (and the Termux commands some start) stalls the home.
+     */
+    fun refresh() = refreshWhere { true }
+
+    /**
+     * The phone's data changed (a notification, the track playing). Lua widgets that don't read it are left alone:
+     * a Termux command posts a notification of its own, and re-running every widget for it would start them again.
+     */
+    fun dataChanged() = refreshWhere { it.readsData }
+
+    /** Redraws a widget that missed refreshes, one per frame so a page of them doesn't stall it. */
+    private fun catchUp(panel: LuaPanel) {
+        panel.stale = false
+        catchUpQueue += panel
+        if (catchUpQueue.size == 1) postOnAnimation(catchUpNext)
     }
+    private val catchUpQueue = ArrayDeque<LuaPanel>()
+    private val catchUpNext: Runnable = object : Runnable {
+        override fun run() {
+            val panel = catchUpQueue.removeFirstOrNull() ?: return
+            if (panel in panels) panel.refresh()
+            if (catchUpQueue.isNotEmpty()) postOnAnimation(this)
+        }
+    }
+
+    private fun refreshWhere(lua: (LuaPanel) -> Boolean) {
+        panels.forEach { panel ->
+            when {
+                panel !is LuaPanel -> panel.refresh()
+                !lua(panel) -> Unit
+                panel.view.isShown && panel.view.getGlobalVisibleRect(tickRect) -> { panel.stale = false; panel.refresh() }
+                else -> panel.stale = true
+            }
+        }
+    }
+
+    /** Whether [next] still keeps [page] within a screen: past it, a paged home shrinks every row to fit. */
+    private fun fits(next: List<List<MonoLayout.Item>>, page: Int): Boolean =
+        pager == null || MonoLayout.height(next.getOrNull(page).orEmpty()) <= MonoLayout.PAGE_ROWS
+
+    private fun noRoom() = android.widget.Toast.makeText(context, R.string.mono_no_room, android.widget.Toast.LENGTH_SHORT).show()
 
     private fun save(next: List<List<MonoLayout.Item>>, rebuild: Boolean = true) {
         pages = next
         LauncherSettings.set(context, Behavior.mono_layout, MonoLayout.write(next))
-        if (rebuild) { stop(); start() }
+        if (rebuild) {
+            // Rebuilding drops the focused panel, and focus would fall to the command line with the keyboard up.
+            val typing = input.hasFocus()
+            stop(); start()
+            // Now and once the new panels are laid out, when focus can land on the command line again.
+            if (!typing) { closeInput(); requestFocus(); post { if (!input.text.isNullOrEmpty()) return@post; closeInput(); requestFocus() } }
+        }
     }
 
     private val termEvents = object : MonoTermPanel.Events {
@@ -710,26 +766,30 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
             { fnKeys = it; bindKeys() }, { }, { lifted?.key(it) })
     }
 
-    /** One square per page under the panels, the current one filled; a tap goes to that page. */
+    /** The page numbers in the status strip, the current one in an inverted block; a tap goes to that page. */
     private fun showDots() {
         dots.removeAllViews()
-        val pagerView = pager
-        dots.visibility = if (pagerView == null) GONE else VISIBLE
-        if (pagerView == null) return
-        val size = dp(9)
-        // Sideways on a phone, the page marks are short dashes in a slim row.
-        val markWidth = if (compactChrome) dp(10) else size
-        val markHeight = if (compactChrome) maxOf(1, dp(2)) else size
+        val pagerView = pager ?: return
         pages.indices.forEach { page ->
-            dots.addView(View(context).apply {
-                background = GradientDrawable().apply {
-                    setStroke(kit.line, if (page == pagerView.page) ink else kit.dim)
-                    setColor(if (page == pagerView.page) ink else paper)
-                }
+            val current = page == pagerView.page
+            dots.addView(kit.text((page + 1).toString(), MonoKit.BASE_SP, if (current) paper else kit.dim).apply {
+                gravity = Gravity.CENTER
+                includeFontPadding = false
+                if (current) setBackgroundColor(ink)
                 setOnClickListener { pagerView.go(page) }
                 setOnLongClickListener { dots.performLongClick() }
-            }, LinearLayout.LayoutParams(markWidth, markHeight).apply { setMargins(dp(if (compactChrome) 2 else 5), 0, dp(if (compactChrome) 2 else 5), 0) })
+            }, LinearLayout.LayoutParams(dp(22), -1).apply { marginEnd = dp(2) })
         }
+        // A new page at the end, and straight to it.
+        dots.addView(FrameLayout(context).apply {
+            addView(kit.icon(MonoKit.Icons.PLUS, android.content.res.ColorStateList.valueOf(kit.dim)), FrameLayout.LayoutParams(dp(12), dp(12), Gravity.CENTER))
+            contentDescription = context.getString(R.string.mono_page_add)
+            setOnClickListener {
+                panelState["page"] = pages.size.toString()
+                save(MonoLayout.addPage(pages, pages.lastIndex))
+            }
+            setOnLongClickListener { dots.performLongClick() }
+        }, LinearLayout.LayoutParams(dp(22), -1))
     }
 
     /** The dashed slot at the end of a page that adds a panel to it. */
@@ -834,6 +894,42 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
             val w = r - l
             for (i in 0 until childCount) getChildAt(i).layout(i * w, 0, (i + 1) * w, b - t)
             if (animator == null && !dragging) scrollTo(page * w, 0)
+            showOnScreen()
+        }
+
+        override fun onScrollChanged(l: Int, t: Int, oldl: Int, oldt: Int) {
+            super.onScrollChanged(l, t, oldl, oldt)
+            showOnScreen()
+        }
+
+        /**
+         * Only pages with some part on screen are drawn: the rest are hidden, or Android would walk and replay every
+         * panel on every page for each frame of the one in view.
+         */
+        private fun showOnScreen() {
+            val w = width
+            if (w <= 0) return
+            for (i in 0 until childCount) {
+                val child = getChildAt(i)
+                val seen = i * w < scrollX + w && (i + 1) * w > scrollX
+                val visibility = if (seen) VISIBLE else INVISIBLE
+                if (child.visibility != visibility) child.visibility = visibility
+                layers(child, seen)
+            }
+        }
+
+        /**
+         * Each panel on a page in view is kept as a picture on the GPU: one that hasn't changed is shown again as it
+         * was, so a frame only redraws what moved (the scene, the clock) and not every frame and label. Pages out of
+         * view give theirs up, keeping GPU memory to about a screen.
+         */
+        private fun layers(view: View, on: Boolean) {
+            if (view is HoldFrame) {
+                val type = if (on) LAYER_TYPE_HARDWARE else LAYER_TYPE_NONE
+                if (view.layerType != type) view.setLayerType(type, null)
+                return
+            }
+            if (view is ViewGroup) for (i in 0 until view.childCount) layers(view.getChildAt(i), on)
         }
 
         private fun sideways(event: android.view.MotionEvent): Boolean {
@@ -910,6 +1006,9 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
             page = target.coerceIn(0, (childCount - 1).coerceAtLeast(0))
             panelState["page"] = page.toString()
             showDots()
+            // The page now in view catches up once it has slid in.
+            // On the home's own handler, not this view's: elsewhere stop() cannot take it back, and it runs twice.
+            this@MonoHomeView.handler.let { it.removeCallbacks(tick); if (started) it.postDelayed(tick, PAGE_CATCH_UP_MS) }
             val to = page * width
             animator?.cancel()
             if (!animate || width == 0 || kit.reducedMotion()) { scrollTo(to, 0); return }
@@ -971,6 +1070,12 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
             return true
         }
 
+        // A child with a hold of its own (a widget's chip) asks for the touch: the panel's hold stands aside.
+        override fun requestDisallowInterceptTouchEvent(disallow: Boolean) {
+            if (disallow) removeCallbacks(fire)
+            super.requestDisallowInterceptTouchEvent(disallow)
+        }
+
         override fun onDetachedFromWindow() { removeCallbacks(fire); super.onDetachedFromWindow() }
     }
 
@@ -1023,13 +1128,16 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
         val item = pages.getOrNull(page)?.getOrNull(slot) ?: return
         val window = (panel as? MonoTermPanel)?.window
         val choices = ArrayList<Choice>()
-        if (item.kind.sizes.size > 1) {
+        val script = if (item.kind == MonoLayout.Kind.LUA) ohi.andre.consolelauncher.managers.lua.LuaWidgetManager.readScript(item.widget) else null
+        val sizes = if (item.kind == MonoLayout.Kind.LUA) LuaPanel.sizes(script) else item.kind.sizes
+        if (sizes.size > 1) {
             choices += heading(context.getString(R.string.mono_menu_size))
-            item.kind.sizes.forEach { (columns, rows) ->
+            sizes.forEach { (columns, rows) ->
                 val current = item.columns == columns && item.rows == rows
-                choices += Choice("$columns×$rows", current = current, run = {
-                    save(MonoLayout.replace(pages, page, slot, MonoLayout.Item(item.kind, columns, rows, window)))
-                })
+                val next = MonoLayout.replace(pages, page, slot, MonoLayout.Item(item.kind, columns, rows, window, item.widget, item.options))
+                // A size the page has no room for is left out, so a 4×2 is always a true 4×2.
+                if (!current && !fits(next, page)) return@forEach
+                choices += Choice("$columns×$rows", current = current, run = { save(next) })
             }
         }
         // Up or down only when it would land somewhere else on screen.
@@ -1043,9 +1151,38 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
         if (panel is MonoTermPanel) {
             choices += heading(context.getString(R.string.mono_term_title).lowercase(java.util.Locale.getDefault()))
             choices += choice(context.getString(R.string.mono_term_window)) { panel.chooseWindow() }
+        } else if (item.kind == MonoLayout.Kind.LUA) {
+            // The widget's own choices, each under its name; colour picks mean nothing in one ink, so they stay out.
+            ohi.andre.consolelauncher.managers.lua.LuaWidgetManager.options(script)
+                .filter { option -> option.choices != null && !option.choices.all { it in COLOUR_WORDS } }
+                .forEach { option ->
+                    val value = item.options[option.key] ?: option.default
+                    choices += heading(option.key)
+                    option.choices!!.forEach { pick ->
+                        // A face drawn only four cells wide widens its panel to take it, as Terminal adds it.
+                        val wide = option.key == "face" && pick in LuaPanel.wideFaces(script) && item.columns < 4
+                        val next = MonoLayout.replace(pages, page, slot, MonoLayout.Item(item.kind, if (wide) 4 else item.columns,
+                            if (wide) maxOf(2, item.rows) else item.rows, widget = item.widget, options = item.options + (option.key to pick)))
+                        choices += Choice(pick, if (fits(next, page)) null else context.getString(R.string.mono_no_room_note),
+                            current = pick == value, run = { if (fits(next, page)) save(next) else noRoom() })
+                    }
+                }
+            // Typed options (a city, a feed, a station): the current value, tapped to change it.
+            ohi.andre.consolelauncher.managers.lua.LuaWidgetManager.options(script).filter { it.choices == null }.forEach { option ->
+                val value = item.options[option.key] ?: option.default
+                choices += heading(option.key.replace('_', ' '))
+                choices += choice(value.ifBlank { "—" }) {
+                    ohi.andre.consolelauncher.commands.tuixt.TuixtDialog.showInput(context, option.key.replace('_', ' '), value.ifBlank { option.default },
+                        context.getString(R.string.terminal_home_settings_apply), context.getString(android.R.string.cancel)) { typed ->
+                        val text = typed?.trim().orEmpty()
+                        if (text.isNotEmpty()) save(MonoLayout.replace(pages, page, slot, MonoLayout.Item(item.kind, item.columns, item.rows,
+                            widget = item.widget, options = item.options + (option.key to text))))
+                    }
+                }
+            }
         } else {
             choices += heading(context.getString(R.string.mono_menu_swap))
-            MonoLayout.Kind.entries.filter { it != MonoLayout.Kind.TERM && it != item.kind }.forEach { kind ->
+            MonoLayout.Kind.entries.filter { it != MonoLayout.Kind.TERM && it != MonoLayout.Kind.LUA && it != item.kind }.forEach { kind ->
                 val shownOn = pages.indexOfFirst { items -> items.any { it.kind == kind } }
                 val note = when {
                     shownOn < 0 -> null
@@ -1058,6 +1195,7 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
         choices += heading("")
         choices += choice(context.getString(R.string.mono_remove_panel)) { save(MonoLayout.remove(pages, page, slot)) }
         val title = if (panel is MonoTermPanel) context.getString(R.string.mono_term_title).lowercase(java.util.Locale.getDefault()) + (window?.let { w -> " " + (terms.windows.firstOrNull { it.first == w }?.second ?: w) } ?: "")
+            else if (item.kind == MonoLayout.Kind.LUA) (ohi.andre.consolelauncher.managers.lua.LuaWidgetManager.getName(item.widget) ?: item.widget.orEmpty()).lowercase(java.util.Locale.getDefault())
             else item.kind.key
         menu(title, choices)
     }
@@ -1078,7 +1216,46 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
                 val size = (2 to 2).takeIf { gap && it in kind.sizes } ?: kind.sizes[0]
                 choice(kind.key, "${size.first}×${size.second}") { save(MonoLayout.add(pages, page, MonoLayout.Item(kind, size.first, size.second))) }
             }
-        })
+        } + luaChoices(page, gap))
+    }
+
+    /**
+     * The Lua widgets the add slot offers: those that ship with Re:TUI (installed on the pick, as Terminal's library
+     * does) and your own. Any can repeat, each with its own options.
+     */
+    private fun luaChoices(page: Int, gap: Boolean): List<Choice> {
+        val manager = ohi.andre.consolelauncher.managers.lua.LuaWidgetManager
+        val bundled = ohi.andre.consolelauncher.managers.lua.BundledWidgets.entries(context)
+        val shipped = bundled.map { it.id }.toSet()
+        val own = manager.listIds().filterNotNull().filter { it !in shipped && manager.getScriptType(it) != "app" }
+        if (bundled.isEmpty() && own.isEmpty()) return emptyList()
+        /** The widget at its smallest size; null when the page has no room left for it. */
+        fun placed(id: String, script: String?): List<List<MonoLayout.Item>>? {
+            val sizes = LuaPanel.sizes(script)
+            val size = (2 to 2).takeIf { gap && it in sizes } ?: sizes[0]
+            return MonoLayout.add(pages, page, MonoLayout.Item(MonoLayout.Kind.LUA, size.first, size.second, widget = id)).takeIf { fits(it, page) }
+        }
+        fun add(id: String, script: String?) { placed(id, script)?.let(::save) ?: noRoom() }
+        val full = context.getString(R.string.mono_no_room_note)
+        val rows = arrayListOf(heading(context.getString(R.string.mono_add_widgets)))
+        bundled.forEach { entry ->
+            val sizes = LuaPanel.sizes(entry.script)
+            val note = if (placed(entry.id, entry.script) == null) full else "${sizes[0].first}×${sizes[0].second}"
+            rows += choice(entry.name.lowercase(java.util.Locale.getDefault()), note) {
+                if (placed(entry.id, entry.script) == null) { noRoom(); return@choice }
+                // Not there yet, or an unedited copy with a newer one shipped: the pick puts in the shipped script.
+                val state = ohi.andre.consolelauncher.managers.lua.BundledWidgets.state(context, entry)
+                if (state == ohi.andre.consolelauncher.managers.lua.BundledWidgets.State.NOT_INSTALLED ||
+                    state == ohi.andre.consolelauncher.managers.lua.BundledWidgets.State.UPDATE) runCatching { ohi.andre.consolelauncher.managers.lua.BundledWidgets.install(context, entry) }
+                    .exceptionOrNull()?.let { android.widget.Toast.makeText(context, it.message, android.widget.Toast.LENGTH_LONG).show(); return@choice }
+                add(entry.id, manager.readScript(entry.id))
+            }
+        }
+        own.forEach { id ->
+            val script = manager.readScript(id)
+            rows += choice((manager.getName(id) ?: id).lowercase(java.util.Locale.getDefault()), full.takeIf { placed(id, script) == null }) { add(id, script) }
+        }
+        return rows
     }
 
     /** Held page squares: add a page after this one, or remove this one. */
@@ -1192,3 +1369,6 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
         }
     }
 }
+
+/** The colour names a Lua option can offer; Mono hides such options, since it draws in one ink. */
+private val COLOUR_WORDS = setOf("orange", "white", "gold", "red", "black", "accent", "text", "fg", "blue", "green", "pink", "purple", "yellow")

@@ -53,16 +53,14 @@ android {
         applicationId = "com.dvil.tui_renewed"
         minSdk = 23
         targetSdk = 36
-        versionCode = 808
-        versionName = "6"
+        versionCode = 900
+        versionName = "7"
 
         testInstrumentationRunner = providers.gradleProperty('ircReleaseSmokeRunner').map { it.toBoolean() }
                 .getOrElse(false) ? "ohi.andre.consolelauncher.irc.IrcReleaseSmokeInstrumentation"
                 : providers.gradleProperty('termuxSshReleaseCheck').map { it.toBoolean() }.getOrElse(false)
                     ? "ohi.andre.consolelauncher.managers.termux.TermuxWorkspaceSshReleaseInstrumentation"
-                    : providers.gradleProperty('settingsPreviewReleaseCheck').map { it.toBoolean() }.getOrElse(false)
-                        ? "ohi.andre.consolelauncher.managers.settings.SettingsPreviewReleaseInstrumentation"
-                        : "androidx.test.runner.AndroidJUnitRunner"
+                    : "androidx.test.runner.AndroidJUnitRunner"
         manifestPlaceholders.applicationLabel = '@string/app_name'
     }
 
@@ -321,16 +319,19 @@ def isAllowedAsset = { File assetsDir, File sourceFile ->
     return relativeAssetPath in ["termux-ssh/setup.sh", "termux-ssh/daemon.sh", "termux-ssh/dispatch.sh", "calculator-runtime/index.html", "calculator-runtime/bootstrap.js", "calculator-runtime/worker.js"]
             || relativeAssetPath == "JetBrainsMonoNerdFont-Regular.ttf"
             || relativeAssetPath == "VT323-Regular.ttf"
+            || relativeAssetPath == "night-sky/sky.json"
             || relativeAssetPath in ["reader/Literata-Regular.ttf", "reader/Literata-SemiBold.ttf", "reader/Literata-Italic.ttf"]
             || relativeAssetPath == "terminal-widgets/dashboard.sh"
-            || relativeAssetPath in ["figlet/small.flf", "figlet/standard.flf", "figlet/slant.flf", "figlet/mini.flf", "figlet/shadow.flf"]
+            || relativeAssetPath == "widgets/index.json" || relativeAssetPath ==~ /widgets\/[a-z0-9_]+\.lua/
+            || relativeAssetPath ==~ /wallpaper\/(clouds_[1-8]_[1-6]|nagomi_pond_bed)\.png/
+            || relativeAssetPath in ["figlet/small.flf", "figlet/standard.flf", "figlet/slant.flf", "figlet/mini.flf", "figlet/shadow.flf",
+                "figlet/big.flf", "figlet/lean.flf", "figlet/script.flf", "figlet/smslant.flf"]
             || relativeAssetPath in ["localization/catalog.json", "localization/english-template.zip"]
             || relativeAssetPath in ["module-library/index.json", "module-library/todo.lua",
                 "module-library/habits.lua", "module-library/focus.lua",
                 "module-library/bookmarks.lua", "module-library/year_progress.lua"]
-            || (relativeAssetPath.startsWith("first_run_terminal_green/")
-            && !relativeAssetPath.substring("first_run_terminal_green/".length()).contains("/")
-            && relativeAssetPath.endsWith(".xml"))
+            || relativeAssetPath in ["double", "rounded", "corners", "titlebar", "phosphor", "pixel", "blueprint", "bevel95"]
+                .collect { "frame_packs/examples/${it}.png".toString() }
             || (relativeAssetPath.startsWith("frame_packs/sprout_lands/")
             && !relativeAssetPath.substring("frame_packs/sprout_lands/".length()).contains("/")
             && (relativeAssetPath.endsWith(".png") || relativeAssetPath.endsWith(".xml")))
@@ -444,7 +445,9 @@ dependencies {
     implementation 'com.squareup.okhttp3:okhttp:4.12.0'
     implementation 'net.sourceforge.htmlcleaner:htmlcleaner:2.29'
     implementation 'com.jayway.jsonpath:json-path:3.0.0'
-    implementation 'org.luaj:luaj-jse:3.0.1'
+    implementation 'party.iroiro.luajava:luajava:4.1.0'
+    implementation 'party.iroiro.luajava:lua54:4.1.0'
+    runtimeOnly 'party.iroiro.luajava:android:4.1.0:lua54@aar'
     implementation 'org.jsoup:jsoup:1.22.1'
     implementation 'com.github.mwiede:jsch:2.28.8'
     implementation 'it.andreuzzi:CompareString2:1.0.9'
@@ -455,5 +458,6 @@ dependencies {
     androidTestImplementation 'androidx.test:runner:1.6.2'
     androidTestImplementation 'androidx.test.ext:junit:1.2.1'
     testImplementation 'junit:junit:4.13.2'
+    testImplementation 'party.iroiro.luajava:lua54-platform:4.1.0:natives-desktop'
     testImplementation 'org.json:json:20250517'
 }

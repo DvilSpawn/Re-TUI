@@ -20,14 +20,14 @@ import kotlin.math.roundToInt
  * The dot home: a black screen with one blinking dot, drawn on the shared pixel grid. Hold the dot to bring up
  * a ring per app around the dot (up to [MAX_APPS]); slide to a ring and lift to open it, or lift on the dot to
  * cancel. Tap the dot (or the black) to show the module rings (an analog clock, battery, temperature, date and alarm);
- * double-tap the dot to search; hold the black to open the Dot settings. While music plays the dot is its play button,
- * ringed by the track's progress, with ripples pulsing out. Pips orbit it for apps with notifications. Words are drawn
+ * double-tap the dot to search; hold the black to open the Dot settings. While music is on, a ring of the track's
+ * progress goes round the dot and carries its controls, with ripples pulsing out from it. Pips orbit the dot for apps with notifications. Words are drawn
  * in Mono's pixel font, rasterised onto the grid.
  */
 class DotHomeView(context: Context) : PixelWallpaperView(context, GRID) {
     /** One ring: what it shows and what opening it does. */
     class Ring(val label: String, val open: () -> Unit)
-    /** What is playing: the dot becomes its play button. */
+    /** What is playing, for the ring round the dot. */
     class Playing(val title: String, val artist: String?, val playing: Boolean, val progress: Float?)
 
     companion object {
@@ -39,9 +39,9 @@ class DotHomeView(context: Context) : PixelWallpaperView(context, GRID) {
         /** A glyph or pip cell is this many grid cells square, so they keep their size on the finer grid. */
         private const val Z = 2
         private const val RIPPLE_STEP_MS = 60L
-        private const val RIPPLE_FROM = 11
-        private const val RIPPLE_SPAN = 54
-        /** A new ripple leaves the play button every beat. */
+        private const val RIPPLE_FROM = 28
+        private const val RIPPLE_SPAN = 38
+        /** A new ripple leaves the music ring every beat. */
         private const val BEAT_MS = 1500L
         /** How long a ripple lives, in beats: this many are out at once, each at its own age. */
         private const val RIPPLE_BEATS = 3
@@ -52,26 +52,43 @@ class DotHomeView(context: Context) : PixelWallpaperView(context, GRID) {
         private const val SMALL_WORD = 18f
         private const val BIG_WORD = 34f
         private const val BLINK_MS = 600L
-        private const val REVEAL_MS = 220L
-        private const val STAGGER_MS = 45L
+        private const val DIAL_SWEEP_MS = 550L
+        private const val APP_PULSE_MS = 420L
+        /** The one colour besides the ink: the dial's hands. */
+        private const val HAND_RED = 0xFFFF4A2B.toInt()
+    }
+
+    /** A control on the music ring: where it sits while resting, and where it gathers while the module rings are up. */
+    private enum class Key(val rest: Float, val gathered: Float, val label: Int) {
+        PREVIOUS(270f, 222f, ohi.andre.consolelauncher.R.string.dot_home_previous),
+        PLAY(180f, 180f, ohi.andre.consolelauncher.R.string.dot_home_play_pause),
+        NEXT(90f, 138f, ohi.andre.consolelauncher.R.string.dot_home_next)
     }
 
     /** Fetched when the rings open, so they follow the latest apps and settings. */
     var rings: () -> List<Ring> = { emptyList() }
     var onSearch: () -> Unit = {}
+    /** The launcher's double tap (command, lock), for a double tap on the black; null leaves the black's taps as they were. */
+    var doubleTap: ohi.andre.consolelauncher.managers.modes.HomeDoubleTap? = null
     /** The current temperature with its unit, e.g. "21°C", or null when weather is not set up. */
     var temperature: () -> String? = { null }
     /** Apps with notifications waiting, one orbiting pip each. */
     var notified: () -> Int = { 0 }
     var music: () -> Playing? = { null }
     var onPlayPause: () -> Unit = {}
+    var onPrevious: () -> Unit = {}
+    var onNext: () -> Unit = {}
     var onSettings: () -> Unit = {}
+    /** A clear vertical swipe on the black: true for up. The launcher's own swipe settings decide what it does. */
+    var onSwipe: (up: Boolean) -> Unit = {}
     /** Whether the search hint still shows (dot_hint: auto hides it once the user has searched a few times). */
     var hintWanted: () -> Boolean = { true }
 
     private var blinkStyle = "blink"
     private var ripples = true
     private var ringSet = setOf("clock", "battery", "temperature", "date", "alarm")
+    private var dial = true
+    private var modulesAt = 0L
     private var pipsOn = true
     private val settingsHold = Runnable {
         settingsHeld = true
@@ -79,7 +96,6 @@ class DotHomeView(context: Context) : PixelWallpaperView(context, GRID) {
         onSettings()
     }
     private var settingsHeld = false
-    private val playPause = Runnable { performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK); onPlayPause(); invalidate() }
 
     /** Whether a tap has put the module rings up around the dot. */
     private var modules = false
@@ -96,6 +112,8 @@ class DotHomeView(context: Context) : PixelWallpaperView(context, GRID) {
     private var downX = 0f
     private var downY = 0f
     private var lastTapAt = 0L
+    /** Where the tap still waiting for a second one landed: on the dot, on the black, or null for none. */
+    private var lastTapOnDot: Boolean? = null
     private val slop = ViewConfiguration.get(context).scaledTouchSlop
     private val hold = Runnable { startHold() }
 
@@ -123,6 +141,7 @@ class DotHomeView(context: Context) : PixelWallpaperView(context, GRID) {
         blinkStyle = settings.get(ohi.andre.consolelauncher.managers.xml.options.Behavior.dot_blink)?.trim()?.lowercase(java.util.Locale.ROOT).orEmpty().ifEmpty { "blink" }
         ripples = settings.getBoolean(ohi.andre.consolelauncher.managers.xml.options.Behavior.dot_ripples)
         pipsOn = settings.getBoolean(ohi.andre.consolelauncher.managers.xml.options.Behavior.dot_notifications)
+        dial = settings.getBoolean(ohi.andre.consolelauncher.managers.xml.options.Behavior.dot_dial)
         ringSet = settings.get(ohi.andre.consolelauncher.managers.xml.options.Behavior.dot_rings).orEmpty().split(',').map { it.trim().lowercase(java.util.Locale.ROOT) }.filter { it.isNotEmpty() }.toSet()
         invalidate()
     }
@@ -135,8 +154,10 @@ class DotHomeView(context: Context) : PixelWallpaperView(context, GRID) {
     override fun frameDelayMs(): Long {
         if (holding) return 16L
         val now = SystemClock.uptimeMillis()
+        // The dial pulses open frame by frame.
         val tune = music()
-        if (tune?.playing == true && ripples) return RIPPLE_STEP_MS
+        if (now - modulesAt < DIAL_SWEEP_MS && (modules && dial || tune != null)) return 16L
+        if (tune?.playing == true && ripples && !modules) return RIPPLE_STEP_MS
         if (blinkStyle == "breathe") return BREATHE_STEP_MS
         return BLINK_MS - now % BLINK_MS + 1
     }
@@ -152,6 +173,8 @@ class DotHomeView(context: Context) : PixelWallpaperView(context, GRID) {
     private val inner get() = outer * 0.3f
     private val gap get() = (outer - inner) / (MAX_APPS - 1)
     private fun radius(index: Int) = inner + index * gap
+    /** The music ring, in grid cells: inside the dial, and far enough from the dot that a thumb on one misses the other. */
+    private val musicOrbit get() = minOf(gw, gh) * 0.44f * 0.47f
     private val dotHit get() = maxOf(inner - gap / 2f, resources.displayMetrics.density * 40f)
 
     override fun render() {
@@ -163,7 +186,7 @@ class DotHomeView(context: Context) : PixelWallpaperView(context, GRID) {
         val tune = if (holding) null else music()
         // Ripples go first, under everything else.
         // Each ripple is born on a beat, slows as it spreads, and fades: ink, mid, dim, then thinning into the black.
-        if (tune?.playing == true && ripples) for (k in 0 until RIPPLE_BEATS) {
+        if (tune?.playing == true && ripples && !modules) for (k in 0 until RIPPLE_BEATS) {
             val age = ((now % (BEAT_MS * RIPPLE_BEATS)) + k * BEAT_MS) % (BEAT_MS * RIPPLE_BEATS) / (BEAT_MS * RIPPLE_BEATS).toFloat()
             val spread = 1f - (1f - age) * (1f - age)
             val life = 1f - age
@@ -172,10 +195,10 @@ class DotHomeView(context: Context) : PixelWallpaperView(context, GRID) {
         }
         // The module rings give way while the app rings are up, and come back after.
         val charging = batteryState()?.second == true
-        if (modules && !holding) drawModules(cx, cy)
-        if (!holding && pipsOn) drawPips(cx, cy, now, (if (tune != null) 12f else 9f) * S)
+        if (modules && !holding) { if (dial) drawDial(cx, cy, now) else drawModules(cx, cy) }
+        if (tune != null) drawMusic(cx, cy, tune, now)
+        if (!holding && pipsOn) drawPips(cx, cy, now, 9f * S)
         when {
-            tune != null -> drawPlaying(cx, cy, tune)
             // The centre: a bolt while charging, otherwise the dot, steady while the app rings are up.
             charging -> bolt(cx, cy)
             holding -> disc(cx, cy, 1.6f * S, if (selected < 0) ink else palette[3])
@@ -192,13 +215,53 @@ class DotHomeView(context: Context) : PixelWallpaperView(context, GRID) {
             return
         }
         shown.getOrNull(selected)?.let { word(it.label, cx, cy - radius(MAX_APPS - 1) / cell - 18f * S, BIG_WORD, ink) }
-        shown.indices.forEach { i ->
-            val grown = ((now - heldAt - i * STAGGER_MS) / REVEAL_MS.toFloat()).coerceIn(0f, 1f)
-            if (grown <= 0f) return@forEach
-            val r = radius(i) / cell * grown
-            val active = i == selected
-            ring(cx, cy, r, if (active) ink else palette[1], dashed = !active)
+        drawAppRings(cx, cy, now)
+    }
+
+    /** How far the app rings' pulse has reached from the dot, in grid cells; past the last ring once it is done. */
+    private fun appPulse(now: Long): Float {
+        val t = ((now - heldAt).toFloat() / APP_PULSE_MS).coerceIn(0f, 1f)
+        if (t >= 1f) return Float.MAX_VALUE
+        val eased = 1f - (1f - t) * (1f - t) * (1f - t)
+        return (inner / cell) * 0.5f + (outer + gap) / cell * eased
+    }
+
+    /**
+     * The app rings: thin rings as before (dashed, the one under the finger solid), each trailing a dithered glow
+     * outwards that thins into the black before the next ring; the last fades into the void. They pulse out from the
+     * dot with a bright edge.
+     */
+    private fun drawAppRings(cx: Float, cy: Float, now: Long) {
+        if (shown.isEmpty()) return
+        val front = appPulse(now)
+        val step = gap / cell
+        val first = inner / cell
+        val last = radius(shown.size - 1) / cell + step
+        for (y in (cy - last - 1).toInt()..(cy + last + 1).toInt()) for (x in (cx - last - 1).toInt()..(cx + last + 1).toInt()) {
+            val d = hypot(x + 0.5f - cx, y + 0.5f - cy)
+            if (d > last || d > front || d < first) continue
+            val k = ((d - first) / step).toInt().coerceAtMost(shown.size - 1)
+            val t = ((d - first - k * step) / step).coerceIn(0f, 1f)
+            val fade = (1f - t) * (1f - t)
+            var tone = fade * if (k == selected) 0.8f else 0.42f
+            if (front - d < 2.5f) tone = maxOf(tone, 0.85f)
+            tone(x, y, tone)
         }
+        shown.indices.forEach { i ->
+            val r = radius(i) / cell
+            if (r > front) return@forEach
+            val active = i == selected
+            ring(cx, cy, r, if (active) ink else palette[2], dashed = !active)
+        }
+    }
+
+    /** A cell [tone] bright, from 0 to 1, dithered to the ink's shades. */
+    private fun tone(x: Int, y: Int, tone: Float) {
+        if (tone <= 0f) return
+        val scaled = tone * 3f
+        var shade = scaled.toInt().coerceAtMost(3)
+        if (shade < 3 && scaled - shade > (BAYER[(x and 3) + (y and 3) * 4] + 0.5f) / 16f) shade++
+        if (shade > 0) set(x, y, palette[shade])
     }
 
     /** One pip per app with notifications, stepping round the dot once a blink. */
@@ -211,33 +274,51 @@ class DotHomeView(context: Context) : PixelWallpaperView(context, GRID) {
         }
     }
 
-    /** The dot as the play button: a pixel ▶ (playing) or bars (paused), the track's progress around it, its name below. */
-    private fun drawPlaying(cx: Float, cy: Float, tune: Playing) {
-        val pips = 32
-        val lit = tune.progress?.let { (it * pips).roundToInt() } ?: 0
-        for (i in 0 until pips) {
-            val (x, y) = polar(cx, cy, 8f * S, i * 360f / pips)
-            block(x, y, if (i < lit) palette[3] else palette[1])
-        }
-        // Drawn in glyph cells (Z grid cells square), so it keeps its size on the finer grid.
-        val left = cx.toInt() - Z
-        val top = cy.toInt() - 3 * Z
-        fun glyph(col: Int, row: Int, color: Int) = fill(left + col * Z, top + row * Z, color)
-        if (tune.playing) {
-            val h = 14f
-            val w = h * 4f / 7f
-            val x0 = cx - w * 0.4f
-            for (y in (cy - h / 2f).toInt()..(cy + h / 2f).toInt()) {
-                val reach = (1f - abs(y + 0.5f - cy) / (h / 2f)) * w
-                for (x in x0.toInt() until (x0 + reach).roundToInt()) set(x, y, palette[3])
+    /** How far the module rings have opened, 0 to 1; the controls slide along their ring with it. */
+    private fun opened(now: Long): Float {
+        val t = ((now - modulesAt).toFloat() / DIAL_SWEEP_MS).coerceIn(0f, 1f)
+        val eased = 1f - (1f - t) * (1f - t) * (1f - t)
+        return if (modules) eased else 1f - eased
+    }
+
+    private fun keyAt(key: Key, cx: Float, cy: Float, now: Long) =
+        polar(cx, cy, musicOrbit, key.rest + (key.gathered - key.rest) * opened(now))
+
+    /** The music ring: the track's progress clockwise from twelve, broken by its controls, and its name below. */
+    private fun drawMusic(cx: Float, cy: Float, tune: Playing, now: Long) {
+        val r = musicOrbit
+        val keys = Key.entries.map { it to keyAt(it, cx, cy, now) }
+        val progress = tune.progress ?: 0f
+        onRing(cx, cy, r, 1.3f) { x, y, dx, dy ->
+            if (keys.none { (_, at) -> hypot(x - at.first, y - at.second) < 11.5f }) {
+                var part = kotlin.math.atan2(dx, -dy) / (2f * Math.PI.toFloat())
+                if (part < 0f) part += 1f
+                if (part <= progress) tone(x, y, if (tune.playing) 1f else 0.62f)
+                else if (abs(hypot(dx, dy) - r) < 0.6f) tone(x, y, 0.34f)
             }
-        } else {
-            for (y in 0 until 7) { glyph(-1, y, palette[2]); glyph(2, y, palette[2]) }
+        }
+        for ((key, at) in keys) {
+            // What is under an icon gives way to it, as the ring does.
+            for (y in (at.second - 9).toInt()..(at.second + 9).toInt()) for (x in (at.first - 9).toInt()..(at.first + 9).toInt())
+                if (hypot(x - at.first, y - at.second) < 9f) set(x, y, palette[0])
+            icon(key, at.first.roundToInt(), at.second.roundToInt(), tune.playing)
         }
         // Below the date and alarm when the rings are up.
-        val below = if (modules) cy + 84f * S else cy + 66f * S
+        val below = cy + (if (!modules) 68f else if (dial) 90f else 84f) * S
         word(tune.title, cx, below, SMALL_WORD, if (tune.playing) palette[3] else palette[2])
         tune.artist?.takeIf { it.isNotBlank() }?.let { word(it, cx, below + 10f * S, SMALL_WORD, palette[2]) }
+    }
+
+    /** A control, 12 cells tall: bars to pause, a triangle to play, and a triangle against a bar to skip. */
+    private fun icon(key: Key, x: Int, y: Int, playing: Boolean) {
+        fun bar(from: Int, width: Int) { for (row in -6 until 6) for (col in from until from + width) set(x + col, y + row, ink) }
+        if (key == Key.PLAY && playing) { bar(-5, 3); bar(2, 3); return }
+        val skip = key != Key.PLAY
+        for (row in -6 until 6) for (col in 0 until ((1f - abs(row + 0.5f) / 6f) * (if (skip) 8f else 10f) + 0.6f).roundToInt()) {
+            val right = col - if (skip) 6 else 4
+            set(x + if (key == Key.PREVIOUS) -1 - right else right, y + row, ink)
+        }
+        if (skip) bar(if (key == Key.PREVIOUS) -5 else 3, 2)
     }
 
     // Words are drawn over the grid in Mono's font (VT323) at Mono's sizes, as the ring labels are: on the grid itself
@@ -307,6 +388,65 @@ class DotHomeView(context: Context) : PixelWallpaperView(context, GRID) {
         }
     }
 
+    /**
+     * The dial: a 12-hour face of minute ticks with two red hands, a wide ring for how much of the day has gone, a
+     * narrower one for the battery. It is worked out as greys per cell and dithered to
+     * the ink, so each ring has its own texture; it pulses out from the dot. [ringSet] still picks the parts:
+     * clock (ticks, hands, time), date (the day ring and the date), battery, temperature and alarm.
+     */
+    private fun drawDial(cx: Float, cy: Float, now: Long) {
+        val r = minOf(gw, gh) * 0.44f
+        // It pulses out from the dot: everything inside the wave shows, and the wave's edge glows as it passes.
+        val grown = ((now - modulesAt).toFloat() / DIAL_SWEEP_MS).coerceIn(0f, 1f).let { 1f - (1f - it) * (1f - it) * (1f - it) }
+        val front = if (grown >= 1f) Float.MAX_VALUE else r * (0.4f + 0.68f * grown)
+        val calendar = java.util.Calendar.getInstance()
+        val minutes = calendar.get(java.util.Calendar.MINUTE) + calendar.get(java.util.Calendar.SECOND) / 60f
+        val hours = calendar.get(java.util.Calendar.HOUR) + minutes / 60f
+        val dayGone = (calendar.get(java.util.Calendar.HOUR_OF_DAY) + minutes / 60f) / 24f
+        val (level, charging) = batteryState() ?: (-1 to false)
+        val clock = "clock" in ringSet
+        val day = "date" in ringSet
+        val power = "battery" in ringSet && level >= 0
+        val hourPart = hours / 12f
+        val minutePart = minutes / 60f
+        val hourX = kotlin.math.sin(hourPart * 2f * Math.PI.toFloat()); val hourY = -kotlin.math.cos(hourPart * 2f * Math.PI.toFloat())
+        val minuteX = kotlin.math.sin(minutePart * 2f * Math.PI.toFloat()); val minuteY = -kotlin.math.cos(minutePart * 2f * Math.PI.toFloat())
+        fun onHand(dx: Float, dy: Float, ux: Float, uy: Float, from: Float, to: Float, half: Float): Boolean {
+            val along = dx * ux + dy * uy
+            return along in from * r..to * r && abs(dx * uy - dy * ux) <= half
+        }
+        for (y in (cy - r - 1).toInt()..(cy + r + 1).toInt()) for (x in (cx - r - 1).toInt()..(cx + r + 1).toInt()) {
+            val dx = x + 0.5f - cx; val dy = y + 0.5f - cy
+            val d = hypot(dx, dy)
+            if (d > r + 0.6f || d < r * 0.44f || d > front) continue
+            if (clock && (onHand(dx, dy, hourX, hourY, 0.55f, 0.8f, 1.2f) || onHand(dx, dy, minuteX, minuteY, 0.55f, 1.02f, 0.7f))) { set(x, y, HAND_RED); continue }
+            var part = (kotlin.math.atan2(dx, -dy) / (2f * Math.PI.toFloat()))
+            if (part < 0f) part += 1f
+            var tone = 0f
+            if (clock && d >= r * 0.87f) {
+                val tick = (part * 60f).roundToInt()
+                val reach = when { tick % 15 == 0 -> r; tick % 5 == 0 -> r * 0.94f; else -> r * 0.905f }
+                if (abs(part * 60f - tick) * 2f * Math.PI.toFloat() * d / 60f < 0.55f && d <= reach) tone = 1f
+            }
+            if (day && abs(d - r * 0.70f) <= r * 0.055f) tone = if (part <= dayGone) 0.72f else 0.07f
+            if (day && abs(d - r * 0.80f) < 0.5f) tone = 0.18f
+            if (power && abs(d - r * 0.565f) <= r * 0.0275f) tone = if (part <= level / 100f) (if (charging) 1f else 0.45f) else 0.07f
+            if (front - d < 2.5f) tone = maxOf(tone, 0.85f)
+            tone(x, y, tone)
+        }
+        if (grown < 0.85f) return
+        if (clock) word(android.text.format.DateFormat.getTimeFormat(context).format(calendar.time).lowercase(), cx, cy - 0.27f * r, BIG_WORD, ink)
+        if (day) word(android.text.format.DateFormat.format("EEE d MMM", calendar).toString().lowercase(), cx, cy + (if (music() == null) 0.27f else 0.2f) * r, SMALL_WORD, palette[2])
+        if ("temperature" in ringSet) temperature()?.replace(" ", "")?.uppercase(java.util.Locale.US)?.let { digits(it, cx, cy - r - 8f * S, palette[2]) }
+        var line = cy + r + 8f * S
+        if (day) {
+            val left = ((1f - dayGone) * 24f * 60f).roundToInt()
+            word("${(dayGone * 100).toInt()}% of the day · ${left / 60}h ${"%02d".format(left % 60)}m left", cx, line, SMALL_WORD, palette[2]); line += 10f * S
+        }
+        if (power) { word("battery $level%" + if (charging) " · charging" else "", cx, line, SMALL_WORD, palette[2]); line += 10f * S }
+        if ("alarm" in ringSet) nextAlarm()?.let { word(it, cx, line, SMALL_WORD, palette[1]) }
+    }
+
     /** The next alarm, as "alarm mon 7:00", or null when none is set. */
     private fun nextAlarm(): String? = runCatching {
         val next = (context.getSystemService(Context.ALARM_SERVICE) as android.app.AlarmManager).nextAlarmClock ?: return null
@@ -318,8 +458,10 @@ class DotHomeView(context: Context) : PixelWallpaperView(context, GRID) {
         val pips = 48
         val lit = if (level < 0) 0 else (level * pips + 50) / 100
         val pulse = charging && (SystemClock.uptimeMillis() / BLINK_MS) % 2 == 0L
+        // Outside the music ring while it is there.
+        val orbit = if (music() != null) musicOrbit + 11f else batteryOrbit
         for (i in 0 until pips) {
-            val (x, y) = polar(cx, cy, batteryOrbit, i * 360f / pips)
+            val (x, y) = polar(cx, cy, orbit, i * 360f / pips)
             block(x, y, when {
                 i < lit -> palette[3]
                 i == lit && pulse -> palette[2]
@@ -385,16 +527,36 @@ class DotHomeView(context: Context) : PixelWallpaperView(context, GRID) {
 
     /** A one-cell ring; [density] below 1 thins it evenly (ordered dither), for a ripple fading out. */
     private fun ring(cx: Float, cy: Float, r: Float, color: Int, dashed: Boolean, density: Float = 1f) {
-        val top = (cy - r - 1).toInt()
-        val bottom = (cy + r + 1).toInt()
-        val left = (cx - r - 1).toInt()
-        val right = (cx + r + 1).toInt()
-        for (y in top..bottom) for (x in left..right) {
-            if (abs(hypot(x + 0.5f - cx, y + 0.5f - cy) - r) >= 0.55f) continue
+        onRing(cx, cy, r, 0.55f) { x, y, dx, dy ->
             // Dashes are measured along the ring, so they stay even all the way round.
-            if (dashed && kotlin.math.floor(kotlin.math.atan2(y + 0.5f - cy, x + 0.5f - cx) * r / Z).toInt() % 2 != 0) continue
-            if (density < 1f && BAYER[(x and 3) + (y and 3) * 4] / 16f >= density) continue
-            set(x, y, color)
+            val gap = dashed && kotlin.math.floor(kotlin.math.atan2(dy, dx) * r / Z).toInt() % 2 != 0
+            if (!gap && (density >= 1f || BAYER[(x and 3) + (y and 3) * 4] / 16f < density)) set(x, y, color)
+        }
+    }
+
+    /**
+     * Calls [cell] for the cells on screen whose middle is within [half] of the circle, with their offset from its
+     * centre. Each row is entered only where the circle crosses it: a ripple spans some fifty thousand cells and
+     * lights a few hundred, many times a second.
+     */
+    private inline fun onRing(cx: Float, cy: Float, r: Float, half: Float, cell: (x: Int, y: Int, dx: Float, dy: Float) -> Unit) {
+        val near = maxOf(0f, r - half).let { it * it }
+        val far = (r + half) * (r + half)
+        for (y in maxOf(0, (cy - r - half).toInt())..minOf(gh - 1, (cy + r + half).toInt())) {
+            val dy = y + 0.5f - cy
+            val reach = far - dy * dy
+            if (reach <= 0f) continue
+            val last = minOf(gw - 1, (cx + kotlin.math.sqrt(reach)).toInt())
+            // Cells at or past this distance to either side of the middle are on the ring.
+            val hole = kotlin.math.sqrt(maxOf(0f, near - dy * dy))
+            var x = maxOf(0, (cx - kotlin.math.sqrt(reach)).toInt())
+            while (x <= last) {
+                val dx = x + 0.5f - cx
+                val square = dx * dx + dy * dy
+                if (square > near && square < far) cell(x, y, dx, dy)
+                else if (square <= near && dx < 0f) x = maxOf(x, (cx + hole).toInt() - 2)
+                x++
+            }
         }
     }
 
@@ -409,7 +571,7 @@ class DotHomeView(context: Context) : PixelWallpaperView(context, GRID) {
         val now = SystemClock.uptimeMillis()
         val pad = labelPaint.textSize * 0.35f
         shown.forEachIndexed { i, ring ->
-            if (now - heldAt - i * STAGGER_MS < REVEAL_MS) return@forEachIndexed
+            if (radius(i) / cell > appPulse(now)) return@forEachIndexed
             val active = i == selected
             val y = centerY - radius(i)
             val half = labelPaint.measureText(ring.label) / 2f + pad
@@ -429,7 +591,7 @@ class DotHomeView(context: Context) : PixelWallpaperView(context, GRID) {
 
     private fun startHold() {
         removeCallbacks(toggle)
-        lastTapAt = 0L
+        lastTapOnDot = null
         shown = rings().take(MAX_APPS)
         if (shown.isEmpty()) return
         holding = true
@@ -450,7 +612,7 @@ class DotHomeView(context: Context) : PixelWallpaperView(context, GRID) {
     private val tick = object : Runnable {
         override fun run() {
             invalidate()
-            if (holding && SystemClock.uptimeMillis() - heldAt < REVEAL_MS + STAGGER_MS * MAX_APPS) postDelayed(this, 16L)
+            if (holding && SystemClock.uptimeMillis() - heldAt < APP_PULSE_MS + 50L) postDelayed(this, 16L)
         }
     }
 
@@ -466,6 +628,7 @@ class DotHomeView(context: Context) : PixelWallpaperView(context, GRID) {
             MotionEvent.ACTION_DOWN -> {
                 downX = event.x; downY = event.y
                 settingsHeld = false
+                if (keyUnder(event.x, event.y) != null) return true
                 // A hold on the dot (or the readout in its place) brings up the rings; on the black, the settings.
                 if (inCentre(event.x, event.y)) postDelayed(hold, ViewConfiguration.getLongPressTimeout().toLong())
                 else postDelayed(settingsHold, ViewConfiguration.getLongPressTimeout().toLong())
@@ -491,6 +654,9 @@ class DotHomeView(context: Context) : PixelWallpaperView(context, GRID) {
                     chosen?.open?.invoke()
                 } else if (hypot(event.x - downX, event.y - downY) <= slop) {
                     tap(event.x, event.y, event.eventTime)
+                } else {
+                    val dy = event.y - downY
+                    if (abs(dy) > height / 6f && abs(dy) > 2 * abs(event.x - downX)) onSwipe(dy < 0)
                 }
             }
             MotionEvent.ACTION_CANCEL -> {
@@ -501,20 +667,33 @@ class DotHomeView(context: Context) : PixelWallpaperView(context, GRID) {
         return true
     }
 
-    /**
-     * A tap on the black shows or hides the rings at once. On the dot, one tap waits out the double-tap window and then
-     * plays or pauses (while there is music) or shows the rings; a second tap in time searches instead.
-     */
+    /** A tap on a music control works it at once; any other goes by [DotTaps.tapResult]. */
     private fun tap(x: Float, y: Float, at: Long) {
-        if (!inCentre(x, y)) { lastTapAt = 0L; toggleModules(); return }
-        if (at - lastTapAt <= ViewConfiguration.getDoubleTapTimeout()) {
-            lastTapAt = 0L
-            removeCallbacks(toggle); removeCallbacks(playPause)
-            onSearch()
-        } else {
-            lastTapAt = at
-            postDelayed(if (music() != null) playPause else toggle, ViewConfiguration.getDoubleTapTimeout().toLong())
+        keyUnder(x, y)?.let { lastTapOnDot = null; press(it); return }
+        val onDot = inCentre(x, y)
+        val timeout = ViewConfiguration.getDoubleTapTimeout().toLong()
+        val result = DotTaps.tapResult(onDot, lastTapOnDot, at - lastTapAt, timeout, doubleTap?.wanted?.invoke() == true)
+        lastTapOnDot = null
+        when (result) {
+            DotTaps.TapResult.TOGGLE -> toggleModules()
+            DotTaps.TapResult.WAIT -> { lastTapOnDot = onDot; lastTapAt = at; postDelayed(toggle, timeout) }
+            DotTaps.TapResult.SEARCH -> { removeCallbacks(toggle); onSearch() }
+            DotTaps.TapResult.LOCK -> { removeCallbacks(toggle); doubleTap?.fire() }
         }
+    }
+
+    private fun press(key: Key) {
+        performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        when (key) { Key.PREVIOUS -> onPrevious(); Key.PLAY -> onPlayPause(); Key.NEXT -> onNext() }
+        invalidate()
+    }
+
+    /** The music control under a thumb, or null: also when nothing is playing. */
+    private fun keyUnder(x: Float, y: Float): Key? {
+        if (music() == null) return null
+        val now = SystemClock.uptimeMillis()
+        fun away(key: Key) = keyAt(key, gw / 2f, gh / 2f, now).let { (kx, ky) -> hypot(x - screenX(kx), y - screenY(ky)) }
+        return Key.entries.minBy(::away).takeIf { away(it) <= resources.displayMetrics.density * 26f }
     }
 
     /** The dot, with a margin for a thumb. */
@@ -522,6 +701,8 @@ class DotHomeView(context: Context) : PixelWallpaperView(context, GRID) {
 
     private fun toggleModules() {
         modules = !modules
+        modulesAt = SystemClock.uptimeMillis()
+        wake()
         batteryReadAt = 0L
         performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
         if (modules) announceForAccessibility(describeModules())
@@ -562,14 +743,15 @@ class DotHomeView(context: Context) : PixelWallpaperView(context, GRID) {
         rings().take(MAX_APPS).forEachIndexed { i, ring ->
             info.addAction(AccessibilityNodeInfo.AccessibilityAction(ACTION_BASE + i, ring.label))
         }
-        music()?.let { info.addAction(AccessibilityNodeInfo.AccessibilityAction(ACTION_BASE + MAX_APPS + 1,
-            context.getString(ohi.andre.consolelauncher.R.string.dot_home_now_playing, it.title))) }
+        if (music() != null) Key.entries.forEach {
+            info.addAction(AccessibilityNodeInfo.AccessibilityAction(ACTION_BASE + MAX_APPS + 1 + it.ordinal, context.getString(it.label)))
+        }
     }
 
     override fun performAccessibilityAction(action: Int, arguments: Bundle?): Boolean {
         val index = action - ACTION_BASE
         if (index == MAX_APPS) { toggleModules(); return true }
-        if (index == MAX_APPS + 1) { onPlayPause(); return true }
+        Key.entries.getOrNull(index - MAX_APPS - 1)?.let { press(it); return true }
         if (index in 0 until MAX_APPS) {
             rings().getOrNull(index)?.let { it.open(); return true }
         }
@@ -577,4 +759,24 @@ class DotHomeView(context: Context) : PixelWallpaperView(context, GRID) {
     }
 
     private val ACTION_BASE = 0x00D07000
+}
+
+/** What a tap on the dot or the black around it does, kept apart from the view so it can be tested. */
+internal object DotTaps {
+    enum class TapResult { TOGGLE, WAIT, SEARCH, LOCK }
+
+    /**
+     * On the dot, one tap waits out the double-tap window and then shows or hides the rings; a second tap there in
+     * time searches. On the black a tap shows or hides them at once, unless the launcher's double tap is wanted:
+     * then it waits the same way, and a second tap on the black in time is the launcher's double tap.
+     */
+    fun tapResult(onDot: Boolean, lastOnDot: Boolean?, sinceLast: Long, timeout: Long, doubleTapWanted: Boolean): TapResult {
+        val again = lastOnDot == onDot && sinceLast <= timeout
+        return when {
+            onDot -> if (again) TapResult.SEARCH else TapResult.WAIT
+            !doubleTapWanted -> TapResult.TOGGLE
+            again -> TapResult.LOCK
+            else -> TapResult.WAIT
+        }
+    }
 }

@@ -39,7 +39,6 @@
     <!-- BackupManager.kt: importBackup -->
     <string name="validation_backup_backupmanager_unable_to_restore_backup_folder_184df" formatted="false">"Unable to restore backup folder"</string>
     <!-- BackupManager.kt: restoreDirectory -->
-    <string name="validation_backup_backupmanager_unable_to_restore_folder_1b199">"Unable to restore folder: %1$s"</string>
     <!-- BackupManager.kt: importBackup -->
     <string name="validation_backup_backupmanager_unsafe_backup_package_a3cb1" formatted="false">"Unsafe backup package"</string>
     <!-- BackupManager.kt: validatePackage -->

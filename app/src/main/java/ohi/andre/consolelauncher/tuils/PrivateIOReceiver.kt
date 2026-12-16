@@ -5,7 +5,6 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.os.Parcelable
@@ -52,7 +51,6 @@ class PrivateIOReceiver(activity: Activity?, outputable: Outputable, inputable: 
             if (text == null) return
 
             if (intent.getAction() == ACTION_OUTPUT) {
-                val infoArea: Boolean = intent.getBooleanExtra(INFO_AREA, false)
                 val color: Int = intent.getIntExtra(COLOR, Int.Companion.MAX_VALUE)
 
                 var singleClickExtraObject: Any? = null
@@ -177,8 +175,6 @@ class PrivateIOReceiver(activity: Activity?, outputable: Outputable, inputable: 
         val ID: String = BuildConfig.APPLICATION_ID + ".id"
         @JvmField
         val CURRENT_ID: String = BuildConfig.APPLICATION_ID + ".current_id"
-        @JvmField
-        val INFO_AREA: String = BuildConfig.APPLICATION_ID + ".info_area"
 
         @JvmField
         var currentId: Int = 0

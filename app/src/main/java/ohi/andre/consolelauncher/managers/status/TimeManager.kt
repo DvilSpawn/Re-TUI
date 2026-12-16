@@ -3,7 +3,6 @@ package ohi.andre.consolelauncher.managers.status
 import android.content.Context
 import ohi.andre.consolelauncher.UIManager
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager
-import ohi.andre.consolelauncher.managers.xml.options.Behavior
 import ohi.andre.consolelauncher.managers.xml.options.Ui
 
 class TimeManager(

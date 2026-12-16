@@ -358,11 +358,7 @@ class CalculatorActivity : LocalizedActivity() {
         input.imeOptions = EditorInfo.IME_ACTION_DONE or EditorInfo.IME_FLAG_NO_EXTRACT_UI
         input.setSelection(prefs.getInt("terminal_cursor", input.length()).coerceIn(0, input.length()),
             prefs.getInt("terminal_selection_end", prefs.getInt("terminal_cursor", input.length())).coerceIn(0, input.length()))
-        input.setOnEditorActionListener { _, action, event ->
-            if (action == EditorInfo.IME_ACTION_DONE || (event?.keyCode == android.view.KeyEvent.KEYCODE_ENTER && event.action == android.view.KeyEvent.ACTION_UP)) {
-                execute(); true
-            } else false
-        }
+        input.onEnter { execute() }
         input.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}

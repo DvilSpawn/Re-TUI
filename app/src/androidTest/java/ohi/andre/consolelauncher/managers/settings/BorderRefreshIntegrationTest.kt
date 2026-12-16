@@ -143,7 +143,7 @@ class BorderRefreshIntegrationTest {
             instrumentation.runOnMainSync {
                 launcher.uiManager!!.restoreTerminalState(
                     ohi.andre.consolelauncher.managers.terminal.TerminalManager.State(
-                        "unfinished command", "retained output\nsecond line", listOf("echo first", "pwd"), 1, false
+                        "unfinished command", "retained output\nsecond line", 1, false
                     )
                 )
             }
@@ -179,7 +179,6 @@ class BorderRefreshIntegrationTest {
                 assertEquals(state.input, restored.input)
                 org.junit.Assert.assertTrue("Existing output survives command feedback", restored.output.toString().startsWith(state.output.toString()))
                 if (setting != Ui.enable_dashed_border) assertEquals(state.output.toString(), restored.output.toString())
-                assertEquals(state.commands, restored.commands)
                 assertEquals(state.historyPosition, restored.historyPosition)
                 assertEquals(state.root, restored.root)
                 instrumentation.runOnMainSync {

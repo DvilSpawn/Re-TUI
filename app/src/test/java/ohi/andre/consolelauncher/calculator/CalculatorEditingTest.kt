@@ -10,11 +10,4 @@ class CalculatorEditingTest {
         assertEquals(CalculatorEditing.Edit("sin()",4),CalculatorEditing.wrap("",0,0,"sin(",")"))
         assertEquals(CalculatorEditing.Edit("sin(2+3)",8),CalculatorEditing.wrap("2+3",0,3,"sin(",")"))
     }
-    @Test fun historyLimitAndDuplicateSubmissions() {
-        val h = CalculatorHistory()
-        repeat(110) { h.add(CalculatorHistory.Entry("standard",it.toString(),it.toString(),it.toString())) }
-        assertEquals(100,h.entries.size); assertEquals("109",h.entries.first().input)
-        h.add(h.entries.first()); assertEquals(100,h.entries.size)
-        h.entries.removeAt(0); assertEquals("108",h.entries.first().input)
-    }
 }

@@ -13,6 +13,7 @@ import android.provider.Settings
 import android.view.MotionEvent
 import ohi.andre.consolelauncher.managers.settings.MonoMode
 import ohi.andre.consolelauncher.wallpaper.RetuiWallpaperSettings
+import ohi.andre.consolelauncher.wallpaper.WallpaperScenes
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.cos
@@ -31,7 +32,7 @@ import kotlin.random.Random
  * Tilting the phone slides the tips a little further than the ground, so the lawn sits just below the glass. Left
  * alone for a while, it says so. Drawn at twelve frames a second, like the grass demo by Dylearn that inspired it.
  */
-class TouchGrassView(context: Context) : PixelWallpaperView(context, 130f), SensorEventListener {
+class TouchGrassView(context: Context) : PixelWallpaperView(context, 130f), SensorEventListener, LookChoice {
     companion object {
         const val SCENE = "touch grass"
         const val MEADOW = "meadow"
@@ -59,7 +60,7 @@ class TouchGrassView(context: Context) : PixelWallpaperView(context, 130f), Sens
         private val BAYER = intArrayOf(0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5)
     }
 
-    var look = RetuiWallpaperSettings.pixelLook(context, SCENE)?.takeIf { it in LOOKS } ?: MEADOW
+    override var look: String = WallpaperScenes.look(context, SCENE)
         set(value) { field = value; colors = null; invalidate() }
 
     // The lawn, short blades first so the tall ones draw over them.
@@ -392,7 +393,7 @@ class TouchGrassView(context: Context) : PixelWallpaperView(context, 130f), Sens
 
     override fun frameDelayMs(): Long = if (reduced && pointers.isEmpty() && trail.isEmpty()) 1000L else 1000L / FPS
 
-    override fun loadSettings() { look = RetuiWallpaperSettings.pixelLook(context, SCENE)?.takeIf { it in LOOKS } ?: MEADOW }
+    override fun loadSettings() { look = WallpaperScenes.look(context, SCENE) }
 
     override fun signatureColors(): IntArray {
         val p = palette()

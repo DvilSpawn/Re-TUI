@@ -4,7 +4,7 @@
     <string name="edge_sidebar_notification">Edge sidebar is on</string>
     <string name="edge_pills_notification">Showing your timer on the screen edge</string>
     <string name="edge_sidebar_turn_off">Turn off</string>
-    <string name="edge_sidebar_handle">Re:T-UI sidebar. Tap to search, hold for more</string>
+    <string name="edge_sidebar_handle">Re:TUI sidebar. Tap to search, hold for more</string>
     <string name="edge_sidebar_search">search</string>
     <string name="edge_sidebar_terminal">terminal</string>
     <string name="edge_sidebar_quick_app">quick app</string>
@@ -59,8 +59,6 @@
     <string name="journal_selection_note">→ note</string>
     <string name="journal_selection_noted">Added to quick notes</string>
     <string name="journal_selection_find">find</string>
-    <string name="journal_selection_link">Link</string>
-    <string name="journal_selection_tag">#tag</string>
     <string name="journal_selection_hide">redact</string>
     <string name="journal_redact_unavailable">Edit the entry to redact styled text</string>
     <string name="journal_hide_failed">Couldn\'t hide that text on this device</string>
@@ -134,13 +132,6 @@
     <string name="mono_library_video">video</string>
     <string name="mono_library_music">music</string>
     <string name="mono_library_open_music">open the music library</string>
-    <string name="mono_settings_title">Mono settings</string>
-    <string name="mono_settings_all">All settings</string>
-    <string name="mono_settings_mode">Mode</string>
-    <string name="mono_settings_home">Home</string>
-    <string name="mono_settings_preset">Preset</string>
-    <string name="mono_settings_screen">Screen</string>
-    <string name="mono_settings_weather">Weather</string>
     <string name="mono_output_close">Close the output</string>
     <string name="mono_remove_panel">remove</string>
     <string name="mono_move_up">up</string>
@@ -152,6 +143,9 @@
     <string name="mono_menu_shown">on home</string>
     <string name="mono_add_panel">add panel</string>
     <string name="mono_add_title">add to this page</string>
+    <string name="mono_add_widgets">widgets</string>
+    <string name="mono_no_room">No room on this page. Make a panel smaller or add a page.</string>
+    <string name="mono_no_room_note">no room</string>
     <string name="mono_add_terminal">terminal</string>
     <string name="mono_term_title">Term</string>
     <string name="mono_term_tap">tap to type</string>

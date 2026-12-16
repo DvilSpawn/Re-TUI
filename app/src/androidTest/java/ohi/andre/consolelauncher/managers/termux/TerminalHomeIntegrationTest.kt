@@ -59,7 +59,7 @@ class TerminalHomeIntegrationTest {
             }
             fun key(label: String): android.widget.TextView = listOf(ohi.andre.consolelauncher.R.id.termux_workspace_keys_row_one, ohi.andre.consolelauncher.R.id.termux_workspace_keys_row_two)
                 .flatMap { id -> val row = root.findViewById<android.widget.LinearLayout>(id); (0 until row.childCount).map { row.getChildAt(it) as android.widget.TextView } }
-                .single { it.text.toString() == label }
+                .first { it.text.toString() == label }
             bind()
             key("CTRL").performClick(); assertTrue("C" in modifiers)
             bind(); key("↑").performClick(); assertEquals("C-Up", sent)
@@ -114,7 +114,7 @@ class TerminalHomeIntegrationTest {
                 UIManager::class.java.getDeclaredField("keyboardVisible").apply { isAccessible = true }.setBoolean(manager, false)
                 val tray = field("terminalTrayContainer") as View
                 if (Build.VERSION.SDK_INT >= 31) {
-                    val scroll = home.getChildAt(1) as android.widget.ScrollView
+                    val scroll = scrollIn(home)
                     assertFalse(scroll.clipToPadding)
                     assertTrue(scroll.paddingBottom > 0)
                 }
@@ -148,13 +148,15 @@ class TerminalHomeIntegrationTest {
             editor.commit()
         }
     }
+    private fun scrollIn(view: View): android.widget.ScrollView = view as? android.widget.ScrollView
+        ?: (view as android.view.ViewGroup).let { group -> (0 until group.childCount).map(group::getChildAt).filterIsInstance<android.view.ViewGroup>().firstNotNullOf { runCatching { scrollIn(it) }.getOrNull() } }
     @Test fun bottomBlurStaysWithinChromeWhileScrolling() {
         assumeTrue(Build.VERSION.SDK_INT >= 31)
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         instrumentation.runOnMainSync {
             val home = TerminalHomeView(instrumentation.targetContext)
             home.getChildAt(0).visibility = View.GONE
-            val scroll = home.getChildAt(1) as android.widget.ScrollView
+            val scroll = scrollIn(home)
             scroll.getChildAt(0).minimumHeight = 1200
             home.setSearchBarClearance(80, 48)
             home.measure(View.MeasureSpec.makeMeasureSpec(240, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(600, View.MeasureSpec.EXACTLY))
@@ -177,7 +179,7 @@ class TerminalHomeIntegrationTest {
         instrumentation.runOnMainSync {
             val home = TerminalHomeView(instrumentation.targetContext)
             home.getChildAt(0).visibility = View.GONE
-            val scroll = home.getChildAt(1) as android.widget.ScrollView
+            val scroll = scrollIn(home)
             scroll.getChildAt(0).apply { minimumHeight = 600; setBackgroundColor(android.graphics.Color.BLUE) }
             home.setSearchBarClearance(80)
             home.measure(View.MeasureSpec.makeMeasureSpec(240, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(600, View.MeasureSpec.EXACTLY))

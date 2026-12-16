@@ -2,7 +2,7 @@ package ohi.andre.consolelauncher.managers.lua
 
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.luaj.vm2.compiler.LuaC
+import ohi.andre.consolelauncher.managers.lua.vm.LuaVm
 
 class BundledLuaLocalizationTest {
     @Test fun translatedLabelsPreserveExecutableLua() {
@@ -14,8 +14,8 @@ class BundledLuaLocalizationTest {
         val scripts = samples.values.filterNotNull().map { sample ->
             sample.javaClass.getDeclaredField("script").apply { isAccessible = true }.get(sample) as String
         } + timer
-        scripts.forEachIndexed { index, script ->
-            LuaC.instance.compile(script.byteInputStream(), "builtin-$index")
+        LuaVm().use { vm ->
+            scripts.forEachIndexed { index, script -> vm.check(script, "builtin-$index") }
         }
         assertTrue(timer.contains("strings.localize("))
         assertTrue(timer.contains("timer -stop"))

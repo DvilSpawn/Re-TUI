@@ -17,23 +17,19 @@ import java.io.File
 /** Explicit opt-in: changes only a disposable emulator's system wallpaper. */
 @RunWith(AndroidJUnit4::class)
 class WallpaperSystemApplyIntegrationTest {
-    @Test(timeout = 120000) fun realDownloadedCloudsApplyThroughAndroidPicker() {
+    @Test(timeout = 120000) fun bundledCloudsApplyThroughAndroidPicker() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         assumeTrue(InstrumentationRegistry.getArguments().getString("wallpaperSystemApply") == "true")
         check(android.os.Build.FINGERPRINT.contains("generic") || android.os.Build.MODEL.startsWith("sdk_")) { "Disposable emulator only" }
         val context = instrumentation.targetContext
         check(context.packageName.endsWith("debug"))
-        val entry = WallpaperLibrary.loadCatalog(context).single { it.id == "clouds" }
-        val archive = WallpaperLibrary.install(context, entry)
-        assertTrue(archive.isFile)
-        assertTrue(WallpaperLibrary.store(context).installed("clouds"))
-        assertTrue(WallpaperLibrary.store(context).asset("clouds", "clouds_1_1.png").length() > 0)
+        assertTrue(WallpaperLibrary.image(context, "clouds_1_1.png") != null)
         val editor = instrumentation.startActivitySync(Intent(context, RetuiWallpaperActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("preview_scene", "clouds"))
         instrumentation.waitForIdleSync()
         instrumentation.runOnMainSync {
             val preview = RetuiWallpaperActivity::class.java.getDeclaredField("preview").apply { isAccessible = true }.get(editor)
-            assertTrue("Downloaded pack must render in the real editor", preview is CloudsView)
+            assertTrue("Bundled clouds must render in the real editor", preview is CloudsView)
             RetuiWallpaperActivity::class.java.getDeclaredMethod("useOnPhone").apply { isAccessible = true }.invoke(editor)
         }
         fun nodes(root: AccessibilityNodeInfo?): List<AccessibilityNodeInfo> = if (root == null) emptyList()
@@ -65,7 +61,7 @@ class WallpaperSystemApplyIntegrationTest {
         SystemClock.sleep(1500)
         val output = File(context.getExternalFilesDir(null), "wallpaper-system-apply.png")
         instrumentation.uiAutomation.takeScreenshot()!!.useBitmap { bitmap -> output.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) } }
-        File(context.getExternalFilesDir(null), "wallpaper-system-apply.txt").writeText("component=${manager.wallpaperInfo?.component}\nscene=${RetuiWallpaperSettings.scene(context)}\narchive=${archive.absolutePath}\nsha256=${entry.sha256}\n")
+        File(context.getExternalFilesDir(null), "wallpaper-system-apply.txt").writeText("component=${manager.wallpaperInfo?.component}\nscene=${RetuiWallpaperSettings.scene(context)}\n")
         instrumentation.runOnMainSync { editor.finish() }
     }
     private inline fun <T> Bitmap.useBitmap(block: (Bitmap) -> T): T = try { block(this) } finally { recycle() }

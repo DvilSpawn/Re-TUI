@@ -5,7 +5,6 @@ import android.text.method.LinkMovementMethod
 import android.text.method.MovementMethod
 import android.view.MotionEvent
 import android.widget.TextView
-import android.text.Layout
 
 class LongClickMovementMethod : LinkMovementMethod() {
     private var longClickDuration = 0

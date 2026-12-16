@@ -23,7 +23,6 @@ import java.lang.ref.WeakReference
 import java.util.AbstractMap.SimpleEntry
 import java.util.Locale
 import java.util.ArrayList
-import ohi.andre.consolelauncher.managers.net.WebhookManager
 
 class webhook : ParamCommand() {
     private enum class Param : ohi.andre.consolelauncher.commands.main.Param {

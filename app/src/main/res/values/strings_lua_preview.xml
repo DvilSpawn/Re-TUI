@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made-up data a widget shows in the add pane's preview, before it has any access. -->
+<resources>
+    <string name="lua_preview_event_dinner">Dinner with Sam</string>
+    <string name="lua_preview_event_dinner_place">Café Lumen</string>
+    <string name="lua_preview_event_call">Call with the studio</string>
+    <string name="lua_preview_event_dentist">Dentist</string>
+    <string name="lua_preview_event_rent">Rent due</string>
+    <string name="lua_preview_event_book_club">Book club</string>
+    <string name="lua_preview_reminder">water the plants</string>
+    <string name="lua_preview_track_title">Lantern Light</string>
+    <string name="lua_preview_track_artist">The Quiet Hours</string>
+    <string name="lua_preview_track_app">Music</string>
+    <string name="lua_preview_note_messages">Messages</string>
+    <string name="lua_preview_note_messages_title">Sam</string>
+    <string name="lua_preview_note_messages_text">running 5 min late</string>
+    <string name="lua_preview_note_mail">Mail</string>
+    <string name="lua_preview_note_mail_title">Your order has shipped</string>
+    <string name="lua_preview_note_calendar">Calendar</string>
+    <string name="lua_preview_note_calendar_text">Dentist tomorrow at 09:30</string>
+</resources>

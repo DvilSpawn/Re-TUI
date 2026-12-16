@@ -40,7 +40,9 @@ class FigletFontTest {
         for (name in FigletFont.BUNDLED) {
             val font = font(name)
             val art = font.render("Re:TUI banner test", 40)
-            assertTrue(name, art.lines().all { it.length <= 40 })
+            // Wraps between words: a word wider than the width (Lean's are wide) keeps its own line.
+            val widestWord = "Re:TUI banner test".split(' ').maxOf { word -> font.render(word).lines().maxOf { it.length } }
+            assertTrue(name, art.lines().all { it.length <= maxOf(40, widestWord) })
             assertTrue(name, art.lines().size > font.height)
         }
     }

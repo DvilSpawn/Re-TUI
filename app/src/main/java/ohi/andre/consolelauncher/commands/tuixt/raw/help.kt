@@ -6,9 +6,6 @@ import ohi.andre.consolelauncher.commands.CommandAbstraction
 import ohi.andre.consolelauncher.commands.ExecutePack
 import ohi.andre.consolelauncher.commands.tuixt.TuixtPack
 import ohi.andre.consolelauncher.tuils.Tuils
-import java.util.Arrays
-import java.util.Collections
-import java.util.Comparator
 
 class help : CommandAbstraction {
     override fun exec(pack: ExecutePack): String {

@@ -19,6 +19,7 @@ import android.os.StatFs
 import android.os.SystemClock
 import android.text.TextUtils
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -52,7 +53,26 @@ import kotlin.math.roundToInt
  * Everything a mono panel may draw with: one ink, the paper under it and the ink dimmed, in the mono face. A
  * panel gets nothing else, so whatever is placed on the mono home is mono by construction.
  */
-class MonoKit(val context: Context, val ink: Int, val paper: Int, val face: Typeface) {
+class MonoKit(
+    val context: Context, val ink: Int, val paper: Int, val face: Typeface,
+    /** Another home's look for these panels. Mono leaves it unset and draws its own. */
+    private val chrome: Chrome? = null,
+    /**
+     * One size for all running text, as a terminal has (before the font offset); null keeps Mono's sizes. Display text
+     * bigger than [BASE_SP] (the clock's digits) keeps its own size.
+     */
+    private val textSp: Float? = null
+) {
+    /**
+     * How another home dresses the panels: no frame or fill of their own, titles in its [pill] style, and boxes
+     * inside a panel (buttons, badges) with its [border], given their fill.
+     */
+    class Chrome(val border: (fill: Int) -> android.graphics.drawable.Drawable, val pill: (TextView) -> Unit)
+
+    /** What a panel's own ground is: the paper in Mono; clear under another home's chrome, so the home shows through. */
+    val ground: Int = if (chrome != null) android.graphics.Color.TRANSPARENT else paper
+    /** Dressed by another home (Terminal) rather than drawing Mono's own frames and paper. */
+    val hosted: Boolean get() = chrome != null
     val dim: Int = ColorUtils.blendARGB(paper, ink, 0.55f)
     /** The empty cells of a meter: ink barely there. */
     val faint: Int = ColorUtils.blendARGB(paper, ink, 0.2f)
@@ -64,7 +84,7 @@ class MonoKit(val context: Context, val ink: Int, val paper: Int, val face: Type
     fun text(value: CharSequence, sp: Float = BASE_SP, color: Int = ink) = TextView(context).apply {
         text = value
         typeface = face
-        LauncherFontScale.setBaseSize(this, sp, LauncherFontScale.offsetSp())
+        LauncherFontScale.setBaseSize(this, textSp?.takeIf { sp <= BASE_SP } ?: sp, LauncherFontScale.offsetSp())
         setTextColor(color)
         includeFontPadding = false
         setLineSpacing(0f, 1.05f)
@@ -73,7 +93,7 @@ class MonoKit(val context: Context, val ink: Int, val paper: Int, val face: Type
     /** Cyberdeck mode keeps its cut corners here too, drawn in the one ink. */
     val cyberdeck: Boolean = AppearanceSettings.cyberdeckMode()
 
-    fun box(fill: Int = paper): android.graphics.drawable.Drawable = if (cyberdeck)
+    fun box(fill: Int = paper): android.graphics.drawable.Drawable = chrome?.border?.invoke(fill) ?: if (cyberdeck)
         TerminalBorderDrawable(fill, ink, line, 0f, false, 0f, 0f, cyberdeck = true, cyberdeckNotch = false)
         else GradientDrawable().apply { setColor(fill); setStroke(line, ink) }
 
@@ -82,7 +102,7 @@ class MonoKit(val context: Context, val ink: Int, val paper: Int, val face: Type
      * them, so a child's own background cannot hide a cut corner of the frame.
      */
     fun boxOver(view: View) {
-        if (!cyberdeck) { view.background = box(); return }
+        if (chrome != null || !cyberdeck) { view.background = box(); return }
         view.setBackgroundColor(paper)
         view.foreground = TerminalBorderDrawable(paper, ink, line, 0f, false, 0f, 0f, cyberdeck = true, cyberdeckNotch = false, overlay = true)
     }
@@ -92,6 +112,7 @@ class MonoKit(val context: Context, val ink: Int, val paper: Int, val face: Type
      * that reach its edges are cut to the notched shape as well.
      */
     fun frame(view: View) {
+        if (chrome != null) { view.background = null; return }
         if (!cyberdeck) { view.background = box(); return }
         view.setBackgroundColor(paper)
         view.foreground = TerminalBorderDrawable(paper, ink, line, 0f, false, 0f, 0f, cyberdeck = true, overlay = true)
@@ -102,7 +123,8 @@ class MonoKit(val context: Context, val ink: Int, val paper: Int, val face: Type
         view.isClickable = true
         view.background = StateListDrawable().apply {
             addState(intArrayOf(android.R.attr.state_pressed), box(ink))
-            addState(intArrayOf(), if (framed) box() else GradientDrawable().apply { setColor(paper) })
+            // At rest an unframed row shows the panel's own ground: Mono's paper, or clear under Terminal's chrome.
+            addState(intArrayOf(), if (framed) box() else GradientDrawable().apply { setColor(ground) })
         }
         val colors = ColorStateList(arrayOf(intArrayOf(android.R.attr.state_pressed), intArrayOf()), intArrayOf(paper, ink))
         fun tint(v: View) {
@@ -115,6 +137,19 @@ class MonoKit(val context: Context, val ink: Int, val paper: Int, val face: Type
 
     /** Ink while at rest, paper while the view (or the one it sits in) is pressed. */
     val pressedInk = ColorStateList(arrayOf(intArrayOf(android.R.attr.state_pressed), intArrayOf()), intArrayOf(paper, ink))
+
+    /** An app as a chip with its name; it inverts while pressed. */
+    fun chip(label: CharSequence) = text(label).apply {
+        maxLines = 1
+        ellipsize = TextUtils.TruncateAt.END
+        maxWidth = context.resources.displayMetrics.widthPixels / 2
+        gravity = Gravity.CENTER_VERTICAL
+        val sh = max(2, dp(2))
+        setPadding(dp(8), dp(4), dp(8) + sh, dp(4) + sh)
+        background = shadowed()
+        setTextColor(pressedInk)
+        isClickable = true
+    }
 
     /** A chip's frame with a dim shadow cast down and right; pressed, it drops onto the shadow, inverted. */
     fun shadowed(): StateListDrawable {
@@ -130,13 +165,22 @@ class MonoKit(val context: Context, val ink: Int, val paper: Int, val face: Type
         }
     }
 
-    /** An inverted label, like the title tab of a handheld's form. */
-    fun tab(label: String, sp: Float = BASE_SP) = text(label.uppercase(Locale.getDefault()), sp, paper).apply {
+    /** An inverted label, like the title tab of a handheld's form; under another home's chrome, its title pill. */
+    fun tab(label: String, sp: Float = BASE_SP) = if (chrome != null) text(label, sp).apply {
+        gravity = Gravity.CENTER_VERTICAL
+        maxLines = 1
+        includeFontPadding = false
+        setPadding(0, dp(2), 0, dp(2))
+        chrome.pill(this)
+    } else text(label.uppercase(Locale.getDefault()), sp, paper).apply {
         setBackgroundColor(ink)
         gravity = Gravity.CENTER_VERTICAL
         maxLines = 1
         setPadding(dp(8), 0, dp(8), 0)
     }
+
+    /** The rule under a panel's title; under another home's chrome just a little room, as under its pills. */
+    fun rule(): View = View(context).apply { if (chrome == null) setBackgroundColor(ink) }
 
     /** Whether the system asks for no animation. */
     fun reducedMotion(): Boolean = runCatching {
@@ -208,12 +252,17 @@ class MonoKit(val context: Context, val ink: Int, val paper: Int, val face: Type
 class MonoPanelHost(
     val source: MonoHomeView.Source,
     val state: MutableMap<String, String>,
-    val prefill: (String) -> Unit
+    val prefill: (String) -> Unit,
+    /** False on a home that scrolls as one page: a panel then never scrolls itself, so drags always move the page. */
+    val panelsScroll: Boolean = true
 )
 
 /** One panel of the mono home. The home builds it when shown and releases it when leaving; it never runs on its own. */
 abstract class MonoPanel(protected val kit: MonoKit, protected val host: MonoPanelHost) {
     abstract val view: View
+
+    /** The chip heading the panel (the clock's date), which a host can join its own name pill to; null when none. */
+    open val chip: TextView? get() = null
 
     /** Reads its data again. */
     open fun refresh() = Unit
@@ -246,14 +295,20 @@ abstract class MonoPanel(protected val kit: MonoKit, protected val host: MonoPan
                 addView(View(kit.context), LinearLayout.LayoutParams(0, 0, 1f))
                 if (note != null) addView(note, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8) })
             }, LinearLayout.LayoutParams(-1, dp(24)))
-            addView(View(kit.context).apply { setBackgroundColor(kit.ink) }, LinearLayout.LayoutParams(-1, kit.line))
+            addView(kit.rule(), LinearLayout.LayoutParams(-1, kit.line))
             addView(body, LinearLayout.LayoutParams(-1, 0, 1f))
         }
         return frame to body
     }
 
     // Nested, so in scroll-mode homes a drag inside a panel scrolls the panel first and then hands on to the page.
-    protected fun scrolling(content: View) = androidx.core.widget.NestedScrollView(kit.context).apply {
+    protected fun scrolling(content: View): View = (if (host.panelsScroll) androidx.core.widget.NestedScrollView(kit.context)
+    else object : androidx.core.widget.NestedScrollView(kit.context) {
+        // Still lays the content out at full height (what does not fit is cut off), but takes no drag for itself.
+        override fun onInterceptTouchEvent(ev: MotionEvent) = false
+        @android.annotation.SuppressLint("ClickableViewAccessibility")
+        override fun onTouchEvent(ev: MotionEvent) = false
+    }.apply { isNestedScrollingEnabled = false }).apply {
         isVerticalScrollBarEnabled = false
         addView(content)
     }
@@ -271,15 +326,18 @@ abstract class MonoPanel(protected val kit: MonoKit, protected val host: MonoPan
             MonoLayout.Kind.READ -> ReadPanel(kit, host)
             // A terminal needs its window and the shared connection; the home builds it as a MonoTermPanel.
             MonoLayout.Kind.TERM -> throw IllegalArgumentException("terminal panels are built by the home")
+            MonoLayout.Kind.LUA -> throw IllegalArgumentException("lua panels are built by the home")
         }
     }
 }
 
 /** The dithered weather scene, square, with the weather in a corner. */
 private class ScenePanel(kit: MonoKit, host: MonoPanelHost) : MonoPanel(kit, host) {
-    private val banner = MonoBanner(kit.context, kit.ink, kit.paper)
-    private val weather = kit.text("", MonoKit.SMALL_SP, kit.paper).apply {
-        setBackgroundColor(kit.ink)
+    // On another home's see-through ground the scene is line work and the weather plain text, not white blocks.
+    private val banner = MonoBanner(kit.context, kit.ink, kit.ground, outline = kit.hosted)
+    private val weather = kit.text("", MonoKit.SMALL_SP, if (kit.hosted) kit.ink else kit.paper).apply {
+        // Hosted, it is boxed like the media tile's badge: solid paper under it, so the dots never run through it.
+        if (kit.hosted) background = kit.box(kit.paper) else setBackgroundColor(kit.ink)
         setPadding(dp(6), dp(2), dp(6), dp(2))
         maxLines = 1
         ellipsize = TextUtils.TruncateAt.END
@@ -300,6 +358,7 @@ private class ScenePanel(kit: MonoKit, host: MonoPanelHost) : MonoPanel(kit, hos
 /** A date chip and the week, the time large, then battery, storage and memory as segmented meters. */
 private class ClockPanel(kit: MonoKit, host: MonoPanelHost) : MonoPanel(kit, host) {
     private val date = kit.tab("", MonoKit.SMALL_SP)
+    override val chip: TextView get() = date
     private val week = kit.text("", MonoKit.SMALL_SP, kit.dim)
     // The time fills the room it is given, up to its full size, so a short or narrow panel still shows all of it.
     private val time = kit.text("", 64f).apply {
@@ -335,7 +394,7 @@ private class ClockPanel(kit: MonoKit, host: MonoPanelHost) : MonoPanel(kit, hos
             addView(View(kit.context), LinearLayout.LayoutParams(0, 0, 1f))
             addView(week, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8) })
         }, LinearLayout.LayoutParams(-1, dp(22)))
-        addView(View(kit.context).apply { setBackgroundColor(kit.ink) }, LinearLayout.LayoutParams(-1, kit.line))
+        addView(kit.rule(), LinearLayout.LayoutParams(-1, kit.line))
         addView(object : LinearLayout(kit.context) {
             // Too short for the time and the meters together: keep just the time.
             override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -473,58 +532,13 @@ private class AppsPanel(kit: MonoKit, host: MonoPanelHost) : MonoPanel(kit, host
                 addView(kit.text(tab.name, MonoKit.SMALL_SP, kit.dim))
                 addView(View(kit.context).apply { setBackgroundColor(kit.dim) }, LinearLayout.LayoutParams(0, kit.line, 1f).apply { marginStart = dp(6) })
             }, LinearLayout.LayoutParams(-1, -2).apply { if (index > 0) topMargin = dp(10) })
-            sections.addView(Flow(kit.context, dp(6)).apply {
+            sections.addView(ChipFlow(kit.context, dp(6)).apply {
                 tab.apps.forEach { app -> addView(chip(app)) }
             }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
         }
     }
 
-    /** An app as a chip with its name; it inverts while pressed. */
-    private fun chip(app: MonoHomeView.Action) = kit.text(app.label).apply {
-        maxLines = 1
-        ellipsize = TextUtils.TruncateAt.END
-        maxWidth = kit.context.resources.displayMetrics.widthPixels / 2
-        gravity = Gravity.CENTER_VERTICAL
-        val sh = max(2, dp(2))
-        setPadding(dp(8), dp(4), dp(8) + sh, dp(4) + sh)
-        background = kit.shadowed()
-        setTextColor(kit.pressedInk)
-        isClickable = true
-        setOnClickListener { app.run() }
-    }
-
-    /** Lays its children out left to right, wrapping to a new line when one would not fit. */
-    private class Flow(context: Context, private val gap: Int) : ViewGroup(context) {
-        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-            val width = MeasureSpec.getSize(widthMeasureSpec)
-            val inner = width - paddingLeft - paddingRight
-            var x = 0
-            var y = 0
-            var line = 0
-            for (i in 0 until childCount) {
-                val child = getChildAt(i)
-                child.measure(MeasureSpec.makeMeasureSpec(inner, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
-                if (x > 0 && x + child.measuredWidth > inner) { x = 0; y += line + gap; line = 0 }
-                x += child.measuredWidth + gap
-                line = max(line, child.measuredHeight)
-            }
-            setMeasuredDimension(width, y + line + paddingTop + paddingBottom)
-        }
-
-        override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
-            val inner = r - l - paddingLeft - paddingRight
-            var x = 0
-            var y = 0
-            var line = 0
-            for (i in 0 until childCount) {
-                val child = getChildAt(i)
-                if (x > 0 && x + child.measuredWidth > inner) { x = 0; y += line + gap; line = 0 }
-                child.layout(paddingLeft + x, paddingTop + y, paddingLeft + x + child.measuredWidth, paddingTop + y + child.measuredHeight)
-                x += child.measuredWidth + gap
-                line = max(line, child.measuredHeight)
-            }
-        }
-    }
+    private fun chip(app: MonoHomeView.Action) = kit.chip(app.label).apply { setOnClickListener { app.run() } }
 
     companion object {
         const val RECHECK_MS = 5_000L
@@ -537,7 +551,7 @@ private class AppsPanel(kit: MonoKit, host: MonoPanelHost) : MonoPanel(kit, host
  */
 private class MediaPanel(kit: MonoKit, host: MonoPanelHost) : MonoPanel(kit, host) {
     private val disc = Disc()
-    private val tv = MonoTv(kit.context, kit.ink, kit.paper, kit::reducedMotion) { refresh() }.apply { visibility = View.GONE }
+    private val tv = MonoTv(kit.context, kit.ink, kit.ground, kit::reducedMotion) { refresh() }.apply { visibility = View.GONE }
     private val badge = kit.text("", MonoKit.SMALL_SP).apply { setPadding(dp(6), dp(1), dp(6), dp(1)) }
     private val label = kit.tab(kit.context.getString(R.string.mono_media_title), MonoKit.SMALL_SP).apply { setPadding(dp(8), dp(2), dp(8), dp(2)) }
     private val title = kit.text("").apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
@@ -892,7 +906,7 @@ private class MediaPanel(kit: MonoKit, host: MonoPanelHost) : MonoPanel(kit, hos
                     }
                 }
                 val threshold = (bayer[(y and 3) * 4 + (x and 3)] + 0.5f) / 16f
-                pixels[y * w + x] = if (v > threshold) kit.ink else kit.paper
+                pixels[y * w + x] = if (v > threshold) kit.ink else kit.ground
             }
             val b = bitmap ?: return
             b.setPixels(pixels, 0, w, 0, 0, w, h)
@@ -985,7 +999,7 @@ private class TasksPanel(kit: MonoKit, host: MonoPanelHost) : MonoPanel(kit, hos
                 addView(View(kit.context).apply {
                     background = GradientDrawable().apply { setColor(if (note.done) kit.dim else kit.paper); setStroke(kit.line, color) }
                 }, LinearLayout.LayoutParams(dp(12), dp(12)).apply { marginEnd = dp(8) })
-                addView(kit.text(if (note.hidden) "▓▓▓▓▓▓" else note.text, color = color).apply {
+                addView(kit.text(if (note.hidden) "▓▓▓▓▓▓" else ohi.andre.consolelauncher.notes.RedactionFormat.hide(note.text), color = color).apply {
                     if (note.done) paintFlags = paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
                     maxLines = 1
                     ellipsize = TextUtils.TruncateAt.END
@@ -1074,9 +1088,12 @@ private class ReadPanel(kit: MonoKit, host: MonoPanelHost) : MonoPanel(kit, host
     private val others = LinearLayout(kit.context).apply { orientation = LinearLayout.VERTICAL }
     private val go = kit.text("").apply {
         gravity = Gravity.CENTER
-        setTextColor(kit.paper)
-        setBackgroundColor(kit.ink)
-        isClickable = true
+        // Mono's inverted block; under another home's chrome, that home's framed button like the other panels'.
+        if (kit.hosted) kit.pressable(this, framed = true) else {
+            setTextColor(kit.paper)
+            setBackgroundColor(kit.ink)
+            isClickable = true
+        }
     }
     override val view: View = titled(kit.context.getString(R.string.mono_read_title)).let { (frame, body) ->
         body.addView(scrolling(LinearLayout(kit.context).apply {
@@ -1162,6 +1179,98 @@ private class ReadPanel(kit: MonoKit, host: MonoPanelHost) : MonoPanel(kit, host
             paint.strokeWidth = kit.line.toFloat()
             canvas.drawRect(kit.line / 2f, kit.line / 2f, width - kit.line / 2f, height - kit.line / 2f, paint)
             paint.style = Paint.Style.FILL
+        }
+    }
+}
+
+/**
+ * A Lua widget as a Mono panel: the same tile Terminal hosts, drawn in Mono's one ink and font, framed under its
+ * name unless the widget asks to stand bare (the koi swim straight over the page).
+ */
+internal class LuaPanel(kit: MonoKit, host: MonoPanelHost, item: MonoLayout.Item) : MonoPanel(kit, host) {
+    private val tile = ohi.andre.consolelauncher.managers.termux.TerminalLuaTile(kit.context, item.widget.orEmpty(), null) {
+        ohi.andre.consolelauncher.managers.lua.LuaCanvasView.Theme(kit.ink, kit.paper, kit.ink, mono = true)
+    }.apply {
+        font = kit.face
+        textSp = MonoKit.SMALL_SP
+        fitCells = true
+        chipKit = { kit }
+        options = item.options
+    }
+    private val script = ohi.andre.consolelauncher.managers.lua.LuaWidgetManager.readScript(item.widget).orEmpty()
+
+    // Every Mono panel wears the frame; a widget that stands bare on Terminal (the koi) is framed as the scene is,
+    // with no name tab, so its drawing runs to the frame's edge.
+    override val view: View = if (BARE.containsMatchIn(script)) FrameLayout(kit.context).apply {
+            kit.frame(this)
+            setPadding(kit.line, kit.line, kit.line, kit.line)
+            addView(tile, FrameLayout.LayoutParams(-1, -1))
+        }
+        else titled(tile.title.lowercase(java.util.Locale.getDefault())).let { (frame, body) ->
+            body.addView(tile, LinearLayout.LayoutParams(-1, -1)); frame
+        }
+
+    // Runs once first seen (see MonoHomeView.tick), so pages never looked at cost nothing.
+    init { tile.start(item.columns, item.rows, draw = false) }
+
+    /** Not drawn yet, or missed a refresh while off screen; catches up when next in view. */
+    var stale = true
+    /** Reads the phone's notifications, music or calendar, so their changes redraw it. */
+    val readsData = READS_DATA.containsMatchIn(script)
+
+    override fun refresh() = tile.resume()
+    override fun tick(): Boolean = tile.tick()
+    override fun release() = tile.release()
+
+    companion object {
+        private val BARE = Regex("""(?m)^--\s*bare\s*=\s*"true"""")
+        private val READS_DATA = Regex("""\b(notifications|music|calendar)[:.]""")
+        private val SIZE = Regex("""(?m)^--\s*size\s*=\s*"([1-4])x([1-4])"""")
+
+        private val WIDE = Regex("""(?m)^--\s*wide\s*=\s*"([^"]*)"""")
+
+        /** The faces a script draws only four cells wide (the cat's room). */
+        fun wideFaces(script: String?): Set<String> =
+            WIDE.find(script.orEmpty())?.groupValues?.get(1)?.split('|')?.map { it.trim() }?.toSet().orEmpty()
+
+        /** The sizes a widget takes on Mono: none smaller than the one its script asks for. */
+        fun sizes(script: String?): List<Pair<Int, Int>> {
+            val least = SIZE.find(script.orEmpty())?.groupValues?.let { it[1].toInt() to it[2].toInt() } ?: (2 to 2)
+            return MonoLayout.Kind.LUA.sizes.filter { it.first >= least.first && it.second >= least.second }
+                .ifEmpty { listOf(MonoLayout.Kind.LUA.sizes.last()) }
+        }
+    }
+}
+
+/** Lays its children out left to right, wrapping to a new line when one would not fit. */
+internal class ChipFlow(context: Context, private val gap: Int) : ViewGroup(context) {
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val width = MeasureSpec.getSize(widthMeasureSpec)
+        val inner = width - paddingLeft - paddingRight
+        var x = 0
+        var y = 0
+        var line = 0
+        for (i in 0 until childCount) {
+            val child = getChildAt(i)
+            child.measure(MeasureSpec.makeMeasureSpec(inner, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
+            if (x > 0 && x + child.measuredWidth > inner) { x = 0; y += line + gap; line = 0 }
+            x += child.measuredWidth + gap
+            line = max(line, child.measuredHeight)
+        }
+        setMeasuredDimension(width, y + line + paddingTop + paddingBottom)
+    }
+
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        val inner = r - l - paddingLeft - paddingRight
+        var x = 0
+        var y = 0
+        var line = 0
+        for (i in 0 until childCount) {
+            val child = getChildAt(i)
+            if (x > 0 && x + child.measuredWidth > inner) { x = 0; y += line + gap; line = 0 }
+            child.layout(paddingLeft + x, paddingTop + y, paddingLeft + x + child.measuredWidth, paddingTop + y + child.measuredHeight)
+            x += child.measuredWidth + gap
+            line = max(line, child.measuredHeight)
         }
     }
 }

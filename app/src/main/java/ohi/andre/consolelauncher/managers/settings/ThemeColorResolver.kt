@@ -45,7 +45,6 @@ object ThemeColorResolver {
     @JvmStatic
     fun blendPreservingAlpha(base: Int, overlay: Int, ratio: Float): Int {
         val amount = ratio.coerceIn(0f, 1f)
-        val inverse = 1f - amount
         val alpha = minOf(alpha(base), lerp(alpha(base), alpha(overlay), amount))
         return argb(
             alpha,
@@ -113,9 +112,24 @@ object ThemeColorResolver {
 
         return when (role) {
             Theme.accent_color -> c(Theme.terminal_border_color)
-            Theme.terminal_overlay_color -> c(Theme.wallpaper_overlay_color)
+            Theme.unified_status_background_color -> c(Theme.time_status_background_color)
+            // Follows the home overlay, with a light black veil on top so the terminal reads over the wallpaper.
+            Theme.terminal_overlay_color -> c(Theme.wallpaper_overlay_color).let {
+                val a = alpha(it) / 255f
+                val out = a + TERMINAL_VEIL * (1 - a)
+                val k = a / out
+                argb((out * 255).roundToInt(),
+                    (red(it) * k).roundToInt(),
+                    (green(it) * k).roundToInt(),
+                    (blue(it) * k).roundToInt())
+            }
             Theme.terminal_pill_color -> c(Theme.input_text_color)
-            Theme.terminal_pill2_color -> c(Theme.device_text_color)
+            // A pill's second segment (a session's window, a clock's date) must read apart from its first: when the
+            // theme gives both the same colour, the second is a darker shade of it.
+            Theme.terminal_pill2_color -> c(Theme.device_text_color).let { second ->
+                val first = c(Theme.terminal_pill_color)
+                if ((second xor first) and 0xFFFFFF == 0) blendPreservingAlpha(first, 0xFF000000.toInt(), 0.4f) else second
+            }
             Theme.dot_ink_color -> ohi.andre.consolelauncher.wallpaper.pixel.PixelLook.themeInk()
             Theme.muted_text_color -> c(Theme.session_info_text_color)
             Theme.success_text_color -> parse(Theme.battery_text_high.defaultValue())!!
@@ -304,6 +318,8 @@ object ThemeColorResolver {
             blue.coerceIn(0, 255)
 
     private const val TRANSPARENT = 0x00000000
+    /** Black added over the home overlay for Terminal mode when it has no overlay of its own. */
+    private const val TERMINAL_VEIL = 0.3f
     private const val BLACK = -0x1000000
     private const val WHITE = -0x1
 }

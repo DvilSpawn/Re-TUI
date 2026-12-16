@@ -39,10 +39,7 @@ import androidx.core.app.NotificationCompat
 import android.content.ComponentName
 import java.util.ArrayList
 import java.util.HashMap
-import java.util.Iterator
-import java.util.Map
 import java.util.Comparator
-import java.util.regex.Matcher
 import ohi.andre.consolelauncher.managers.terminal.TerminalManager
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import ohi.andre.consolelauncher.managers.music.MusicService
@@ -51,7 +48,6 @@ import ohi.andre.consolelauncher.managers.settings.LauncherSettings
 import ohi.andre.consolelauncher.managers.settings.MusicSettings
 import ohi.andre.consolelauncher.managers.settings.NotificationSettings
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager
-import ohi.andre.consolelauncher.managers.xml.options.Notifications
 import ohi.andre.consolelauncher.tuils.StoppableThread
 import ohi.andre.consolelauncher.tuils.Tuils
 
@@ -714,8 +710,6 @@ class NotificationService : NotificationListenerService() {
                                 }
                             }
 
-                            //                        Tuils.log("text", text);
-//                        Tuils.log("--------");
                             if (terminalNotifications && queued.printToTerminal) {
                                 Tuils.sendOutput(
                                     this@NotificationService.getApplicationContext(),
@@ -1191,6 +1185,7 @@ class NotificationService : NotificationListenerService() {
     }
 
     private fun broadcastOverlayNotifications() {
+        feed = overlayNotifications.filterNotNull()
         val intent: Intent = Intent(ACTION_NOTIFICATION_FEED)
         intent.putParcelableArrayListExtra(
             EXTRA_NOTIFICATION_LIST,
@@ -1271,6 +1266,9 @@ class NotificationService : NotificationListenerService() {
 
     companion object {
         const val DESTROY: String = "destroy"
+
+        /** The launcher's latest notification list, newest first as received, for Lua widgets that read it. */
+        @Volatile @JvmStatic var feed: List<Notification> = emptyList()
         val ACTION_NOTIFICATION_FEED: String = BuildConfig.APPLICATION_ID + ".notification_feed"
         const val EXTRA_NOTIFICATION_LIST: String = "notification_list"
         val ACTION_REQUEST_NOTIFICATION_FEED: String =

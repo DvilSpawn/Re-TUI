@@ -76,6 +76,7 @@ class GlobalSearchActivity : Activity() {
         }
 
         val terminal = TerminalManager(output, field, prefix, submit, null, null, null, null, this, pack, CommandExecuter(::execute))
+        terminal.setPlainWordsSearch(true)
         suggestions = SuggestionsManager(chips, pack, terminal, results, true).also { manager ->
             field.addTextChangedListener(SuggestionTextWatcher(manager, OnTextChanged { _, _ -> }))
             manager.setSearchInputActive(true)

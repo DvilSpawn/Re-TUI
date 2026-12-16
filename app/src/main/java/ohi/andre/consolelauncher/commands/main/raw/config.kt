@@ -1,8 +1,5 @@
 package ohi.andre.consolelauncher.commands.main.raw
 
-import android.content.Intent
-import androidx.localbroadcastmanager.content.LocalBroadcastManager
-import ohi.andre.consolelauncher.LauncherActivity
 import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.UIManager
 import ohi.andre.consolelauncher.commands.CommandAbstraction
@@ -16,7 +13,6 @@ import ohi.andre.consolelauncher.managers.notifications.NotificationManager
 import ohi.andre.consolelauncher.managers.settings.LauncherSettings.set
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager.XMLPrefsRoot
-import ohi.andre.consolelauncher.managers.xml.classes.XMLPrefsSave
 import ohi.andre.consolelauncher.managers.xml.options.Apps
 import ohi.andre.consolelauncher.managers.xml.options.Behavior
 import ohi.andre.consolelauncher.managers.xml.options.Notifications
@@ -26,7 +22,6 @@ import ohi.andre.consolelauncher.tuils.Tuils
 import ohi.andre.consolelauncher.tuils.interfaces.Reloadable
 import java.io.File
 import java.util.Locale
-import android.content.SharedPreferences
 import java.util.ArrayList
 import ohi.andre.consolelauncher.managers.settings.LauncherSettings
 import ohi.andre.consolelauncher.managers.settings.StatusRowResolver
@@ -118,9 +113,10 @@ class config : ParamCommand() {
 
             override fun exec(pack: ExecutePack): String? {
                 val save = pack.getPrefsSave()
-                val value = XMLPrefsManager.get(save) + pack.getString()
+                // Append to the user's own value, not Mono's stand-in, and refuse values the setting does not take.
+                val value = ohi.andre.consolelauncher.managers.settings.LauncherSettings.raw(save).orEmpty() + pack.getString()
 
-                set(pack.context, save, value)
+                rejectedValue { set(pack.context, save, value) }?.let { return it }
 
                 (pack.context as Reloadable).addMessage(
                     save.parent()!!.path(),
@@ -199,7 +195,7 @@ class config : ParamCommand() {
 
                 if (name.equals(RssManager.PATH, ignoreCase = true)) {
                     val strings: MutableList<String?> =
-                        ArrayList(NotificationManager.instance!!.getValues()!!.values())
+                        ArrayList(RssManager.instance?.getValues()?.values().orEmpty())
                     Tuils.addPrefix(strings, Tuils.DOUBLE_SPACE)
                     strings.add(0, RssManager.PATH)
                     return Tuils.toPlanString(strings, Tuils.NEWLINE)
@@ -365,8 +361,5 @@ class config : ParamCommand() {
 
     override fun helpRes(): Int {
         return R.string.help_config
-    }
-
-    companion object {
     }
 }

@@ -15,7 +15,6 @@
     <string name="optional_calculator_cancel">Cancel</string>
     <string name="optional_calculator_remove">Remove engine</string>
     <string name="optional_calculator_remove_description">Remove the downloaded Qalculate engine? Your history and calculator settings will be kept.</string>
-    <string name="optional_calculator_protocol_error">The calculator pack is incompatible. Import a compatible pack and try again.</string>
     <string name="optional_calculator_header_basic">Calculator · Basic</string>
     <string name="optional_calculator_header_enhanced">Calculator · Qalculate</string>
     <string name="optional_calculator_help_title">Calculator help</string>

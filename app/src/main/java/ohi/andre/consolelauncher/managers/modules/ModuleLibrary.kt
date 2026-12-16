@@ -128,7 +128,7 @@ object ModuleLibrary {
         return bytes.toString(Charsets.UTF_8)
     }
 
-    private fun hash(source: String): String = MessageDigest.getInstance("SHA-256")
+    internal fun hash(source: String): String = MessageDigest.getInstance("SHA-256")
         .digest(source.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it.toInt() and 255) }
 
     fun status(context: Context, entry: Entry): String {

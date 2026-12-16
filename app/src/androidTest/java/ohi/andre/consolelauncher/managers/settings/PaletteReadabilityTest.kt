@@ -8,8 +8,6 @@ import android.graphics.Color
 import android.graphics.Rect
 import android.net.Uri
 import android.text.Spanned
-import android.text.style.BackgroundColorSpan
-import android.text.style.ForegroundColorSpan
 import android.view.View
 import android.view.ViewGroup
 import android.view.inspector.WindowInspector
@@ -22,7 +20,6 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
-import ohi.andre.consolelauncher.BuildConfig
 import ohi.andre.consolelauncher.LauncherActivity
 import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.commands.tuixt.*
@@ -291,10 +288,6 @@ class PaletteReadabilityTest {
                 }
             }
             if (variant == "search") all(activity).filterIsInstance<EditText>().firstOrNull()?.setText("calc")
-            if (activity is ThemerActivity) {
-                if (surface.has("section")) invoke(activity, "openSection", surface.getString("section"), false)
-                if (surface.has("dialog")) invoke(activity, surface.getString("dialog"))
-            }
         }
         settle()
         if (surface.getString("id") == "wallpaper-gallery") {
@@ -425,9 +418,6 @@ class PaletteReadabilityTest {
         val result = JSONArray()
         for (view in (only ?: all(activity)).distinct().filter(::visible)) {
             val bg = background(view)
-            if (view is android.webkit.WebView && activity is ohi.andre.consolelauncher.wallpaper.WallpaperGalleryActivity) {
-                result.put(JSONObject().put("id", view.contentDescription).put("kind", "animated-wallpaper-preview").put("status", "manual review required").put("reason", "Remote GIF artwork is content-authored; inspect the actual preview in the screenshot"))
-            }
             if (view is TextView) {
                 if (view.text.isNotEmpty()) {
                     val text = view.text

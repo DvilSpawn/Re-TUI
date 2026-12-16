@@ -1,7 +1,6 @@
 package ohi.andre.consolelauncher.managers.preset
 
 import android.app.WallpaperManager
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -70,24 +69,19 @@ object PresetWallpaper {
         write(image(name), fitted)
     }
 
-    /** Sets preset [name]'s wallpaper, if it has one. A live one may need the user to confirm it in Android's page. */
+    /**
+     * Sets preset [name]'s wallpaper, if it has one. Switching to a different live wallpaper needs the user to confirm
+     * it in Android's page, so its settings are only restored once the switch went through.
+     */
     fun apply(context: Context, name: String) {
         live(name).takeIf { it.isFile }?.let { file ->
-            val saved = JSONObject(file.readText())
-            val component = saved.optString(KEY_COMPONENT).ifEmpty { RetuiWallpaperService::class.java.name }
-            RetuiWallpaperSettings.restore(context, saved.optJSONObject(KEY_SETTINGS) ?: JSONObject())
-            LIVE_PHOTOS.forEach { photo ->
-                livePhoto(name, photo).takeIf { it.isFile }?.copyTo(File(context.filesDir, photo), overwrite = true)
-            }
+            val component = liveComponent(name, file)
             val current = WallpaperManager.getInstance(context).wallpaperInfo?.component
             if (current?.packageName == context.packageName && current.className == component) {
-                context.sendBroadcast(Intent(RetuiWallpaperService.ACTION_REFRESH).setPackage(context.packageName))
+                restoreLive(context, name)
             } else {
-                val target = ComponentName(context.packageName, component)
-                val change = Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
-                    .putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, target).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                runCatching { context.startActivity(change) }
-                    .onFailure { context.startActivity(Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                context.startActivity(Intent(context, PresetLiveWallpaperActivity::class.java)
+                    .putExtra(PresetLiveWallpaperActivity.EXTRA_PRESET, name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
             return
         }
@@ -96,13 +90,49 @@ object PresetWallpaper {
         record(context, file)
     }
 
+    /** Stages preset [name]'s live wallpaper settings so Android's apply page previews them. */
+    fun stageLive(context: Context, name: String) {
+        val file = live(name).takeIf { it.isFile } ?: return
+        RetuiWallpaperSettings.stage(context, JSONObject(file.readText()).optJSONObject(KEY_SETTINGS) ?: JSONObject())
+    }
+
+    /** The live wallpaper service class preset [name] uses. */
+    fun liveComponent(name: String, file: File = live(name)): String =
+        JSONObject(file.readText()).optString(KEY_COMPONENT).ifEmpty { RetuiWallpaperService::class.java.name }
+
+    /** Puts preset [name]'s live wallpaper settings and photos in place and redraws the running wallpaper. */
+    fun restoreLive(context: Context, name: String) {
+        val file = live(name).takeIf { it.isFile } ?: return
+        val saved = JSONObject(file.readText())
+        RetuiWallpaperSettings.restore(context, saved.optJSONObject(KEY_SETTINGS) ?: JSONObject())
+        LIVE_PHOTOS.forEach { photo ->
+            // A preset saved without a photo means the scene's own default, not whatever photo is current.
+            val kept = livePhoto(name, photo)
+            if (kept.isFile) kept.copyTo(File(context.filesDir, photo), overwrite = true) else File(context.filesDir, photo).delete()
+        }
+        context.sendBroadcast(Intent(RetuiWallpaperService.ACTION_REFRESH).setPackage(context.packageName))
+    }
+
     fun remove(name: String) = clear(name)
+
+    /** Whether preset [name] carries a wallpaper of its own. */
+    fun has(name: String): Boolean = image(name).isFile || live(name).isFile
+
+    /** Whether preset [name]'s wallpaper is one of the launcher's live ones, which Android asks the user to confirm. */
+    fun isLive(name: String): Boolean = live(name).isFile
 
     fun duplicate(source: String, target: String) {
         image(source).takeIf { it.isFile }?.let { copy(it, image(target)) }
         live(source).takeIf { it.isFile }?.let { copy(it, live(target)) }
         LIVE_PHOTOS.forEach { photo -> livePhoto(source, photo).takeIf { it.isFile }?.let { copy(it, livePhoto(target, photo)) } }
     }
+
+    /**
+     * The image a shared copy of preset [name] (or of the current setup, when null) can carry. Live wallpapers stay
+     * on the phone, and an image the launcher did not set itself is unknown.
+     */
+    fun shareableImage(context: Context, name: String?): File? =
+        if (name == null) knownImage(context) else image(name).takeIf { it.isFile && !live(name).isFile }
 
     /** An image wallpaper's bytes, scaled down when large; null when they are not an image. */
     fun fit(bytes: ByteArray): ByteArray? {

@@ -124,10 +124,11 @@ class PaletteRenderingRegressionTest {
             grid.setFrame("\u001b[7mR\u001b[0m\u001b[38;2;1;2;3mT", 20, 2, null, null)
             val cells = grid.javaClass.getDeclaredField("cells").apply { isAccessible = true }.get(grid) as Array<*>
             fun field(index: Int, name: String) = cells[index]!!.javaClass.getDeclaredField(name).apply { isAccessible = true }.get(cells[index])
-            assertEquals(bg, field(0, "foreground")); assertEquals(fg, field(0, "background"))
+            // Reversed cells sit on a softened fill, as the keys bar and selection do.
+            assertEquals(ThemeColorResolver.blendPreservingAlpha(bg, fg, 0.36f), field(0, "background"))
             assertEquals(Color.rgb(1, 2, 3), field(1, "foreground"))
             grid.updateThemeColors(0xffcdd6f4.toInt(), 0xff1e1e2e.toInt(), fg)
-            assertEquals(0xff1e1e2e.toInt(), field(0, "foreground")); assertEquals(0xffcdd6f4.toInt(), field(0, "background"))
+            assertEquals(ThemeColorResolver.blendPreservingAlpha(0xff1e1e2e.toInt(), 0xffcdd6f4.toInt(), 0.36f), field(0, "background"))
             assertEquals(Color.rgb(1, 2, 3), field(1, "foreground"))
         }
     }

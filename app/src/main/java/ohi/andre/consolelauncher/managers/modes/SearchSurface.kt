@@ -59,8 +59,11 @@ internal class SearchSurface(private val host: SearchSurfaceHost, private val mo
         val clock = root.findViewById<TextView>(R.id.search_mode_clock_tab) ?: return
         val add = root.findViewById<ImageButton>(R.id.terminal_home_add_tab)
         val settings = root.findViewById<ImageButton>(R.id.terminal_home_settings_tab)
+        add?.visibility = if (mode().showsTerminalTabs) View.VISIBLE else View.GONE
+        settings?.visibility = if (mode().showsSettingsTab) View.VISIBLE else View.GONE
+        // Terminal wires its own (it closes its search first); the other modes open the page on their own section.
+        if (!mode().showsTerminalTabs) settings?.setOnClickListener { HomeLayoutPresentation.openSettings(it) }
         for (button in listOfNotNull(add, settings)) {
-            button.visibility = if (mode().showsTerminalTabs) View.VISIBLE else View.GONE
             button.setColorFilter(clock.currentTextColor)
             button.background = clock.background?.constantState?.newDrawable()?.mutate()
             (button.layoutParams as? LinearLayout.LayoutParams)?.bottomMargin = (clock.layoutParams as? LinearLayout.LayoutParams)?.bottomMargin ?: 0

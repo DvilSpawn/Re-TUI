@@ -1,7 +1,6 @@
 package ohi.andre.consolelauncher
 
 import android.Manifest
-import android.annotation.SuppressLint
 import android.content.ComponentName
 import android.content.Intent
 import android.content.IntentFilter
@@ -23,7 +22,6 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.OnApplyWindowInsetsListener
@@ -64,16 +62,10 @@ import ohi.andre.consolelauncher.tuils.interfaces.Reloadable
 import ohi.andre.consolelauncher.wallpaper.RetuiWallpaperService
 import java.io.File
 import kotlin.math.max
-import android.content.BroadcastReceiver
 import android.content.Context
-import android.graphics.PorterDuff
-import android.os.Handler
-import android.os.Looper
 import android.widget.EditText
-import android.widget.FrameLayout
+import android.view.KeyEvent
 import android.widget.TextView
-import androidx.annotation.NonNull
-import java.lang.reflect.Field
 import java.util.ArrayList
 import java.util.HashSet
 import java.util.Set
@@ -83,10 +75,6 @@ import ohi.andre.consolelauncher.managers.settings.LauncherSettings
 import ohi.andre.consolelauncher.managers.LauncherSoundManager
 import ohi.andre.consolelauncher.managers.KeyboardShortcutManager
 import ohi.andre.consolelauncher.managers.apps.AppsManager.LaunchInfo
-import ohi.andre.consolelauncher.managers.settings.NotificationSettings
-import ohi.andre.consolelauncher.managers.xml.options.Notifications
-import ohi.andre.consolelauncher.tuils.LauncherSystemUi
-import ohi.andre.consolelauncher.commands.main.MainPack
 
 internal fun shouldReturnToLauncherHome(action: String?, categories: kotlin.collections.Set<String>?): Boolean =
     action == Intent.ACTION_MAIN && categories?.contains(Intent.CATEGORY_HOME) == true
@@ -458,7 +446,7 @@ class LauncherActivity : ohi.andre.consolelauncher.localization.LocalizedAppComp
             request.getStringExtra(KeyboardShortcutManager.EXTRA_ID)
         ) ?: return true
         val appsManager = main?.mainPack?.appsManager ?: return true
-        appsManager.findLaunchInfo(mapping.appIdentity)?.let { appsManager.launch(this, it) }
+        appsManager.findLaunchInfo(mapping.appIdentity)?.let { appsManager.open(this, it) }
         return true
     }
 
@@ -481,7 +469,7 @@ class LauncherActivity : ohi.andre.consolelauncher.localization.LocalizedAppComp
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.MATCH_PARENT
         )
-        ohi.andre.consolelauncher.presentation.LauncherHomePresentation.inflateInto(this, mainView)
+        android.view.LayoutInflater.from(this).inflate(R.layout.base_view, mainView, true)
         setContentView(mainView)
 
         if (terminalState == null && XMLPrefsManager.getBoolean(Ui.show_restart_message)) {
@@ -513,7 +501,8 @@ class LauncherActivity : ohi.andre.consolelauncher.localization.LocalizedAppComp
         startupMenuRequested = (openStartupMenu || StartupMenuManager.isFirstInstallPending(this)) &&
             StartupMenuManager.maybeOpen(this)
         if (!startupMenuRequested) {
-            if (terminalState == null || hasWindowFocus()) {
+            // Homes that keep the keyboard away until their own gesture: a reload (any setting saved) must not raise it.
+            if ((terminalState == null || hasWindowFocus()) && !ohi.andre.consolelauncher.managers.settings.LauncherMode.managesOwnKeyboard()) {
                 uiManager!!.activateTerminalInput(openKeyboardOnStart, preserveSelection = terminalState != null)
             }
             restoreGuideSessionAfterReload()
@@ -548,6 +537,11 @@ class LauncherActivity : ohi.andre.consolelauncher.localization.LocalizedAppComp
     fun refreshUiInPlace() {
         runOnUiThread {
             if (isFinishing || isDestroyed || uiManager == null) return@runOnUiThread
+            // A status line being edited in place: find it again once the new home screen is laid out.
+            window.decorView.post {
+                ohi.andre.consolelauncher.presentation.HomeEditMode.reattach()
+                ohi.andre.consolelauncher.presentation.HomeEditPopup.reattach()
+            }
             XMLPrefsManager.dispose()
             if (!XMLPrefsManager.loadCommons(this)) return@runOnUiThread
             val oldManager = uiManager
@@ -569,6 +563,10 @@ class LauncherActivity : ohi.andre.consolelauncher.localization.LocalizedAppComp
             LongClickableSpan.longPressVibrateDuration = LauncherSettings.getInt(Behavior.long_click_vibration_duration)
             applyFullscreen(this)
             attachLauncherUi(terminalState, openStartupMenu = false, playBootSound = false)
+            // The rebuilt home has no focus yet; without this it lands on a status row and the keyboard types nowhere.
+            // Under the settings page the focus stays with the page.
+            if (!ohi.andre.consolelauncher.presentation.HomeEditMode.isOn() &&
+                !ohi.andre.consolelauncher.managers.settings.LauncherMode.managesOwnKeyboard()) uiManager?.commandInput?.requestFocus()
         }
     }
 
@@ -673,14 +671,25 @@ class LauncherActivity : ohi.andre.consolelauncher.localization.LocalizedAppComp
         if (StartupMenuManager.isFirstInstallPending(this) || StartupMenuManager.hasPendingDefaultLauncher(this)) {
             return false
         }
-        if (startupMenuRequested || StartupMenuManager.isActive(this)) return false
+        // Window focus can arrive after the pause that opening the changelog causes. Asking again then would open a
+        // second one, and leave changelogRequested set for the return, which would skip resuming the home.
+        if (!launcherResumed || startupMenuRequested || StartupMenuManager.isActive(this)) return false
         if (!changelogRequested) changelogRequested = ohi.andre.consolelauncher.managers.ChangelogManager.maybeOpen(this)
         return changelogRequested
     }
 
+    // Touches and keys anywhere on the launcher bring back the idle cursor, which hides after a quiet spell.
+    override fun onUserInteraction() {
+        super.onUserInteraction()
+        ohi.andre.consolelauncher.tuils.OutlineEditText.wakeIdleCursors()
+    }
+
     override fun onResume() {
         super.onResume()
-        ohi.andre.consolelauncher.sidebar.EdgeSidebar.sync(this)
+        ohi.andre.consolelauncher.tuils.OutlineEditText.wakeIdleCursors()
+        ohi.andre.consolelauncher.presentation.HomeEditMode.onLauncherResumed(this)
+        // The sidebar stays away while the settings page is up.
+        if (!ohi.andre.consolelauncher.presentation.HomeEditMode.isOn()) ohi.andre.consolelauncher.sidebar.EdgeSidebar.sync(this)
         launcherResumed = true
         // Files edited in other apps while the launcher was away apply now, refreshing only what they changed.
         ohi.andre.consolelauncher.managers.settings.ConfigFileWatcher.start(this)
@@ -720,6 +729,7 @@ class LauncherActivity : ohi.andre.consolelauncher.localization.LocalizedAppComp
     }
 
     override fun onPause() {
+        ohi.andre.consolelauncher.presentation.HomeEditMode.onLauncherPaused(isChangingConfigurations)
         ohi.andre.consolelauncher.managers.settings.ConfigFileWatcher.setResumed(false)
         startupMenuRequested = false
         changelogRequested = false
@@ -763,12 +773,28 @@ class LauncherActivity : ohi.andre.consolelauncher.localization.LocalizedAppComp
         super.onDestroy()
     }
 
+    // Typing belongs to the command line: after Back or a hardware key, focus can sit on a status row or the home
+    // pager, where letters and Enter would go nowhere.
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_DOWN && currentFocus !is EditText
+            && !ohi.andre.consolelauncher.presentation.HomeEditMode.isOn()
+            && (event.keyCode == KeyEvent.KEYCODE_ENTER || event.isPrintingKey)) {
+            uiManager?.commandInput?.takeIf { it.isShown }?.requestFocus()
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
     private fun registerLauncherBackCallback() {
         // Home must consume Back even while its UI is initializing. Android 16
         // routes system Back through this dispatcher, not the legacy overrides.
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 if (breathOutRoot?.wake() == true) return
+                // Back closes the settings frame before anything else.
+                if (ohi.andre.consolelauncher.presentation.HomeEditMode.isOn()) {
+                    ohi.andre.consolelauncher.presentation.HomeEditMode.exit()
+                    return
+                }
                 uiManager?.let { ui ->
                     if (!ui.consumeBackPressed()) ui.onBackPressed()
                 }
@@ -901,6 +927,8 @@ class LauncherActivity : ohi.andre.consolelauncher.localization.LocalizedAppComp
         setIntent(intent)
         if (handleKeyboardShortcutIntent(intent)) return
         if (shouldReturnToLauncherHome(intent.action, intent.categories)) {
+            // Home leaves the settings page, as it leaves any other screen.
+            if (ohi.andre.consolelauncher.presentation.HomeEditMode.isOn()) ohi.andre.consolelauncher.presentation.HomeEditMode.exit()
             uiManager?.returnToLauncherHome()
         }
         if (intent.hasExtra(Reloadable.MESSAGE)) {
@@ -934,7 +962,6 @@ class LauncherActivity : ohi.andre.consolelauncher.localization.LocalizedAppComp
         @JvmField
         var instance: LauncherActivity? = null
 
-        internal fun captureHomePreview() = instance?.let { it.uiManager?.captureHomePreview(it.resources.configuration) }
 
         @JvmStatic
         fun preview(context: Context) {

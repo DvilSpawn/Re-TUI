@@ -28,7 +28,6 @@ import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
-import androidx.activity.result.contract.ActivityResultContracts
 import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.LauncherActivity
 import ohi.andre.consolelauncher.commands.tuixt.TuixtLayout.addFoldAwareHost
@@ -158,7 +157,7 @@ object StartupMenuManager {
     private fun validStroke(value: Float): Float = if (value.isFinite()) value.coerceIn(0.5f, 8f) else 1.5f
     fun cyberdeck(context: Context): Boolean = prefs(context).getBoolean(KEY_CYBERDECK, false)
     fun crt(context: Context): Boolean = prefs(context).getBoolean(KEY_CRT, false)
-    fun defaultLauncher(context: Context): Boolean = prefs(context).getBoolean(KEY_DEFAULT_LAUNCHER, false)
+    fun defaultLauncher(context: Context): Boolean = prefs(context).getBoolean(KEY_DEFAULT_LAUNCHER, true) // on unless unticked: without it, Home asks every time
     fun setDefaultLauncher(context: Context, selected: Boolean) {
         prefs(context).edit().putBoolean(KEY_DEFAULT_LAUNCHER, selected).apply()
     }
@@ -335,6 +334,8 @@ object StartupMenuManager {
         LauncherSettings.set(context, Behavior.show_tmux_workspace_button, selected(TERMUX).toString())
         TaskerIntegrationManager.setEnabled(context, selected(TASKER))
         LauncherSettings.set(context, Behavior.launcher_sounds, selected(SOUNDS).toString())
+        // New users start with the output tray in auto, so the home screen reads as full rather than empty.
+        LauncherSettings.set(context, Behavior.output_tray_mode, "auto")
         val effects = effectValues(level(context), cyberdeck(context), crt(context))
         LauncherSettings.set(context, Behavior.enable_cyberdeck_mode, effects.first.toString())
         LauncherSettings.set(context, Behavior.enable_crt_filter, effects.second.toString())
@@ -684,7 +685,7 @@ class StartupMenuActivity : ohi.andre.consolelauncher.localization.LocalizedComp
     private fun applyPreviewBorder(view: View, surface: BorderSurface) {
         val border = StartupMenuManager.border(this)
         fun drawable(fill: Theme, outline: Theme) = TerminalBorderDrawable(
-            ThemeColorResolver.color(fill), ThemeColorResolver.color(outline),
+            ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.color(fill), ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.color(outline),
             if (border == StartupMenuManager.BORDER_NONE) 0 else dp(this, StartupMenuManager.borderStroke(this)).coerceAtLeast(1),
             dp(this, AppearanceSettings.dashedBorderCornerRadius().toFloat()).toFloat(),
             border == StartupMenuManager.BORDER_DASHED,
@@ -821,8 +822,11 @@ class StartupMenuActivity : ohi.andre.consolelauncher.localization.LocalizedComp
             StartupBuildView.Stage(getString(label).uppercase(java.util.Locale.getDefault()), detail)
         view.stages = listOf(
             stage(R.string.startup_build_stage_choices, StartupBuildView.Detail.Text("setup = $level")),
-            stage(R.string.startup_build_stage_wallpaper, StartupBuildView.Detail.Swatches(swatches,
-                if (StartupMenuManager.autoTheme(this) && !StartupMenuManager.isDryRun(this)) "palette = wallpaper" else "palette = keep current")),
+            // Say where the colours really came from: Android may not let the launcher read the wallpaper itself.
+            stage(if (palette?.source == AutoColorManager.Source.SYSTEM) R.string.startup_build_stage_system_palette else R.string.startup_build_stage_wallpaper,
+                StartupBuildView.Detail.Swatches(swatches,
+                if (!StartupMenuManager.autoTheme(this) || StartupMenuManager.isDryRun(this)) "palette = keep current"
+                else if (palette?.source == AutoColorManager.Source.SYSTEM) "palette = system (wallpaper unreadable)" else "palette = wallpaper")),
             stage(R.string.startup_build_stage_borders, StartupBuildView.Detail.Border(border, stroke, gap, borderLabel)),
             stage(R.string.startup_build_stage_features, StartupBuildView.Detail.Text(
                 features.joinToString(", ") { it.label.lowercase(java.util.Locale.getDefault()) }.ifEmpty { getString(R.string.startup_none) })),

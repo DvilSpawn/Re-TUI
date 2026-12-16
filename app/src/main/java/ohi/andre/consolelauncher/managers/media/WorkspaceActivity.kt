@@ -20,6 +20,7 @@ import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.commands.tuixt.TuixtLayout
 import ohi.andre.consolelauncher.help.PanelBackdrop
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings
+import ohi.andre.consolelauncher.managers.settings.LauncherSettings
 import ohi.andre.consolelauncher.managers.settings.ThemeColorResolver
 import ohi.andre.consolelauncher.managers.xml.options.Theme
 import ohi.andre.consolelauncher.tuils.LauncherFontScale
@@ -36,12 +37,24 @@ abstract class WorkspaceActivity : VideoActivity() {
     override val font: Typeface by lazy { Tuils.getTypeface(this) ?: Typeface.DEFAULT }
     override val border by lazy { ThemeColorResolver.color(Theme.workspace_panel_border_color) }
     override val ink by lazy { ThemeColorResolver.color(Theme.workspace_panel_text_color) }
-    override val sel by lazy { ThemeColorResolver.color(Theme.selection_background_color) }
+    /** A preset with see-through buttons also has a see-through selection: show which tab is open all the same. */
+    override val sel by lazy {
+        ThemeColorResolver.color(Theme.selection_background_color).takeIf { Color.alpha(it) >= 0x40 }
+            ?: ThemeColorResolver.blendPreservingAlpha(ground or 0xFF000000.toInt(), ink, 0.25f)
+    }
     override val head by lazy { ThemeColorResolver.color(Theme.workspace_panel_text_color) }
     override val dim by lazy { ThemeColorResolver.color(Theme.muted_text_color) }
     override val ground by lazy { ThemeColorResolver.color(Theme.workspace_panel_background_color) }
     override val onSelected by lazy { ThemeColorResolver.color(Theme.selection_text_color) }
     override val control by lazy { ThemeColorResolver.color(Theme.workspace_control_text_color) }
+
+    private val builtWith = LauncherSettings.currentRevision()
+
+    /** The window keeps living behind the home screen and takes its colours once: build it again after a settings change. */
+    override fun onResume() {
+        super.onResume()
+        if (builtWith != LauncherSettings.currentRevision()) window.decorView.post { if (!isFinishing) recreate() }
+    }
 
     /** Controls follow the launcher's dashed-border and corner settings, but a custom frame image is for whole panels. */
     override fun outline(color: Int, fill: Int, radius: Int): Drawable = TerminalBorderRuntime.panelDrawable(this, fill, color, 1f,

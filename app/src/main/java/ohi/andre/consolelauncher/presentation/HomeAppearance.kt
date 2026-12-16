@@ -23,7 +23,6 @@ internal class HomeAppearance(private val values: Map<XMLPrefsSave, String?>) {
     fun number(key: XMLPrefsSave, fallback: Float = 0f) = effective(key)?.toFloatOrNull()?.takeIf { it.isFinite() } ?: fallback
     fun rawColor(key: XMLPrefsSave): Int = runCatching { Color.parseColor(raw(key)) }.getOrDefault(Color.WHITE)
     fun color(role: Theme):Int = colors.getOrPut(role) { ThemeColorResolver.resolve(role, { raw(it) }, emptyMap()) }
-    fun differs(saved: HomeAppearance) = values.any { (key,_) -> changed(key,saved) }
     fun changed(key: XMLPrefsSave, saved: HomeAppearance) = raw(key) != saved.raw(key)
     fun radius(key: Ui): Int = (if (raw(key) != key.defaultValue()) number(key) else number(Ui.dashed_border_corner_radius)).toInt().coerceIn(0,48)
     fun font(context: Context): Typeface {
@@ -57,9 +56,14 @@ internal class HomeAppearance(private val values: Map<XMLPrefsSave, String?>) {
         fun surface(context: Context, view: View, fill: Int, border: Int, radiusPx: Float,
                     dashed: Boolean, notch: Boolean, surface: SurfaceBorder,
                     allowBorder: Boolean, allowFrame: Boolean, appearance: HomeAppearance? = null) {
-            view.background = TerminalBorderRuntime.panelDrawablePx(context, fill, border, 1.5f, radiusPx,
+            val previous = view.background as? ohi.andre.consolelauncher.tuils.frame.TerminalBorderDrawable
+            val next = TerminalBorderRuntime.panelDrawablePx(context, fill, border, 1.5f, radiusPx,
                 dashed, notch, allowBorder && (appearance?.let { (dashed || it.bool(Behavior.enable_cyberdeck_mode)) && it.bool(surface.enabled) } ?: AppearanceSettings.surfaceBorderEnabled(surface)), allowFrame,
                 FrameTarget.fromSurface(surface), appearance?.borderStyle())
+            // A restyle in place keeps the gaps under labels such as OUTPUT, from its first frame when the border is of the same kind.
+            if (previous != null) (next as? ohi.andre.consolelauncher.tuils.frame.TerminalBorderDrawable)?.copyCutouts(previous)
+            view.background = next
+            TerminalBorderRuntime.rebind(view)
         }
     }
 

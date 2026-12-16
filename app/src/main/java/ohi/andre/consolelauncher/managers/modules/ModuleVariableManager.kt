@@ -21,12 +21,8 @@ import java.io.File
 import java.io.FileOutputStream
 import java.nio.charset.StandardCharsets
 import java.util.Locale
-import android.net.NetworkInfo
 import android.text.TextUtils
 import java.util.LinkedHashMap
-import java.util.Map
-import ohi.andre.consolelauncher.managers.settings.AppearanceSettings
-import ohi.andre.consolelauncher.tuils.NetUtils
 
 object ModuleVariableManager {
     const val TOKEN_CALENDAR_UPCOMING_MONTH: String = "%RETUI_CALENDAR_UPCOMING_MONTH"

@@ -41,10 +41,7 @@ import ohi.andre.consolelauncher.managers.xml.options.Cmd
 import ohi.andre.consolelauncher.managers.xml.options.Theme
 import ohi.andre.consolelauncher.tuils.Tuils
 import java.io.File
-import androidx.annotation.NonNull
 import java.util.ArrayList
-import java.util.HashMap
-import java.util.Map
 import ohi.andre.consolelauncher.managers.settings.LauncherSettings
 import ohi.andre.consolelauncher.managers.ToolbarShortcutManager
 import ohi.andre.consolelauncher.managers.xml.options.Toolbar
@@ -81,8 +78,8 @@ class TuixtAdapter(
         LinkedHashMap<XMLPrefsSave?, String?>()
     private var expandedColorItem: XMLPrefsSave? = null
 
-    private fun rowColor(): Int = SettingsColorSafety.color(Theme.settings_row_background_color, ThemeColorResolver::color)
-    private fun rowBorderColor(): Int = SettingsColorSafety.color(Theme.settings_row_border_color, ThemeColorResolver::color)
+    private fun rowColor(): Int = TuixtTheme.color(Theme.settings_row_background_color)
+    private fun rowBorderColor(): Int = TuixtTheme.color(Theme.settings_row_border_color)
 
     init {
         this.rows = ArrayList<SettingsRow>(rows)
@@ -158,8 +155,6 @@ class TuixtAdapter(
     }
 
     fun draftValue(item: XMLPrefsSave): String? = getCurrentValue(item)
-
-    fun hasDraft(item: XMLPrefsSave): Boolean = pendingChanges.containsKey(item)
 
     private fun changeDraft(item: XMLPrefsSave, value: String) {
         pendingChanges[item] = value
@@ -304,6 +299,13 @@ class TuixtAdapter(
             settingHolder.input.setVisibility(View.GONE)
             settingHolder.options.setVisibility(View.VISIBLE)
             bindOptionSwitch(settingHolder, item, if (item === Behavior.dot_blink) arrayOf("blink", "steady", "breathe") else arrayOf("auto", "on", "off"))
+        } else if (item === Behavior.launcher_mode) {
+            // A choice, not a text box: nobody should have to know to type "mono".
+            settingHolder.toggle.setVisibility(View.GONE)
+            settingHolder.colorPreview.setVisibility(View.GONE)
+            settingHolder.input.setVisibility(View.GONE)
+            settingHolder.options.setVisibility(View.VISIBLE)
+            bindOptionSwitch(settingHolder, item, ohi.andre.consolelauncher.managers.settings.LauncherMode.values.toList().toTypedArray())
         } else if (item === Behavior.mono_layout_style) {
             settingHolder.toggle.setVisibility(View.GONE)
             settingHolder.colorPreview.setVisibility(View.GONE)
@@ -534,15 +536,18 @@ class TuixtAdapter(
             current = item.defaultValue()
         }
         current = current!!.trim { it <= ' ' }.lowercase()
+        // An empty launcher_mode means "whatever search_only_mode says": show the mode actually in use.
+        if (item === Behavior.launcher_mode && current.isEmpty()) current = ohi.andre.consolelauncher.managers.settings.LauncherMode.current()
 
-        // More than fit across one row (the ASCII effects) wrap into rows of OPTIONS_PER_ROW, padded so every
-        // button keeps the same width.
+        // More than fit across one row (the ASCII effects, the launcher modes) wrap into rows, padded so every
+        // button keeps the same width; long names like TERMINAL get three to a row so they are never cut.
         val context = holder.itemView.context
-        val wrap = options.size > OPTIONS_PER_ROW
+        val perRow = if (options.any { it.length > 6 }) OPTIONS_PER_ROW - 1 else OPTIONS_PER_ROW
+        val wrap = options.size > perRow
         if (wrap) holder.options.orientation = LinearLayout.VERTICAL
         var row = holder.options
         for ((index, option) in options.withIndex()) {
-            if (wrap && index % OPTIONS_PER_ROW == 0) {
+            if (wrap && index % perRow == 0) {
                 row = LinearLayout(context)
                 row.orientation = LinearLayout.HORIZONTAL
                 val rowParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
@@ -573,7 +578,7 @@ class TuixtAdapter(
             })
             row.addView(button)
         }
-        while (wrap && row.childCount < OPTIONS_PER_ROW) {
+        while (wrap && row.childCount < perRow) {
             val spacer = View(context)
             val params = LinearLayout.LayoutParams(0, 0, 1f)
             params.leftMargin = dp(context, 6f)

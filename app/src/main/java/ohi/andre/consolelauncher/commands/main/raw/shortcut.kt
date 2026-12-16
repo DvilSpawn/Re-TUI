@@ -14,7 +14,6 @@ import ohi.andre.consolelauncher.commands.main.specific.ParamCommand
 import ohi.andre.consolelauncher.managers.apps.PinnedShortcutManager
 import ohi.andre.consolelauncher.tuils.Tuils
 import java.util.Locale
-import ohi.andre.consolelauncher.managers.apps.AppsManager
 
 /**
  * Created by francescoandreuzzi on 24/03/2018.
@@ -220,7 +219,6 @@ class shortcut : ParamCommand(), APICommand {
     }
 
     override fun willWorkOn(api: Int): Boolean {
-//        return false;
         return api >= Build.VERSION_CODES.N_MR1
     }
 

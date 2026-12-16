@@ -72,19 +72,28 @@ object PresetMarketplace {
         .fold(ByteArrayOutputStream()) { out, file -> out.apply {
             write(file.relativeTo(folder).path.toByteArray()); write(0); write(file.readBytes()); write(0)
         } }.toByteArray())
-    @Synchronized fun install(context: Context, entry: Entry, cancelled: () -> Boolean, progress: (Int) -> Unit): String {
+    /** The saved preset this theme was installed as before, or one of the same name. */
+    fun existing(context: Context, entry: Entry): String? {
+        Tuils.init(context)
+        val saved = context.getSharedPreferences("preset_marketplace", Context.MODE_PRIVATE).getString(entry.hash, null)
+        return saved?.takeIf { it in PresetManager.listSavedPresetFolders() } ?: PresetManager.existingFor(null, entry.name)
+    }
+
+    /** [replace]: the saved preset to overwrite; null saves a new one. */
+    @Synchronized fun install(context: Context, entry: Entry, cancelled: () -> Boolean, progress: (Int) -> Unit,
+                              replace: String? = null): String {
         val bytes = download(resolve(entry.url), entry.bytes, cancelled, progress)
         require(bytes.size == entry.bytes && digest(bytes) == entry.hash) { "Preset verification failed" }
         Tuils.init(context)
         val prefs = context.getSharedPreferences("preset_marketplace", Context.MODE_PRIVATE)
         val previous = prefs.getString(entry.hash, null)
-        if (previous != null && previous in PresetManager.listPresets()) {
+        if (previous != null && previous == replace && previous in PresetManager.listPresets()) {
             val folder = File(PresetManager.presetsDir, previous)
             if (fingerprint(folder) == prefs.getString(entry.hash + ".contents", null)) return previous
         }
         return BackupManager.inspectPreset(bytes.inputStream(), File(context.cacheDir, "preset-marketplace")).use { staged ->
             if (cancelled()) throw CancellationException()
-            val name = staged.save(entry.name)
+            val name = staged.save(replace ?: entry.name, replace != null)
             prefs.edit().putString(entry.hash, name).putString(entry.hash + ".contents", fingerprint(File(PresetManager.presetsDir, name))).apply()
             name
         }

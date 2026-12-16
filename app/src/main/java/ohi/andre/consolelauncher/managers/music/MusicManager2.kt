@@ -18,11 +18,6 @@ import ohi.andre.consolelauncher.managers.xml.options.Behavior
 import ohi.andre.consolelauncher.tuils.StoppableThread
 import ohi.andre.consolelauncher.tuils.Tuils
 import java.io.File
-import java.util.Collections
-import android.content.ContentResolver
-import android.database.Cursor
-import android.net.Uri
-import android.widget.MediaController
 import java.util.ArrayList
 
 /**
@@ -221,9 +216,9 @@ class MusicManager2(var mContext: Context, private val loadLocalLibrary: Boolean
         }
 
         if (stopped) {
-            musicSrv!!.playSong()
-            playbackPaused = false
-            stopped = false
+            // With nothing to play it stays stopped, so a play after songs are added starts one.
+            stopped = musicSrv!!.playSong() == null
+            playbackPaused = stopped
         } else if (musicSrv!!.isPlaying) {
             // Media keys and the notification can change this without going through here.
             playbackPaused = false
