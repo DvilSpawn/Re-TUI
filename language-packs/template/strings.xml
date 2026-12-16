@@ -71,7 +71,7 @@
     <string name="changelog_continue">Continue to Launcher</string>
     <string name="changelog_pane_title">CHANGELOG</string>
     <string name="changelog_release_heading">Re:TUI V.%1$s · Build %2$d</string>
-    <string name="changelog_release_highlights">Re:TUI 7 makes presets do what they say: you pick which parts to apply, two presets never mix, and one command undoes the last change. It also brings a new settings page that shows your home screen as you change it, 25 widgets for Terminal and Mono, and new pixel wallpapers. The app is now called Re:TUI everywhere.
+    <string name="changelog_release_highlights">Re:TUI 7 makes presets do what they say: you pick which parts to apply, two presets never mix, and one command takes back the last apply or reset. It also brings a new settings page that shows your home screen as you change it, 25 widgets for Terminal and Mono, and new pixel wallpapers. The app is now called Re:TUI everywhere.
 
 ## Settings page
 
@@ -3940,7 +3940,7 @@ This manual is bundled with Launcher and can be read offline. IRC and network se
 - Mono: the page numbers sit in the status strip, and the + after them adds a page.
 - Dot: while music plays, a ring around the dot fills with the track, with previous, play and next on it.
 - Wallpapers: all 23 scenes are built in, with nine new pixel scenes (numeral, iron filings, night sky, circuit, fluid, bz reaction, crown shyness, storm and horizon). Blossoms replaces Sakura. Read Pick a wallpaper on the wall tab in Appearance.
-- Presets: applying one asks which parts to use; preset -undo puts your setup back; preset -reset sets the parts you tick back to a fresh install's look; a preset you already have asks Replace or Keep both. Read Save a local look, then apply it deliberately in Presets.
+- Presets: applying one asks which parts to use; preset -undo takes back the last apply or reset; preset -reset sets the parts you tick back to a fresh install's look; a preset you already have asks Replace or Keep both. Read Save a local look, then apply it deliberately in Presets.
 - Command line: the rest of an earlier command shows as you type, the last 200 commands survive a restart, and a slip in an app name still opens it when one app clearly fits. Read Complete commands and open apps with a slip in Commands.
 - Double-tap lock works on empty space in every mode, and keeps fingerprint unlock on Android 9 and later. Read Lock the screen with a double tap in Tools.
 
