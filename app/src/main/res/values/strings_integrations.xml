@@ -29,7 +29,7 @@
     <!-- RetuiFilesContract.kt: launch -->
     <string name="integration_retuifilescontract_re_t_ui_files_could_not_be_opened_6c7b3" formatted="false">"Re:TUI Files could not be opened."</string>
     <!-- RetuiFilesContract.kt: launch -->
-    <string name="integration_retuifilescontract_re_t_ui_files_is_not_installed_fb10e" formatted="false">"Re:TUI Files is not installed."</string>
+    <string name="integration_retuifilescontract_re_t_ui_files_is_not_installed_fb10e" formatted="false">"Re:TUI Files is not installed. files, ls, open, share and cd hand off to it: a separate free file manager from the Re:TUI team. Get it at github.com/DvilSpawn/Re-TUI-FM/releases"</string>
     <!-- RetuiThemeBridge.kt: frameBundle -->
     <string name="integration_retuithemebridge_unable_to_create_frame_share_folder_ea7a1" formatted="false">"Unable to create frame share folder."</string>
     <!-- RetuiThemeBridge.kt: frameBundle -->
