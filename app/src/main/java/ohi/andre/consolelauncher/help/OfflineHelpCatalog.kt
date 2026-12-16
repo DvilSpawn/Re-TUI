@@ -54,6 +54,7 @@ object OfflineHelpCatalog {
         HelpTopic("import-retui", R.string.offline_help_article_import_retui_title, R.string.offline_help_article_import_retui_body, "presets"),
         HelpTopic("personal-backup", R.string.offline_help_article_personal_backup_title, R.string.offline_help_article_personal_backup_body, "presets"),
         HelpTopic("theme-and-preset", R.string.offline_help_article_theme_and_preset_title, R.string.offline_help_article_theme_and_preset_body, "presets"),
+        HelpTopic("edit-on-pc", R.string.offline_help_article_edit_on_pc_title, R.string.offline_help_article_edit_on_pc_body, "presets"),
         HelpTopic("space-workflow", R.string.offline_help_article_space_workflow_title, R.string.offline_help_article_space_workflow_body, "presets"),
         HelpTopic("rss-workflow", R.string.offline_help_article_rss_workflow_title, R.string.offline_help_article_rss_workflow_body, "tools"),
         HelpTopic("irc-community", R.string.offline_help_article_irc_community_title, R.string.offline_help_article_irc_community_body, "tools"),
