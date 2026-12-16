@@ -3329,8 +3329,8 @@ Inspect the in-launcher companion layout; requires duo_mode.</string>
 
 Every setting lives in plain files in the launcher's folder:
 
-- Play build: /sdcard/Android/data/com.dvil.tui_renewed/files/Re-T-UI/
-- GitHub build: /sdcard/Re-T-UI/
+- GitHub and Play Store downloads: /sdcard/Android/data/com.dvil.tui_renewed/files/Re-T-UI/
+- The fdroid flavour, if you build it yourself: /sdcard/Re-T-UI/
 
 tui -folder opens the folder, or prints its path, so you can check yours.
 
@@ -3350,7 +3350,7 @@ adb pull /sdcard/Android/data/com.dvil.tui_renewed/files/Re-T-UI/ui.xml
 adb push ui.xml /sdcard/Android/data/com.dvil.tui_renewed/files/Re-T-UI/
 ```
 
-Pull a file, edit it in any editor, then push it back (use /sdcard/Re-T-UI/ on the GitHub build). The launcher watches its folder: a changed setting repaints at once, and a file changed while another app is in front applies when you come back. No restart is needed.
+Pull a file, edit it in any editor, then push it back (use /sdcard/Re-T-UI/ on a self-built fdroid flavour). The launcher watches its folder: a changed setting repaints at once, and a file changed while another app is in front applies when you come back. No restart is needed.
 
 ## Presets
 
@@ -3366,7 +3366,7 @@ config -file ui.xml opens a file in the built-in editor. config -apply &lt;file&
 
 ## Rough edges
 
-- On Android 11 and later, USB file transfer usually cannot see Android/data, so on the Play build use adb or a file manager that can. The GitHub build's folder shows over USB. USB transfer can also show stale copies of files.
+- On Android 11 and later, USB file transfer usually cannot see Android/data, so use adb or a file manager that can. A self-built fdroid flavour's folder shows over USB. USB transfer can also show stale copies of files.
 - The launcher writes apps.xml, notifications.xml, alias.txt and ascii.txt itself. Edit those only while it is in the background, or your change can be overwritten.
 - Back up first: settings system, then Backup.</string>
     <string name="offline_help_article_edit_on_pc_title">Edit your setup on a PC</string>
@@ -4085,7 +4085,7 @@ mode classic
 
 Switch to classic launcher layout.</string>
     <string name="offline_help_article_orientation_and_layout_title">Choose portrait, landscape, or a launcher mode</string>
-    <string name="offline_help_article_permissions_and_flavors_body">The GitHub build requests shared-storage access and includes direct SMS sending. On Android 11 and later, it may open Android all-files access settings before normal launcher initialization. The Play Store build uses app-owned storage instead and does not include the GitHub build's direct-SMS command. Direct SMS needs the relevant contacts/number access and SEND_SMS permission; sending a message is a real action, not a preview. Android Notification Access for reading notifications is separate from permission to post the app’s own notifications. Termux and Tasker require their own companion apps and bridge/task permissions. Enabling a launcher feature does not install its companion or grant access. Available commands can differ by build and Android version.</string>
+    <string name="offline_help_article_permissions_and_flavors_body">The GitHub and Play Store downloads use app-owned storage and do not include the direct-SMS command. The fdroid flavour, if you build it yourself, requests shared-storage access and includes direct SMS sending; on Android 11 and later, it may open Android all-files access settings before normal launcher initialization. Direct SMS needs the relevant contacts/number access and SEND_SMS permission; sending a message is a real action, not a preview. Android Notification Access for reading notifications is separate from permission to post the app’s own notifications. Termux and Tasker require their own companion apps and bridge/task permissions. Enabling a launcher feature does not install its companion or grant access. Available commands can differ by build and Android version.</string>
     <string name="offline_help_article_permissions_and_flavors_title">Grant only the access needed by the feature</string>
     <string name="offline_help_article_personal_backup_body">## What a backup holds
 
@@ -4448,7 +4448,7 @@ flash
 
 Toggle camera torch; hardware/privacy access may prevent it.</string>
     <string name="offline_help_article_status_reference_title">Read status, local utilities and focus features accurately</string>
-    <string name="offline_help_article_storage_and_backup_boundary_body">Do not assume /sdcard/Re-T-UI on every build. Play uses app-owned external storage with an internal-files fallback. The GitHub build tries the shared Re-T-UI folder and falls back to app-owned storage if needed. Legacy Re:T-UI/T-UI folders are not automatically migrated. tui -folder opens the actual configuration directory or prints its path if no compatible folder app resolves. This differs from the remembered Files-companion directory; respect Android storage access.
+    <string name="offline_help_article_storage_and_backup_boundary_body">Do not assume /sdcard/Re-T-UI. The GitHub and Play Store downloads both use app-owned external storage, /sdcard/Android/data/com.dvil.tui_renewed/files/Re-T-UI/, with an internal-files fallback. Only the fdroid flavour, if you build it yourself, tries the shared /sdcard/Re-T-UI/ folder and falls back to app-owned storage if needed. Legacy Re:T-UI/T-UI folders are not automatically migrated. tui -folder opens the actual configuration directory or prints its path if no compatible folder app resolves. This differs from the remembered Files-companion directory; respect Android storage access.
 
 Android automatic app backup is disabled. Use explicit Settings Export Backup/Restore Backup for personal coverage, or Create Shareable Configuration for a portable look. Portable import saves a preset without applying it; apply its saved name later. config -apply is not an import substitute. Personal archives/configuration may contain private data, and neither configuration backup nor Spaces includes the private Remember library. Keystore keys are not portable note backups.
 
