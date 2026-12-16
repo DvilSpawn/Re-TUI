@@ -38,10 +38,10 @@
     <string name="home_edit_done">done</string>
     <string name="home_edit_frame_title">settings</string>
     <string name="home_edit_unknown">Nothing called %1$s to edit here. Try: %2$s</string>
-    <string name="help_edit">"edit — change the home screen where it is
-edit             show ✎ on every part you can change
-edit clock       open the clock's editor (also: status, output, input, chips, toolbar, dock, wallpaper…)
-edit done        leave edit mode"</string>
+    <string name="help_edit">"edit — change the home screen on the settings page, with a live preview
+edit             open the settings page
+edit clock       open it at the clock (also: status, output, input, chips, toolbar, dock, wallpaper…)
+edit done        close the settings page"</string>
     <string name="home_edit_part_subtitle">tap to change it</string>
     <string name="home_edit_part_output">output</string>
     <string name="home_edit_part_input">input</string>

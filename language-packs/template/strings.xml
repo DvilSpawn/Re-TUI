@@ -1061,10 +1061,10 @@ $ duo toggle
 Use aliases such as: 
 $ alias -add duo-on duo on 
 $ alias -add duo-off duo off</string>
-    <string name="help_edit">edit — change the home screen where it is
-edit             show ✎ on every part you can change
-edit clock       open the clock's editor (also: status, output, input, chips, toolbar, dock, wallpaper…)
-edit done        leave edit mode</string>
+    <string name="help_edit">edit — change the home screen on the settings page, with a live preview
+edit             open the settings page
+edit clock       open it at the clock (also: status, output, input, chips, toolbar, dock, wallpaper…)
+edit done        close the settings page</string>
     <string name="help_events">Create or open the editable upcoming events Termux module. 
 Usage: 
 $ events 

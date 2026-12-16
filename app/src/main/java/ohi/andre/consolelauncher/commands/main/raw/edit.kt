@@ -11,7 +11,7 @@ import ohi.andre.consolelauncher.commands.ExecutePack
 import ohi.andre.consolelauncher.presentation.HomeEditMode
 import ohi.andre.consolelauncher.tuils.Tuils
 
-/** `edit` shows ✎ on every part of the home screen you can change; `edit clock` opens the clock's editor right there. */
+/** `edit` opens the settings page; `edit clock` opens it at the clock. */
 class edit : CommandAbstraction {
     override fun exec(pack: ExecutePack): String {
         val word = pack.getString()?.trim()?.lowercase(Locale.US).orEmpty()
