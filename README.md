@@ -17,13 +17,17 @@ for the Basic and Advanced startup choices.
 
 ### ⌨️ Commands and Launcher Tools
 *   **`username [user] [device]`**: Instantly customize your terminal prompt. Changes both the username and device name and reloads the UI to apply.
-*   **`preset`**: Save, apply, duplicate, list, and remove appearance presets with `preset -save`, `preset -apply`, `preset -duplicate`, `preset -ls`, and `preset -rm`. The same controls are available from **Settings → Appearance → Presets**.
+*   **`preset`**: Save, apply, duplicate, list, and remove presets with `preset -save`, `preset -apply`, `preset -duplicate`, `preset -ls`, and `preset -rm`. Applying asks which parts to use (colours, look, mode, Mono, behaviour, wallpaper). `preset -undo` puts back your setup from before the last apply or reset, and `preset -reset` sets the parts you tick back to a fresh install's look. The same controls are on the settings page under **look/presets**.
 *   **`webhook`**: A scalable Webhook system featuring template-based HTTP POST requests.
     *   **Substitution:** Supports `%n` parameter substitution (e.g., `%1` for the first argument).
     *   **History:** Automatically tracks the last 5 unique sets of arguments for each webhook.
     *   **Suggestions:** Provides history-based autocomplete for `webhook [name]` arguments.
 *   **`post [url] [body]`**: Send raw HTTP POST requests directly from the terminal.
 *   **`module`**: Native, Lua, and Termux-backed modules are the recommended way to add launcher panels and scripted workflows.
+*   **`settings`**: Opens the settings page over the home screen, with a live preview. Tap a part of the preview to open its settings; [u]ndo takes a change back. `settings look` opens a tab, `settings clock format` searches.
+*   **`set` and `style`**: `set battery_format %v%` changes one setting from the command line. `style clock` lists ready-made looks for a part and `style clock day` applies one.
+*   **`edit`**: Outlines each part of the home screen you can change; tap one to change it in place. `edit clock` opens one part directly.
+*   **Lua widgets**: 25 widgets ship with the app for Terminal mode's grid and Mono panels. Lua modules and widgets run on Lua 5.4 and can draw on a canvas; `termux.run` needs the Termux permission you allow.
 *   **`guide`**: A non-blocking command-first walkthrough. Use `guide -startup-test` to preview the first-run startup pane without changing the current configuration.
 *   **`space`**: Create, duplicate, rename, save, list, switch, and remove launcher Spaces, each with its own snapshot of launcher settings, module state, and command-facing configuration.
 *   **`reminder`**: Open the reminder pane or manage reminders directly from the terminal.
@@ -32,7 +36,7 @@ for the Basic and Advanced startup choices.
     *   `reminder -rm <id>` removes one.
 *   **`tuiweather`**: Configure and refresh the native Weather module without granting Re:TUI location permission. Use `tuiweather -set_location <place or lat,lon>` and Re:TUI will reuse that saved location.
 *   **BusyBox manager removed**: Re:TUI no longer downloads BusyBox; use `shell` for Android's built-in shell and Termux for maintained Linux tooling.
-*   **ASCII Art System**: Display static or animated ASCII on the dashboard. The settings hub handles text import, frame animation, timing, placement, and landscape visibility.
+*   **ASCII Art System**: Display static or animated ASCII on the dashboard. On the settings page (**home/status**, ASCII), type text and pick a style (FIGlet fonts or block letters), edit `ascii.txt` in place, or import a file. Each change can be undone.
 
 ### ✨ Enhanced Features
 *   **Termux Execution Layer:** Keep Linux tooling, scripts, and custom modules in Termux while Re:TUI stays focused on launcher UI and command routing.
@@ -40,14 +44,14 @@ for the Basic and Advanced startup choices.
 *   **Expanded Status Bar:** Support for up to 10 status lines (tv0-tv9) for richer information display.
 *   **Reminder Pane:** The dashboard module is a quick preview; the separate pane handles adding, editing, and removing reminders.
 *   **Native Weather:** The native `weather_native` module uses the location you choose, remains separate from Termux/wttr.in weather modules, and does not depend on Android location permission. Forecast data is provided by [MET Norway Locationforecast](https://api.met.no/weatherapi/locationforecast/2.0/documentation).
-*   **PI-safe Shareable Presets:** Shareable configurations include canonical colors, suggestion styling, layout, and typed behavior settings from `theme.xml`, `suggestions.xml`, `ui.xml`, and `behavior.xml`. Free-form text, names, commands, paths, locations, custom frame images, hidden XML content, and local preset-name metadata stay on the device. Imports enter the preset library instead of immediately overwriting the active launcher, and saved presets can be removed.
-*   **Optional Launcher Sounds:** A bundled sound pack can be enabled from **Settings → Behavior → Sounds**. Boot, command input, success, failure, notification, reminder, and timer sounds can each be switched on or off independently.
+*   **PI-safe Shareable Presets:** Shareable configurations include canonical colors, suggestion styling, layout, and typed behavior settings from `theme.xml`, `suggestions.xml`, `ui.xml`, and `behavior.xml`. Free-form text, names, commands, paths, locations, custom frame images, hidden XML content, and local preset-name metadata stay on the device. Your ASCII art and a picture wallpaper are included only if you tick them. Imports enter the preset library instead of immediately overwriting the active launcher. Importing a preset you already have asks whether to replace it or keep both. Saved presets can be removed.
+*   **Optional Launcher Sounds:** A bundled sound pack can be enabled from **settings page → more/sounds**. Boot, command input, success, failure, notification, reminder, and timer sounds can each be switched on or off independently.
 
 ---
 
 ## Tasker Integration
 
-Re:TUI includes an optional native Tasker action plugin. Enable it in **Settings → Integrations → Tasker Integration**, then add **Plugin → RETUI Action** to a Tasker task.
+Re:TUI includes an optional native Tasker action plugin. Enable it on the settings page under **more/integrations**, then add **Plugin → RETUI Action** to a Tasker task.
 
 Supported actions apply a preset, set a theme color, show or refresh a module, update an existing script module's text, print terminal output, and switch Re:TUI Spaces. Text fields accept Tasker variables, including the Space name. The integration is disabled by default and does not expose arbitrary Re:TUI commands, shell access, calls, messages, or destructive actions.
 
@@ -165,10 +169,11 @@ This project uses the **OWASP Mobile Application Security Verification Standard 
 * [**HTML cleaner**](http://htmlcleaner.sourceforge.net/)
 * [**JsonPath**](https://github.com/json-path/JsonPath)
 * [**jsoup**](https://github.com/jhy/jsoup/)
+* [**LuaJava**](https://github.com/gudzpoz/luajava) (Lua 5.4)
 
 ## Localization contributions
 
-Downloadable language packs can be imported through Settings → System & Support → Language packs. See [contributing a language pack](language-packs/README.md) for the English template, PR workflow and independent GitHub releases, and the [translator guide](docs/localization/README.md) for the bundled resource sources. Human-language contributions are still needed; automated checks do not replace native-speaker review.
+Downloadable language packs can be imported through settings page → more/system → language packs. See [contributing a language pack](language-packs/README.md) for the English template, PR workflow and independent GitHub releases, and the [translator guide](docs/localization/README.md) for the bundled resource sources. Human-language contributions are still needed; automated checks do not replace native-speaker review.
 
 ## License
 
