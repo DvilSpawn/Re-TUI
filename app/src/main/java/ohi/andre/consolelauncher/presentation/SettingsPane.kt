@@ -465,6 +465,12 @@ internal object SettingsPane {
                 (if (fill) fills(k, s) else palette(k)).forEach { c ->
                     flow.addView(swatch(act, k, c, c == current) { change(act, mapOf(s to hex(c)), "set $name ${hex(c)}") })
                 }
+                // Any other colour: the wallpaper tab's picker, from the current one.
+                flow.addView(k.button(act.getString(R.string.settings_page_colour_custom)) {
+                    ohi.andre.consolelauncher.commands.tuixt.TuixtDialog.showColorPicker(act, current, name, alpha = fill) { c ->
+                        change(act, mapOf(s to hex(c)), "set $name ${hex(c)}")
+                    }
+                })
                 col.addView(flow)
                 if (fill) col.addView(opacity(act, k, bg, s, current))
             }

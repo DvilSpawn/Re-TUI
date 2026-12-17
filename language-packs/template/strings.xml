@@ -5931,6 +5931,7 @@ Disabling this option hides Re:TUI access; it does not lock Private Space. Save 
     <string name="settings_page_ascii_too_big">ascii.txt is too big to edit here, so it opens in the editor.</string>
     <string name="settings_page_card">%1$s style</string>
     <string name="settings_page_clock_add">Add to the clock (tap the name above to reset):</string>
+    <string name="settings_page_colour_custom">custom…</string>
     <string name="settings_page_community">community</string>
     <plurals name="settings_page_count">
         <item quantity="one">%d setting</item>

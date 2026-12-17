@@ -738,74 +738,8 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
         }
     }
 
-    private fun showColorPicker(initialColor: Int, title: String, onUse: (Int) -> Unit) {
-        val content = LayoutInflater.from(this).inflate(R.layout.color_picker_dialog, root, false)
-        val preview = content.findViewById<View>(R.id.color_preview)
-        val alpha = content.findViewById<SeekBar>(R.id.seek_alpha)
-        val hue = content.findViewById<SeekBar>(R.id.seek_hue)
-        val saturation = content.findViewById<SeekBar>(R.id.seek_sat)
-        val brightness = content.findViewById<SeekBar>(R.id.seek_val)
-        val hexPreview = content.findViewById<TextView>(R.id.hex_preview)
-        val hexInput = content.findViewById<EditText>(R.id.hex_input)
-        styleHeader(this, content.findViewById(R.id.picker_title))
-        hexInput.visibility = View.VISIBLE
-        hexInput.setText(hex(initialColor))
-        hexInput.setSelection(hexInput.length())
-        val hsv = FloatArray(3)
-        Color.colorToHSV(initialColor, hsv)
-        alpha.progress = Color.alpha(initialColor)
-        hue.progress = hsv[0].toInt()
-        saturation.progress = (hsv[1] * 100).toInt()
-        brightness.progress = (hsv[2] * 100).toInt()
-
-        var updatingHexFromSliders = false
-        val listener = object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                val color = Color.HSVToColor(alpha.progress, floatArrayOf(
-                    hue.progress.toFloat(), saturation.progress / 100f, brightness.progress / 100f
-                ))
-                preview.setBackgroundColor(color)
-                hexPreview.text = hex(color)
-                if (fromUser) {
-                    updatingHexFromSliders = true
-                    try {
-                        hexInput.setText(hex(color))
-                        hexInput.setSelection(hexInput.length())
-                        hexInput.error = null
-                    } finally {
-                        updatingHexFromSliders = false
-                    }
-                }
-            }
-            override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
-            override fun onStopTrackingTouch(seekBar: SeekBar?) = Unit
-        }
-        listOf(alpha, hue, saturation, brightness).forEach { it.setOnSeekBarChangeListener(listener) }
-        hexInput.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
-            override fun afterTextChanged(s: Editable?) {
-                // RGB rounding (and black/gray) must not overwrite the chosen HSV sliders.
-                if (updatingHexFromSliders) return
-                val color = s?.toString()?.let(RetuiWallpaperSettings::parseColorValue) ?: return
-                val newHsv = FloatArray(3)
-                Color.colorToHSV(color, newHsv)
-                alpha.progress = Color.alpha(color)
-                hue.progress = newHsv[0].toInt()
-                saturation.progress = (newHsv[1] * 100).toInt()
-                brightness.progress = (newHsv[2] * 100).toInt()
-                preview.setBackgroundColor(color)
-                hexPreview.text = hex(color)
-                hexInput.error = null
-            }
-        })
-        listener.onProgressChanged(null, 0, false)
-
-        TuixtDialog.showContent(this, title, content, getString(R.string.editor_retuiwallpaperactivity_use_7dcf4), getString(R.string.editor_retuiwallpaperactivity_cancel_1507c), ConfirmAction {
-            RetuiWallpaperSettings.parseColorValue(hexInput.text.toString())?.let(onUse)
-                ?: hexInput.setError(getString(R.string.wallpaper_hex_invalid))
-        })
-    }
+    private fun showColorPicker(initialColor: Int, title: String, onUse: (Int) -> Unit) =
+        TuixtDialog.showColorPicker(this, initialColor, title, onUse = onUse)
 
     private fun hex(color: Int): String = String.format(Locale.ROOT, "#%08X", color)
 

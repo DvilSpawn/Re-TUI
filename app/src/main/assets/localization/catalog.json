@@ -21368,6 +21368,13 @@
     },
     "type": "string"
   },
+  "settings_page_colour_custom": {
+    "formatted": true,
+    "forms": {
+      "other": "custom…"
+    },
+    "type": "string"
+  },
   "settings_page_community": {
     "formatted": true,
     "forms": {
