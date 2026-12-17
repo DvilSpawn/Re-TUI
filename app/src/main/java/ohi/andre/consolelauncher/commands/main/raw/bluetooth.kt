@@ -23,7 +23,7 @@ class bluetooth : CommandAbstraction {
             ?: return info.context.getString(R.string.output_bluetooth_unavailable)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            info.context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
+            info.context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             return pack.context.getString(R.string.command_bluetooth_opening_bluetooth_settings_android_no_long_c4672)
         }
 
