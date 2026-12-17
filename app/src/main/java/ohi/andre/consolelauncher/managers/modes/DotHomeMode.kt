@@ -24,6 +24,7 @@ internal class DotHomeMode(private val host: HomeModeHost) : HomeMode {
 
     override val usesSearchLayout get() = true
     override val managesOwnKeyboard get() = true
+    override val showsSettingsTab get() = true
 
     override fun install() {
         val root = host.root ?: return
