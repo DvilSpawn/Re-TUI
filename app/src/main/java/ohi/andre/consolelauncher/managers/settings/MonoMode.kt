@@ -7,7 +7,7 @@ import ohi.andre.consolelauncher.managers.xml.options.Suggestions
 import ohi.andre.consolelauncher.managers.xml.options.SurfaceBorderOption
 import ohi.andre.consolelauncher.managers.xml.options.Theme
 import ohi.andre.consolelauncher.managers.xml.options.Ui
-import ohi.andre.consolelauncher.presentation.PagePalette
+import ohi.andre.consolelauncher.commands.tuixt.SettingsColorSafety
 
 /**
  * Mono mode: the launcher in two colours. The only choice left to the user is the pair, ink and paper; the
@@ -42,23 +42,20 @@ object MonoMode {
     /** E-ink paper and its ink, as the eReader's grey and night papers draw them. */
     private val pairs = mapOf(EINK_LITE to (0xFF1E1E1C.toInt() to 0xFFE3E1DA.toInt()), EINK_DARK to (0xFFD8D5CC.toInt() to 0xFF2A2A28.toInt()))
 
-    private fun preset(): Pair<Int, Int>? = LauncherSettings.raw(Behavior.mono_preset)?.trim()?.lowercase()
-        .let { if (it == THEME) themePair() else pairs[it] }
+    private fun preset(): Pair<Int, Int>? = if (followsTheme()) themePair()
+        else pairs[LauncherSettings.raw(Behavior.mono_preset)?.trim()?.lowercase()]
+
+    /** Whether ink and paper come from the user's theme colours. */
+    fun followsTheme(): Boolean = LauncherSettings.raw(Behavior.mono_preset)?.trim()?.lowercase() == THEME
 
     /**
-     * The user's own output text on their own background (their settings, never Mono's stand-ins), shaded as the
-     * settings page shades them until the ink reads on the paper.
+     * The user's own output text on their own background (their settings, never Mono's stand-ins). The paper stays as
+     * set; the ink gives way to black or white only when it would not read on it.
      */
     private fun themePair(): Pair<Int, Int> {
-        val background = themeColorOf(Theme.background_color)
-        val text = themeColorOf(Theme.output_text_color)
-        themed?.takeIf { it.first == background && it.second == text }?.let { return it.third }
-        // Its own palette, not PagePalette.of: that one caches the settings page's, which asks between our reads.
-        val palette = PagePalette(background, Color.TRANSPARENT, text, text)
-        return (palette.ink to palette.page).also { themed = Triple(background, text, it) }
+        val paper = SettingsColorSafety.composite(themeColorOf(Theme.background_color), Color.BLACK)
+        return SettingsColorSafety.readable(themeColorOf(Theme.output_text_color) or Color.BLACK, paper) to paper
     }
-
-    @Volatile private var themed: Triple<Int, Int, Pair<Int, Int>>? = null
 
     private fun themeColorOf(role: Theme): Int =
         runCatching { Color.parseColor(LauncherSettings.own(role)) }.getOrElse { Color.parseColor(role.defaultValue()) }

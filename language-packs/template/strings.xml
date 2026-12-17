@@ -3866,7 +3866,7 @@ Toggle dock visibility without removing modules.</string>
     <string name="offline_help_article_module_workflow_title">Show a native panel or register a script module</string>
     <string name="offline_help_article_mono_home_body">## Mono
 
-`mode mono` turns Launcher into two colours: one ink on one paper, with a pixel font and square frames. Pick the pair under Preset in Mono's settings: e-ink lite (dark ink on grey paper), e-ink dark (light ink on dark paper), custom, which shows mono_ink_color and mono_paper_color for your own pair, or theme, which takes your output_text_color as ink and your background_color as paper, made darker or lighter only when they are too alike to read. Everything else follows them. Your own colours, font and borders come back when you switch to another mode, because Mono changes nothing in your settings. The CRT filter, vignette and cyberdeck frames still apply when you turn them on.
+`mode mono` turns Launcher into two colours: one ink on one paper, with a pixel font and square frames. Pick the pair under Preset in Mono's settings: e-ink lite (dark ink on grey paper), e-ink dark (light ink on dark paper), custom, which shows mono_ink_color and mono_paper_color for your own pair, or theme, which takes your output_text_color as ink and your background_color as paper, the paper kept as set and the ink turned black or white only when it would not read on it. Everything else follows them. Your own colours, font and borders come back when you switch to another mode, because Mono changes nothing in your settings. The CRT filter, vignette and cyberdeck frames still apply when you turn them on.
 
 ## The panels
 
