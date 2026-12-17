@@ -344,7 +344,7 @@ object Tuils {
 
     fun openSettingsPage(c: Context, packageName: String?) {
         val intent: Intent = Intent()
-        intent.setAction(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+        intent.setAction(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         val uri = Uri.fromParts("package", packageName, null)
         intent.setData(uri)
         c.startActivity(intent)

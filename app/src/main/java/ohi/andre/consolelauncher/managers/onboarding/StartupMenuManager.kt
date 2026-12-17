@@ -164,15 +164,23 @@ object StartupMenuManager {
 
     internal fun defaultLauncherRequest(context: Context): Intent? {
         if (isDryRun(context) || !defaultLauncher(context)) return null
+        var roleHeld = false
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val roles = context.getSystemService(RoleManager::class.java)
             if (roles != null && roles.isRoleAvailable(RoleManager.ROLE_HOME)) {
-                return if (roles.isRoleHeld(RoleManager.ROLE_HOME)) null
-                    else roles.createRequestRoleIntent(RoleManager.ROLE_HOME)
+                if (!roles.isRoleHeld(RoleManager.ROLE_HOME)) return roles.createRequestRoleIntent(RoleManager.ROLE_HOME)
+                roleHeld = true
             }
         }
-        return if (Tuils.isMyLauncherDefault(context.packageManager)) null else Intent(Settings.ACTION_HOME_SETTINGS)
+        // Some phones retain our role while routing Home to a different launcher.
+        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        val target = home.resolveActivity(context.packageManager)?.packageName
+        if (!needsHomePicker(context.packageName, target, roleHeld)) return null
+        return Intent(Settings.ACTION_HOME_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
+
+    internal fun needsHomePicker(launcher: String, target: String?, roleHeld: Boolean): Boolean =
+        if (target == null || target == "android") !roleHeld else target != launcher
 
     private var closingPreparation: java.lang.ref.WeakReference<View>? = null
     private const val KEY_HOME_PENDING = "home_request_pending"

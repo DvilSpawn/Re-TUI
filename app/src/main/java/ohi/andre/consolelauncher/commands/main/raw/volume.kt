@@ -102,7 +102,7 @@ class volume : ParamCommand() {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                     val notificationManager = pack.context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
                     if (!notificationManager.isNotificationPolicyAccessGranted) {
-                        val intent = Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
+                        val intent = Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         pack.context.startActivity(intent)
                         return false
                     }

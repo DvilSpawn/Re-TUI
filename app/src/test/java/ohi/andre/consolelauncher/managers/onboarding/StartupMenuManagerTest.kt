@@ -7,6 +7,22 @@ import org.junit.Test
 
 class StartupMenuManagerTest {
     @Test
+    fun heldHomeRoleDoesNotHideADifferentLauncher() {
+        assertTrue(StartupMenuManager.needsHomePicker("com.dvil.tui_renewed", "com.android.launcher3", true))
+        assertFalse(StartupMenuManager.needsHomePicker("launcher", "launcher", true))
+        assertFalse(StartupMenuManager.needsHomePicker("launcher", null, true))
+        assertFalse(StartupMenuManager.needsHomePicker("launcher", "android", true))
+    }
+
+    @Test
+    fun withoutRoleSupportOnlyOurOwnHomeTargetSkipsThePicker() {
+        assertTrue(StartupMenuManager.needsHomePicker("launcher", "other", false))
+        assertTrue(StartupMenuManager.needsHomePicker("launcher", null, false))
+        assertTrue(StartupMenuManager.needsHomePicker("launcher", "android", false))
+        assertFalse(StartupMenuManager.needsHomePicker("launcher", "launcher", false))
+    }
+
+    @Test
     fun borderChoicesMapToTheExpectedStroke() {
         assertEquals(true to 4, StartupMenuManager.borderValues(StartupMenuManager.BORDER_DASHED))
         assertEquals(true to 0, StartupMenuManager.borderValues(StartupMenuManager.BORDER_SOLID))

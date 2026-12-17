@@ -1029,7 +1029,7 @@ class SuggestionsManager(
                 ohi.andre.consolelauncher.LauncherActivity.COMMAND_SUGGESTION_REQUEST_PERMISSION
             )
             PERMISSION_NOTIFICATIONS -> pack.context.startActivity(
-                Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+                Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             )
         }
     }

@@ -252,7 +252,13 @@ class StartupFlowIntegrationTest {
         val roles = if (android.os.Build.VERSION.SDK_INT >= 29) context.getSystemService(android.app.role.RoleManager::class.java) else null
         if (roles != null && roles.isRoleAvailable(android.app.role.RoleManager.ROLE_HOME)) {
             if (roles.isRoleHeld(android.app.role.RoleManager.ROLE_HOME)) {
-                assertNull(StartupMenuManager.defaultLauncherRequest(context))
+                val target = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+                    .resolveActivity(context.packageManager)?.packageName
+                val request = StartupMenuManager.defaultLauncherRequest(context)
+                if (target != null && target != "android" && target != context.packageName) {
+                    assertEquals(android.provider.Settings.ACTION_HOME_SETTINGS, request?.action)
+                    assertTrue(requireNotNull(request).flags and Intent.FLAG_ACTIVITY_NEW_TASK != 0)
+                } else assertNull(request)
             } else {
                 val request = StartupMenuManager.defaultLauncherRequest(context)
                 assertEquals("android.app.role.action.REQUEST_ROLE", request?.action)

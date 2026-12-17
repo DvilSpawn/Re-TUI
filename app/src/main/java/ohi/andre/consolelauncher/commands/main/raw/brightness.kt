@@ -19,7 +19,7 @@ class brightness : CommandAbstraction {
     @Throws(Exception::class)
     override fun exec(pack: ExecutePack): String? {
         if (!Settings.System.canWrite(pack.context)) {
-            val intent = Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS)
+            val intent = Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             intent.data = Uri.parse("package:" + pack.context.packageName)
             pack.context.startActivity(intent)
             return pack.context.getString(R.string.output_waitingpermission)
