@@ -205,7 +205,7 @@ class notifications : ParamCommand() {
 
             override fun exec(pack: ExecutePack): String? {
                 try {
-                    pack.context.startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"))
+                    pack.context.startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 } catch (e: Exception) {
                     return pack.context.getString(R.string.activity_not_found)
                 }

@@ -40,6 +40,6 @@ class wifi : CommandAbstraction {
     override fun onArgNotFound(pack: ExecutePack, indexNotFound: Int): String? = null
 
     private fun openWifiSettings(info: MainPack) {
-        info.context.startActivity(Intent(Settings.ACTION_WIFI_SETTINGS))
+        info.context.startActivity(Intent(Settings.ACTION_WIFI_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 }

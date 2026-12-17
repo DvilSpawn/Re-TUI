@@ -7,6 +7,7 @@ import ohi.andre.consolelauncher.managers.xml.options.Suggestions
 import ohi.andre.consolelauncher.managers.xml.options.SurfaceBorderOption
 import ohi.andre.consolelauncher.managers.xml.options.Theme
 import ohi.andre.consolelauncher.managers.xml.options.Ui
+import ohi.andre.consolelauncher.commands.tuixt.SettingsColorSafety
 
 /**
  * Mono mode: the launcher in two colours. The only choice left to the user is the pair, ink and paper; the
@@ -31,16 +32,33 @@ object MonoMode {
         }
     }
 
-    /** The pair comes from a preset, or from the user's own ink and paper under [CUSTOM]. */
+    /** The pair comes from a preset, from the user's own ink and paper under [CUSTOM], or from their theme under [THEME]. */
     const val EINK_LITE = "e-ink lite"
     const val EINK_DARK = "e-ink dark"
     const val CUSTOM = "custom"
-    val PRESETS = arrayOf(EINK_LITE, EINK_DARK, CUSTOM)
+    const val THEME = "theme"
+    val PRESETS = arrayOf(EINK_LITE, EINK_DARK, CUSTOM, THEME)
 
     /** E-ink paper and its ink, as the eReader's grey and night papers draw them. */
     private val pairs = mapOf(EINK_LITE to (0xFF1E1E1C.toInt() to 0xFFE3E1DA.toInt()), EINK_DARK to (0xFFD8D5CC.toInt() to 0xFF2A2A28.toInt()))
 
-    private fun preset(): Pair<Int, Int>? = pairs[LauncherSettings.raw(Behavior.mono_preset)?.trim()?.lowercase()]
+    private fun preset(): Pair<Int, Int>? = if (followsTheme()) themePair()
+        else pairs[LauncherSettings.raw(Behavior.mono_preset)?.trim()?.lowercase()]
+
+    /** Whether ink and paper come from the user's theme colours. */
+    fun followsTheme(): Boolean = LauncherSettings.raw(Behavior.mono_preset)?.trim()?.lowercase() == THEME
+
+    /**
+     * The user's own output text on their own background (their settings, never Mono's stand-ins). The paper stays as
+     * set; the ink gives way to black or white only when it would not read on it.
+     */
+    private fun themePair(): Pair<Int, Int> {
+        val paper = SettingsColorSafety.composite(themeColorOf(Theme.background_color), Color.BLACK)
+        return SettingsColorSafety.readable(themeColorOf(Theme.output_text_color) or Color.BLACK, paper) to paper
+    }
+
+    private fun themeColorOf(role: Theme): Int =
+        runCatching { Color.parseColor(LauncherSettings.own(role)) }.getOrElse { Color.parseColor(role.defaultValue()) }
 
     fun ink(): Int = preset()?.first ?: colorOf(Behavior.mono_ink_color, 0xFF8DB8F2.toInt())
     fun paper(): Int = preset()?.second ?: colorOf(Behavior.mono_paper_color, 0xFF0B0D12.toInt())

@@ -43,6 +43,8 @@ internal object SettingsRefreshCoordinator {
         setting == Behavior.orientation -> Effect.ORIENTATION
         setting == Behavior.breath_out || setting == Behavior.breath_out_seconds -> Effect.IDLE
         setting in geometry -> Effect.GEOMETRY
+        // Mono's theme preset draws its ink and paper from these, and Mono's home is only redrawn by a rebuild.
+        (setting == Theme.background_color || setting == Theme.output_text_color) && MonoMode.active() && MonoMode.followsTheme() -> Effect.HOME
         appearanceOnly(setting) -> Effect.APPEARANCE
         else -> Effect.HOME
     }

@@ -18,9 +18,9 @@ import kotlin.math.roundToInt
 
 /**
  * The dot home: a black screen with one blinking dot, drawn on the shared pixel grid. Hold the dot to bring up
- * a ring per app around the dot (up to [MAX_APPS]); slide to a ring and lift to open it, or lift on the dot to
- * cancel. Tap the dot (or the black) to show the module rings (an analog clock, battery, temperature, date and alarm);
- * double-tap the dot to search; hold the black to open the Dot settings. While music is on, a ring of the track's
+ * a ring per app around the dot (up to [MAX_APPS]) and, outermost, a search ring; slide to a ring and lift to open it,
+ * or lift on the dot to cancel. Tap the dot (or the black) to show the module rings (an analog clock, battery,
+ * temperature, date and alarm); double-tap it for the launcher's double tap; hold the black to open the Dot settings. While music is on, a ring of the track's
  * progress goes round the dot and carries its controls, with ripples pulsing out from it. Pips orbit the dot for apps with notifications. Words are drawn
  * in Mono's pixel font, rasterised onto the grid.
  */
@@ -171,7 +171,8 @@ class DotHomeView(context: Context) : PixelWallpaperView(context, GRID) {
     private val centerY get() = height / 2f
     private val outer get() = minOf(width, height) * 0.44f
     private val inner get() = outer * 0.3f
-    private val gap get() = (outer - inner) / (MAX_APPS - 1)
+    // One more ring than apps: search, outermost.
+    private val gap get() = (outer - inner) / MAX_APPS
     private fun radius(index: Int) = inner + index * gap
     /** The music ring, in grid cells: inside the dial, and far enough from the dot that a thumb on one misses the other. */
     private val musicOrbit get() = minOf(gw, gh) * 0.44f * 0.47f
@@ -214,7 +215,7 @@ class DotHomeView(context: Context) : PixelWallpaperView(context, GRID) {
             if (tune == null && showHint && hintWanted()) word(context.getString(ohi.andre.consolelauncher.R.string.dot_home_search_hint), cx, gh - hintLift() - 6f * S, SMALL_WORD, palette[1])
             return
         }
-        shown.getOrNull(selected)?.let { word(it.label, cx, cy - radius(MAX_APPS - 1) / cell - 18f * S, BIG_WORD, ink) }
+        shown.getOrNull(selected)?.let { word(it.label, cx, cy - radius(MAX_APPS) / cell - 18f * S, BIG_WORD, ink) }
         drawAppRings(cx, cy, now)
     }
 
@@ -592,8 +593,7 @@ class DotHomeView(context: Context) : PixelWallpaperView(context, GRID) {
     private fun startHold() {
         removeCallbacks(toggle)
         lastTapOnDot = null
-        shown = rings().take(MAX_APPS)
-        if (shown.isEmpty()) return
+        shown = rings().take(MAX_APPS) + Ring(context.getString(ohi.andre.consolelauncher.R.string.edge_sidebar_search)) { onSearch() }
         holding = true
         heldAt = SystemClock.uptimeMillis()
         selected = -1
@@ -677,7 +677,6 @@ class DotHomeView(context: Context) : PixelWallpaperView(context, GRID) {
         when (result) {
             DotTaps.TapResult.TOGGLE -> toggleModules()
             DotTaps.TapResult.WAIT -> { lastTapOnDot = onDot; lastTapAt = at; postDelayed(toggle, timeout) }
-            DotTaps.TapResult.SEARCH -> { removeCallbacks(toggle); onSearch() }
             DotTaps.TapResult.LOCK -> { removeCallbacks(toggle); doubleTap?.fire() }
         }
     }
@@ -763,17 +762,15 @@ class DotHomeView(context: Context) : PixelWallpaperView(context, GRID) {
 
 /** What a tap on the dot or the black around it does, kept apart from the view so it can be tested. */
 internal object DotTaps {
-    enum class TapResult { TOGGLE, WAIT, SEARCH, LOCK }
+    enum class TapResult { TOGGLE, WAIT, LOCK }
 
     /**
-     * On the dot, one tap waits out the double-tap window and then shows or hides the rings; a second tap there in
-     * time searches. On the black a tap shows or hides them at once, unless the launcher's double tap is wanted:
-     * then it waits the same way, and a second tap on the black in time is the launcher's double tap.
+     * A tap on the dot or the black shows or hides the rings at once, unless the launcher's double tap is wanted:
+     * then it waits out the double-tap window, and a second tap in the same place in time is the launcher's double tap.
      */
     fun tapResult(onDot: Boolean, lastOnDot: Boolean?, sinceLast: Long, timeout: Long, doubleTapWanted: Boolean): TapResult {
         val again = lastOnDot == onDot && sinceLast <= timeout
         return when {
-            onDot -> if (again) TapResult.SEARCH else TapResult.WAIT
             !doubleTapWanted -> TapResult.TOGGLE
             again -> TapResult.LOCK
             else -> TapResult.WAIT

@@ -8029,7 +8029,7 @@ class UIManager(
                 context.getString(R.string.lock_service_disclosure), context.getString(R.string.lock_service_open),
                 context.getString(R.string.lock_service_admin),
                 TuixtDialog.ConfirmAction {
-                    runCatching { context.startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+                    runCatching { context.startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                 },
                 TuixtDialog.ConfirmAction { lockWithAdmin(context) })
             return

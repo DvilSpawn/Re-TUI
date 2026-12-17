@@ -40,6 +40,8 @@ import ohi.andre.consolelauncher.tuils.Tuils
  * Every setting in the launcher is reachable from here ([SettingsMap]).
  */
 internal object SettingsPane {
+    private const val SWATCH_SIZE_DP = 28
+
     /** The section shown, e.g. `home/status/battery`. */
     var path: String = ""
     private val lastByTab = HashMap<SettingsMap.Tab, String>()
@@ -465,6 +467,15 @@ internal object SettingsPane {
                 (if (fill) fills(k, s) else palette(k)).forEach { c ->
                     flow.addView(swatch(act, k, c, c == current) { change(act, mapOf(s to hex(c)), "set $name ${hex(c)}") })
                 }
+                // Any other colour: the wallpaper tab's picker, from the current one.
+                flow.addView(k.button(act.getString(R.string.settings_page_colour_custom)) {
+                    ohi.andre.consolelauncher.commands.tuixt.TuixtDialog.showColorPicker(act, current, name, alpha = fill) { c ->
+                        change(act, mapOf(s to hex(c)), "set $name ${hex(c)}")
+                    }
+                }.apply {
+                    minHeight = dp(act, SWATCH_SIZE_DP)
+                    setPadding(paddingLeft, 0, paddingRight, 0)
+                })
                 col.addView(flow)
                 if (fill) col.addView(opacity(act, k, bg, s, current))
             }
@@ -878,7 +889,7 @@ internal object SettingsPane {
     internal fun note(context: Context, k: HomeEditPopup.Kit, s: String) = k.text(s, k.dim).apply { setPadding(0, dp(context, 6), 0, dp(context, 4)) }
 
     internal fun swatch(context: Context, k: HomeEditPopup.Kit, colour: Int, on: Boolean, onTap: () -> Unit) = View(context).apply {
-        val size = dp(context, 28)
+        val size = dp(context, SWATCH_SIZE_DP)
         layoutParams = LinearLayout.LayoutParams(size, size)
         minimumWidth = size; minimumHeight = size
         val face = k.swatch(colour, on, size)

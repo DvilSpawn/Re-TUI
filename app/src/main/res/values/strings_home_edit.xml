@@ -105,6 +105,7 @@ edit done        close the settings page"</string>
     <string name="settings_page_frames_undo_gone">Those frames could not be put back: their saved copy is gone.</string>
     <string name="settings_page_card">%1$s style</string>
     <string name="settings_page_default">default: %1$s</string>
+    <string name="settings_page_colour_custom">custom…</string>
     <string name="settings_page_opacity">opacity</string>
     <string name="settings_page_frames_examples">Examples</string>
     <string name="settings_page_group_colours">colours</string>

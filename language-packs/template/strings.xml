@@ -71,111 +71,20 @@
     <string name="changelog_continue">Continue to Launcher</string>
     <string name="changelog_pane_title">CHANGELOG</string>
     <string name="changelog_release_heading">Re:TUI V.%1$s · Build %2$d</string>
-    <string name="changelog_release_highlights">Re:TUI 7 makes presets do what they say: you pick which parts to apply, two presets never mix, and one command takes back the last apply or reset. It also brings a new settings page that shows your home screen as you change it, 25 widgets for Terminal and Mono, and new pixel wallpapers. The app is now called Re:TUI everywhere.
+    <string name="changelog_release_highlights">## Dot
 
-## Settings page
+Hold the dot, slide to the outermost ring and lift to search. The ⚙ tab above the search bar opens Settings. Double-tapping the dot now does the same thing as double-tapping empty space, including locking the screen if you have that turned on.
 
-- Settings is one page with a live preview of your home screen. Tap a part of the preview to open its settings.
-- Changes show at once, and [u]ndo takes them back.
-- Search finds any setting, or type a command in the same line. `set` and `style` do the same from the command line.
-- It works in every mode and fills the width when the phone is sideways.
-- Frames apply live, and eight example frame packs are ready to try in look/frames.
-- The wall tab picks where the wallpaper comes from: Re:TUI, a picture or a live wallpaper. For Re:TUI, choose a scene (six recommended ones come first) and change its look, colour and more right there. Preview opens it full screen with the same settings.
-- Settings and its windows take their colours from your home screen's background, output text and input text, and adjust them until they read well. There are no separate settings colours to theme any more.
-- The old settings screens are gone; everything they held is here.
+## Mono
 
-## Widgets
+Pick theme as the Mono colour preset to use your output text colour as ink and your background as paper. Mono updates as you change the theme. If the two colours are too close to read, the paper stays the same and the ink changes for contrast.
 
-- Terminal mode's home is a grid: tap + to add sessions, panels and widgets, and hold one to resize, move or set it up.
-- 25 widgets come with the app and work in Terminal and Mono. Some have several faces to choose from.
-- My apps shows only the apps you choose, as chips. Use + add to pick them by letter, and hold one to move or remove it. They are kept in an app group, `home` unless you choose another.
-- On the phone: clock, system, calendar, now playing, notifications, year, habits, focus and koi.
-- Online: weather, scores, feeds, markets, quote or word of the day, picture of the day and departures.
-- With Termux: coding agents, Tailscale, SSH server, server status, scripts, notes, offline wiki and yt-dlp.
-- Write your own in Lua: modules now run on Lua 5.4 and can draw, and can run Termux commands if you allow it.
+## Settings
 
-## Presets
-
-- Applying a preset asks which parts to use: colours, look, mode, Mono, behaviour and wallpaper. Parts the preset doesn't have are greyed out.
-- Each part you apply replaces that part completely, so nothing from the previous preset is left behind. Behaviour settings are added on top of yours.
-- `preset -undo` puts back your setup from before the last apply or reset.
-- `preset -reset`, or Reset to Defaults in look/presets, sets the parts you tick back to how Re:TUI looks on a fresh install.
-- After applying, the output says what changed, what was kept and any values that were skipped.
-- Saving a preset remembers which parts it keeps, and its look now includes your ASCII art.
-- Presets saved before V7 still work: their parts are worked out from their files, and your own notes header, font and names are kept.
-- Built-in presets reset every colour first, and Settings stays readable after them.
-- Sharing to Community and Create Shareable Configuration use the same checklist.
-- When you share your behaviour settings, only the ones that are part of the look start ticked. Your home folder, gestures, sounds and music settings stay out unless you add them. Search there finds any setting and shows which part carries it.
-- After downloading a Community preset, Apply now applies it.
-- Downloading or importing a preset you already have asks first: Replace updates it in place, Keep both saves a copy beside it. Community presets are recognised even after you rename them.
-- Applying a preset while in Mono tells you its colours show outside Mono.
-
-## Command line
-
-- As you type, the rest of an earlier command shows dimmed after the cursor. Tap it, or press the right arrow or the toolbar's next button, to use it. Enter only runs what you typed. The idea comes from Luna-Davis' fork of T-UI.
-- Commands, aliases and apps take your accent colour, and a first word that matches nothing takes your error colour. In modes where the bar searches, plain words keep their colour.
-- A name typed with a slip or only partly, such as `play strore` or `whatsap`, opens the app when one app clearly fits. If several could, nothing opens. The idea comes from mcographics' Netrunner-Launcher. In Search mode the same app comes first in the results, so `pay store` shows Play Store first.
-- Back and next step only through commands that start with what you typed.
-- Your last 200 commands are still there after a restart. They stay on this phone and out of backups and presets. Replies, webhook commands, hidden apps and anything typed after a space are not saved.
-- `clear` no longer forgets your commands; `clear -history` does. Each part has its own switch in home/input.
-
-## Dot mode
-
-- While music plays, a ring around the dot fills with the track, with previous, play and next on it. Tap the dot and they move aside for the dial.
-- Hold the dot for your apps and double-tap it to search, as before.
-
-## Pixel wallpapers
-
-All wallpapers are now part of the app, so there is nothing to download. New ones, drawn in LED dots or pixels:
-
-- Numeral: today's date as one big number. Your finger scatters the dots.
-- Iron Filings: field lines that follow your finger.
-- Night Sky: the real sky above you. Touch shows the names.
-- Circuit: a circuit board that sends signals where you touch. New board draws another.
-- Fluid: ink you stir with your finger, in rainbow by default.
-- BZ Reaction: rings of colour spreading through a dish.
-- Crown Shyness: a forest canopy from above, where the treetops never touch.
-- Storm: a turning storm system.
-- Horizon: low orbit over another world. Drag to steer.
-
-- Blossoms replaces Sakura: a branch at night with falling petals, still, drifting or in a flurry, in lavender, sakura or white plum. If you used Sakura, you now have Blossoms.
-- Topo Noise is redrawn in dots, as terrain or contours, moving or still. Touch raises low ground and sinks high ground, and New map draws another.
-- Each of these wallpapers can use your theme's colours, a preset's or your own.
-- Pixel Dream reacts to touch in its preview too.
-
-## More settings fixes
-
-- Changing a setting while in Mono no longer saves Mono's colours over your own.
-- `launcher_mode` is a choice of five modes instead of a text box.
-- Command priorities set with `tui -priority` are kept.
-- Suggestion text colours left empty are white, and their descriptions say so.
-
-## Fixes
-
-- Much less stutter: widgets run off the main thread, and Mono swipes between pages smoothly.
-- Double-tap lock on Android 9 and later locks like the power button, so fingerprint and face unlock keep working. The first double tap explains the accessibility service it uses, which only locks the screen. Device admin is still there if you prefer it.
-- Double-tap lock and the double-tap command work in every mode: a double tap on empty space or on a widget that only shows something counts, in Search, Terminal and Mono too, and on the black around the dot in Dot mode. Buttons, chips, the command line and widgets you tap keep their own taps.
-- Apps named after a command open properly: `open ` still offers Open Camera, and tapping an app's line in the output opens that app.
-- Photos in the journal and notes use far less memory.
-- ASCII effects keep your art's colour, and Community presets bring their ASCII art.
-- `music -play`, `-next` and `-previous` control a podcast or your other music app when that is what's playing, like the music widget.
-- The notes module shows your quick notes, leaving out hidden and redacted ones. Mono's notes panel hides redaction marks.
-- Opening an app from Mono, Dot, search, the drawer or a shortcut plays the launch sound and says when the app can't open. Hidden apps stay out of groups.
-- Mono notifications open what they belong to and use your phone's 12 or 24-hour clock.
-- Restoring a backup keeps your wallpaper pictures and calculator engines.
-- When Re:TUI Files is not installed, files, ls, open, share and cd say so and where to get it.
-- `font_size_offset` now resizes every status line, not only the battery.
-- The network line can show live speeds with `%rxrate` (download) and `%txrate` (upload), and the global or link-local IPv6 address of the network in use with `%ip6a` and `%ip6b`. Add them in `network_info_format`.
-- Without a location set, the weather line tells you how to set one: `tuiweather -set_location London`. To hide the line, turn off `show_weather`.
-- Automatic colours keep the accent readable.
-- Setup ticks “make Re:TUI my home screen” for you.
-- Terminal mode's fetch lines no longer run into each other.
-- A typed command and Enter go to the command line, even with the keyboard closed or a hardware keyboard.
-- Enter on a hardware keyboard works in the calculator, the file console and the app drawer's filter.
-- Tapping below your notes opens the list instead of ticking the last note.
-- Language packs made for earlier versions still load; texts that no longer exist are skipped.
-- The ongoing notification no longer risks closing the launcher when Android refuses to show it.
-- Nagomi's settings are kept only once you confirm the wallpaper on Android's page.</string>
+- Tap custom… alongside the colour swatches to pick a colour or enter a hex value. Background colours also have an opacity slider. You can undo the change on the settings page.
+- In a tall dialog, you can scroll the contents while the buttons stay in reach, even in landscape.
+- Links from Home to Android settings now open in a separate task. This includes Accessibility, Wi-Fi, Bluetooth, notification access, app info, brightness permissions and Do Not Disturb access.
+- If you ask to make Re:TUI your default during setup and Android lists it as Home but opens another launcher, setup opens the Home app picker so you can choose again.</string>
     <string name="command_bluetooth_false_4603a">%1$s false</string>
     <string name="command_bluetooth_opening_bluetooth_settings_android_no_long_c4672">Opening Bluetooth settings. Android no longer allows third-party launchers to toggle Bluetooth directly.</string>
     <string name="command_bluetooth_true_630fa">%1$s true</string>
@@ -579,11 +488,11 @@ Android AppWidgets: open the widgets pane from the toolbar.</string>
         <item quantity="other">%1$d custom frames</item>
     </plurals>
     <string name="dialog_no_apps_found">NO APPS FOUND</string>
-    <string name="dot_home_description">Home. Tap for the time, battery and temperature; double-tap to search; hold and slide to a ring to open an app.</string>
+    <string name="dot_home_description">Home. Tap for the time, battery and temperature; hold and slide to a ring to open an app, or to the outermost ring to search.</string>
     <string name="dot_home_next">Next track</string>
     <string name="dot_home_play_pause">Play or pause</string>
     <string name="dot_home_previous">Previous track</string>
-    <string name="dot_home_search_hint">double-tap the dot to search</string>
+    <string name="dot_home_search_hint">hold the dot, slide out to search</string>
     <string name="dot_home_toggle_modules">Show or hide the time, battery and temperature</string>
     <string name="duo_status">Duo command: enabled
 Duo layout: %1$s
@@ -3291,7 +3200,7 @@ Set double_tap_lock to true on the settings page under more, then gestures. doub
 
 ## Where it works
 
-A double tap on empty space on the home locks the phone in every mode: Classic, Search, Terminal, Mono and Dot. In Dot, double-tap the black around the dot; a double tap on the dot still searches. Controls keep their own taps: buttons, chips, the command line and anything else you can tap.
+A double tap on empty space on the home locks the phone in every mode: Classic, Search, Terminal, Mono and Dot. In Dot, double-tap the dot or the black around it. Controls keep their own taps: buttons, chips, the command line and anything else you can tap.
 
 ## Fingerprint and face unlock
 
@@ -3663,7 +3572,7 @@ Messages appear immediately with their confirmation state. Server echo confirms 
 - classic: the command terminal.
 - search: categorized results and inline output around the search field. It still runs commands; it is a layout, not a sandbox.
 - terminal: one pane. A fetch with your ASCII art and device details sits at the top, and a grid of tiles below it. Tap + on the input bar to add Termux sessions, panels and Lua widgets; hold a tile to resize, move, set up or remove it. Sessions need the Termux setup. Read Add widgets to Terminal and Mono in Appearance.
-- dot: a black screen with one dot. Hold the dot for a ring of apps, slide to one and lift to open it. Tap the dot for a clock, battery and temperature; double-tap it to search. While music plays, a ring around the dot fills with the track, with previous, play and next on it; tap the dot and they move aside.
+- dot: a black screen with one dot. Hold the dot for a ring of apps, slide to one and lift to open it. The outermost ring is search: lift there and the search bar comes up, as in Search and Terminal, with the ⚙ tab above it. Tap the dot for a clock, battery and temperature. While music plays, a ring around the dot fills with the track, with previous, play and next on it; tap the dot and they move aside.
 - mono: the classic layout in one ink on one paper, with a panel home. The page numbers sit in the status strip, and the + after them adds a page. Read Arrange the Mono home in Appearance.
 
 Every mode opens the same settings page: the ⚙ tab on the input bar in Classic, Search and Terminal, Mono's Settings soft key, or `settings`. It opens at the current mode's section. A double tap on empty space runs double-tap lock and the double-tap command in every mode; read Lock the screen with a double tap in Tools.
@@ -3866,7 +3775,7 @@ Toggle dock visibility without removing modules.</string>
     <string name="offline_help_article_module_workflow_title">Show a native panel or register a script module</string>
     <string name="offline_help_article_mono_home_body">## Mono
 
-`mode mono` turns Launcher into two colours: one ink on one paper, with a pixel font and square frames. Pick the pair under Preset in Mono's settings: e-ink lite (dark ink on grey paper), e-ink dark (light ink on dark paper) or custom, which shows mono_ink_color and mono_paper_color for your own pair. Everything else follows them. Your own colours, font and borders come back when you switch to another mode, because Mono changes nothing in your settings. The CRT filter, vignette and cyberdeck frames still apply when you turn them on.
+`mode mono` turns Launcher into two colours: one ink on one paper, with a pixel font and square frames. Pick the pair under Preset in Mono's settings: e-ink lite (dark ink on grey paper), e-ink dark (light ink on dark paper), custom, which shows mono_ink_color and mono_paper_color for your own pair, or theme, which takes your output_text_color as ink and your background_color as paper, the paper kept as set and the ink turned black or white only when it would not read on it. Everything else follows them. Your own colours, font and borders come back when you switch to another mode, because Mono changes nothing in your settings. The CRT filter, vignette and cyberdeck frames still apply when you turn them on.
 
 ## The panels
 
@@ -5417,7 +5326,7 @@ Disabling this option hides Re:TUI access; it does not lock Private Space. Save 
     <string name="setting_behavior_mono_layout_description">In Mono mode, the home panels in order on a four-column grid, separated by commas: scene, clock, apps, media, quick, tasks, next, alerts, read, term. A | starts a new page. A size can follow a name, such as read:2x4 or term:4x2; each panel takes the first free spot its size fits. Hold a panel on the home to resize, move, swap or remove it, and use the add panel slot to add one.</string>
     <string name="setting_behavior_mono_layout_style_description">In Mono mode, how the home holds more panels than fit: pages, swiped left and right, or scroll, everything on one page that scrolls down.</string>
     <string name="setting_behavior_mono_paper_color_description">In Mono mode, the background colour.</string>
-    <string name="setting_behavior_mono_preset_description">In Mono mode, the pair of colours: e-ink lite (dark ink on grey paper), e-ink dark (light ink on dark paper), or custom, your own ink and paper.</string>
+    <string name="setting_behavior_mono_preset_description">In Mono mode, the pair of colours: e-ink lite (dark ink on grey paper), e-ink dark (light ink on dark paper), custom, your own ink and paper, or theme, your output text colour on your background colour.</string>
     <string name="setting_behavior_multiple_cmd_separator_description">The separator between two or more commands in a single input</string>
     <string name="setting_behavior_network_info_format_description">Define the network format</string>
     <string name="setting_behavior_not_available_text_description">The text shown when a value is not available</string>
@@ -5931,6 +5840,7 @@ Disabling this option hides Re:TUI access; it does not lock Private Space. Save 
     <string name="settings_page_ascii_too_big">ascii.txt is too big to edit here, so it opens in the editor.</string>
     <string name="settings_page_card">%1$s style</string>
     <string name="settings_page_clock_add">Add to the clock (tap the name above to reset):</string>
+    <string name="settings_page_colour_custom">custom…</string>
     <string name="settings_page_community">community</string>
     <plurals name="settings_page_count">
         <item quantity="one">%d setting</item>

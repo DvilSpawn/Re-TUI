@@ -381,7 +381,7 @@ class LauncherActivity : ohi.andre.consolelauncher.localization.LocalizedAppComp
                 )
 
                 if (!Tuils.hasNotificationAccess(this)) {
-                    val i = Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")
+                    val i = Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     if (i.resolveActivity(getPackageManager()) == null) {
                         Toast.makeText(this, R.string.no_notification_access, Toast.LENGTH_LONG)
                             .show()
