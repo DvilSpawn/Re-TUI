@@ -3866,7 +3866,7 @@ Toggle dock visibility without removing modules.</string>
     <string name="offline_help_article_module_workflow_title">Show a native panel or register a script module</string>
     <string name="offline_help_article_mono_home_body">## Mono
 
-`mode mono` turns Launcher into two colours: one ink on one paper, with a pixel font and square frames. Pick the pair under Preset in Mono's settings: e-ink lite (dark ink on grey paper), e-ink dark (light ink on dark paper) or custom, which shows mono_ink_color and mono_paper_color for your own pair. Everything else follows them. Your own colours, font and borders come back when you switch to another mode, because Mono changes nothing in your settings. The CRT filter, vignette and cyberdeck frames still apply when you turn them on.
+`mode mono` turns Launcher into two colours: one ink on one paper, with a pixel font and square frames. Pick the pair under Preset in Mono's settings: e-ink lite (dark ink on grey paper), e-ink dark (light ink on dark paper), custom, which shows mono_ink_color and mono_paper_color for your own pair, or theme, which takes your output_text_color as ink and your background_color as paper, made darker or lighter only when they are too alike to read. Everything else follows them. Your own colours, font and borders come back when you switch to another mode, because Mono changes nothing in your settings. The CRT filter, vignette and cyberdeck frames still apply when you turn them on.
 
 ## The panels
 
@@ -5417,7 +5417,7 @@ Disabling this option hides Re:TUI access; it does not lock Private Space. Save 
     <string name="setting_behavior_mono_layout_description">In Mono mode, the home panels in order on a four-column grid, separated by commas: scene, clock, apps, media, quick, tasks, next, alerts, read, term. A | starts a new page. A size can follow a name, such as read:2x4 or term:4x2; each panel takes the first free spot its size fits. Hold a panel on the home to resize, move, swap or remove it, and use the add panel slot to add one.</string>
     <string name="setting_behavior_mono_layout_style_description">In Mono mode, how the home holds more panels than fit: pages, swiped left and right, or scroll, everything on one page that scrolls down.</string>
     <string name="setting_behavior_mono_paper_color_description">In Mono mode, the background colour.</string>
-    <string name="setting_behavior_mono_preset_description">In Mono mode, the pair of colours: e-ink lite (dark ink on grey paper), e-ink dark (light ink on dark paper), or custom, your own ink and paper.</string>
+    <string name="setting_behavior_mono_preset_description">In Mono mode, the pair of colours: e-ink lite (dark ink on grey paper), e-ink dark (light ink on dark paper), custom, your own ink and paper, or theme, your output text colour on your background colour.</string>
     <string name="setting_behavior_multiple_cmd_separator_description">The separator between two or more commands in a single input</string>
     <string name="setting_behavior_network_info_format_description">Define the network format</string>
     <string name="setting_behavior_not_available_text_description">The text shown when a value is not available</string>

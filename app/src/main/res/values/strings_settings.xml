@@ -252,7 +252,7 @@
     <string name="setting_behavior_launcher_mode_description" formatted="false">"Launcher layout mode: classic, search, terminal, dot, or mono"</string>
     <string name="setting_behavior_search_category_tabs_description">In Search mode, show one result category at a time with tabs. Turn off to show all category rows together in a single pane.</string>
     <!-- Behavior.kt: mono_preset, mono_ink_color, mono_paper_color -->
-    <string name="setting_behavior_mono_preset_description">In Mono mode, the pair of colours: e-ink lite (dark ink on grey paper), e-ink dark (light ink on dark paper), or custom, your own ink and paper.</string>
+    <string name="setting_behavior_mono_preset_description">In Mono mode, the pair of colours: e-ink lite (dark ink on grey paper), e-ink dark (light ink on dark paper), custom, your own ink and paper, or theme, your output text colour on your background colour.</string>
     <string name="setting_behavior_mono_ink_color_description">In Mono mode, the colour everything is drawn in: text, lines and selections.</string>
     <string name="setting_behavior_mono_paper_color_description">In Mono mode, the background colour.</string>
     <!-- Behavior.kt: mono_layout -->
