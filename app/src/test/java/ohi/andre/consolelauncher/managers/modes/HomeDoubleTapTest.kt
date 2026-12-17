@@ -46,10 +46,10 @@ class HomeDoubleTapTest {
         assertFalse(r.tap(100f, 200))
     }
 
-    @Test fun dotDoubleTapStillSearches() {
+    @Test fun dotDoubleTapIsTheLaunchersDoubleTap() {
         assertEquals(TapResult.WAIT, DotTaps.tapResult(true, null, 0, 300, doubleTapWanted = true))
-        assertEquals(TapResult.SEARCH, DotTaps.tapResult(true, true, 200, 300, doubleTapWanted = true))
-        assertEquals(TapResult.SEARCH, DotTaps.tapResult(true, true, 200, 300, doubleTapWanted = false))
+        assertEquals(TapResult.LOCK, DotTaps.tapResult(true, true, 200, 300, doubleTapWanted = true))
+        assertEquals(TapResult.TOGGLE, DotTaps.tapResult(true, true, 200, 300, doubleTapWanted = false))
     }
 
     @Test fun blackTogglesAtOnceWithoutDoubleTap() {

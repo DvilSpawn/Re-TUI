@@ -1,10 +1,8 @@
 package ohi.andre.consolelauncher.managers.modes
 
-import android.content.Intent
 import android.os.SystemClock
 import android.view.View
 import android.widget.FrameLayout
-import ohi.andre.consolelauncher.sidebar.GlobalSearchActivity
 import ohi.andre.consolelauncher.wallpaper.pixel.DotHomeView
 import java.util.Locale
 import ohi.andre.consolelauncher.presentation.DualScreen
@@ -156,12 +154,12 @@ internal class DotHomeMode(private val host: HomeModeHost) : HomeMode {
                 else -> searches() < HINT_SEARCHES
             }
         }
-        // Search floats over the dot, as it does from the sidebar, so the screen stays black behind it.
-        view.onSearch = search@{
+        // The search bar the other modes share: on one screen the dot gives way to it, on two it is already beside it.
+        view.onSearch = {
             prefs().edit().putInt(KEY_SEARCHES, searches() + 1).apply()
-            if (layoutNow is DualScreen.Layout.Both) { host.activateInput(); host.raiseKeyboard(); return@search }
-            runCatching { host.context.startActivity(Intent(host.context, GlobalSearchActivity::class.java)) }
-                .onFailure { hide(keyboard = true) }
+            if (layoutNow !is DualScreen.Layout.Both) hide(keyboard = false)
+            host.activateInput()
+            host.raiseKeyboard()
         }
     }
 

@@ -261,8 +261,8 @@
     <string name="setting_behavior_mono_layout_style_description">In Mono mode, how the home holds more panels than fit: pages, swiped left and right, or scroll, everything on one page that scrolls down.</string>
     <!-- Behavior.kt: dot_apps -->
     <string name="setting_behavior_dot_apps_description">In Dot mode, the apps on the rings around the dot, innermost first, separated by commas (up to 5). Leave empty to use your most-used apps.</string>
-    <string name="dot_home_description">Home. Tap for the time, battery and temperature; double-tap to search; hold and slide to a ring to open an app.</string>
-    <string name="dot_home_search_hint">double-tap the dot to search</string>
+    <string name="dot_home_description">Home. Tap for the time, battery and temperature; hold and slide to a ring to open an app, or to the outermost ring to search.</string>
+    <string name="dot_home_search_hint">hold the dot, slide out to search</string>
     <string name="dot_home_previous">Previous track</string>
     <string name="dot_home_play_pause">Play or pause</string>
     <string name="dot_home_next">Next track</string>

@@ -579,11 +579,11 @@ Android AppWidgets: open the widgets pane from the toolbar.</string>
         <item quantity="other">%1$d custom frames</item>
     </plurals>
     <string name="dialog_no_apps_found">NO APPS FOUND</string>
-    <string name="dot_home_description">Home. Tap for the time, battery and temperature; double-tap to search; hold and slide to a ring to open an app.</string>
+    <string name="dot_home_description">Home. Tap for the time, battery and temperature; hold and slide to a ring to open an app, or to the outermost ring to search.</string>
     <string name="dot_home_next">Next track</string>
     <string name="dot_home_play_pause">Play or pause</string>
     <string name="dot_home_previous">Previous track</string>
-    <string name="dot_home_search_hint">double-tap the dot to search</string>
+    <string name="dot_home_search_hint">hold the dot, slide out to search</string>
     <string name="dot_home_toggle_modules">Show or hide the time, battery and temperature</string>
     <string name="duo_status">Duo command: enabled
 Duo layout: %1$s
@@ -3291,7 +3291,7 @@ Set double_tap_lock to true on the settings page under more, then gestures. doub
 
 ## Where it works
 
-A double tap on empty space on the home locks the phone in every mode: Classic, Search, Terminal, Mono and Dot. In Dot, double-tap the black around the dot; a double tap on the dot still searches. Controls keep their own taps: buttons, chips, the command line and anything else you can tap.
+A double tap on empty space on the home locks the phone in every mode: Classic, Search, Terminal, Mono and Dot. In Dot, double-tap the dot or the black around it. Controls keep their own taps: buttons, chips, the command line and anything else you can tap.
 
 ## Fingerprint and face unlock
 
@@ -3663,7 +3663,7 @@ Messages appear immediately with their confirmation state. Server echo confirms 
 - classic: the command terminal.
 - search: categorized results and inline output around the search field. It still runs commands; it is a layout, not a sandbox.
 - terminal: one pane. A fetch with your ASCII art and device details sits at the top, and a grid of tiles below it. Tap + on the input bar to add Termux sessions, panels and Lua widgets; hold a tile to resize, move, set up or remove it. Sessions need the Termux setup. Read Add widgets to Terminal and Mono in Appearance.
-- dot: a black screen with one dot. Hold the dot for a ring of apps, slide to one and lift to open it. Tap the dot for a clock, battery and temperature; double-tap it to search. While music plays, a ring around the dot fills with the track, with previous, play and next on it; tap the dot and they move aside.
+- dot: a black screen with one dot. Hold the dot for a ring of apps, slide to one and lift to open it. The outermost ring is search: lift there and the search bar comes up, as in Search and Terminal, with the ⚙ tab above it. Tap the dot for a clock, battery and temperature. While music plays, a ring around the dot fills with the track, with previous, play and next on it; tap the dot and they move aside.
 - mono: the classic layout in one ink on one paper, with a panel home. The page numbers sit in the status strip, and the + after them adds a page. Read Arrange the Mono home in Appearance.
 
 Every mode opens the same settings page: the ⚙ tab on the input bar in Classic, Search and Terminal, Mono's Settings soft key, or `settings`. It opens at the current mode's section. A double tap on empty space runs double-tap lock and the double-tap command in every mode; read Lock the screen with a double tap in Tools.
