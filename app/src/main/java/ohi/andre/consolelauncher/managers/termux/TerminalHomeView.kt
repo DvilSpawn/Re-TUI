@@ -3,6 +3,9 @@ package ohi.andre.consolelauncher.managers.termux
 import ohi.andre.consolelauncher.tuils.onEnter
 import android.content.*
 import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.InsetDrawable
+import android.text.TextUtils
 import android.os.Handler
 import android.os.Looper
 import android.view.*
@@ -46,8 +49,8 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
 
     internal companion object {
         const val COLS = 4
-        /** Every pill on the pane, sessions' and widgets' alike: small, so the names mark tiles without crowding them. */
-        const val PILL_SP = 12f
+        /** The heading size shared by widgets and sessions. */
+        const val HEADING_SP = 12f
         /** The sessions' text size before the font offset (LauncherFontScale.terminalTextSizeSp); widgets match it. */
         const val TERMINAL_TEXT_SP = 12f
         /** A Lua widget's faces that need the full width: `-- wide = "world|dashboard"`. */
@@ -57,7 +60,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         const val CARD_SLOTS = 2
         const val CARD_GAP_DP = 8
         val WIDE_HEADER = Regex("""(?m)^--\s*wide\s*=\s*"([^"]*)"""")
-        /** A Lua widget that wears no name pill, so it sits bare on the pane: `-- bare = "true"`. */
+        /** A Lua widget that wears no heading, so it sits bare on the pane: `-- bare = "true"`. */
         val BARE_HEADER = Regex("""(?m)^--\s*bare\s*=\s*"true"""")
         /** A Lua widget's size when it is added, if not 2×2: `-- size = "4x2"`. */
         val SIZE_HEADER = Regex("""(?m)^--\s*size\s*=\s*"([1-4])x([1-4])"""")
@@ -227,6 +230,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
     }
     init {
         orientation = VERTICAL
+        status.typeface = Typeface.MONOSPACE
         status.setTextColor(fg); status.setPadding(dp(10), 0, dp(10), dp(6)); status.setText(R.string.terminal_home_hint)
         status.setOnClickListener { pause(); resume() }
         addView(status)
@@ -582,7 +586,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         val view = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         protected val list = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         protected val ink = ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.dialogTextColor()
-        private val face = Tuils.getTypeface(context)
+        private val face = Typeface.MONOSPACE
         private var field: View? = null
         init { view.addView(list, LinearLayout.LayoutParams(-1, -2)) }
         protected fun text(value: String, sp: Float, alpha: Int = 0xFF, bold: Boolean = false) = TextView(context).apply {
@@ -836,7 +840,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
                 val popup = android.widget.PopupWindow(items, maxOf(drop.width, dp(140)), ViewGroup.LayoutParams.WRAP_CONTENT, true)
                 faces.forEachIndexed { i, name ->
                     items.addView(TextView(context).apply {
-                        text = name; textSize = 12f; typeface = Tuils.getTypeface(context)
+                        text = name; textSize = 12f; typeface = Typeface.MONOSPACE
                         ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.styleListItem(context, this, i == face)
                         setPadding(dp(10), dp(8), dp(10), dp(8)); minHeight = dp(36)
                         setOnClickListener { popup.dismiss(); if (i != face) pick(i) }
@@ -930,6 +934,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
                 },
                 listOf(context.getString(R.string.terminal_home_action_add) to { if (ready()) { dialog.dismiss(); addLua(id, options, cols, rows) } }) + extra) { p ->
                 val tile = TerminalLuaTile(context, id, script) { luaTheme() }
+                tile.font = Typeface.MONOSPACE
                 tile.options = options
                 tile.chipKit = { kit }
                 p.frame.addView(kit?.takeIf { !bare }?.let { named(it, name, tile) } ?: tile, FrameLayout.LayoutParams(-1, -1))
@@ -1064,34 +1069,62 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         layout.settle(); renderLua(tile, widgetId, options); placeTiles(); save()
     }
     private fun renderLua(tile: TerminalHomeLayout.Tile, widgetId: String, options: Map<String, String> = emptyMap()) {
-        val l = LuaRuntime(tile, TerminalLuaTile(context, widgetId, null) { luaTheme() }.also { it.options = options; it.chipKit = { kit } })
+        val view = TerminalLuaTile(context, widgetId, null) { luaTheme() }.apply {
+            font = Typeface.MONOSPACE
+            this.options = options
+            chipKit = { kit }
+        }
+        val l = LuaRuntime(tile, view)
         luaTiles[tile.id] = l
         board.addView(l.box)
         dressLua(l)
     }
-    /** A Lua tile under its name pill, once the pill style is known. */
+    /** A script may supply its own heading; keep those tiles bare. */
     private fun dressLua(l: LuaRuntime) {
         (l.view.parent as? ViewGroup)?.removeView(l.view)
         l.box.removeAllViews()
         val bare = BARE_HEADER.containsMatchIn(LuaWidgetManager.readScript(l.view.widgetId).orEmpty())
         l.box.addView(kit?.takeIf { !bare }?.let { named(it, l.view.title, l.view) } ?: l.view, FrameLayout.LayoutParams(-1, -1))
     }
-    /**
-     * [content] under a name pill, as the titled panels and the sessions wear theirs, so where one tile ends and the
-     * next begins reads at a glance.
-     */
+
     private fun named(kit: MonoKit, label: String, content: View) = LinearLayout(context).apply {
         orientation = VERTICAL
-        addView(kit.tab(label), LinearLayout.LayoutParams(-2, -2))
-        addView(kit.rule(), LinearLayout.LayoutParams(-1, kit.line))
-        addView(content, LinearLayout.LayoutParams(-1, 0, 1f))
+        val heading = kit.tab(label)
+        addView(heading, LayoutParams(-2, kit.headingHeight).apply { marginStart = dp(12); marginEnd = dp(12) })
+        addView(content, LayoutParams(-1, 0, 1f).apply { setMargins(dp(4), 0, dp(4), dp(4)) })
+        frameSection(this, kit.headingHeight / 2, listOf(heading))
     }
-    /** The name pill of a built-in panel that draws no title of its own (Mono shows these bare). */
-    private fun pillLabel(kind: MonoLayout.Kind): String? = when (kind) {
-        MonoLayout.Kind.SCENE -> context.getString(R.string.terminal_home_pill_scene)
-        MonoLayout.Kind.CLOCK -> context.getString(R.string.terminal_home_pill_clock)
-        else -> null
+
+    private fun sectionOutline(view: View, topInset: Int) {
+        val outline = TerminalBorderRuntime.panelDrawable(
+            context, Color.TRANSPARENT, AppearanceSettings.terminalBorderColor(),
+            1f, 0, AppearanceSettings.dashedBorders(), cyberdeckNotch = false
+        )
+        view.foreground = InsetDrawable(outline, 0, topInset, 0, 0)
     }
+
+    private fun frameSection(view: View, topInset: Int, labels: List<View>) {
+        sectionOutline(view, topInset)
+        TerminalBorderRuntime.bind(view, *labels.toTypedArray())
+        val update = View.OnLayoutChangeListener { _, l, t, r, b, oldL, oldT, oldR, oldB ->
+            if (l != oldL || t != oldT || r != oldR || b != oldB) TerminalBorderRuntime.rebind(view)
+        }
+        view.addOnLayoutChangeListener(update)
+        labels.forEach { it.addOnLayoutChangeListener(update) }
+    }
+
+    private fun styleHeading(label: TextView, color: Theme, sizeSp: Float = HEADING_SP) {
+        label.typeface = Typeface.MONOSPACE
+        LauncherFontScale.setBaseSize(label, sizeSp, LauncherFontScale.offsetSp())
+        label.gravity = Gravity.CENTER_VERTICAL
+        label.includeFontPadding = false
+        label.maxLines = 1
+        label.ellipsize = TextUtils.TruncateAt.END
+        label.setPadding(0, 0, 0, 0)
+        label.background = null
+        label.setTextColor(ThemeColorResolver.color(color))
+    }
+
     private fun removeLua(l: LuaRuntime) {
         l.view.release()
         luaTiles.remove(l.tile.id); luaIds.remove(l.tile.id); layout.tiles.remove(l.tile); board.removeView(l.box)
@@ -1112,20 +1145,10 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             runCatching { panel.refresh() }
         }
     }
-    /** A built-in panel as home shows it: under its name pill, or with the name leading its own chip. */
-    private fun dressPanel(kind: MonoLayout.Kind, panel: MonoPanel, kit: MonoKit): View {
-        val label = pillLabel(kind)
-        val chip = panel.chip
-        val row = chip?.parent as? LinearLayout
-        if (label != null && chip != null && row != null) {
-            // A panel with its own chip (the clock's date) wears the name as the chip's first segment, as a
-            // session's pill shows its title then its window: one line, two colours.
-            row.addView(kit.tab(label), row.indexOfChild(chip), LinearLayout.LayoutParams(-2, -1))
-            PowerlinePill.style(chip, ThemeColorResolver.color(Theme.terminal_pill2_color), notched = true)
-            (chip.layoutParams as? LinearLayout.LayoutParams)?.marginStart = -dp(5)
-        }
-        return if (label != null && (chip == null || row == null)) named(kit, label, panel.view) else panel.view
-    }
+    private fun dressPanel(kind: MonoLayout.Kind, panel: MonoPanel, kit: MonoKit): View =
+        if (kind == MonoLayout.Kind.SCENE)
+            named(kit, context.getString(R.string.terminal_home_pill_scene), panel.view) else panel.view
+
     private fun removeWidget(w: WidgetRuntime) {
         w.panel?.release(); w.panel = null
         widgets.remove(w.tile.id); kinds.remove(w.tile.id); layout.tiles.remove(w.tile); board.removeView(w.box)
@@ -1146,19 +1169,15 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         if (Color.alpha(it) < 0xC0) androidx.core.graphics.ColorUtils.compositeColors(Color.argb(0xE0, Color.red(it), Color.green(it), Color.blue(it)), Color.BLACK) else it
     }
     private fun rebuildKit() {
-        // Widgets look like the sessions beside them: no box of their own, titles in the session's pill. Buttons and
-        // badges inside them wear the launcher's own borders (dashed or solid, radius, colour, frame packs).
-        val borderColor = ohi.andre.consolelauncher.managers.settings.AppearanceSettings.terminalBorderColor()
-        val radius = Tuils.dpToPx(context, ohi.andre.consolelauncher.managers.settings.AppearanceSettings.moduleCornerRadius().toFloat())
-        val dashed = ohi.andre.consolelauncher.managers.settings.AppearanceSettings.dashedBorders()
-        val face = Tuils.getTypeface(context) ?: android.graphics.Typeface.MONOSPACE
-        kit = MonoKit(context, fg or 0xFF000000.toInt(), paper(), face, MonoKit.Chrome(
-            border = { fill -> TerminalBorderRuntime.panelDrawablePx(context, fill, borderColor, 1.5f, radius, dashed, cyberdeckNotch = false) },
-            pill = { pill ->
-                // The same face and size as a session's title pill.
-                pill.typeface = face; pill.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, PILL_SP)
-                PowerlinePill.style(pill, ThemeColorResolver.color(Theme.terminal_pill_color), notched = false)
-            }), textSp = TERMINAL_TEXT_SP)
+        val borderColor = AppearanceSettings.terminalBorderColor()
+        val dashed = AppearanceSettings.dashedBorders()
+        kit = MonoKit(context, fg or 0xFF000000.toInt(), paper(), Typeface.MONOSPACE, MonoKit.Chrome(
+            border = { fill -> TerminalBorderRuntime.panelDrawable(context, fill, borderColor, 1.5f, 0, dashed, cyberdeckNotch = false) },
+            heading = { label, secondary ->
+                styleHeading(label, if (secondary) Theme.terminal_pill2_color else Theme.terminal_pill_color)
+            },
+            section = ::frameSection
+        ), textSp = TERMINAL_TEXT_SP)
         widgets.values.forEach(::buildPanel)
         luaTiles.values.forEach { it.view.refreshTheme(); dressLua(it) }
     }
@@ -1184,24 +1203,17 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
     }
 
     private fun styleTile(r: TileRuntime) {
-        r.heading.text = r.title; r.heading.typeface = Tuils.getTypeface(context)
-        r.heading.gravity = Gravity.CENTER_VERTICAL; r.heading.maxLines = 1
-        // The pills hug their text: no font padding and only a sliver above and below.
-        for (pill in listOf(r.heading, r.window)) {
-            pill.includeFontPadding = false; pill.setPadding(0, dp(2), 0, dp(2))
-            pill.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, PILL_SP)
-        }
-        PowerlinePill.style(r.heading, ThemeColorResolver.color(Theme.terminal_pill_color), notched = false)
-        r.window.typeface = Tuils.getTypeface(context); r.window.gravity = Gravity.CENTER_VERTICAL; r.window.maxLines = 1
-        PowerlinePill.style(r.window, ThemeColorResolver.color(Theme.terminal_pill2_color), notched = true)
-        r.done.setText(R.string.mono_term_done); r.done.typeface = Tuils.getTypeface(context); r.done.gravity = Gravity.CENTER_VERTICAL
-        r.done.includeFontPadding = false; r.done.setPadding(0, dp(2), 0, dp(2))
-        PowerlinePill.fill(r.done, ThemeColorResolver.color(Theme.terminal_pill_color))
+        r.heading.text = r.title
+        styleHeading(r.heading, Theme.terminal_pill_color)
+        styleHeading(r.window, Theme.terminal_pill2_color)
+        r.done.setText(R.string.mono_term_done)
+        styleHeading(r.done, Theme.terminal_pill_color)
         showWindow(r)
-        // One pane: no tile background or frame, the session sits straight on the pane.
-        r.panel.background = null; r.panel.foreground = null
+        sectionOutline(r.panel, dp(MonoKit.SECTION_HEADING_DP) / 2)
+        TerminalBorderRuntime.rebind(r.panel)
         r.grid.updateThemeColors(fg, bg, accent)
-        r.grid.setTerminalTypeface(Tuils.getTypeface(context)); r.grid.setTerminalTextSizeSp(LauncherFontScale.terminalTextSizeSp())
+        r.grid.setTerminalTypeface(Typeface.MONOSPACE)
+        r.grid.setTerminalTextSizeSp(LauncherFontScale.terminalTextSizeSp())
     }
 
     private fun render(r: TileRuntime) {
@@ -1209,12 +1221,13 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         styleTile(r)
         r.panel.addView(LinearLayout(context).apply {
             orientation = HORIZONTAL
-            addView(r.heading, LayoutParams(-2, -2))
-            // The notch tucks under the title's chevron, as in a powerline prompt.
-            addView(r.window, LayoutParams(-2, -2).apply { marginStart = -dp(5) })
+            addView(r.heading, LayoutParams(-2, -1).apply { marginStart = dp(12); marginEnd = dp(8) })
+            addView(r.window, LayoutParams(-2, -1).apply { marginEnd = dp(8) })
             addView(View(context), LayoutParams(0, 0, 1f))
-            addView(r.done, LayoutParams(-2, -2))
-        }, LayoutParams(-1, -2).apply { bottomMargin = dp(4) }); r.panel.addView(r.grid, LayoutParams(-1, 0, 1f))
+            addView(r.done, LayoutParams(-2, -1).apply { marginEnd = dp(12) })
+        }, LayoutParams(-1, dp(MonoKit.SECTION_HEADING_DP)))
+        r.panel.addView(r.grid, LayoutParams(-1, 0, 1f).apply { setMargins(dp(3), 0, dp(3), dp(3)) })
+        frameSection(r.panel, dp(MonoKit.SECTION_HEADING_DP) / 2, listOf(r.heading, r.window, r.done))
         fun bindGesture(view: View, editOnLongPress: Boolean, tap: () -> Unit) {
             val detector = GestureDetector(context, object : GestureDetector.SimpleOnGestureListener() {
                 override fun onDown(e: MotionEvent) = true

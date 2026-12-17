@@ -4,6 +4,7 @@ import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.graphics.Typeface
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Environment
@@ -16,7 +17,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import ohi.andre.consolelauncher.BuildConfig
 import ohi.andre.consolelauncher.R
-import ohi.andre.consolelauncher.managers.settings.AppearanceSettings
 import ohi.andre.consolelauncher.managers.settings.ThemeColorResolver
 import ohi.andre.consolelauncher.managers.status.AsciiAnimationManager
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager
@@ -87,7 +87,6 @@ internal class TerminalFetchView(context: Context, private val apps: () -> Int, 
         val device = XMLPrefsManager.get(Ui.deviceName).ifBlank { Build.MODEL }
         details.addView(line("$user@$device", key))
         details.addView(line("─".repeat((user.length + device.length + 1).coerceIn(8, 28)), dim(value)))
-        val font = if (AppearanceSettings.useSystemFont()) "system" else AppearanceSettings.fontFile()?.substringAfterLast('/')?.substringBeforeLast('.').orEmpty().ifBlank { "system" }
         listOf(
             R.string.term_fetch_launcher to "v${BuildConfig.VERSION_NAME} · ${BuildConfig.VERSION_CODE}",
             R.string.term_fetch_android to Build.VERSION.RELEASE,
@@ -97,7 +96,7 @@ internal class TerminalFetchView(context: Context, private val apps: () -> Int, 
             R.string.term_fetch_memory to memory(),
             R.string.term_fetch_storage to storage(),
             R.string.term_fetch_apps to apps().toString(),
-            R.string.term_fetch_font to font
+            R.string.term_fetch_font to "monospace"
         ).map { (label, text) -> context.getString(label) to text }.chunked(2).forEach { pair ->
             // Two pairs to a line, so the fetch leaves the terminals more of the pane.
             details.addView(LinearLayout(context).apply {
@@ -109,7 +108,7 @@ internal class TerminalFetchView(context: Context, private val apps: () -> Int, 
                 }
                 // The odd line's free half holds the theme's colours, so they take no line of their own.
                 if (pair.size == 1) addView(android.widget.FrameLayout(context).apply {
-                    addView(swatches(), android.widget.FrameLayout.LayoutParams(-2, dp(11), Gravity.CENTER_VERTICAL))
+                    addView(swatches(), android.widget.FrameLayout.LayoutParams(-1, -2, Gravity.CENTER_VERTICAL))
                 }, LayoutParams(0, -1, 1f))
             })
         }
@@ -117,8 +116,7 @@ internal class TerminalFetchView(context: Context, private val apps: () -> Int, 
         refreshLive()
     }
 
-    /** The live lines only: time, weather, music, the next alarm. */
-    /** The theme's colours, each shown once, in one strip; sixteen still fit half a phone's width. */
+    /** The theme's colours, each shown once as a glyph in the fetch's monospace font. */
     private fun swatches() = LinearLayout(context).apply {
         orientation = HORIZONTAL
         listOf(Theme.device_text_color, Theme.battery_text_high, Theme.ascii_text_color, Theme.time_text_color,
@@ -126,9 +124,15 @@ internal class TerminalFetchView(context: Context, private val apps: () -> Int, 
             Theme.input_text_color, Theme.output_text_color, Theme.cursor_color, Theme.enter_icon_color,
             Theme.unlock_counter_text_color, Theme.battery_text_medium, Theme.battery_text_low, Theme.session_info_text_color)
             .map { ThemeColorResolver.color(it) }.distinct()
-            .forEach { color -> addView(View(context).apply { setBackgroundColor(color) }, LayoutParams(dp(12), -1)) }
+            .forEach { color ->
+                addView(line("■", color).apply {
+                    gravity = Gravity.CENTER
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                }, LayoutParams(0, -2, 1f))
+            }
     }
 
+    /** The live lines only: time, weather, music, the next alarm. */
     fun refreshLive() {
         live.removeAllViews()
         now().forEach { (label, text) -> live.addView(row(label, text, width = 6)) }
@@ -154,7 +158,7 @@ internal class TerminalFetchView(context: Context, private val apps: () -> Int, 
     private fun line(text: String, color: Int) = TextView(context).apply {
         this.text = text
         setTextColor(color)
-        typeface = Tuils.getTypeface(context)
+        typeface = Typeface.MONOSPACE
         LauncherFontScale.setBaseSize(this, 12f, LauncherFontScale.offsetSp())
         includeFontPadding = false
         setPadding(0, dp(1), 0, dp(1))

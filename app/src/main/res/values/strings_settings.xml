@@ -437,8 +437,8 @@
     <string name="setting_theme_wallpaper_overlay_color_description" formatted="false">"Overlay color applied over the system wallpaper"</string>
     <!-- Theme.kt: settings_wallpaper_overlay_color -->
     <string name="setting_theme_settings_wallpaper_overlay_color_description" formatted="false">"Overlay color applied over the wallpaper behind Settings"</string>
-    <string name="setting_theme_terminal_pill_color_description" formatted="false">"Terminal mode: color of the first pill in a header (the session title, the search prompt, done). auto uses input_text_color."</string>
-    <string name="setting_theme_terminal_pill2_color_description" formatted="false">"Terminal mode: color of the second pill in a header (the tmux window). auto uses device_text_color."</string>
+    <string name="setting_theme_terminal_pill_color_description" formatted="false">"Terminal mode: text color for section headings, the command prompt, and Done. auto uses input_text_color."</string>
+    <string name="setting_theme_terminal_pill2_color_description" formatted="false">"Terminal mode: text color for tmux window names and the clock widget date. auto uses device_text_color."</string>
     <string name="setting_theme_dot_ink_color_description" formatted="false">"Dot mode: the color the dot, its rings and its words are drawn in. auto uses accent_color, or output_text_color when the accent is too dark."</string>
     <string name="setting_behavior_dot_blink_description" formatted="false">"Dot mode: how the dot sits at rest. blink, steady or breathe."</string>
     <string name="setting_behavior_dot_ripples_description" formatted="false">"Dot mode: while music plays, ripples pulse out from the music ring."</string>

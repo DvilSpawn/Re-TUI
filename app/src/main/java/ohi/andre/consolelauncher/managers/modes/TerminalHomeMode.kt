@@ -1,13 +1,17 @@
 package ohi.andre.consolelauncher.managers.modes
 
+import android.graphics.Typeface
 import android.util.DisplayMetrics
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.TextView
 import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.managers.termux.TerminalHomeView
+import ohi.andre.consolelauncher.managers.settings.ThemeColorResolver
+import ohi.andre.consolelauncher.managers.xml.options.Theme
 import ohi.andre.consolelauncher.tuils.onWindowLayout
 import ohi.andre.consolelauncher.tuils.Tuils
 
@@ -145,18 +149,26 @@ internal class TerminalHomeMode(private val host: HomeModeHost) : HomeMode {
         }
     }
 
-    /** The search bar's prompt as a powerline pill, matching the session titles; Terminal mode only. */
-    private fun stylePrompt() {
-        val prefix = host.root?.findViewById<android.widget.TextView>(R.id.prefix_view) ?: return
-        ohi.andre.consolelauncher.managers.termux.PowerlinePill.style(prefix,
-            ohi.andre.consolelauncher.managers.settings.ThemeColorResolver.color(ohi.andre.consolelauncher.managers.xml.options.Theme.terminal_pill_color),
-            notched = false)
+    private fun styleCommandLine() {
+        val root = host.root ?: return
+        root.findViewById<TextView>(R.id.input_view)?.typeface = Typeface.MONOSPACE
+        root.findViewById<TextView>(R.id.search_mode_clock_tab)?.typeface = Typeface.MONOSPACE
+        val prefix = root.findViewById<TextView>(R.id.prefix_view) ?: return
+        prefix.typeface = Typeface.MONOSPACE
+        prefix.background = null
+        prefix.setTextColor(ThemeColorResolver.color(Theme.terminal_pill_color))
         prefix.gravity = android.view.Gravity.CENTER_VERTICAL
-        (prefix.layoutParams as? ViewGroup.MarginLayoutParams)?.let { if (it.marginEnd < Tuils.dpToPx(host.context, 6)) { it.marginEnd = Tuils.dpToPx(host.context, 6); prefix.layoutParams = it } }
+        (prefix.layoutParams as? ViewGroup.MarginLayoutParams)?.let {
+            val gap = Tuils.dpToPx(host.context, 6)
+            if (it.marginEnd < gap) {
+                it.marginEnd = gap
+                prefix.layoutParams = it
+            }
+        }
     }
 
     override fun finishSearchLayout() {
-        stylePrompt()
+        styleCommandLine()
         val terminalFocused = !searchOpen && host.keyboardUp && home?.hasTerminalFocus == true
         host.root?.findViewById<View>(R.id.search_mode_tabs)?.visibility = if (terminalFocused) View.GONE else View.VISIBLE
         host.root?.findViewById<View>(R.id.input_group)?.visibility = if (terminalFocused) View.GONE else View.VISIBLE
@@ -177,7 +189,7 @@ internal class TerminalHomeMode(private val host: HomeModeHost) : HomeMode {
     override fun onAppearanceChanged() {
         home?.refreshAppearance()
         fetch?.refresh()
-        stylePrompt()
+        styleCommandLine()
         // A theme change redraws the home through the shared search layout, which opens the results area full height;
         // put Terminal's tray back (results only while searching) so the pane does not keep that room blank.
         host.tray?.let(::layoutSearchTray)

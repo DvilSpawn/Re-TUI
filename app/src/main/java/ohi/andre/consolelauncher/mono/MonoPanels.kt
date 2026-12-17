@@ -64,10 +64,17 @@ class MonoKit(
     private val textSp: Float? = null
 ) {
     /**
-     * How another home dresses the panels: no frame or fill of their own, titles in its [pill] style, and boxes
-     * inside a panel (buttons, badges) with its [border], given their fill.
+     * How another home dresses the panels, their headings and the controls inside them.
      */
-    class Chrome(val border: (fill: Int) -> android.graphics.drawable.Drawable, val pill: (TextView) -> Unit)
+    class Chrome(
+        val border: (fill: Int) -> android.graphics.drawable.Drawable,
+        val heading: (TextView, Boolean) -> Unit,
+        val section: (View, Int, List<View>) -> Unit
+    )
+
+    fun section(view: View, topInset: Int, vararg labels: View?) {
+        chrome?.section?.invoke(view, topInset, labels.filterNotNull())
+    }
 
     /** What a panel's own ground is: the paper in Mono; clear under another home's chrome, so the home shows through. */
     val ground: Int = if (chrome != null) android.graphics.Color.TRANSPARENT else paper
@@ -78,6 +85,7 @@ class MonoKit(
     val faint: Int = ColorUtils.blendARGB(paper, ink, 0.2f)
     val density = context.resources.displayMetrics.density
     val line = max(2, density.roundToInt())
+    val headingHeight get() = dp(SECTION_HEADING_DP)
 
     fun dp(value: Int) = (value * density).roundToInt()
 
@@ -119,12 +127,12 @@ class MonoKit(
     }
 
     /** Pressed shows as an inverted block; [framed] keeps the ink outline when at rest. */
-    fun pressable(view: View, framed: Boolean) {
+    fun pressable(view: View, framed: Boolean, fill: Int = paper) {
         view.isClickable = true
         view.background = StateListDrawable().apply {
             addState(intArrayOf(android.R.attr.state_pressed), box(ink))
             // At rest an unframed row shows the panel's own ground: Mono's paper, or clear under Terminal's chrome.
-            addState(intArrayOf(), if (framed) box() else GradientDrawable().apply { setColor(ground) })
+            addState(intArrayOf(), if (framed) box(fill) else GradientDrawable().apply { setColor(ground) })
         }
         val colors = ColorStateList(arrayOf(intArrayOf(android.R.attr.state_pressed), intArrayOf()), intArrayOf(paper, ink))
         fun tint(v: View) {
@@ -144,11 +152,16 @@ class MonoKit(
         ellipsize = TextUtils.TruncateAt.END
         maxWidth = context.resources.displayMetrics.widthPixels / 2
         gravity = Gravity.CENTER_VERTICAL
-        val sh = max(2, dp(2))
-        setPadding(dp(8), dp(4), dp(8) + sh, dp(4) + sh)
-        background = shadowed()
-        setTextColor(pressedInk)
-        isClickable = true
+        if (hosted) {
+            setPadding(dp(6), dp(3), dp(6), dp(3))
+            pressable(this, framed = true, fill = ground)
+        } else {
+            val sh = max(2, dp(2))
+            setPadding(dp(8), dp(4), dp(8) + sh, dp(4) + sh)
+            background = shadowed()
+            setTextColor(pressedInk)
+            isClickable = true
+        }
     }
 
     /** A chip's frame with a dim shadow cast down and right; pressed, it drops onto the shadow, inverted. */
@@ -165,13 +178,13 @@ class MonoKit(
         }
     }
 
-    /** An inverted label, like the title tab of a handheld's form; under another home's chrome, its title pill. */
-    fun tab(label: String, sp: Float = BASE_SP) = if (chrome != null) text(label, sp).apply {
+    /** An inverted label, like the title tab of a handheld's form; under another home's chrome, its section heading. */
+    fun tab(label: String, sp: Float = BASE_SP, secondary: Boolean = false) = if (chrome != null) text(label, sp).apply {
         gravity = Gravity.CENTER_VERTICAL
         maxLines = 1
         includeFontPadding = false
         setPadding(0, dp(2), 0, dp(2))
-        chrome.pill(this)
+        chrome.heading(this, secondary)
     } else text(label.uppercase(Locale.getDefault()), sp, paper).apply {
         setBackgroundColor(ink)
         gravity = Gravity.CENTER_VERTICAL
@@ -179,7 +192,7 @@ class MonoKit(
         setPadding(dp(8), 0, dp(8), 0)
     }
 
-    /** The rule under a panel's title; under another home's chrome just a little room, as under its pills. */
+    /** The rule under a panel's title; under another home's chrome just a little room, as under its headings. */
     fun rule(): View = View(context).apply { if (chrome == null) setBackgroundColor(ink) }
 
     /** Whether the system asks for no animation. */
@@ -243,6 +256,7 @@ class MonoKit(
 
     companion object {
         /** Mono's font_size_offset carries its own +3, so at the user's default offset this draws at 19sp. */
+        const val SECTION_HEADING_DP = 20
         const val BASE_SP = 16f
         const val SMALL_SP = 13f
     }
@@ -260,9 +274,6 @@ class MonoPanelHost(
 /** One panel of the mono home. The home builds it when shown and releases it when leaving; it never runs on its own. */
 abstract class MonoPanel(protected val kit: MonoKit, protected val host: MonoPanelHost) {
     abstract val view: View
-
-    /** The chip heading the panel (the clock's date), which a host can join its own name pill to; null when none. */
-    open val chip: TextView? get() = null
 
     /** Reads its data again. */
     open fun refresh() = Unit
@@ -284,20 +295,24 @@ abstract class MonoPanel(protected val kit: MonoKit, protected val host: MonoPan
             orientation = LinearLayout.VERTICAL
             setPadding(dp(padH), dp(padV), dp(padH), dp(padV))
         }
+        val heading = kit.tab(label)
         val frame = LinearLayout(kit.context).apply {
             orientation = LinearLayout.VERTICAL
             kit.frame(this)
-            setPadding(kit.line, kit.line, kit.line, kit.line)
+            setPadding(kit.line, if (kit.hosted) 0 else kit.line, kit.line, kit.line)
             addView(LinearLayout(kit.context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                addView(kit.tab(label), LinearLayout.LayoutParams(-2, -1))
+                addView(heading, LinearLayout.LayoutParams(-2, -1).apply {
+                    if (kit.hosted) marginStart = dp(12) - kit.line
+                })
                 addView(View(kit.context), LinearLayout.LayoutParams(0, 0, 1f))
                 if (note != null) addView(note, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8) })
-            }, LinearLayout.LayoutParams(-1, dp(24)))
+            }, LinearLayout.LayoutParams(-1, if (kit.hosted) kit.headingHeight else dp(24)))
             addView(kit.rule(), LinearLayout.LayoutParams(-1, kit.line))
             addView(body, LinearLayout.LayoutParams(-1, 0, 1f))
         }
+        kit.section(frame, kit.headingHeight / 2, heading, note)
         return frame to body
     }
 
@@ -357,8 +372,8 @@ private class ScenePanel(kit: MonoKit, host: MonoPanelHost) : MonoPanel(kit, hos
 
 /** A date chip and the week, the time large, then battery, storage and memory as segmented meters. */
 private class ClockPanel(kit: MonoKit, host: MonoPanelHost) : MonoPanel(kit, host) {
-    private val date = kit.tab("", MonoKit.SMALL_SP)
-    override val chip: TextView get() = date
+    private val date = kit.tab("", MonoKit.SMALL_SP, secondary = true)
+    private val heading = if (kit.hosted) kit.tab(kit.context.getString(R.string.terminal_home_pill_clock)) else null
     private val week = kit.text("", MonoKit.SMALL_SP, kit.dim)
     // The time fills the room it is given, up to its full size, so a short or narrow panel still shows all of it.
     private val time = kit.text("", 64f).apply {
@@ -386,20 +401,29 @@ private class ClockPanel(kit: MonoKit, host: MonoPanelHost) : MonoPanel(kit, hos
     override val view: View = LinearLayout(kit.context).apply {
         orientation = LinearLayout.VERTICAL
         kit.frame(this)
-        setPadding(kit.line, kit.line, kit.line, kit.line)
+        setPadding(kit.line, if (kit.hosted) 0 else kit.line, kit.line, kit.line)
+        heading?.let {
+            addView(it, LinearLayout.LayoutParams(-2, kit.headingHeight).apply { marginStart = dp(12) - kit.line; marginEnd = dp(12) })
+        }
         addView(LinearLayout(kit.context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            addView(date, LinearLayout.LayoutParams(-2, -1))
-            addView(View(kit.context), LinearLayout.LayoutParams(0, 0, 1f))
+            if (kit.hosted) {
+                date.maxLines = 1
+                date.ellipsize = TextUtils.TruncateAt.END
+                addView(date, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(8); marginEnd = dp(4) })
+            } else {
+                addView(date, LinearLayout.LayoutParams(-2, -1))
+                addView(View(kit.context), LinearLayout.LayoutParams(0, 0, 1f))
+            }
             addView(week, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8) })
-        }, LinearLayout.LayoutParams(-1, dp(22)))
+        }, LinearLayout.LayoutParams(-1, if (kit.hosted) -2 else dp(22)))
         addView(kit.rule(), LinearLayout.LayoutParams(-1, kit.line))
         addView(object : LinearLayout(kit.context) {
             // Too short for the time and the meters together: keep just the time.
             override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
                 super.onSizeChanged(w, h, oldw, oldh)
-                val short = h < dp(130)
+                val short = h < dp(if (kit.hosted) 112 else 130)
                 if (short != compact) { compact = short; post { tick(); meters.visibility = if (short) View.GONE else View.VISIBLE } }
             }
         }.apply {
@@ -443,6 +467,10 @@ private class ClockPanel(kit: MonoKit, host: MonoPanelHost) : MonoPanel(kit, hos
             addView(value, LinearLayout.LayoutParams(dp(36), -2))
         }
         fun set(level: Int) { meter.level = level; value.text = if (level < 0) "--" else "$level%" }
+    }
+
+    init {
+        kit.section(view, kit.headingHeight / 2, heading)
     }
 
     override fun refresh() {
@@ -605,12 +633,18 @@ private class MediaPanel(kit: MonoKit, host: MonoPanelHost) : MonoPanel(kit, hos
         setPadding(kit.line, kit.line, kit.line, kit.line)
         addView(disc, FrameLayout.LayoutParams(-1, -1))
         addView(tv, FrameLayout.LayoutParams(-1, -1))
-        addView(label, FrameLayout.LayoutParams(-2, -2, Gravity.START or Gravity.TOP))
+        addView(label, FrameLayout.LayoutParams(-2, if (kit.hosted) kit.headingHeight else -2, Gravity.START or Gravity.TOP).apply {
+            if (kit.hosted) topMargin = -kit.line
+        })
         addView(badge, FrameLayout.LayoutParams(-2, -2, Gravity.END or Gravity.TOP).apply { setMargins(0, dp(6), dp(6), 0) })
         addView(controls, FrameLayout.LayoutParams(-1, -1))
         addView(library, FrameLayout.LayoutParams(-1, -1))
         isClickable = true
         setOnClickListener { reveal() }
+    }
+
+    init {
+        kit.section(view, kit.headingHeight / 2, label)
     }
 
     private fun reveal() {

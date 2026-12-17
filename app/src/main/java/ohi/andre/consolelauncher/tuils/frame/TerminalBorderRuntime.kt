@@ -6,6 +6,7 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
 import android.view.View
 import android.view.ViewGroup
 import kotlin.math.max
@@ -208,6 +209,7 @@ object TerminalBorderRuntime {
 
     /** The border that leaves gaps for labels: a plain one, or one a frame pack draws over. */
     private fun cutoutTarget(view: View): Drawable? = listOf(view.foreground, view.background)
+        .map { if (it is InsetDrawable) it.drawable else it }
         .firstOrNull { it is TerminalBorderDrawable || (it as? FramedDrawable)?.border != null }
 
     private fun setCutouts(drawable: Drawable, top: List<RectF>, bottom: List<RectF>) = when (drawable) {
