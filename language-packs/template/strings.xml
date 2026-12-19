@@ -71,7 +71,11 @@
     <string name="changelog_continue">Continue to Launcher</string>
     <string name="changelog_pane_title">CHANGELOG</string>
     <string name="changelog_release_heading">Re:TUI V.%1$s · Build %2$d</string>
-    <string name="changelog_release_highlights">## Dot
+    <string name="changelog_release_highlights">## Preset reset
+
+`preset -reset` now restores the default status formats when Behaviour is selected. Selecting Look restores the default ASCII art and font. `preset -undo` brings back the previous setup.
+
+## Dot
 
 Hold the dot, slide to the outermost ring and lift to search. The ⚙ tab above the search bar opens Settings. Double-tapping the dot now does the same thing as double-tapping empty space, including locking the screen if you have that turned on.
 

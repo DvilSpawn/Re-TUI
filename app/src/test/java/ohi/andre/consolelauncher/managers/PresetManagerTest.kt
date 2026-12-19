@@ -9,10 +9,47 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import ohi.andre.consolelauncher.managers.preset.PresetManager
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager
+import ohi.andre.consolelauncher.managers.xml.options.Behavior
 import ohi.andre.consolelauncher.managers.xml.options.Theme
 import ohi.andre.consolelauncher.managers.xml.options.Ui
 
 class PresetManagerTest {
+    @Test fun resetDefaultsBehaviourOnlyWhenSelected() {
+        val folder = Files.createTempDirectory("preset-reset-defaults").toFile()
+        try {
+            val parts = PresetManager.Part.entries.toSet() - PresetManager.Part.WALLPAPER
+            val changes = PresetManager.changesForParts(folder, parts, explicit = true, own = false, resetting = true)
+            for (setting in listOf(Behavior.status_time_format, Behavior.device_format, Behavior.ram_format,
+                Behavior.storage_format, Behavior.launcher_mode, Behavior.mono_layout, Ui.font_file, Ui.show_ascii)) {
+                assertEquals(setting.label(), setting.defaultValue().orEmpty(), changes[setting])
+            }
+            assertFalse(changes.containsKey(Ui.username))
+            assertFalse(changes.containsKey(Ui.deviceName))
+            val onlyLook = PresetManager.changesForParts(folder, setOf(PresetManager.Part.LOOK),
+                explicit = true, own = false, resetting = true)
+            assertFalse(onlyLook.containsKey(Behavior.status_time_format))
+            assertFalse(onlyLook.containsKey(Behavior.launcher_mode))
+        } finally { folder.deleteRecursively() }
+    }
+
+    @Test fun ordinaryApplyMergesBehaviourAndUndoUsesTheSavedValues() {
+        val folder = Files.createTempDirectory("preset-behaviour-merge").toFile()
+        try {
+            File(folder, "behavior.xml").writeText("<BEHAVIOR><status_time_format value=\"HH:mm\" /></BEHAVIOR>")
+            File(folder, "ui.xml").writeText("<UI><font_file value=\"my.ttf\" /><auto_color_pick value=\"true\" /></UI>")
+            val parts = setOf(PresetManager.Part.LOOK, PresetManager.Part.BEHAVIOUR, PresetManager.Part.COLOURS)
+            val apply = PresetManager.changesForParts(folder, parts, explicit = true, own = false, resetting = false)
+            assertEquals("HH:mm", apply[Behavior.status_time_format])
+            assertFalse(apply.containsKey(Behavior.ram_format))
+            assertFalse(apply.containsKey(Ui.font_file))
+            assertEquals("false", apply[Ui.auto_color_pick])
+            val undo = PresetManager.changesForParts(folder, parts, explicit = true, own = true, resetting = false)
+            assertEquals("HH:mm", undo[Behavior.status_time_format])
+            assertEquals("my.ttf", undo[Ui.font_file])
+            assertEquals("true", undo[Ui.auto_color_pick])
+        } finally { folder.deleteRecursively() }
+    }
+
     @Test fun shareableUiExcludesPersonalAndNonportableSettings() {
         val xml = PresetManager.shareableUiXml()
         assertTrue(xml.contains("<UI>"))

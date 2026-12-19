@@ -113,6 +113,13 @@ class AsciiAnimationManager(
     }
 
     companion object {
+        internal const val DEFAULT_ART = " _____   ______     _______  _    _  _____ \n" +
+                    "|  __ \\ |  ____| _ |__   __|| |  | ||_   _|\n" +
+                    "| |__) || |__   (_)   | |   | |  | |  | |  \n" +
+                    "|  _  / |  __|        | |   | |  | |  | |  \n" +
+                    "| | \\ \\ | |____  _    | |   | |__| | _| |_ \n" +
+                    "|_|  \\_\\|______|(_)   |_|    \\____/ |_____|\n"
+
         private const val MIN_DELAY_MS = 1L
         private const val MAX_DELAY_MS = 10_000L
         private val FRAME_DIRECTIVE: Pattern =

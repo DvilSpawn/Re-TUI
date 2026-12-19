@@ -15,7 +15,7 @@ internal object SettingsFiles {
 
     private fun allowed(root: File, target: File): Boolean =
         target.parentFile == root.canonicalFile &&
-            (target.name in XMLPrefsManager.XMLPrefsRoot.entries.map { it.path } || target.name == "frames")
+            (target.name in XMLPrefsManager.XMLPrefsRoot.entries.map { it.path } || target.name in setOf("frames", "ascii.txt"))
 
     fun recover(context: Context?, root: File = Tuils.getFolder()) = synchronized(lock) {
         BackupRestoreTransaction.recover(journal(context, root), { allowed(root, it) }, {},

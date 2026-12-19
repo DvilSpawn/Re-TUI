@@ -456,6 +456,7 @@ object PresetManager {
         Ui.font_file, Ui.username, Ui.deviceName)
     private const val UNDO_FOLDER = ".preset-undo"
     internal const val ASCII_FILE = "ascii.txt"
+    private const val ASCII_ABSENT = "ascii.absent"
     /** The id of the site preset a saved preset was downloaded from. */
     private const val SOURCE_FILE = "source.txt"
     /** A shared preset's image wallpaper inside the package. */
@@ -595,7 +596,7 @@ object PresetManager {
         snapshotForUndo()
         val empty = File.createTempFile(".preset-reset-", ".tmp", Tuils.getFolder())
         check(empty.delete() && empty.mkdir())
-        try { applyFolder(empty, parts, explicit = true, own = false) } finally { empty.deleteRecursively() }
+        try { applyFolder(empty, parts, explicit = true, own = false, resetting = true) } finally { empty.deleteRecursively() }
     }
 
     private fun snapshotForUndo() {
@@ -613,15 +614,14 @@ object PresetManager {
             if (live.isFile) live.copyTo(target, overwrite = true) else writeText(target, "<${root.name}/>")
         }
         XMLPrefsManager.settingsContext?.let { runCatching { FrameManager.copyCurrentTo(it, folder) } }
-        copyAscii(File(Tuils.getFolder(), ASCII_FILE), File(folder, ASCII_FILE))
+        val art = File(Tuils.getFolder(), ASCII_FILE)
+        if (art.isFile) art.copyTo(File(folder, ASCII_FILE)) else writeText(File(folder, ASCII_ABSENT), "")
         writeText(File(folder, PARTS_FILE), listOf(Part.COLOURS, Part.LOOK, Part.MODE, Part.MONO, Part.BEHAVIOUR).joinToString(",") { it.name })
     }
 
-    /**
-     * Writes the [parts] of the preset in [folder]: every setting of a replaced part takes the preset's value or its
-     * default, behaviour settings are added on top. [own] reads the user's own snapshot, which may hold any setting.
-     */
-    private fun applyFolder(folder: File, parts: Set<Part>, explicit: Boolean, own: Boolean): ApplyResult {
+    /** An empty reset supplies defaults for every selected part, including additive Behaviour. */
+    internal fun changesForParts(folder: File, parts: Set<Part>, explicit: Boolean, own: Boolean, resetting: Boolean,
+                                skipped: MutableList<String> = ArrayList()): Map<XMLPrefsSave, String?> {
         val accept: (XMLPrefsSave, String) -> Boolean = { setting, value -> validSetting(setting, value) }
         fun read(root: XMLPrefsRoot, settings: Array<out XMLPrefsSave>): Map<XMLPrefsSave, String> {
             val file = File(folder, root.path)
@@ -634,11 +634,12 @@ object PresetManager {
         values.putAll(read(XMLPrefsRoot.UI, uiSettings))
         values.putAll(read(XMLPrefsRoot.BEHAVIOR, Behavior.entries.toTypedArray()))
 
-        val skipped = ArrayList<String>()
         val changes = linkedMapOf<XMLPrefsSave, String?>()
         for (part in parts) {
-            val replaced = part in REPLACED_PARTS
-            for (setting in settingsOf(part, own)) {
+            val replaced = resetting || part in REPLACED_PARTS
+            val settings = settingsOf(part, own)
+            val resetFont = resetting && part == Part.LOOK
+            for (setting in if (resetFont) settings + Ui.font_file else settings) {
                 val value = values[setting]
                 when {
                     value != null && accept(setting, value) -> changes[setting] = value
@@ -650,25 +651,54 @@ object PresetManager {
                 }
             }
         }
-        if (Part.COLOURS in parts) changes[Ui.auto_color_pick] = "false"
+        if (Part.COLOURS in parts) changes[Ui.auto_color_pick] =
+            if (own) values[Ui.auto_color_pick] ?: Ui.auto_color_pick.defaultValue().orEmpty() else "false"
         // Defaults are always accepted; anything else that slipped through is dropped rather than failing the lot.
         changes.entries.removeAll { (setting, value) -> !validSetting(setting, value.orEmpty()) && skipped.add(setting.label().orEmpty()) }
 
-        val staging = File.createTempFile(".settings-preset-", ".tmp", Tuils.getFolder())
+        return changes
+    }
+
+    private fun applyFolder(folder: File, parts: Set<Part>, explicit: Boolean, own: Boolean,
+                            resetting: Boolean = false): ApplyResult {
+        val skipped = ArrayList<String>()
+        val changes = changesForParts(folder, parts, explicit, own, resetting, skipped)
+        val root = Tuils.getFolder()
+        val art = File(folder, ASCII_FILE)
+        val liveArt = File(root, ASCII_FILE)
+        val staging = File.createTempFile(".settings-preset-", ".tmp", root)
         check(staging.delete() && staging.mkdir())
         try {
-            val frames = if (Part.LOOK !in parts) null
-                else FrameManager.stagePortableState(folder, staging) ?: if (explicit) FrameManager.stageDefaultState(staging) else null
-            LauncherSettings.applyChangesWithFiles(null, changes,
-                if (frames == null) emptyMap() else mapOf(File(Tuils.getFolder(), "frames") to frames))
-            if (frames != null) FrameManager.settingsCommitted()
+            val files = linkedMapOf<File, File?>()
+            if (Part.LOOK in parts) {
+                val frames = FrameManager.stagePortableState(folder, staging)
+                    ?: if (explicit) FrameManager.stageDefaultState(staging) else null
+                if (frames != null) files[File(root, "frames")] = frames
+                when {
+                    resetting -> {
+                        val defaults = ohi.andre.consolelauncher.managers.status.AsciiAnimationManager.DEFAULT_ART
+                        if (!liveArt.isFile || liveArt.length() != defaults.length.toLong() || liveArt.readText() != defaults) {
+                            if (liveArt.isFile) {
+                                // Keep custom art after the next preset action replaces the undo snapshot.
+                                val backup = File.createTempFile("ascii-reset-", ".txt.bak", root)
+                                try { liveArt.copyTo(backup, overwrite = true) }
+                                catch (failure: Exception) { backup.delete(); throw failure }
+                            }
+                            files[liveArt] = File(staging, ASCII_FILE).apply { writeText(defaults) }
+                        }
+                    }
+                    own && art.isFile -> files[liveArt] = art
+                    own && File(folder, ASCII_ABSENT).isFile && liveArt.isFile -> files[liveArt] = null
+                }
+            }
+            LauncherSettings.applyChangesWithFiles(null, changes, files)
+            if (liveArt in files) ohi.andre.consolelauncher.LauncherActivity.previewIfRunning()
         } finally { staging.deleteRecursively() }
-        // A look with its own ASCII art brings it; the old art is kept beside it as ascii.txt.bak, as an import does.
-        val art = File(folder, ASCII_FILE)
-        if (Part.LOOK in parts && art.isFile && art.length() <= MAX_ASCII_BYTES) {
-            val live = File(Tuils.getFolder(), ASCII_FILE)
-            if (live.isFile && live.readBytes().contentEquals(art.readBytes()).not()) live.copyTo(File(Tuils.getFolder(), "$ASCII_FILE.bak"), overwrite = true)
-            art.copyTo(live, overwrite = true)
+        // An ordinary preset only changes ASCII when it supplies art. Keep the old art beside it.
+        if (!own && !resetting && Part.LOOK in parts && art.isFile && art.length() <= MAX_ASCII_BYTES) {
+            if (liveArt.isFile && liveArt.readBytes().contentEquals(art.readBytes()).not())
+                liveArt.copyTo(File(root, "$ASCII_FILE.bak"), overwrite = true)
+            art.copyTo(liveArt, overwrite = true)
             ohi.andre.consolelauncher.LauncherActivity.previewIfRunning()
         }
         return ApplyResult(parts, skipped.distinct())
