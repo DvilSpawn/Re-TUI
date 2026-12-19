@@ -768,16 +768,7 @@ class UIManager(
                 parent.mkdirs()
             }
 
-            val sample = " _____   ______     _______  _    _  _____ \n" +
-                    "|  __ \\ |  ____| _ |__   __|| |  | ||_   _|\n" +
-                    "| |__) || |__   (_)   | |   | |  | |  | |  \n" +
-                    "|  _  / |  __|        | |   | |  | |  | |  \n" +
-                    "| | \\ \\ | |____  _    | |   | |__| | _| |_ \n" +
-                    "|_|  \\_\\|______|(_)   |_|    \\____/ |_____|\n"
-            FileOutputStream(asciiFile).use { stream ->
-                stream.write(sample.toByteArray(charset("UTF-8")))
-                stream.flush()
-            }
+            asciiFile.writeText(AsciiAnimationManager.DEFAULT_ART)
         } catch (e: Exception) {
             Log.e("TUI-UI", "Error creating ascii.txt", e)
         }
