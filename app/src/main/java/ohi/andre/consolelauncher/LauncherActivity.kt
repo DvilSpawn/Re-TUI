@@ -537,11 +537,6 @@ class LauncherActivity : ohi.andre.consolelauncher.localization.LocalizedAppComp
     fun refreshUiInPlace() {
         runOnUiThread {
             if (isFinishing || isDestroyed || uiManager == null) return@runOnUiThread
-            // A status line being edited in place: find it again once the new home screen is laid out.
-            window.decorView.post {
-                ohi.andre.consolelauncher.presentation.HomeEditMode.reattach()
-                ohi.andre.consolelauncher.presentation.HomeEditPopup.reattach()
-            }
             XMLPrefsManager.dispose()
             if (!XMLPrefsManager.loadCommons(this)) return@runOnUiThread
             val oldManager = uiManager
@@ -563,6 +558,14 @@ class LauncherActivity : ohi.andre.consolelauncher.localization.LocalizedAppComp
             LongClickableSpan.longPressVibrateDuration = LauncherSettings.getInt(Behavior.long_click_vibration_duration)
             applyFullscreen(this)
             attachLauncherUi(terminalState, openStartupMenu = false, playBootSound = false)
+            // The new content took the settings page off with the old one: put it back before anything is drawn,
+            // so the home never shows bare. The lit part and a status line edited in place are found again once
+            // the new home is laid out.
+            ohi.andre.consolelauncher.presentation.HomeEditMode.reattach()
+            window.decorView.post {
+                ohi.andre.consolelauncher.presentation.HomeEditMode.reattach()
+                ohi.andre.consolelauncher.presentation.HomeEditPopup.reattach()
+            }
             // The rebuilt home has no focus yet; without this it lands on a status row and the keyboard types nowhere.
             // Under the settings page the focus stays with the page.
             if (!ohi.andre.consolelauncher.presentation.HomeEditMode.isOn() &&
