@@ -194,6 +194,8 @@ class SuggestionsManager(
             17 -> alg = AlgMap.MetricDistAlg.JACCARD
             18 -> alg = AlgMap.MetricDistAlg.LEVENSHTEIN
             19 -> alg = AlgMap.MetricDistAlg.METRICLCS
+            // 3 and anything past 19 have no algorithm; use the default (13).
+            else -> return setAlgorithm(13)
         }
 
         algInstance = alg!!.buildAlg(id)
