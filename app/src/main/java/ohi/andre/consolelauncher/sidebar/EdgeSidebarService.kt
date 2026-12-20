@@ -272,14 +272,17 @@ class EdgeSidebarService : Service() {
         val (rect, shift) = screenRect(view, layout, view.stackWidth, view.stackHeight, view.rightEdge)
         view.alpha = 0f
         var drop: EdgeBlob? = null
-        return EdgeBlob(this, windows, rect, view.rightEdge, view.bezelColor, view.textColor, view.accentColor, view.barInset, view) { right, screenY ->
+        // The window's centre for a drop let go at screenY, kept off the screen's ends; the drop lands on the same spot.
+        fun windowCenter(screenY: Float) = (screenY - shift - view.height / 2f + layout.height / 2f).toInt().coerceIn(margin, screenHeight() - margin)
+        fun landing(screenY: Float) = windowCenter(screenY) - layout.height / 2 + shift + view.height / 2f
+        return EdgeBlob(this, windows, rect, view.rightEdge, view.bezelColor, view.textColor, view.accentColor, view.barInset, view, ::landing) { right, screenY ->
             if (tab !== view) { drop?.dismiss(); return@EdgeBlob }
             val before = IntArray(2).also(view::getLocationOnScreen).toList()
             val gravity = Gravity.TOP or if (right) Gravity.END else Gravity.START
             val moves = right != view.rightEdge || gravity != layout.gravity
             view.rightEdge = right
             layout.gravity = gravity
-            centerY = (screenY - shift - view.height / 2f + layout.height / 2f).toInt().coerceIn(margin, screenHeight() - margin)
+            centerY = windowCenter(screenY)
             val newY = centerY - layout.height / 2
             val shifts = moves || newY != layout.y
             layout.y = newY

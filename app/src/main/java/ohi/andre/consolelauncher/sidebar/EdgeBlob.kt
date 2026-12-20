@@ -41,6 +41,8 @@ class EdgeBlob(
     private val restInset: Float,
     /** The tab the drop lands as: it flattens into this shape and its last frame is the tab's own drawing. */
     private val rest: EdgeStackView,
+    /** Where the tab's centre lands on screen for a drop let go at a given height. */
+    private val land: (Float) -> Float,
     private val done: (right: Boolean, centerY: Float) -> Unit
 ) {
     private val density = context.resources.displayMetrics.density
@@ -85,7 +87,11 @@ class EdgeBlob(
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSLUCENT
-        ).apply { gravity = Gravity.TOP or Gravity.START }
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            // Over the system bars too: the tab can land partly under the navigation bar, and the drop has to reach it.
+            if (Build.VERSION.SDK_INT >= 30) fitInsetsTypes = 0
+        }
         runCatching { windows.addView(view, params) }
         view.postOnAnimation(tick)
     }
@@ -121,7 +127,7 @@ class EdgeBlob(
         settling = true
         // Where the finger let go decides the edge, not where the trailing drop has got to.
         targetRight = finger.x > screenWidth() / 2f
-        targetY = finger.y.coerceIn(screenHeight() * 0.06f, screenHeight() * 0.94f)
+        targetY = land(finger.y)
         finger.set(edgeX(targetRight) + if (targetRight) -restInset else restInset, targetY)
     }
 
