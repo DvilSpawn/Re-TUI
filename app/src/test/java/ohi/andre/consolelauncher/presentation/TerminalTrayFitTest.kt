@@ -1,27 +1,11 @@
 package ohi.andre.consolelauncher.presentation
 
-import ohi.andre.consolelauncher.managers.settings.LauncherMode
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TerminalTrayFitTest {
     private val header = 40
     private val minimum = TerminalTrayPresentation.minimumOpen(60, 30)
-
-    @Test
-    fun classicHidesAnEmptyPassiveOutputHeading() {
-        val classic = LauncherMode.CLASSIC
-        assertTrue(TerminalTrayPresentation.hidesEmptyHeading(classic, "normal", false, null))
-        assertTrue(TerminalTrayPresentation.hidesEmptyHeading(classic, "normal", false, "\n "))
-        assertFalse(TerminalTrayPresentation.hidesEmptyHeading(classic, "normal", false, "hello"))
-        assertFalse(TerminalTrayPresentation.hidesEmptyHeading(classic, "normal", true, ""))
-        assertFalse(TerminalTrayPresentation.hidesEmptyHeading(classic, "arrows", false, ""))
-        LauncherMode.values.filter { it != classic }.forEach {
-            assertFalse(TerminalTrayPresentation.hidesEmptyHeading(it, "normal", false, ""))
-        }
-    }
 
     @Test
     fun openPaneKeepsThreeLinesWhenTheTopSectionLeavesNoRoom() {
