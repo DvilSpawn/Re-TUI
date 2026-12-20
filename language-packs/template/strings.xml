@@ -5731,6 +5731,7 @@ Disabling this option hides Re:TUI access; it does not lock Private Space. Save 
     <string name="setting_toolbar_shortcut_button_2_enabled_description">If true, the second custom toolbar button is shown</string>
     <string name="setting_toolbar_shortcut_button_2_icon_description">Icon key for the second custom toolbar button</string>
     <string name="setting_toolbar_show_apps_drawer_button_description">If true, the apps drawer button is shown in the toolbar</string>
+    <string name="setting_toolbar_show_settings_button_description">Show the ⚙ button that opens settings on the home screen. When hidden, the settings command still opens them</string>
     <string name="setting_toolbar_show_toolbar_description">If false, the toolbar is hidden</string>
     <string name="setting_ui_android_widget_grid_columns_description">Column count for the widget pane, from 2 to 12. More columns make smaller cells for a denser pane. Rows use square cells</string>
     <string name="setting_ui_android_widget_min_columns_description">Fallback starting width when a widget app does not provide valid Android sizing metadata</string>

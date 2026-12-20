@@ -247,6 +247,13 @@ internal object HomeLayoutPresentation {
         val settings=root.findViewById<android.widget.ImageButton>(R.id.terminal_home_settings_tab) ?: return
         // In the unified pane the ⚙ has its own slot at the end of the STATUS line instead of floating over the pane.
         val unified=root.findViewById<android.widget.ImageButton>(R.id.unified_status_settings)
+        // Hidden by choice: the settings command still opens the page.
+        if(!appearance.bool(ohi.andre.consolelauncher.managers.xml.options.Toolbar.show_settings_button)) {
+            unified?.visibility=View.GONE
+            settings.visibility=View.GONE
+            root.findViewById<View>(R.id.search_mode_tabs)?.visibility=View.GONE
+            return
+        }
         if(unifiedPane(appearance) && unified!=null) {
             root.findViewById<View>(R.id.search_mode_tabs)?.visibility=View.GONE
             settings.visibility=View.GONE

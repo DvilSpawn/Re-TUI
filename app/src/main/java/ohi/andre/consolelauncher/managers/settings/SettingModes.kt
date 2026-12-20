@@ -66,6 +66,8 @@ object SettingModes {
         listOf(Theme.toolbar_icon_color, Theme.toolbar_background_color, Ui.toolbar_margins, Theme.unified_status_background_color,
             Theme.module_dock_background_color, Theme.module_dock_text_color, Theme.module_dock_border_color,
             Behavior.show_tmux_workspace_button, Behavior.show_android_widget_drawer_button).forEach { put(it, CLASSIC) }
+        // The ⚙ over Classic's input line and beside the search bar; Mono has none.
+        put(Toolbar.show_settings_button, NOT_MONO)
         // The search bar homes show the time in the clock tab beside the bar.
         put(Theme.time_text_color, CLASSIC + SEARCH_HOMES)    }
 

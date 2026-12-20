@@ -20493,6 +20493,13 @@
     },
     "type": "string"
   },
+  "setting_toolbar_show_settings_button_description": {
+    "formatted": false,
+    "forms": {
+      "other": "Show the ⚙ button that opens settings on the home screen. When hidden, the settings command still opens them"
+    },
+    "type": "string"
+  },
   "setting_toolbar_show_toolbar_description": {
     "formatted": false,
     "forms": {

@@ -18,6 +18,7 @@ enum class Toolbar(
     show_toolbar("true", R.string.setting_toolbar_show_toolbar_description, XMLPrefsSave.BOOLEAN),
     hide_toolbar_no_input("false", R.string.setting_toolbar_hide_toolbar_no_input_description, XMLPrefsSave.BOOLEAN),
     show_apps_drawer_button("true", R.string.setting_toolbar_show_apps_drawer_button_description, XMLPrefsSave.BOOLEAN),
+    show_settings_button("true", R.string.setting_toolbar_show_settings_button_description, XMLPrefsSave.BOOLEAN),
     shortcut_button_1_enabled("false", R.string.setting_toolbar_shortcut_button_1_enabled_description, XMLPrefsSave.BOOLEAN),
     shortcut_button_1_command("", R.string.setting_toolbar_shortcut_button_1_command_description, XMLPrefsSave.TEXT),
     shortcut_button_1_icon("star", R.string.setting_toolbar_shortcut_button_1_icon_description, XMLPrefsSave.TEXT),

@@ -11,8 +11,10 @@ import android.widget.ScrollView
 import android.widget.TextView
 import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.managers.modules.ModuleManager
+import ohi.andre.consolelauncher.managers.settings.LauncherSettings
 import ohi.andre.consolelauncher.managers.suggestions.SuggestionsManager
 import ohi.andre.consolelauncher.managers.ui.SearchModuleCarousel
+import ohi.andre.consolelauncher.managers.xml.options.Toolbar
 import ohi.andre.consolelauncher.presentation.HomeAppearance
 import ohi.andre.consolelauncher.presentation.HomeLayoutPresentation
 import ohi.andre.consolelauncher.tuils.Tuils
@@ -60,7 +62,7 @@ internal class SearchSurface(private val host: SearchSurfaceHost, private val mo
         val add = root.findViewById<ImageButton>(R.id.terminal_home_add_tab)
         val settings = root.findViewById<ImageButton>(R.id.terminal_home_settings_tab)
         add?.visibility = if (mode().showsTerminalTabs) View.VISIBLE else View.GONE
-        settings?.visibility = if (mode().showsSettingsTab) View.VISIBLE else View.GONE
+        settings?.visibility = if (mode().showsSettingsTab && LauncherSettings.getBoolean(Toolbar.show_settings_button)) View.VISIBLE else View.GONE
         // Terminal wires its own (it closes its search first); the other modes open the page on their own section.
         if (!mode().showsTerminalTabs) settings?.setOnClickListener { HomeLayoutPresentation.openSettings(it) }
         for (button in listOfNotNull(add, settings)) {

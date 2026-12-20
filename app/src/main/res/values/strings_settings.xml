@@ -732,6 +732,8 @@
     <string name="setting_toolbar_hide_toolbar_no_input_description" formatted="false">"If true, the toolbar will be hidden when the input field is empty"</string>
     <!-- Toolbar.kt: show_apps_drawer_button -->
     <string name="setting_toolbar_show_apps_drawer_button_description" formatted="false">"If true, the apps drawer button is shown in the toolbar"</string>
+    <!-- Toolbar.kt: show_settings_button -->
+    <string name="setting_toolbar_show_settings_button_description" formatted="false">"Show the ⚙ button that opens settings on the home screen. When hidden, the settings command still opens them"</string>
     <!-- Toolbar.kt: shortcut_button_1_enabled -->
     <string name="setting_toolbar_shortcut_button_1_enabled_description" formatted="false">"If true, the first custom toolbar button is shown"</string>
     <!-- Toolbar.kt: shortcut_button_1_command -->
