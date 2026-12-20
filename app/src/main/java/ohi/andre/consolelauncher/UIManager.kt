@@ -667,7 +667,7 @@ class UIManager(
         val texts=linkedMapOf<Int,CharSequence>(
             R.id.unified_status_date to if(customTime) "" else unifiedFormats.date().format(now).lowercase(java.util.Locale.getDefault()),
             R.id.unified_status_time to if(customTime) labelTexts[Label.time.ordinal] ?: "" else unifiedFormats.time(mContext).format(now),
-            R.id.unified_status_battery to tagged("BAT",batteryLevel?.let { "$it%" } ?: compactUnifiedLine(labelTexts[Label.battery.ordinal])),
+            R.id.unified_status_battery to tagged("BAT",batteryLevel?.let { if(batteryManager?.isCharging==true) "$it% ϟ" else "$it%" } ?: compactUnifiedLine(labelTexts[Label.battery.ordinal])),
             R.id.unified_status_weather to tagged("wx",condition),
             R.id.unified_status_weather_location to "",
             R.id.unified_status_weather_details to "",
@@ -675,7 +675,7 @@ class UIManager(
             R.id.unified_status_storage_external to tagged("sd",external),
             R.id.unified_status_network to network,
             R.id.unified_status_ram to tagged("MEM",percent(ram)),
-            R.id.unified_status_unlock to tagged("lck",unlockManager?.count()?.let { java.text.NumberFormat.getIntegerInstance().format(it) }.orEmpty())
+            R.id.unified_status_unlock to tagged("lock",unlockManager?.count()?.let { java.text.NumberFormat.getIntegerInstance().format(it) }.orEmpty())
         )
         fun visible(ordinal:Int,id:Int)=if(show[ordinal] && !texts[id].isNullOrEmpty()) View.VISIBLE else View.GONE
         val graphShown=show[Label.network.ordinal] && mRootView?.findViewById<ohi.andre.consolelauncher.tuils.NetGraphView>(R.id.unified_status_graph)?.supported!=false
