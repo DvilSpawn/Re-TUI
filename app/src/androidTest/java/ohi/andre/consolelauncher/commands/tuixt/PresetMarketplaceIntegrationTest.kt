@@ -66,7 +66,7 @@ class PresetMarketplaceIntegrationTest {
         try {
             val firstEntry = entry(bytes); hashes += firstEntry.hash
             val first = PresetMarketplace.install(context, firstEntry, { false }, {})
-            assertEquals(first, PresetMarketplace.install(context, firstEntry, { false }, {}))
+            assertEquals(first, PresetMarketplace.install(context, firstEntry, { false }, {}, replace = first))
             bytes = archive(name, "#445566")
             val secondEntry = entry(bytes); hashes += secondEntry.hash
             val second = PresetMarketplace.install(context, secondEntry, { false }, {})

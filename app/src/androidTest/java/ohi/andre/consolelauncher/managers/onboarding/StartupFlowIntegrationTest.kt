@@ -87,6 +87,8 @@ class StartupFlowIntegrationTest {
         return ActivityScenario.launch<StartupMenuActivity>(Intent(context, StartupMenuActivity::class.java)
             .putExtra(StartupMenuManager.EXTRA_PREVIEW, dryRun))
     }
+    /** Setup buttons show their labels in button case. */
+    private fun shown(context: Context, id: Int) = ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.buttonCase(context.getString(id))
     private fun idle() { instrumentation.waitForIdleSync(); SystemClock.sleep(120) }
     private fun next(scenario: ActivityScenario<StartupMenuActivity>) {
         scenario.onActivity { it.findViewById<View>(R.id.startup_next).performClick() }; idle()
@@ -174,7 +176,7 @@ class StartupFlowIntegrationTest {
             }
             next(scenario)
             scenario.onActivity {
-                texts(it.window.decorView).first { text -> text.text.toString() == it.getString(R.string.startup_advanced) }.performClick()
+                texts(it.window.decorView).first { text -> text.text.toString() == shown(it, R.string.startup_advanced) }.performClick()
             }
             idle()
             var offset = 0
@@ -354,7 +356,7 @@ class StartupFlowIntegrationTest {
                 val scroll = screen.findViewById<ScrollView>(R.id.startup_scroll)
                 val controls = screen.findViewById<View>(R.id.startup_dash_controls)
                 val pane = screen.findViewById<View>(R.id.startup_preview_panel)
-                fun select(label: Int) = texts(scroll).first { it.text.toString().removePrefix("✓ ") == screen.getString(label) }.performClick()
+                fun select(label: Int) = texts(scroll).first { it.text.toString().removePrefix("✓ ") == shown(screen, label) }.performClick()
                 assertEquals(View.GONE, controls.visibility)
                 select(R.string.startup_dashed)
                 assertEquals(View.VISIBLE, controls.visibility)
@@ -457,14 +459,14 @@ class StartupFlowIntegrationTest {
         open(dryRun = true).use { scenario ->
             next(scenario)
             scenario.onActivity { screen ->
-                texts(screen.window.decorView).first { it.text.toString() == screen.getString(R.string.startup_advanced) }.performClick()
+                texts(screen.window.decorView).first { it.text.toString() == shown(screen, R.string.startup_advanced) }.performClick()
                 val scroll = screen.findViewById<ScrollView>(R.id.startup_scroll)
-                fun choose(label: Int) = texts(scroll).first { it.text.toString().removePrefix("✓ ") == screen.getString(label) }.performClick()
+                fun choose(label: Int) = texts(scroll).first { it.text.toString().removePrefix("✓ ") == shown(screen, label) }.performClick()
                 choose(R.string.startup_none)
                 val borders = previewBorders(screen.window.decorView)
                 assertTrue("Include pane, header, all cards, buttons, switches and pressed states", borders.size >= 30)
                 assertTrue("None cannot leave borders on child surfaces", borders.all { it.strokeWidthPx == 0 })
-                val none = texts(scroll).first { it.text.toString() == "✓ " + screen.getString(R.string.startup_none) }
+                val none = texts(scroll).first { it.text.toString() == "✓ " + shown(screen, R.string.startup_none) }
                 assertTrue("Keep the selected state and checkmark without an outline", none.isSelected)
                 val toggle = texts(scroll).first { it.text.toString().startsWith(screen.getString(R.string.startup_app_drawer) + "\n") }
                 (toggle.parent as View).performClick()
@@ -474,12 +476,12 @@ class StartupFlowIntegrationTest {
             idle(); screenshot("startup-none-all-surfaces.png")
             scenario.onActivity { screen ->
                 val scroll = screen.findViewById<ScrollView>(R.id.startup_scroll)
-                texts(scroll).first { it.text.toString() == screen.getString(R.string.startup_solid) }.performClick()
+                texts(scroll).first { it.text.toString() == shown(screen, R.string.startup_solid) }.performClick()
                 val borders = previewBorders(screen.window.decorView)
                 assertTrue(borders.all { it.strokeWidthPx > 0 })
                 val dashed = TerminalBorderDrawable::class.java.getDeclaredField("dashed").apply { isAccessible = true }
                 assertTrue("Solid must also reach pressed and child surfaces", borders.all { dashed.get(it) == false })
-                texts(scroll).first { it.text.toString() == screen.getString(R.string.startup_dashed) }.performClick()
+                texts(scroll).first { it.text.toString() == shown(screen, R.string.startup_dashed) }.performClick()
                 screen.findViewById<SeekBar>(R.id.startup_border_stroke).progress = 6
                 screen.findViewById<SeekBar>(R.id.startup_border_gap).progress = 8
                 val gap = TerminalBorderDrawable::class.java.getDeclaredField("dashGapPx").apply { isAccessible = true }
@@ -491,7 +493,7 @@ class StartupFlowIntegrationTest {
             }
             idle(); screenshot("startup-dashed-all-surfaces.png")
             scenario.onActivity { screen ->
-                texts(screen.window.decorView).first { it.text.toString() == screen.getString(R.string.startup_none) }.performClick()
+                texts(screen.window.decorView).first { it.text.toString() == shown(screen, R.string.startup_none) }.performClick()
             }
             next(scenario)
             scenario.onActivity { assertTrue(previewBorders(it.window.decorView).all { border -> border.strokeWidthPx == 0 }) }
