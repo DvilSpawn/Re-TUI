@@ -34,6 +34,7 @@ import ohi.andre.consolelauncher.managers.xml.classes.XMLPrefsSave
 import ohi.andre.consolelauncher.managers.xml.options.Behavior
 import ohi.andre.consolelauncher.managers.xml.options.Suggestions
 import ohi.andre.consolelauncher.managers.xml.options.Ui
+import ohi.andre.consolelauncher.managers.xml.options.SurfaceBorderOption
 import ohi.andre.consolelauncher.tuils.Tuils
 import ohi.andre.consolelauncher.tuils.frame.FrameManager
 
@@ -592,20 +593,23 @@ object PresetManager {
 
     /**
      * Sets [parts] back to Re:TUI's defaults. The setup before is kept for [undo]; with [keepUndo] the copy from the
-     * apply just before stays, so one undo takes back both.
+     * apply just before stays, so one undo takes back both. Settings in [keep] are left as they are.
      */
     @Throws(Exception::class)
-    fun reset(parts: Set<Part>, keepUndo: Boolean = false): ApplyResult = synchronized(ohi.andre.consolelauncher.managers.settings.SettingsFiles.lock) {
+    fun reset(parts: Set<Part>, keepUndo: Boolean = false, keep: Set<XMLPrefsSave> = emptySet()): ApplyResult = synchronized(ohi.andre.consolelauncher.managers.settings.SettingsFiles.lock) {
         if (!keepUndo) snapshotForUndo()
         val empty = File.createTempFile(".preset-reset-", ".tmp", Tuils.getFolder())
         check(empty.delete() && empty.mkdir())
-        try { applyFolder(empty, parts, explicit = true, own = false, resetting = true) } finally { empty.deleteRecursively() }
+        try { applyFolder(empty, parts, explicit = true, own = false, resetting = true, keep = keep) } finally { empty.deleteRecursively() }
     }
 
-    /** Whether a Look reset would change any setting, that is, the layout is not Re:TUI's default one. */
-    fun lookDiffersFromDefaults(): Boolean =
+    /** The pane arrangement a "default layout" offer leaves as the user set it. */
+    val LAYOUT_KEPT: Set<XMLPrefsSave> = setOf(SurfaceBorderOption.unified_status_border, SurfaceBorderOption.unified_pane_top)
+
+    /** Whether a Look reset would change any setting but [keep], that is, the layout is not Re:TUI's default one. */
+    fun lookDiffersFromDefaults(keep: Set<XMLPrefsSave> = emptySet()): Boolean =
         changesForParts(File(Tuils.getFolder(), ".preset-no-folder"), setOf(Part.LOOK), explicit = true, own = false, resetting = true)
-            .any { (setting, value) -> value.orEmpty() != ohi.andre.consolelauncher.managers.settings.LauncherSettings.raw(setting).orEmpty() }
+            .any { (setting, value) -> setting !in keep && value.orEmpty() != ohi.andre.consolelauncher.managers.settings.LauncherSettings.raw(setting).orEmpty() }
 
     private fun snapshotForUndo() {
         val undo = File(Tuils.getFolder(), UNDO_FOLDER)
@@ -668,9 +672,9 @@ object PresetManager {
     }
 
     private fun applyFolder(folder: File, parts: Set<Part>, explicit: Boolean, own: Boolean,
-                            resetting: Boolean = false): ApplyResult {
+                            resetting: Boolean = false, keep: Set<XMLPrefsSave> = emptySet()): ApplyResult {
         val skipped = ArrayList<String>()
-        val changes = changesForParts(folder, parts, explicit, own, resetting, skipped)
+        val changes = changesForParts(folder, parts, explicit, own, resetting, skipped).filterKeys { it !in keep }
         val root = Tuils.getFolder()
         val art = File(folder, ASCII_FILE)
         val liveArt = File(root, ASCII_FILE)

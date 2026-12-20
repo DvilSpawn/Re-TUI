@@ -141,11 +141,11 @@ object PresetPartsSheet {
      * It keeps the apply's undo copy, so preset -undo takes back both. [done] gets the result line.
      */
     fun offerDefaultLook(context: Context, result: PresetManager.ApplyResult, done: (String) -> Unit) {
-        if (result.parts - Part.WALLPAPER != setOf(Part.COLOURS) || !runCatching { PresetManager.lookDiffersFromDefaults() }.getOrDefault(false)) return
+        if (result.parts - Part.WALLPAPER != setOf(Part.COLOURS) || !runCatching { PresetManager.lookDiffersFromDefaults(PresetManager.LAYOUT_KEPT) }.getOrDefault(false)) return
         TuixtDialog.showChoice(context, context.getString(R.string.preset_default_look_title),
             context.getString(R.string.preset_default_look_message), context.getString(R.string.preset_default_look_use),
             context.getString(R.string.preset_default_look_keep), TuixtDialog.ConfirmAction {
-                done(try { summary(context, PresetManager.reset(setOf(Part.LOOK), keepUndo = true)) }
+                done(try { summary(context, PresetManager.reset(setOf(Part.LOOK), keepUndo = true, keep = PresetManager.LAYOUT_KEPT)) }
                     catch (e: Exception) { e.message ?: context.getString(R.string.output_error) })
             }, TuixtDialog.ConfirmAction { })
     }
