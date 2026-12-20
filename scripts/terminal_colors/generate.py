@@ -87,7 +87,7 @@ def _readable(source, backgrounds, threshold):
 
 def roles():
     text = (JAVA / "managers/xml/options/Theme.kt").read_text()
-    return re.findall(r"^    ([a-z][a-z0-9_]*)\(", text, re.M)
+    return re.findall(r"^[ \t]*([a-z][a-z0-9_]*)\(", text, re.M)
 
 
 def validate_registry(registry):

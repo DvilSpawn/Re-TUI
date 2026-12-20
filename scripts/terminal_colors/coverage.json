@@ -5,16 +5,14 @@
       "source": "background"
     },
     "wallpaper_overlay_color": {
-      "source": "#00000000",
-      "decorative": true
+      "source": "background"
     },
     "settings_wallpaper_overlay_color": {
       "source": "#00000000",
       "decorative": true
     },
     "terminal_overlay_color": {
-      "source": "#00000000",
-      "decorative": true
+      "source": "background"
     },
     "terminal_pill_color": {
       "source": "foreground",
