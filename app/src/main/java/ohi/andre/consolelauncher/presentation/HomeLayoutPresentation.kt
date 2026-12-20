@@ -251,7 +251,7 @@ internal object HomeLayoutPresentation {
             root.findViewById<View>(R.id.search_mode_tabs)?.visibility=View.GONE
             settings.visibility=View.GONE
             unified.visibility=View.VISIBLE
-            unified.setColorFilter(appearance.color(Theme.time_text_color))
+            unified.setColorFilter(appearance.color(Theme.tab_text_color))
             unified.setOnClickListener { openSettings(it) }
             return
         }
