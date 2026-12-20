@@ -2321,7 +2321,10 @@ class UIManager(
         val room = fitStatusRows(ohi.andre.consolelauncher.presentation.TerminalTrayPresentation.roomBelowTopContent(
             mRootView!!, rootHeight, persistentBottomChromeHeight()), minimumOpen)
         val maxPx = UIUtils.dpToPx(mContext!!, outputTrayMaxHeightDp())
-        val fittedHeight = ohi.andre.consolelauncher.presentation.TerminalTrayPresentation.fitRoom(
+        // In the unified pane an empty output is only its title line, not an empty box above STATUS.
+        val emptyUnified = ohi.andre.consolelauncher.presentation.HomeLayoutPresentation.unifiedPane(
+            statusAppearance ?: ohi.andre.consolelauncher.presentation.HomeAppearance.saved()) && terminalView?.text.isNullOrBlank()
+        val fittedHeight = if (emptyUnified) calculateHeaderOnlyTerminalTrayHeight() else ohi.andre.consolelauncher.presentation.TerminalTrayPresentation.fitRoom(
             requestedHeight,
             if (maxPx > 0) min(room, maxPx) else room,
             room,

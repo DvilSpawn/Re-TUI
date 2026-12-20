@@ -193,8 +193,10 @@ internal object TerminalTrayPresentation {
             val consoleHeight=if(appearance.bool(SurfaceBorderOption.unified_status_border) && console?.visibility==View.VISIBLE) console.measuredHeight else 0
             val room=roomBelowTopContent(root,viewportHeight,inputHeight+consoleHeight)
             val cap=if(maxDp>0) min(room,Tuils.dpToPx(root.context,maxDp)) else room
-            val fitted=fitRoom(requested,cap,room,header,native && !autoHide,
-                minimumOpen(chrome,max(lineMinimum,text?.lineHeight?:0),state.hasActiveModule))
+            // In the unified pane an empty output is only its title line, as on Home.
+            val fitted=if(HomeLayoutPresentation.unifiedPane(appearance) && text?.text.isNullOrBlank()) header
+                else fitRoom(requested,cap,room,header,native && !autoHide,
+                    minimumOpen(chrome,max(lineMinimum,text?.lineHeight?:0),state.hasActiveModule))
             params?.height=constrain(fitted,viewportHeight,state.imeBottom,state.systemBottom,inputHeight+consoleHeight,state.imeVisible || state.imeBottom>0)
         }
         if(params!=null) container.layoutParams=params
