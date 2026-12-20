@@ -1,6 +1,7 @@
 package ohi.andre.consolelauncher.managers.onboarding
 
 import android.app.Activity
+import androidx.activity.enableEdgeToEdge
 import android.app.role.RoleManager
 import android.content.Context
 import android.content.SharedPreferences
@@ -401,6 +402,8 @@ class StartupMenuActivity : ohi.andre.consolelauncher.localization.LocalizedComp
 
     override fun onCreate(savedInstanceState: Bundle?) {
         requestNoTitleIfFullscreen(this)
+        // Draw behind the status and navigation bars as the home screen does; the screen pads itself for them.
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         savedInstanceState?.getString("default_launcher_result")?.let {
             buildResult = StartupMenuManager.ActionResult(it, reload = savedInstanceState?.getBoolean("default_launcher_reload", true) ?: true)
