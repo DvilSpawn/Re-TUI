@@ -1268,6 +1268,13 @@ class UIManager(
         refreshToolbarWeightSum()
     }
 
+    /** The ⚙ on the home screen, shown or hidden. */
+    fun refreshSettingsButton() {
+        val root = mRootView ?: return
+        if (searchOnlyMode) configureSearchOnlyLayout()
+        else ohi.andre.consolelauncher.presentation.HomeLayoutPresentation.showClassicSettingsTab(root, ohi.andre.consolelauncher.presentation.HomeAppearance.saved())
+    }
+
     fun refreshAppsDrawerToolbarButton() {
         configureAppsDrawerToolbarButton(mRootView?.findViewById<ImageButton?>(R.id.app_drawer_view))
         refreshToolbarWeightSum()

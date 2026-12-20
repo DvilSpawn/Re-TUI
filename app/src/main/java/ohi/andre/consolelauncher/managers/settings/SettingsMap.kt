@@ -165,14 +165,14 @@ object SettingsMap {
     private val ALSO: Map<String, List<String>> = mapOf(
         "home/mono" to listOf("launcher_mode", "enable_crt_filter", "enable_crt_vignette", "show_weather", "weather_location",
             "weather_temperature_measure", "weather_update_time"),
-        "home/dot" to listOf("launcher_mode", "weather_location", "weather_temperature_measure", "weather_update_time",
+        "home/dot" to listOf("launcher_mode", "show_settings_button", "weather_location", "weather_temperature_measure", "weather_update_time",
             "swipe_up_apps_drawer", "swipe_down_notifications"),
-        "home/terminal" to listOf("launcher_mode", "terminal_border_color", "terminal_window_background_color",
+        "home/terminal" to listOf("launcher_mode", "show_settings_button", "terminal_border_color", "terminal_window_background_color",
             "terminal_header_background_color", "terminal_header_border_color", "time_text_color", "username", "deviceName", "ascii_text_color", "ascii_pane_height_rows",
             "input_text_color", "output_text_color", "workspace_output_text_color", "workspace_output_background_color",
             "weather_location", "weather_temperature_measure", "weather_update_time", "search_results_border_color"),
         // Everything the search home draws: the results (styled like suggestion chips), the clock tab and its border.
-        "home/search" to listOf("launcher_mode", "default_search", "suggestions_size", "suggestions_background_color",
+        "home/search" to listOf("launcher_mode", "show_settings_button", "default_search", "suggestions_size", "suggestions_background_color",
             "transparent_suggestions", "default_text_color", "default_background_color", "apps_text_color", "apps_background_color",
             "contact_text_color", "contact_background_color", "cmd_text_color", "cmd_background_color", "suggestions_text_shadow_color",
             "terminal_border_color", "time_text_color", "terminal_header_background_color", "terminal_header_border_color", "input_text_color"))

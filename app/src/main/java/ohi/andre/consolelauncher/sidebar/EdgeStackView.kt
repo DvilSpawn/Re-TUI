@@ -49,6 +49,7 @@ class EdgeStackView(context: Context, rightEdge: Boolean) : View(context) {
     var bezelColor = Color.BLACK
     var textColor = Color.WHITE
     var accentColor = Color.WHITE
+    var pillAlpha = 150
     /** The dock is open over the sidebar tab: its pill would show through a see-through dock (#35). */
     var docked = false
         set(value) { if (field != value) { field = value; invalidate() } }
@@ -155,9 +156,44 @@ class EdgeStackView(context: Context, rightEdge: Boolean) : View(context) {
         if (closed) path.close()
     }
 
+    private fun barRect(y: Float, h: Float, out: RectF): RectF {
+        val ph = (h - dp(16f)).coerceAtLeast(dp(12f))
+        return out.apply { set(slimWidth / 2 - slimBar / 2, y + h / 2 - ph / 2, slimWidth / 2 + slimBar / 2, y + h / 2 + ph / 2) }
+    }
+
+    /** The sidebar tab's bar within this view, left-edge way round, or null when the sidebar is not the main tab. */
+    internal fun restBar(): RectF? {
+        var y = top()
+        for (segment in segments) { val h = heightOf(segment); if (segment === EdgeSegment.Sidebar) return barRect(y, h, RectF()); y += h }
+        return null
+    }
+
+    /** Draws the stack as it rests on [right]'s edge, for a drop that lands as exactly this shape. */
+    internal fun drawResting(canvas: Canvas, right: Boolean) {
+        val was = rightEdge
+        rightEdge = right
+        onDraw(canvas)
+        rightEdge = was
+    }
+
     override fun onDraw(canvas: Canvas) {
         if (segments.isEmpty()) return
         canvas.save()
+        // The open dock is drawn over the sidebar part: leave it out, so a see-through dock shows nothing under it (#35).
+        // Tabs under it (timer, podcast) still show.
+        if (docked) {
+            var y = top()
+            for ((index, segment) in segments.withIndex()) {
+                val h = heightOf(segment)
+                if (segment === EdgeSegment.Sidebar) {
+                    val from = if (index == 0) 0f else y
+                    val to = if (index == segments.lastIndex) height.toFloat() else y + h
+                    if (android.os.Build.VERSION.SDK_INT >= 26) canvas.clipOutRect(0f, from, width.toFloat(), to)
+                    else @Suppress("DEPRECATION") canvas.clipRect(0f, from, width.toFloat(), to, android.graphics.Region.Op.DIFFERENCE)
+                }
+                y += h
+            }
+        }
         if (rightEdge) canvas.scale(-1f, 1f, width / 2f, 0f)
         paint.style = Paint.Style.FILL; paint.color = bezelColor
         outline(closed = true); canvas.drawPath(path, paint)
@@ -169,10 +205,8 @@ class EdgeStackView(context: Context, rightEdge: Boolean) : View(context) {
         segments.forEachIndexed { index, segment ->
             val h = heightOf(segment)
             if (segment === EdgeSegment.Sidebar && !docked) {
-                paint.color = accentColor; paint.alpha = 150
-                val ph = (h - dp(16f)).coerceAtLeast(dp(12f))
-                oval.set(slimWidth / 2 - slimBar / 2, y + h / 2 - ph / 2, slimWidth / 2 + slimBar / 2, y + h / 2 + ph / 2)
-                canvas.drawRoundRect(oval, slimBar, slimBar, paint)
+                paint.color = accentColor; paint.alpha = pillAlpha
+                canvas.drawRoundRect(barRect(y, h, oval), slimBar, slimBar, paint)
             }
             if (index > 0 && widthOf(segments[index - 1]) == widthOf(segment)) {
                 paint.color = textColor; paint.alpha = 56

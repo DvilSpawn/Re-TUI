@@ -36,7 +36,8 @@ internal object SettingsRefreshCoordinator {
     private val widgetGrid = setOf(Ui.android_widget_grid_columns, Ui.android_widget_min_columns, Ui.android_widget_min_rows, Ui.android_widget_spacing)
     private val geometry = margins + landscape + widgetGrid + setOf(
         Behavior.show_tmux_workspace_button, Behavior.show_android_widget_drawer_button,
-        ohi.andre.consolelauncher.managers.xml.options.Toolbar.show_apps_drawer_button)
+        ohi.andre.consolelauncher.managers.xml.options.Toolbar.show_apps_drawer_button,
+        ohi.andre.consolelauncher.managers.xml.options.Toolbar.show_settings_button)
     internal fun effect(setting: XMLPrefsSave): Effect = when {
         setting is Notifications || setting == Behavior.preferred_music_app -> Effect.SERVICES
         setting is Behavior && ohi.andre.consolelauncher.sidebar.EdgeSidebar.isSetting(setting) -> Effect.SERVICES
@@ -88,6 +89,7 @@ internal object SettingsRefreshCoordinator {
                     if (Behavior.show_tmux_workspace_button in keys) ui.refreshTermuxWorkspaceToolbarButton()
                     if (Behavior.show_android_widget_drawer_button in keys) ui.refreshAndroidWidgetDrawerToolbarButton()
                     if (ohi.andre.consolelauncher.managers.xml.options.Toolbar.show_apps_drawer_button in keys) ui.refreshAppsDrawerToolbarButton()
+                    if (ohi.andre.consolelauncher.managers.xml.options.Toolbar.show_settings_button in keys) ui.refreshSettingsButton()
                 }
             }
         }

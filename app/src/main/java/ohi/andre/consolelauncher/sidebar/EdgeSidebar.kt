@@ -41,6 +41,9 @@ object EdgeSidebar {
     internal fun pillColor(appearance: ohi.andre.consolelauncher.presentation.HomeAppearance): Int =
         customColor(Behavior.edge_sidebar_pill_color) ?: appearance.color(ohi.andre.consolelauncher.managers.xml.options.Theme.terminal_border_color)
 
+    /** The bar's strength: solid in a colour the user picked, else soft over the bezel. */
+    fun pillAlpha() = if (customColor(Behavior.edge_sidebar_pill_color) != null) 255 else 150
+
     /** How opaque the bezel is, 0.2 to 1; the icons and text on it stay solid. */
     fun opacity() = (runCatching { XMLPrefsManager.getInt(Behavior.edge_sidebar_opacity) }.getOrDefault(100).coerceIn(20, 100)) / 100f
 

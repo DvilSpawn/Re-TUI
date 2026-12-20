@@ -26,6 +26,7 @@ import ohi.andre.consolelauncher.managers.settings.SettingGroups
 import ohi.andre.consolelauncher.managers.settings.SettingModes
 import ohi.andre.consolelauncher.managers.settings.UnifiedStatusSettings
 import ohi.andre.consolelauncher.managers.settings.SettingsMap
+import ohi.andre.consolelauncher.managers.settings.SettingsRefreshCoordinator
 import ohi.andre.consolelauncher.managers.settings.SettingsTools
 import ohi.andre.consolelauncher.managers.settings.StatusRowResolver
 import ohi.andre.consolelauncher.managers.settings.StyleCards
@@ -866,7 +867,10 @@ internal object SettingsPane {
             said = "! " + (refused.message ?: refused.javaClass.simpleName)
             return false
         }
-        if (values.keys.any { SettingControls.rebuilds(it) }) LauncherActivity.instance?.refreshUiInPlace()
+        // Sizes are baked in when the home is built, and the saved change only restyles it. Formats and clocks
+        // already rebuild the home through the change itself: a second rebuild here would only flash it again.
+        if (values.keys.any { SettingControls.rebuilds(it) && SettingsRefreshCoordinator.effect(it) != SettingsRefreshCoordinator.Effect.HOME })
+            LauncherActivity.instance?.refreshUiInPlace()
         return true
     }
 
