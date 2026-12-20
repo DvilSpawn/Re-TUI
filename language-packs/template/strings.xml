@@ -71,7 +71,21 @@
     <string name="changelog_continue">Continue to Launcher</string>
     <string name="changelog_pane_title">CHANGELOG</string>
     <string name="changelog_release_heading">Re:TUI V.%1$s · Build %2$d</string>
-    <string name="changelog_release_highlights">## Preset reset
+    <string name="changelog_release_highlights">## Unified console
+
+When the output is empty, the pane shrinks to its title line. The ⚙ button has its own place on the STATUS line, and the STATUS title matches OUTPUT. The status row says lock in full and marks charging with ϟ. Dock labels use one letter case, and the output has no scrollbar. Turn on unified_pane_top to show the status block at the top of the screen.
+
+## Presets and defaults
+
+New installs and `preset -reset` now use the Classic defaults. After a preset that sets colours only, Re:TUI offers the default layout with those colours; `preset -undo` takes back both. The auto output tray mode is now part of native.
+
+## Fixes
+
+- Suggestion chips are shorter.
+- The setup screen draws edge to edge.
+- An unknown suggestion algorithm no longer crashes Re:TUI; it uses the default one.
+
+## Preset reset
 
 `preset -reset` now restores the default status formats when Behaviour is selected. Selecting Look restores the default ASCII art and font. `preset -undo` brings back the previous setup.
 
@@ -1611,7 +1625,6 @@ More: help -topic lua-widgets</string>
     <string name="home_edit_text_size">text size</string>
     <string name="home_edit_transparent">see-through</string>
     <string name="home_edit_tray">tray</string>
-    <string name="home_edit_tray_auto">auto</string>
     <string name="home_edit_tray_native">always open</string>
     <string name="home_edit_tray_toggled">tap to open</string>
     <string name="home_edit_undo">undo</string>
@@ -1652,8 +1665,6 @@ More: help -topic lua-widgets</string>
     <string name="integration_retuithemebridge_unable_to_create_frame_share_folder_ea7a1">Unable to create frame share folder.</string>
     <string name="integration_retuithemebridge_unable_to_publish_shared_frame_image_70d8d">Unable to publish shared frame image.</string>
     <string name="integration_terminaltraytoggleview_output_9dd6b">OUTPUT ^</string>
-    <string name="integration_terminaltraytoggleview_output_auto_b2829">OUTPUT AUTO ^</string>
-    <string name="integration_terminaltraytoggleview_output_auto_v_69560">OUTPUT AUTO v</string>
     <string name="integration_terminaltraytoggleview_output_feb35">OUTPUT</string>
     <string name="integration_terminaltraytoggleview_output_v_93c86">OUTPUT v</string>
     <string name="integration_termuxresultreceiver_termux_returned_no_result_bundle_ea063">Termux returned no result bundle.</string>
@@ -5016,6 +5027,11 @@ Apply it later through preset -apply. Active settings have not changed.</string>
     <string name="preset_community_view">View &amp; download</string>
     <string name="preset_community_wallpaper_option">Also download its wallpaper (%1$s) and set it when you apply this preset</string>
     <string name="preset_community_what_changes">What it changes</string>
+    <string name="preset_default_look_done">Colours from %1$s, layout reset to default.</string>
+    <string name="preset_default_look_keep">Keep mine</string>
+    <string name="preset_default_look_message">This preset set colours only. Your layout is not the default one: use the default layout with these colours, or keep yours? preset -undo takes back both.</string>
+    <string name="preset_default_look_title">Layout</string>
+    <string name="preset_default_look_use">Use default layout</string>
     <string name="preset_exists_keep_both">Keep both</string>
     <string name="preset_exists_message">You already have %1$s. Replace it with this one, or keep both and save this one as a copy?</string>
     <string name="preset_exists_replace">Replace</string>
@@ -5342,7 +5358,7 @@ Disabling this option hides Re:TUI access; it does not lock Private Space. Save 
     <string name="setting_behavior_output_format_description">Define the output format </string>
     <string name="setting_behavior_output_header_mode_description">Output header display: normal, arrows, or none. None hides the manual tray toggle.</string>
     <string name="setting_behavior_output_time_format_description">Define the time format for the output lines. Letters are read as date and time codes, so wrap plain words in single quotes, for example 'Time:' HH:mm. An invalid format falls back to HH:mm:ss. You can resize parts with [size=30]HH:mm[/size]</string>
-    <string name="setting_behavior_output_tray_mode_description">Canonical output tray behavior: native, auto, or toggled</string>
+    <string name="setting_behavior_output_tray_mode_description">Canonical output tray behavior: native or toggled. auto, from older setups, works as native</string>
     <string name="setting_behavior_pomodoro_focus_minutes_description">Focus period length in minutes for Pomodoro sessions</string>
     <string name="setting_behavior_pomodoro_relax_minutes_description">Relax/break period length in minutes for Pomodoro sessions</string>
     <string name="setting_behavior_preferred_music_app_description">Package name of the preferred external music app. Leave empty for automatic detection.</string>
@@ -5469,6 +5485,7 @@ Disabling this option hides Re:TUI access; it does not lock Private Space. Save 
     <string name="setting_surfaceborders_time_border_enabled_description">Show the time surface border</string>
     <string name="setting_surfaceborders_toolbar_border_color_description">Toolbar border color; AUTO inherits the active accent</string>
     <string name="setting_surfaceborders_toolbar_border_enabled_description">Show the toolbar surface border</string>
+    <string name="setting_surfaceborders_unified_pane_top_description">With the unified console on, show the status block and modules at the top of the screen; output, input, toolbar and suggestions stay at the bottom</string>
     <string name="setting_surfaceborders_unified_status_border_description">Use one bottom console for output, status, modules, input, toolbar, and suggestions</string>
     <string name="setting_surfaceborders_unlock_border_color_description">Unlock border color; AUTO inherits the active accent</string>
     <string name="setting_surfaceborders_unlock_border_enabled_description">Show the unlock surface border</string>
@@ -5964,7 +5981,7 @@ Download Music Pictures
     <string name="startup_auto_theme">Auto-theme</string>
     <string name="startup_back">Back</string>
     <string name="startup_basic">BASIC</string>
-    <string name="startup_basic_description">Basic keeps weather, unlock count, and double-tap lock on. Locking asks for Android access on first use. Optional drawers, integrations, notifications, sounds, and visual effects stay off.</string>
+    <string name="startup_basic_description">Basic shows the module dock and widget button. Swipe up for the app drawer. Double-tap lock asks for Android access on first use. Weather, unlock history, integrations, notifications, sounds, and visual effects start off.</string>
     <string name="startup_boot_action_timer_and_reminder_sounds">Boot, action, timer, and reminder sounds.</string>
     <string name="startup_border">BORDER</string>
     <string name="startup_border_gap">Gap between dashes: %1$s dp</string>

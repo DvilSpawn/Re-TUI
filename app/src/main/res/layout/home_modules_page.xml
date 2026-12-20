@@ -23,6 +23,8 @@
             android:focusableInTouchMode="false"
             android:overScrollMode="never"
             android:scrollbars="none"
+            android:requiresFadingEdge="horizontal"
+            android:fadingEdgeLength="24dp"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:paddingBottom="4dp">

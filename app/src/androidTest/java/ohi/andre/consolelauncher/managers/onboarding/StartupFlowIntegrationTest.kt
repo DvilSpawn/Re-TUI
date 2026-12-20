@@ -20,6 +20,8 @@ import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.managers.settings.LauncherSettings
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager
 import ohi.andre.consolelauncher.managers.xml.options.Behavior
+import ohi.andre.consolelauncher.managers.xml.options.Theme
+import ohi.andre.consolelauncher.managers.xml.options.Toolbar
 import ohi.andre.consolelauncher.managers.xml.options.Ui
 import ohi.andre.consolelauncher.managers.xml.options.Notifications
 import ohi.andre.consolelauncher.tuils.Tuils
@@ -85,6 +87,8 @@ class StartupFlowIntegrationTest {
         return ActivityScenario.launch<StartupMenuActivity>(Intent(context, StartupMenuActivity::class.java)
             .putExtra(StartupMenuManager.EXTRA_PREVIEW, dryRun))
     }
+    /** Setup buttons show their labels in button case. */
+    private fun shown(context: Context, id: Int) = ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.buttonCase(context.getString(id))
     private fun idle() { instrumentation.waitForIdleSync(); SystemClock.sleep(120) }
     private fun next(scenario: ActivityScenario<StartupMenuActivity>) {
         scenario.onActivity { it.findViewById<View>(R.id.startup_next).performClick() }; idle()
@@ -172,7 +176,7 @@ class StartupFlowIntegrationTest {
             }
             next(scenario)
             scenario.onActivity {
-                texts(it.window.decorView).first { text -> text.text.toString() == it.getString(R.string.startup_advanced) }.performClick()
+                texts(it.window.decorView).first { text -> text.text.toString() == shown(it, R.string.startup_advanced) }.performClick()
             }
             idle()
             var offset = 0
@@ -297,7 +301,6 @@ class StartupFlowIntegrationTest {
         try {
             open().use { scenario ->
                 StartupMenuManager.setDefaultLauncher(context, true)
-                StartupMenuManager.toggleAutoTheme(context)
                 scenario.onActivity { preparation.set(it); nextButton.set(it.findViewById(R.id.startup_next)) }
                 next(scenario)
                 next(scenario)
@@ -353,7 +356,7 @@ class StartupFlowIntegrationTest {
                 val scroll = screen.findViewById<ScrollView>(R.id.startup_scroll)
                 val controls = screen.findViewById<View>(R.id.startup_dash_controls)
                 val pane = screen.findViewById<View>(R.id.startup_preview_panel)
-                fun select(label: Int) = texts(scroll).first { it.text.toString().removePrefix("✓ ") == screen.getString(label) }.performClick()
+                fun select(label: Int) = texts(scroll).first { it.text.toString().removePrefix("✓ ") == shown(screen, label) }.performClick()
                 assertEquals(View.GONE, controls.visibility)
                 select(R.string.startup_dashed)
                 assertEquals(View.VISIBLE, controls.visibility)
@@ -384,10 +387,13 @@ class StartupFlowIntegrationTest {
             }
             files.forEach { (file, bytes) -> assertEquals("Staging cannot write ${file.name}", bytes, if (file.exists()) file.readBytes().toList() else null) }
         }
-        StartupMenuManager.toggleAutoTheme(context)
+        StartupMenuManager.setLevel(context, StartupMenuManager.ADVANCED)
+        StartupMenuManager.toggle(context, StartupMenuManager.APP_DRAWER)
         StartupMenuManager.setPage(context, StartupMenuManager.THANKS)
         StartupMenuManager.setBuilding(context, true)
         StartupMenuManager.finish(context)
+        assertFalse(LauncherSettings.getBoolean(Behavior.swipe_up_apps_drawer))
+        assertFalse(LauncherSettings.getBoolean(Toolbar.show_apps_drawer_button))
         assertEquals("3.5", LauncherSettings.get(Ui.dashed_border_stroke_width))
         assertEquals(9, LauncherSettings.getInt(Ui.dashed_border_gap_length))
         assertTrue(LauncherSettings.getBoolean(Ui.enable_dashed_border))
@@ -413,7 +419,6 @@ class StartupFlowIntegrationTest {
                 StartupMenuManager.setBorder(it, "dashed")
                 StartupMenuManager.setBorderStroke(it, 3.5f)
                 StartupMenuManager.setBorderGap(it, 9)
-                StartupMenuManager.toggleAutoTheme(it)
             }
             next(scenario); next(scenario)
             lateinit var screen: StartupMenuActivity
@@ -454,14 +459,14 @@ class StartupFlowIntegrationTest {
         open(dryRun = true).use { scenario ->
             next(scenario)
             scenario.onActivity { screen ->
-                texts(screen.window.decorView).first { it.text.toString() == screen.getString(R.string.startup_advanced) }.performClick()
+                texts(screen.window.decorView).first { it.text.toString() == shown(screen, R.string.startup_advanced) }.performClick()
                 val scroll = screen.findViewById<ScrollView>(R.id.startup_scroll)
-                fun choose(label: Int) = texts(scroll).first { it.text.toString().removePrefix("✓ ") == screen.getString(label) }.performClick()
+                fun choose(label: Int) = texts(scroll).first { it.text.toString().removePrefix("✓ ") == shown(screen, label) }.performClick()
                 choose(R.string.startup_none)
                 val borders = previewBorders(screen.window.decorView)
                 assertTrue("Include pane, header, all cards, buttons, switches and pressed states", borders.size >= 30)
                 assertTrue("None cannot leave borders on child surfaces", borders.all { it.strokeWidthPx == 0 })
-                val none = texts(scroll).first { it.text.toString() == "✓ " + screen.getString(R.string.startup_none) }
+                val none = texts(scroll).first { it.text.toString() == "✓ " + shown(screen, R.string.startup_none) }
                 assertTrue("Keep the selected state and checkmark without an outline", none.isSelected)
                 val toggle = texts(scroll).first { it.text.toString().startsWith(screen.getString(R.string.startup_app_drawer) + "\n") }
                 (toggle.parent as View).performClick()
@@ -471,12 +476,12 @@ class StartupFlowIntegrationTest {
             idle(); screenshot("startup-none-all-surfaces.png")
             scenario.onActivity { screen ->
                 val scroll = screen.findViewById<ScrollView>(R.id.startup_scroll)
-                texts(scroll).first { it.text.toString() == screen.getString(R.string.startup_solid) }.performClick()
+                texts(scroll).first { it.text.toString() == shown(screen, R.string.startup_solid) }.performClick()
                 val borders = previewBorders(screen.window.decorView)
                 assertTrue(borders.all { it.strokeWidthPx > 0 })
                 val dashed = TerminalBorderDrawable::class.java.getDeclaredField("dashed").apply { isAccessible = true }
                 assertTrue("Solid must also reach pressed and child surfaces", borders.all { dashed.get(it) == false })
-                texts(scroll).first { it.text.toString() == screen.getString(R.string.startup_dashed) }.performClick()
+                texts(scroll).first { it.text.toString() == shown(screen, R.string.startup_dashed) }.performClick()
                 screen.findViewById<SeekBar>(R.id.startup_border_stroke).progress = 6
                 screen.findViewById<SeekBar>(R.id.startup_border_gap).progress = 8
                 val gap = TerminalBorderDrawable::class.java.getDeclaredField("dashGapPx").apply { isAccessible = true }
@@ -488,7 +493,7 @@ class StartupFlowIntegrationTest {
             }
             idle(); screenshot("startup-dashed-all-surfaces.png")
             scenario.onActivity { screen ->
-                texts(screen.window.decorView).first { it.text.toString() == screen.getString(R.string.startup_none) }.performClick()
+                texts(screen.window.decorView).first { it.text.toString() == shown(screen, R.string.startup_none) }.performClick()
             }
             next(scenario)
             scenario.onActivity { assertTrue(previewBorders(it.window.decorView).all { border -> border.strokeWidthPx == 0 }) }
@@ -507,10 +512,8 @@ class StartupFlowIntegrationTest {
             idle(); screenshot("startup-welcome.png")
             next(scenario)
             scenario.onActivity {
-                StartupMenuManager.setLevel(it, StartupMenuManager.ADVANCED)
-                StartupMenuManager.setBorder(it, StartupMenuManager.BORDER_NONE)
-                StartupMenuManager.toggleAutoTheme(it)
-                StartupMenuManager.toggle(it, StartupMenuManager.APP_DRAWER)
+                assertFalse(StartupMenuManager.autoTheme(it))
+                assertEquals(StartupMenuManager.BORDER_NONE, StartupMenuManager.border(it))
                 assertTrue(StartupMenuManager.isFirstInstallPending(it))
             }
             scenario.recreate(); idle(); screenshot("startup-configure.png")
@@ -527,7 +530,14 @@ class StartupFlowIntegrationTest {
             await("The final build must complete") { real.getBoolean("complete", false) }
             assertFalse(StartupMenuManager.isFirstInstallPending(context))
             assertFalse(LauncherSettings.getBoolean(Ui.enable_dashed_border))
+            assertEquals("#FF000000", LauncherSettings.get(Theme.wallpaper_overlay_color))
+            assertFalse(LauncherSettings.getBoolean(Ui.auto_color_pick))
+            assertFalse(LauncherSettings.getBoolean(Ui.show_weather))
+            assertFalse(LauncherSettings.getBoolean(Ui.show_unlock_counter))
             assertTrue(LauncherSettings.getBoolean(Behavior.swipe_up_apps_drawer))
+            assertFalse(LauncherSettings.getBoolean(Toolbar.show_apps_drawer_button))
+            assertTrue(LauncherSettings.getBoolean(Behavior.show_module_dock))
+            assertTrue(LauncherSettings.getBoolean(Behavior.show_android_widget_drawer_button))
             assertFalse("Restored startup initializes and applies notification settings", LauncherSettings.getBoolean(Notifications.terminal_notifications))
             await("The completed setup must reveal a ready launcher") {
                 var ready = false

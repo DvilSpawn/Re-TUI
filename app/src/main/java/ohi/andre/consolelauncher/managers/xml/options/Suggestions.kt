@@ -332,7 +332,7 @@ enum class Suggestions : XMLPrefsSave {
     },
     suggestions_spaces {
         override fun defaultValue(): String? {
-            return "15,15,25,20"
+            return "15,15,25,6"
         }
 
         override fun type(): String? {

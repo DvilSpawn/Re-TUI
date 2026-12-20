@@ -14,7 +14,7 @@ object SettingControls {
     /** Settings that only take one of a few words. */
     val CHOICES: Map<String, List<String>> by lazy {
         buildMap {
-            put("output_tray_mode", listOf("auto", "native", "toggled"))
+            put("output_tray_mode", listOf("native", "toggled"))
             put("output_header_mode", listOf("normal", "arrows", "none"))
             put("mono_layout_style", listOf("pages", "scroll"))
             put("dot_blink", listOf("blink", "steady", "breathe"))

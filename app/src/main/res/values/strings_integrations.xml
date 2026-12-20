@@ -38,10 +38,6 @@
     <!-- TerminalTrayToggleView.kt: updateText -->
     <string name="integration_terminaltraytoggleview_output_9dd6b" formatted="false">"OUTPUT ^"</string>
     <!-- TerminalTrayToggleView.kt: updateText -->
-    <string name="integration_terminaltraytoggleview_output_auto_b2829" formatted="false">"OUTPUT AUTO ^"</string>
-    <!-- TerminalTrayToggleView.kt: updateText -->
-    <string name="integration_terminaltraytoggleview_output_auto_v_69560" formatted="false">"OUTPUT AUTO v"</string>
-    <!-- TerminalTrayToggleView.kt: updateText -->
     <string name="integration_terminaltraytoggleview_output_feb35" formatted="false">"OUTPUT"</string>
     <!-- TerminalTrayToggleView.kt: updateText -->
     <string name="integration_terminaltraytoggleview_output_v_93c86" formatted="false">"OUTPUT v"</string>

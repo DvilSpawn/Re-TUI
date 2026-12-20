@@ -118,7 +118,7 @@
     <!-- Behavior.kt: toggle_output_state -->
     <string name="setting_behavior_toggle_output_state_description" formatted="false">"Legacy output tray toggle. Use output_tray_mode=toggled for manual expanded/collapsed control"</string>
     <!-- Behavior.kt: output_tray_mode -->
-    <string name="setting_behavior_output_tray_mode_description" formatted="false">"Canonical output tray behavior: native, auto, or toggled"</string>
+    <string name="setting_behavior_output_tray_mode_description" formatted="false">"Canonical output tray behavior: native or toggled. auto, from older setups, works as native"</string>
     <!-- Behavior.kt: output_header_mode -->
     <string name="setting_behavior_output_header_mode_description" formatted="false">"Output header display: normal, arrows, or none. None hides the manual tray toggle."</string>
     <!-- Behavior.kt: auto_hide_output -->
@@ -373,6 +373,7 @@
     <string name="setting_suggestions_suggestions_spaces_description" formatted="false">"Suggestion chip spacing in pixels: [outer horizontal margin],[outer vertical margin],[inner horizontal padding],[inner vertical padding]."</string>
     <!-- SurfaceBorders.kt: unified_status_border -->
     <string name="setting_surfaceborders_unified_status_border_description" formatted="false">"Use one bottom console for output, status, modules, input, toolbar, and suggestions"</string>
+    <string name="setting_surfaceborders_unified_pane_top_description" formatted="false">"With the unified console on, show the status block and modules at the top of the screen; output, input, toolbar and suggestions stay at the bottom"</string>
     <!-- SurfaceBorders.kt: ram_border_enabled -->
     <string name="setting_surfaceborders_ram_border_enabled_description" formatted="false">"Show the RAM surface border"</string>
     <!-- SurfaceBorders.kt: ram_border_color -->

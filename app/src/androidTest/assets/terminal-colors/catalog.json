@@ -11,8 +11,8 @@
       "name": "Catppuccin Frappe",
       "mode": "dark",
       "download": "downloads/catppuccin-frappe.retui",
-      "bytes": 2005,
-      "sha256": "f8ce84e64357b4a9c85c1412f2f63b77f72e28df3ee26de05cf58d62d5a65f0d",
+      "bytes": 2024,
+      "sha256": "aedbf2fc537318a903731a0c63d27c8c36b73f321c03c879c7d2543402c17e22",
       "background": "#303446",
       "foreground": "#c6d0f5",
       "swatches": [
@@ -39,8 +39,8 @@
       "name": "Catppuccin Latte",
       "mode": "light",
       "download": "downloads/catppuccin-latte.retui",
-      "bytes": 2020,
-      "sha256": "5c91fa8ff9e476905ec6a2be598bc42cc7adbae5c0859da75834a6ed7ae0a2d7",
+      "bytes": 2044,
+      "sha256": "fd783156fd1724a6118869d136230707ba08a86cdefb6498611eabe482a54200",
       "background": "#eff1f5",
       "foreground": "#4c4f69",
       "swatches": [
@@ -58,7 +58,7 @@
         "basis": "theme family",
         "source": "CREDITS.md"
       },
-      "adjustmentCount": 51,
+      "adjustmentCount": 52,
       "screenshot": null,
       "verification": "untested"
     },
@@ -67,8 +67,8 @@
       "name": "Catppuccin Macchiato",
       "mode": "dark",
       "download": "downloads/catppuccin-macchiato.retui",
-      "bytes": 2023,
-      "sha256": "de7ddd7f222ae76e6d8af91619b2b1f0f864551cdb736b98679cfe826f2bb6c1",
+      "bytes": 2040,
+      "sha256": "34d28f2a123eb78df44db36607673cbe571373da5fe62a0b75abd6aee7cc954a",
       "background": "#24273a",
       "foreground": "#cad3f5",
       "swatches": [
@@ -95,8 +95,8 @@
       "name": "Catppuccin Mocha",
       "mode": "dark",
       "download": "downloads/catppuccin-mocha.retui",
-      "bytes": 2001,
-      "sha256": "5ff7b49fc536842158aea528743e0ddcb4e9f5470cb2afe4583f4927093ac17f",
+      "bytes": 2020,
+      "sha256": "6b190a098348163061afb9c9584f3c7c9883010b475c663d6577a149e3559714",
       "background": "#1e1e2e",
       "foreground": "#cdd6f4",
       "swatches": [
@@ -123,8 +123,8 @@
       "name": "Claude Dark",
       "mode": "dark",
       "download": "downloads/claude-dark.retui",
-      "bytes": 2004,
-      "sha256": "bce955b56a7a9a18799f7157c7e7870495ba4d3f36139ee0b8267b64721a792d",
+      "bytes": 2022,
+      "sha256": "49ef111792fb0f6367e7460da3abae0a18eb67275f129b9521b27714aa29fb68",
       "background": "#262624",
       "foreground": "#e5e4e1",
       "swatches": [
@@ -151,8 +151,8 @@
       "name": "Claude Light",
       "mode": "light",
       "download": "downloads/claude-light.retui",
-      "bytes": 2006,
-      "sha256": "32f23811b6cda25d00201231b3a723a0ff244f5c0eac3a7d12db9c47731e8546",
+      "bytes": 2024,
+      "sha256": "67ee704bb79d909b01edd332f18f9dc3cff3c4be3ab8b43af00a3e87165b2ee1",
       "background": "#faf9f5",
       "foreground": "#141413",
       "swatches": [
@@ -179,8 +179,8 @@
       "name": "Cobalt2",
       "mode": "dark",
       "download": "downloads/cobalt2.retui",
-      "bytes": 2003,
-      "sha256": "71dc26c337dc7056511066154f0bff9393c3bc6f30d23583c13f58dbebc4b9c8",
+      "bytes": 2025,
+      "sha256": "6bc4504dc572629e516c86bf0e3abfde9672448d5ed140893f82d750b10099b9",
       "background": "#132738",
       "foreground": "#ffffff",
       "swatches": [
@@ -198,7 +198,7 @@
         "basis": "exact theme",
         "source": "CREDITS.md"
       },
-      "adjustmentCount": 66,
+      "adjustmentCount": 67,
       "screenshot": null,
       "verification": "untested"
     },
@@ -207,8 +207,8 @@
       "name": "Dracula",
       "mode": "dark",
       "download": "downloads/dracula.retui",
-      "bytes": 1979,
-      "sha256": "d878459b5f2b6ed095a5f9673ddde9bcc2876efd2725a23bfda65a15d6150e9c",
+      "bytes": 1999,
+      "sha256": "26bd112fab9d37e2e25b925a853eb9a98f62b9d8f4fd19c2d8a0bc04c1ab898b",
       "background": "#282a36",
       "foreground": "#f8f8f2",
       "swatches": [
@@ -235,8 +235,8 @@
       "name": "Dracula+",
       "mode": "dark",
       "download": "downloads/dracula-plus.retui",
-      "bytes": 1988,
-      "sha256": "aa72b88698f0c9b885550d44dfa3c83bd1e7ee3d61e713bafabdc64880943af4",
+      "bytes": 2007,
+      "sha256": "8b68dbc70a6b1bde8b714c88617fb383dc12dc75a863ba1e91ab8044be40a9ae",
       "background": "#212121",
       "foreground": "#f8f8f2",
       "swatches": [
@@ -263,8 +263,8 @@
       "name": "GitHub Dark",
       "mode": "dark",
       "download": "downloads/github-dark.retui",
-      "bytes": 1968,
-      "sha256": "bbcd1f14ddd0db37a748751d36f87a18fa722c39e231bcac212e14b677c1df8e",
+      "bytes": 1988,
+      "sha256": "e08050c7ba07e2aa8ae42984bba23b4af0776a5aaf481a47fd50ddf5d6fafb29",
       "background": "#101216",
       "foreground": "#8b949e",
       "swatches": [
@@ -291,8 +291,8 @@
       "name": "Gruvbox Dark",
       "mode": "dark",
       "download": "downloads/gruvbox-dark.retui",
-      "bytes": 2023,
-      "sha256": "c1fa58f5b0e8b275afcaccf70dee985749f074150f6c161d2b9ff46676f1cb19",
+      "bytes": 2046,
+      "sha256": "69b278228c52080e072d7092a86c240e2af6c3a73b13282b30d369e6d386ce4b",
       "background": "#282828",
       "foreground": "#ebdbb2",
       "swatches": [
@@ -310,7 +310,7 @@
         "basis": "exact theme",
         "source": "CREDITS.md"
       },
-      "adjustmentCount": 25,
+      "adjustmentCount": 26,
       "screenshot": null,
       "verification": "untested"
     },
@@ -319,8 +319,8 @@
       "name": "Gruvbox Light",
       "mode": "light",
       "download": "downloads/gruvbox-light.retui",
-      "bytes": 2026,
-      "sha256": "4ea26907c6c360f0fa34cec5dd2f0b1c6a01c22617b9e4f2994c1d542dad75b3",
+      "bytes": 2050,
+      "sha256": "cf3be92cbe0d279328bc01212d1c9f95c6b3a274c4cf07e149d9e063a5dec350",
       "background": "#fbf1c7",
       "foreground": "#3c3836",
       "swatches": [
@@ -338,7 +338,7 @@
         "basis": "exact theme",
         "source": "CREDITS.md"
       },
-      "adjustmentCount": 47,
+      "adjustmentCount": 48,
       "screenshot": null,
       "verification": "untested"
     },
@@ -347,8 +347,8 @@
       "name": "Material Dark",
       "mode": "dark",
       "download": "downloads/material-dark.retui",
-      "bytes": 2020,
-      "sha256": "32e99a823d88dae6382221a233aa1702ae2a738390f12e4f5be5b199204983a7",
+      "bytes": 2043,
+      "sha256": "aa2dd5ab1e602ce47df0c6b72da5afc8a6fde7bcb8f2a2b802cd0a1e6c24b204",
       "background": "#232322",
       "foreground": "#e5e5e5",
       "swatches": [
@@ -366,7 +366,7 @@
         "basis": "exact theme",
         "source": "CREDITS.md"
       },
-      "adjustmentCount": 85,
+      "adjustmentCount": 86,
       "screenshot": null,
       "verification": "untested"
     },
@@ -375,8 +375,8 @@
       "name": "Night Owl",
       "mode": "dark",
       "download": "downloads/night-owl.retui",
-      "bytes": 1995,
-      "sha256": "e307111469ff3e230f66c5c6dca775f0d47733bf2a424a6b9f52d6250f75533a",
+      "bytes": 2010,
+      "sha256": "e960c0fc8110b34bb914d7a3d7b9f2e9f837e0f6629da5bb3d9bbd5dad8b3d1b",
       "background": "#011627",
       "foreground": "#d6deeb",
       "swatches": [
@@ -403,8 +403,8 @@
       "name": "Nord",
       "mode": "dark",
       "download": "downloads/nord.retui",
-      "bytes": 1987,
-      "sha256": "2dd3c5bbc3e97b2515394d9108598947bcf14f27a7fa6415eadc7aa516f70653",
+      "bytes": 2004,
+      "sha256": "d9129ac0b1ecf20606519863ee9c119fded27dace79fcfe3543b91f7fe8d1496",
       "background": "#2e3440",
       "foreground": "#d8dee9",
       "swatches": [
@@ -431,8 +431,8 @@
       "name": "Rose Pine",
       "mode": "dark",
       "download": "downloads/rose-pine.retui",
-      "bytes": 1958,
-      "sha256": "3d9e65a27520e35df63e04900e19b78121eb7e03b3f549ced5e3b451b7b5e8e7",
+      "bytes": 1977,
+      "sha256": "7cb8f6ff3d0898ea972a96cf0b5c3ce7d9f3bff599dfc2facf81c9ec0e278fcd",
       "background": "#191724",
       "foreground": "#e0def4",
       "swatches": [
@@ -459,8 +459,8 @@
       "name": "Rose Pine Dawn",
       "mode": "light",
       "download": "downloads/rose-pine-dawn.retui",
-      "bytes": 1995,
-      "sha256": "5167429c8abda68dafa89d930aadc8a64bfc638f29c48898580a199a766912eb",
+      "bytes": 2019,
+      "sha256": "64d800cd3fc879849c5717a00421ce5a3ba5132a82de57211cd07260a2fdd1a0",
       "background": "#faf4ed",
       "foreground": "#575279",
       "swatches": [
@@ -478,7 +478,7 @@
         "basis": "unresolved individual author",
         "source": "CREDITS.md"
       },
-      "adjustmentCount": 37,
+      "adjustmentCount": 38,
       "screenshot": null,
       "verification": "untested"
     },
@@ -487,8 +487,8 @@
       "name": "TokyoNight",
       "mode": "dark",
       "download": "downloads/tokyonight.retui",
-      "bytes": 1963,
-      "sha256": "c536fbab903e9a342ff3a114d158cff8c42dbde0037956a4a283c5598777355a",
+      "bytes": 1982,
+      "sha256": "a6381d4be659dec97840c5d27b60a5374729aac63357d14492ee292801724333",
       "background": "#1a1b26",
       "foreground": "#c0caf5",
       "swatches": [
@@ -515,8 +515,8 @@
       "name": "TokyoNight Day",
       "mode": "light",
       "download": "downloads/tokyonight-day.retui",
-      "bytes": 1980,
-      "sha256": "bbfd6ad618c527c74512d1a93e7262ba6b32579e8ec1143f1cf795225d4dc890",
+      "bytes": 2004,
+      "sha256": "c1986109965269d8e8c54d0a9042aea365edc2775f111a349380a5551f505074",
       "background": "#e1e2e7",
       "foreground": "#3760bf",
       "swatches": [
@@ -534,7 +534,7 @@
         "basis": "theme family",
         "source": "CREDITS.md"
       },
-      "adjustmentCount": 45,
+      "adjustmentCount": 46,
       "screenshot": null,
       "verification": "untested"
     },
@@ -543,8 +543,8 @@
       "name": "TokyoNight Storm",
       "mode": "dark",
       "download": "downloads/tokyonight-storm.retui",
-      "bytes": 1974,
-      "sha256": "f6c14e17e293879452a00ec0bfb84bf25a50d14b8f6b40d47fbed8ba76a5a8e3",
+      "bytes": 1993,
+      "sha256": "9014e5c0823d7ff2c538609ce807e3fbce8b46a5077b46a90d2a106bb53e45f3",
       "background": "#24283b",
       "foreground": "#c0caf5",
       "swatches": [
@@ -571,8 +571,8 @@
       "name": "Tomorrow",
       "mode": "light",
       "download": "downloads/tomorrow.retui",
-      "bytes": 1946,
-      "sha256": "bc250b13232b045c810815b8fc9f34a94232592c9b796d8dae90592942e105a1",
+      "bytes": 1967,
+      "sha256": "5b6660e50d293dd85d618c15a8832688bec841f553bc874eaa645ad5d584aeda",
       "background": "#ffffff",
       "foreground": "#4d4d4c",
       "swatches": [

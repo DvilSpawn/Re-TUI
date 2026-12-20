@@ -35,11 +35,16 @@ class StartupMenuManagerTest {
     }
 
     @Test
-    fun basicUsesOnlyTheSimpleFeatureDefaults() {
-        assertTrue(StartupMenuManager.selectedFeature(StartupMenuManager.BASIC, StartupMenuManager.STATUS, false))
+    fun basicKeepsNavigationAndLockWhileAdvancedHonorsTheDraft() {
+        assertTrue(StartupMenuManager.selectedFeature(StartupMenuManager.BASIC, StartupMenuManager.APP_DRAWER, false))
+        assertTrue(StartupMenuManager.selectedFeature(StartupMenuManager.BASIC, StartupMenuManager.MODULE_DOCK, false))
+        assertTrue(StartupMenuManager.selectedFeature(StartupMenuManager.BASIC, StartupMenuManager.WIDGETS, false))
+        assertFalse(StartupMenuManager.selectedFeature(StartupMenuManager.BASIC, StartupMenuManager.STATUS, true))
         assertTrue(StartupMenuManager.selectedFeature(StartupMenuManager.BASIC, StartupMenuManager.LOCK, false))
-        assertFalse(StartupMenuManager.selectedFeature(StartupMenuManager.BASIC, StartupMenuManager.APP_DRAWER, true))
+        assertFalse(StartupMenuManager.selectedFeature(StartupMenuManager.BASIC, StartupMenuManager.NOTIFICATIONS, true))
+        assertFalse(StartupMenuManager.selectedFeature(StartupMenuManager.ADVANCED, StartupMenuManager.APP_DRAWER, false))
         assertTrue(StartupMenuManager.selectedFeature(StartupMenuManager.ADVANCED, StartupMenuManager.APP_DRAWER, true))
+        assertTrue(StartupMenuManager.selectedFeature(StartupMenuManager.ADVANCED, StartupMenuManager.STATUS, true))
     }
 
     @Test

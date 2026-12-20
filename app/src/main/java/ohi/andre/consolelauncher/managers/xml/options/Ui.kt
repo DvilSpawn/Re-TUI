@@ -520,7 +520,7 @@ enum class Ui : XMLPrefsSave {
     },
     ram_status_alignment {
         override fun defaultValue(): String? {
-            return "0"
+            return "-1"
         }
 
         override fun type(): String? {
@@ -871,7 +871,7 @@ enum class Ui : XMLPrefsSave {
     },
     show_weather {
         override fun defaultValue(): String? {
-            return "true"
+            return "false"
         }
 
         override fun infoRes(): Int {
@@ -910,7 +910,7 @@ enum class Ui : XMLPrefsSave {
     },
     show_unlock_counter {
         override fun defaultValue(): String? {
-            return "true"
+            return "false"
         }
 
         override fun type(): String? {
@@ -1144,7 +1144,7 @@ enum class Ui : XMLPrefsSave {
     },
     enable_dashed_border {
         override fun defaultValue(): String? {
-            return "true"
+            return "false"
         }
 
         override fun type(): String? {

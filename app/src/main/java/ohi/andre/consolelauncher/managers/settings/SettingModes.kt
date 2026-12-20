@@ -52,7 +52,7 @@ object SettingModes {
         // Classic's module dock and the ASCII art above it.
         listOf(Behavior.show_module_dock, Behavior.ascii_animation, Behavior.ascii_animation_frame_delay_ms,
             Behavior.ascii_animation_max_file_kb, Behavior.ascii_effect, Behavior.ascii_effect_loop_seconds,
-            Behavior.ascii_effect_speed, Ui.module_dock_spacing_dp, Ui.status_lines_margins, SurfaceBorderOption.unified_status_border,
+            Behavior.ascii_effect_speed, Ui.module_dock_spacing_dp, Ui.status_lines_margins, SurfaceBorderOption.unified_status_border, SurfaceBorderOption.unified_pane_top,
             Ui.enable_battery_status).forEach { put(it, CLASSIC) }
         // Weather shows in Classic's status, Mono's weather panel and Dot's temperature ring.
         listOf(Behavior.weather_location, Behavior.weather_temperature_measure,

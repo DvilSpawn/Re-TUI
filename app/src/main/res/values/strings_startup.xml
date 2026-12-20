@@ -20,7 +20,7 @@
     <string name="startup_border_gap">"Gap between dashes: %1$s dp"</string>
     <string name="startup_border_summary">" (stroke %1$s dp, gap %2$d dp)"</string>
     <string name="startup_theme_snapshot_description" formatted="false">"Use colors from your current wallpaper. This applies the palette once; future wallpaper changes do not automatically replace it."</string>
-    <string name="startup_basic_description" formatted="false">"Basic keeps weather, unlock count, and double-tap lock on. Locking asks for Android access on first use. Optional drawers, integrations, notifications, sounds, and visual effects stay off."</string>
+    <string name="startup_basic_description" formatted="false">"Basic shows the module dock and widget button. Swipe up for the app drawer. Double-tap lock asks for Android access on first use. Weather, unlock history, integrations, notifications, sounds, and visual effects start off."</string>
     <string name="startup_lock_requires_access" formatted="false">"Lock with a double tap. Android access is asked for on first use; on Android 9 and later fingerprint unlock keeps working."</string>
     <string name="startup_access_note" formatted="false">"These switches choose features, not permissions. Notifications need Android access; Termux and Tasker need their own setup. You can grant access when you use them."</string>
     <string name="startup_thanks_title" formatted="false">"Thanks for trying Re:TUI"</string>

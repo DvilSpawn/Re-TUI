@@ -31,7 +31,7 @@ object SettingsMap {
 
     /** Exact names, checked before the prefix rules. */
     private val EXACT: Map<String, String> = buildMap {
-        listOf("status_lines_margins", "unified_status_border").forEach { put(it, "home/status") }
+        listOf("status_lines_margins", "unified_status_border", "unified_pane_top").forEach { put(it, "home/status") }
         // They shape every text the launcher draws, in every mode.
         listOf("shadow_params", "text_redraw_times").forEach { put(it, "look/effects") }
         listOf("show_enter_button", "enter_icon_color", "auto_show_keyboard", "clear_input_after_command", "hint_color", "cursor_color").forEach { put(it, "home/input") }

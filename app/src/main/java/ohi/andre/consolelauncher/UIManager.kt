@@ -667,7 +667,7 @@ class UIManager(
         val texts=linkedMapOf<Int,CharSequence>(
             R.id.unified_status_date to if(customTime) "" else unifiedFormats.date().format(now).lowercase(java.util.Locale.getDefault()),
             R.id.unified_status_time to if(customTime) labelTexts[Label.time.ordinal] ?: "" else unifiedFormats.time(mContext).format(now),
-            R.id.unified_status_battery to tagged("BAT",batteryLevel?.let { "$it%" } ?: compactUnifiedLine(labelTexts[Label.battery.ordinal])),
+            R.id.unified_status_battery to tagged("BAT",batteryLevel?.let { if(batteryManager?.isCharging==true) "$it% ϟ" else "$it%" } ?: compactUnifiedLine(labelTexts[Label.battery.ordinal])),
             R.id.unified_status_weather to tagged("wx",condition),
             R.id.unified_status_weather_location to "",
             R.id.unified_status_weather_details to "",
@@ -675,7 +675,7 @@ class UIManager(
             R.id.unified_status_storage_external to tagged("sd",external),
             R.id.unified_status_network to network,
             R.id.unified_status_ram to tagged("MEM",percent(ram)),
-            R.id.unified_status_unlock to tagged("lck",unlockManager?.count()?.let { java.text.NumberFormat.getIntegerInstance().format(it) }.orEmpty())
+            R.id.unified_status_unlock to tagged("lock",unlockManager?.count()?.let { java.text.NumberFormat.getIntegerInstance().format(it) }.orEmpty())
         )
         fun visible(ordinal:Int,id:Int)=if(show[ordinal] && !texts[id].isNullOrEmpty()) View.VISIBLE else View.GONE
         val graphShown=show[Label.network.ordinal] && mRootView?.findViewById<ohi.andre.consolelauncher.tuils.NetGraphView>(R.id.unified_status_graph)?.supported!=false
@@ -1436,8 +1436,11 @@ class UIManager(
         duoLayoutActive=false
     }
 
+    /** unified_pane_top: the status block and modules stay at the top as in landscape; the rest of the pane stays below. */
+    private fun unifiedPaneTop() = getBoolean(ohi.andre.consolelauncher.managers.xml.options.SurfaceBorderOption.unified_pane_top)
+
     private fun attachUnifiedBottomConsoleIfReady() {
-        if (searchOnlyMode || !unifiedStatusActive) return
+        if (searchOnlyMode || !unifiedStatusActive || unifiedPaneTop()) return
         val root=mRootView as? ViewGroup ?:return
         if(!ohi.andre.consolelauncher.presentation.HomeLayoutPresentation.attachUnified(root)) return
         updateUnifiedBottomModuleBounds()
@@ -1522,7 +1525,7 @@ class UIManager(
 
         // The unified pane's status is the top section moved into the bottom console. In landscape it goes back to
         // wherever the top section goes, so the split and Duo layouts work as they do in classic.
-        if (unifiedStatusActive && !shouldUseResponsiveLandscape(configuration)) {
+        if (unifiedStatusActive && !shouldUseResponsiveLandscape(configuration) && !unifiedPaneTop()) {
             val root = mRootView as ViewGroup
             if (landscapeLayoutActive
                 || mainContainer!!.parent !== root
@@ -2161,8 +2164,6 @@ class UIManager(
             terminalTrayExpanded = false
         } else if (this.isOutputTrayToggledMode) {
             terminalTrayExpanded = preferences.getBoolean(PREF_OUTPUT_TRAY_EXPANDED, false)
-        } else if (this.isOutputTrayAutoMode) {
-            terminalTrayExpanded = TextUtils.isEmpty(activeModule)
         } else {
             terminalTrayExpanded = false
             preferences.edit().remove(PREF_OUTPUT_TRAY_EXPANDED).apply()
@@ -2315,9 +2316,6 @@ class UIManager(
             } else {
                 collapsedHeight
             }
-        } else if (this.isOutputTrayAutoMode) {
-            terminalTrayExpanded = TextUtils.isEmpty(activeModule)
-            requestedHeight = if (terminalTrayExpanded) expandedHeight else collapsedHeight
         } else {
             requestedHeight = if (terminalTrayExpanded) expandedHeight else calculateHeaderOnlyTerminalTrayHeight()
         }
@@ -2326,12 +2324,15 @@ class UIManager(
         val room = fitStatusRows(ohi.andre.consolelauncher.presentation.TerminalTrayPresentation.roomBelowTopContent(
             mRootView!!, rootHeight, persistentBottomChromeHeight()), minimumOpen)
         val maxPx = UIUtils.dpToPx(mContext!!, outputTrayMaxHeightDp())
-        val fittedHeight = ohi.andre.consolelauncher.presentation.TerminalTrayPresentation.fitRoom(
+        // In the unified pane an empty output is only its title line, not an empty box above STATUS.
+        val emptyUnified = ohi.andre.consolelauncher.presentation.HomeLayoutPresentation.unifiedPane(
+            statusAppearance ?: ohi.andre.consolelauncher.presentation.HomeAppearance.saved()) && terminalView?.text.isNullOrBlank()
+        val fittedHeight = if (emptyUnified) calculateHeaderOnlyTerminalTrayHeight() else ohi.andre.consolelauncher.presentation.TerminalTrayPresentation.fitRoom(
             requestedHeight,
             if (maxPx > 0) min(room, maxPx) else room,
             room,
             calculateHeaderOnlyTerminalTrayHeight(),
-            !this.isOutputAutoHideEnabled && (this.isOutputTrayNativeMode || this.isOutputTrayAutoMode),
+            !this.isOutputAutoHideEnabled && this.isOutputTrayNativeMode,
             minimumOpen
         )
         val targetHeight = constrainTerminalOutputHeight(
@@ -2387,7 +2388,6 @@ class UIManager(
             terminalTrayExpanded,
             this.isOutputHeaderArrowsOnly,
             this.isOutputTrayNativeMode,
-            this.isOutputTrayAutoMode,
             this.isOutputAutoHideEnabled,
             getColor(Theme.tab_text_color),
             outputUnread
@@ -2396,9 +2396,6 @@ class UIManager(
 
     private val isOutputTrayNativeMode: Boolean
         get() = OUTPUT_TRAY_MODE_NATIVE == outputTrayMode()
-
-    private val isOutputTrayAutoMode: Boolean
-        get() = OUTPUT_TRAY_MODE_AUTO == outputTrayMode()
 
     private val isOutputTrayToggledMode: Boolean
         get() = OUTPUT_TRAY_MODE_TOGGLED == outputTrayMode()
@@ -2424,8 +2421,9 @@ class UIManager(
         if (OUTPUT_TRAY_MODE_TOGGLED == mode && this.isOutputHeaderNone) {
             return OUTPUT_TRAY_MODE_NATIVE
         }
-        if (OUTPUT_TRAY_MODE_AUTO == mode
-            || OUTPUT_TRAY_MODE_TOGGLED == mode
+        // "auto" was the same pane as native under another label; saved and preset values read as native.
+        if (OUTPUT_TRAY_MODE_AUTO == mode) return OUTPUT_TRAY_MODE_NATIVE
+        if (OUTPUT_TRAY_MODE_TOGGLED == mode
             || OUTPUT_TRAY_MODE_NATIVE == mode
         ) {
             return mode

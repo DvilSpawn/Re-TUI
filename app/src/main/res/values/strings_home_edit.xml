@@ -60,7 +60,6 @@ edit done        close the settings page"</string>
     <string name="home_edit_part_pages">pages</string>
     <string name="home_edit_text_size">text size</string>
     <string name="home_edit_tray">tray</string>
-    <string name="home_edit_tray_auto">auto</string>
     <string name="home_edit_tray_native">always open</string>
     <string name="home_edit_tray_toggled">tap to open</string>
     <string name="home_edit_cursor">cursor</string>

@@ -29,6 +29,17 @@ class PresetManagerTest {
                 explicit = true, own = false, resetting = true)
             assertFalse(onlyLook.containsKey(Behavior.status_time_format))
             assertFalse(onlyLook.containsKey(Behavior.launcher_mode))
+            assertFalse(onlyLook.containsKey(Theme.wallpaper_overlay_color))
+            assertEquals("false", onlyLook[Ui.enable_dashed_border])
+            assertEquals("false", onlyLook[Ui.show_weather])
+            assertEquals("false", onlyLook[Ui.show_unlock_counter])
+            assertEquals("-1", onlyLook[Ui.ram_status_alignment])
+            val onlyColours = PresetManager.changesForParts(folder, setOf(PresetManager.Part.COLOURS),
+                explicit = true, own = false, resetting = true)
+            assertEquals("#FF000000", onlyColours[Theme.wallpaper_overlay_color])
+            assertEquals("#FF5CE1E6", onlyColours[Theme.output_text_color])
+            assertEquals("false", onlyColours[Ui.auto_color_pick])
+            assertFalse(onlyColours.containsKey(Ui.enable_dashed_border))
         } finally { folder.deleteRecursively() }
     }
 
@@ -351,8 +362,8 @@ class PresetManagerTest {
         assertEquals("Status Lines", XMLPrefsManager.sectionFor(Theme.unified_status_background_color))
     }
 
-    @Test fun wallpaperDefaultsToSystemWithNoOverlay() {
+    @Test fun wallpaperDefaultsToSystemWithAnOpaqueBlackOverlay() {
         assertEquals("true", Ui.system_wallpaper.defaultValue())
-        assertEquals("#00000000", Theme.wallpaper_overlay_color.defaultValue())
+        assertEquals("#FF000000", Theme.wallpaper_overlay_color.defaultValue())
     }
 }

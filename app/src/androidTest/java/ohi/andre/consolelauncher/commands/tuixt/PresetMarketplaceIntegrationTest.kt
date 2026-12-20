@@ -65,16 +65,16 @@ class PresetMarketplaceIntegrationTest {
         val hashes = mutableSetOf<String>()
         try {
             val firstEntry = entry(bytes); hashes += firstEntry.hash
-            val first = PresetMarketplace.install(context, firstEntry, { false }) {}
-            assertEquals(first, PresetMarketplace.install(context, firstEntry, { false }) {})
+            val first = PresetMarketplace.install(context, firstEntry, { false }, {})
+            assertEquals(first, PresetMarketplace.install(context, firstEntry, { false }, {}, replace = first))
             bytes = archive(name, "#445566")
             val secondEntry = entry(bytes); hashes += secondEntry.hash
-            val second = PresetMarketplace.install(context, secondEntry, { false }) {}
+            val second = PresetMarketplace.install(context, secondEntry, { false }, {})
             assertNotEquals(first, second)
             assertEquals(2, (PresetManager.listPresets().toSet() - beforePresets).size)
-            try { PresetMarketplace.install(context, secondEntry.copy(hash = "0".repeat(64)), { false }) {}; fail("Bad hash accepted") }
+            try { PresetMarketplace.install(context, secondEntry.copy(hash = "0".repeat(64)), { false }, {}); fail("Bad hash accepted") }
             catch (_: IllegalArgumentException) { }
-            try { PresetMarketplace.install(context, secondEntry, { true }) {}; fail("Cancellation ignored") }
+            try { PresetMarketplace.install(context, secondEntry, { true }, {}); fail("Cancellation ignored") }
             catch (_: CancellationException) { }
             liveFiles.forEach { (file, old) ->
                 val current = File(Tuils.getFolder(), file)

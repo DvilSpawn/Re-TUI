@@ -29,9 +29,12 @@ internal object UnifiedFramePresentation {
         val listener = tray.getTag(R.id.unified_frame_binding) as? View.OnLayoutChangeListener
         val status = root.findViewById<ViewGroup>(R.id.unified_status_container)
         val statusListener = status?.getTag(R.id.unified_frame_binding) as? View.OnLayoutChangeListener
+        // Inside the unified frame the output's scrollbar showed as a stray grey mark above the pane; it has none there.
+        val unified = HomeLayoutPresentation.unifiedPane(appearance)
+        for (id in intArrayOf(R.id.terminal_output_border, R.id.terminal_view)) root.findViewById<View>(id)?.isVerticalScrollBarEnabled = !unified
         // The unified pane is Classic's: the bar homes share this layout, and framed, their empty space became one
         // black panel over the wallpaper.
-        if (!HomeLayoutPresentation.unifiedPane(appearance)) {
+        if (!unified) {
             for (view in listOfNotNull(tray, status)) {
                 if (view.foreground is Frame) view.foreground = null
                 if (view.background is Frame) view.background = null
@@ -90,7 +93,10 @@ internal object UnifiedFramePresentation {
         val gutter = Tuils.dpToPx(group.context, 4).toFloat()
         val frame = RectF(0f, y, group.width.toFloat(), group.height.toFloat())
         val gapLeft = max(Tuils.dpToPx(group.context, 6).toFloat(), bounds.left - gutter)
-        lines.layout(frame, emptyList(), listOf(RectF(gapLeft, y - band, bounds.right + gutter, y + band)))
+        val gear = group.findViewById<View>(R.id.unified_status_settings)?.takeIf { it.isShown }
+            ?.let { Rect(0, 0, it.width, it.height).also { r -> group.offsetDescendantRectToMyCoords(it, r) } }
+        lines.layout(frame, emptyList(), listOfNotNull(RectF(gapLeft, y - band, bounds.right + gutter, y + band),
+            gear?.let { RectF(it.left - gutter, y - band, it.right + gutter, y + band) }))
         // The title's top half stands above the line; give it the panel's background so it never sits on the wallpaper.
         fill?.layout(frame, emptyList(), listOf(RectF(gapLeft, bounds.top.toFloat(), bounds.right + gutter, y + band)))
     }
@@ -125,7 +131,8 @@ internal object UnifiedFramePresentation {
         val band = max(lines.stroke * 2f, Tuils.dpToPx(tray.context, 3).toFloat())
         val corner = Tuils.dpToPx(tray.context, 6).toFloat()
         fun gap(label: Rect?, y: Float) = label?.let { RectF(max(corner, it.left - gutter), y - band, it.right + gutter, y + band) }
-        val cutouts = listOfNotNull(gap(tab, top), gap(title, title?.exactCenterY() ?: 0f))
+        val cutouts = listOfNotNull(gap(tab, top), gap(title, title?.exactCenterY() ?: 0f),
+            gap(bounds(R.id.unified_status_settings), title?.exactCenterY() ?: 0f))
         val frame = RectF(0f, top, tray.width.toFloat(), bottom)
         lines.layout(frame, dividers, cutouts)
         val tabPatch = tab?.let { RectF(max(corner, it.left - gutter), it.top.toFloat(), it.right + gutter, top + band) }

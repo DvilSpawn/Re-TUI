@@ -1,6 +1,7 @@
 package ohi.andre.consolelauncher.managers.onboarding
 
 import android.app.Activity
+import androidx.activity.enableEdgeToEdge
 import android.app.role.RoleManager
 import android.content.Context
 import android.content.SharedPreferences
@@ -98,6 +99,7 @@ object StartupMenuManager {
     const val SOUNDS = "sounds"
 
     private val ids = listOf(APP_DRAWER, MODULE_DOCK, WIDGETS, NOTIFICATIONS, STATUS, LOCK, TERMUX, TASKER, SOUNDS)
+    private val basicFeatures = setOf(APP_DRAWER, MODULE_DOCK, WIDGETS, LOCK)
 
     data class Toggle(val id: String, val label: String, val description: String, val enabled: Boolean)
     data class ActionResult(val message: String, val reload: Boolean = false)
@@ -144,8 +146,8 @@ object StartupMenuManager {
         prefs(context).edit().putInt(KEY_SCROLL, value.coerceAtLeast(0)).apply()
     }
     fun level(context: Context): String = prefs(context).getString(KEY_LEVEL, BASIC) ?: BASIC
-    fun autoTheme(context: Context): Boolean = prefs(context).getBoolean(KEY_AUTO_THEME, true)
-    fun border(context: Context): String = prefs(context).getString(KEY_BORDER, BORDER_SOLID) ?: BORDER_SOLID
+    fun autoTheme(context: Context): Boolean = prefs(context).getBoolean(KEY_AUTO_THEME, false)
+    fun border(context: Context): String = prefs(context).getString(KEY_BORDER, BORDER_NONE) ?: BORDER_NONE
     fun borderStroke(context: Context): Float = validStroke(prefs(context).getFloat(KEY_STROKE, 1.5f))
     fun borderGap(context: Context): Int = prefs(context).getInt(KEY_GAP, 4).coerceIn(1, 24)
     fun setBorderStroke(context: Context, value: Float) {
@@ -293,7 +295,7 @@ object StartupMenuManager {
     }
 
     internal fun selectedFeature(level: String, id: String, enabled: Boolean): Boolean =
-        if (level == ADVANCED) enabled else id == STATUS || id == LOCK
+        if (level == ADVANCED) enabled else id in basicFeatures
 
     internal fun effectValues(level: String, cyberdeck: Boolean, crt: Boolean): Pair<Boolean, Boolean> =
         if (level == ADVANCED) cyberdeck to crt else false to false
@@ -301,10 +303,10 @@ object StartupMenuManager {
     internal fun prepare(preferences: SharedPreferences) {
         val editor = preferences.edit().putBoolean(KEY_ACTIVE, true)
         if (preferences.getInt(KEY_MENU_VERSION, 0) == 0) {
-            ids.forEach { editor.putBoolean(choiceKey(it), it == STATUS || it == LOCK) }
+            ids.forEach { editor.putBoolean(choiceKey(it), it in basicFeatures) }
             editor.putString(KEY_LEVEL, BASIC)
-            editor.putBoolean(KEY_AUTO_THEME, true)
-            editor.putString(KEY_BORDER, BORDER_SOLID)
+            editor.putBoolean(KEY_AUTO_THEME, false)
+            editor.putString(KEY_BORDER, BORDER_NONE)
             editor.putBoolean(KEY_CYBERDECK, false)
             editor.putBoolean(KEY_CRT, false)
         }
@@ -324,10 +326,13 @@ object StartupMenuManager {
     }
 
     private fun applyChoices(context: Context, palette: AutoColorManager.Snapshot?): AutoColorManager.Snapshot? {
-        fun selected(id: String): Boolean = selectedFeature(level(context), id, enabled(context, id))
+        val setupLevel = level(context)
+        fun selected(id: String): Boolean = selectedFeature(setupLevel, id, enabled(context, id))
 
         LauncherSettings.set(context, Behavior.swipe_up_apps_drawer, selected(APP_DRAWER).toString())
-        LauncherSettings.set(context, ohi.andre.consolelauncher.managers.xml.options.Toolbar.show_apps_drawer_button, selected(APP_DRAWER).toString())
+        // Basic uses the swipe gesture. Advanced's app drawer choice also controls the toolbar button.
+        LauncherSettings.set(context, ohi.andre.consolelauncher.managers.xml.options.Toolbar.show_apps_drawer_button,
+            (setupLevel == ADVANCED && selected(APP_DRAWER)).toString())
         LauncherSettings.set(context, Behavior.show_module_dock, selected(MODULE_DOCK).toString())
         LauncherSettings.set(context, Behavior.show_android_widget_drawer_button, selected(WIDGETS).toString())
         // Startup can be restored without a live LauncherActivity owning notification settings.
@@ -342,9 +347,7 @@ object StartupMenuManager {
         LauncherSettings.set(context, Behavior.show_tmux_workspace_button, selected(TERMUX).toString())
         TaskerIntegrationManager.setEnabled(context, selected(TASKER))
         LauncherSettings.set(context, Behavior.launcher_sounds, selected(SOUNDS).toString())
-        // New users start with the output tray in auto, so the home screen reads as full rather than empty.
-        LauncherSettings.set(context, Behavior.output_tray_mode, "auto")
-        val effects = effectValues(level(context), cyberdeck(context), crt(context))
+        val effects = effectValues(setupLevel, cyberdeck(context), crt(context))
         LauncherSettings.set(context, Behavior.enable_cyberdeck_mode, effects.first.toString())
         LauncherSettings.set(context, Behavior.enable_crt_filter, effects.second.toString())
 
@@ -357,7 +360,7 @@ object StartupMenuManager {
                 palette ?: AutoColorManager.currentWallpaperColorSnapshot(context))
         } else {
             LauncherSettings.set(context, Ui.auto_color_pick, "false")
-            LauncherSettings.set(context, Theme.wallpaper_overlay_color, "#00000000")
+            LauncherSettings.set(context, Theme.wallpaper_overlay_color, Theme.wallpaper_overlay_color.defaultValue())
         }
         return null
     }
@@ -399,6 +402,8 @@ class StartupMenuActivity : ohi.andre.consolelauncher.localization.LocalizedComp
 
     override fun onCreate(savedInstanceState: Bundle?) {
         requestNoTitleIfFullscreen(this)
+        // Draw behind the status and navigation bars as the home screen does; the screen pads itself for them.
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         savedInstanceState?.getString("default_launcher_result")?.let {
             buildResult = StartupMenuManager.ActionResult(it, reload = savedInstanceState?.getBoolean("default_launcher_reload", true) ?: true)

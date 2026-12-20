@@ -106,7 +106,11 @@ internal object UnifiedStatusPresentation {
             it.isSingleLine=false;it.maxLines=2;it.maxWidth=(root.resources.displayMetrics.widthPixels*0.6f).toInt()
         }
         root.findViewById<TextView>(R.id.unified_status_date)?.let { size(it,(compact-1f).coerceAtLeast(10f),appearance);it.setTextColor(dim(ink)) }
-        root.findViewById<TextView>(R.id.unified_status_title)?.let { size(it,compact,appearance);it.setTypeface(font,android.graphics.Typeface.BOLD);it.setTextColor(ink) }
+        // STATUS is a title in the frame's line like OUTPUT: the same size and colour.
+        root.findViewById<TextView>(R.id.unified_status_title)?.let {
+            size(it,appearance.number(Ui.output_header_text_size,12f).toInt().coerceIn(8,32).toFloat(),appearance)
+            it.setTypeface(font,android.graphics.Typeface.BOLD);it.setTextColor(appearance.color(Theme.tab_text_color))
+        }
         textRoles.keys.filter { it !in setOf(R.id.unified_status_date,R.id.unified_status_time) }.forEach { id ->
             root.findViewById<TextView>(id)?.let { size(it,compact,appearance) }
         }

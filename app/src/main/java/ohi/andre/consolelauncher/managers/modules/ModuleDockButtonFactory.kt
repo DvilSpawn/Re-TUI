@@ -55,7 +55,8 @@ object ModuleDockButtonFactory {
     }
 
     internal fun createPresentation(context:Context,label:CharSequence,close:Boolean,spacingDp:Int,selected:Boolean,appearance:HomeAppearance):TextView = TextView(context).also { button ->
-        button.text=label
+        // One case for every module: built-in names are written in capitals, Lua widget names are not.
+        button.text=ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.buttonCase(label.toString())
         button.isSingleLine=true
         button.gravity=Gravity.CENTER
         val horizontal=Tuils.dpToPx(context,if(close) 14 else 16)

@@ -5,12 +5,26 @@
       "source": "background"
     },
     "wallpaper_overlay_color": {
-      "source": "#00000000",
-      "decorative": true
+      "source": "background"
     },
     "settings_wallpaper_overlay_color": {
       "source": "#00000000",
       "decorative": true
+    },
+    "terminal_overlay_color": {
+      "source": "background"
+    },
+    "terminal_pill_color": {
+      "source": "foreground",
+      "threshold": 4.5
+    },
+    "terminal_pill2_color": {
+      "source": "foreground",
+      "threshold": 4.5
+    },
+    "dot_ink_color": {
+      "source": "blue",
+      "threshold": 4.5
     },
     "input_text_color": {
       "source": "foreground",
@@ -1040,6 +1054,10 @@
         "unlock_status_background_color",
         "unlock_status_text_shadow_color",
         "wallpaper_overlay_color",
+        "terminal_overlay_color",
+        "terminal_pill_color",
+        "terminal_pill2_color",
+        "dot_ink_color",
         "warning_text_color",
         "weather_status_background_color",
         "weather_status_text_shadow_color",
@@ -1259,6 +1277,10 @@
         "unlock_status_background_color",
         "unlock_status_text_shadow_color",
         "wallpaper_overlay_color",
+        "terminal_overlay_color",
+        "terminal_pill_color",
+        "terminal_pill2_color",
+        "dot_ink_color",
         "warning_text_color",
         "weather_status_background_color",
         "weather_status_text_shadow_color",
@@ -1478,6 +1500,10 @@
         "unlock_status_background_color",
         "unlock_status_text_shadow_color",
         "wallpaper_overlay_color",
+        "terminal_overlay_color",
+        "terminal_pill_color",
+        "terminal_pill2_color",
+        "dot_ink_color",
         "warning_text_color",
         "weather_status_background_color",
         "weather_status_text_shadow_color",
@@ -1697,6 +1723,10 @@
         "unlock_status_background_color",
         "unlock_status_text_shadow_color",
         "wallpaper_overlay_color",
+        "terminal_overlay_color",
+        "terminal_pill_color",
+        "terminal_pill2_color",
+        "dot_ink_color",
         "warning_text_color",
         "weather_status_background_color",
         "weather_status_text_shadow_color",
@@ -1916,6 +1946,10 @@
         "unlock_status_background_color",
         "unlock_status_text_shadow_color",
         "wallpaper_overlay_color",
+        "terminal_overlay_color",
+        "terminal_pill_color",
+        "terminal_pill2_color",
+        "dot_ink_color",
         "warning_text_color",
         "weather_status_background_color",
         "weather_status_text_shadow_color",
@@ -2135,6 +2169,10 @@
         "unlock_status_background_color",
         "unlock_status_text_shadow_color",
         "wallpaper_overlay_color",
+        "terminal_overlay_color",
+        "terminal_pill_color",
+        "terminal_pill2_color",
+        "dot_ink_color",
         "warning_text_color",
         "weather_status_background_color",
         "weather_status_text_shadow_color",
@@ -5263,6 +5301,10 @@
         "unlock_status_background_color",
         "unlock_status_text_shadow_color",
         "wallpaper_overlay_color",
+        "terminal_overlay_color",
+        "terminal_pill_color",
+        "terminal_pill2_color",
+        "dot_ink_color",
         "warning_text_color",
         "weather_status_background_color",
         "weather_status_text_shadow_color",
@@ -5482,6 +5524,10 @@
         "unlock_status_background_color",
         "unlock_status_text_shadow_color",
         "wallpaper_overlay_color",
+        "terminal_overlay_color",
+        "terminal_pill_color",
+        "terminal_pill2_color",
+        "dot_ink_color",
         "warning_text_color",
         "weather_status_background_color",
         "weather_status_text_shadow_color",
@@ -5701,6 +5747,10 @@
         "unlock_status_background_color",
         "unlock_status_text_shadow_color",
         "wallpaper_overlay_color",
+        "terminal_overlay_color",
+        "terminal_pill_color",
+        "terminal_pill2_color",
+        "dot_ink_color",
         "warning_text_color",
         "weather_status_background_color",
         "weather_status_text_shadow_color",
@@ -5920,6 +5970,10 @@
         "unlock_status_background_color",
         "unlock_status_text_shadow_color",
         "wallpaper_overlay_color",
+        "terminal_overlay_color",
+        "terminal_pill_color",
+        "terminal_pill2_color",
+        "dot_ink_color",
         "warning_text_color",
         "weather_status_background_color",
         "weather_status_text_shadow_color",
@@ -6617,9 +6671,19 @@
     }
   ],
   "activityExceptions": {
+    ".notes.JournalActivity": "Quick notes and the journal; draws with the same Help pane frame and output colors captured on RememberActivity. Register its own capture with the notes split styling pass.",
+    ".sidebar.FloatingTerminalActivity": "One workspace tmux window in a pane over the current app; draws with the workspace output and panel colors captured on TermuxWorkspaceActivity. Register its own capture with the sidebar styling pass.",
+    ".sidebar.GlobalSearchActivity": "Search opened from the edge sidebar; reuses the Search mode input and result renderer captured on LauncherActivity. Register its own capture with the sidebar styling pass.",
     ".tuils.stuff.FakeLauncherActivity": "Transparent launcher routing activity; no readable UI.",
     ".presentation.ToolPicker$PickerActivity": "Invisible activity that runs a system file picker for the settings page; no readable UI.",
-    ".commands.tuixt.PinShortcutConfirmActivity": "System-supplied pin request; test error/cancel UI separately, no synthetic shortcut pinning."
+    ".commands.tuixt.PinShortcutConfirmActivity": "System-supplied pin request; test error/cancel UI separately, no synthetic shortcut pinning.",
+    ".managers.mediaplayer.MediaPlayerActivity": "Media player music, video and podcast libraries, now playing and queue; draws with the same workspace panel, frame and control colors as the Help pane.",
+    ".managers.media.VideoPlayerActivity": "Video library and player; colors come straight from ThemeColorResolver over a fixed black video background.",
+    ".managers.media.MediaFolderPickerActivity": "Invisible host for the system folder picker; draws no launcher surface.",
+    ".managers.reader.ReaderLibraryActivity": "Book library; draws with the same workspace panel, frame and control colors as the media player.",
+    ".managers.reader.ReaderActivity": "eReader pages; e-ink paper and ink are fixed reading colors, and the THEME look uses the workspace panel colors.",
+    ".managers.preset.PresetWallpaperPickerActivity": "Invisible host for the system photo picker; draws no launcher surface.",
+    ".managers.preset.PresetLiveWallpaperActivity": "Invisible host for Android's live wallpaper page; draws no launcher surface."
   },
   "limits": [
     "External Android widgets and OS-owned pickers/authentication are not launcher-controlled.",
@@ -6636,7 +6700,6 @@
       "openKeyboard",
       "openLuaApp",
       "openNotificationShade",
-      "openPodcastSurface",
       "openProfileSurface",
       "openSearchModules",
       "openSettingsSurface",
@@ -6647,22 +6710,21 @@
       "showAndroidWidgetDrawer",
       "showAppsDrawer",
       "showHomeModule",
-      "showLuaModuleIfSource",
-      "showLuaWidgetModule",
-      "showMusicModule",
-      "showNotificationSettingsPopup",
-      "showNotificationsModule",
       "showPlainTermuxOutput",
-      "showPodcastAddDialog",
-      "showPodcastEpisodeSearchDialog",
-      "showPodcastPill",
-      "showPodcastShowMenu",
-      "showPodcastSpeedMenu",
-      "showPodcastTagsDialog",
       "showRichTermuxOutput",
-      "showTerminalSearch",
       "showTermuxAppGridOutput",
       "showTextModule"
+    ],
+    "managers/ui/FileConsoleController.kt": [
+      "openFileConsole"
+    ],
+    "managers/modules/home/LuaModules.kt": [
+      "showLuaModuleIfSource",
+      "showLuaWidgetModule"
+    ],
+    "managers/modules/home/NotificationsModule.kt": [
+      "openNotificationShade",
+      "showNotificationSettingsPopup"
     ],
     "irc/IrcActivity.kt": [
       "openDeleteMessages",

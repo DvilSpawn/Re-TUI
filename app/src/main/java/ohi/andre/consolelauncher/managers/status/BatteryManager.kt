@@ -21,6 +21,7 @@ class BatteryManager(
     private val context: Context
 
     private var charging = false
+    val isCharging get() = charging
     private var lastPercentage = -1f
     private var registered = false
 
