@@ -2161,8 +2161,6 @@ class UIManager(
             terminalTrayExpanded = false
         } else if (this.isOutputTrayToggledMode) {
             terminalTrayExpanded = preferences.getBoolean(PREF_OUTPUT_TRAY_EXPANDED, false)
-        } else if (this.isOutputTrayAutoMode) {
-            terminalTrayExpanded = TextUtils.isEmpty(activeModule)
         } else {
             terminalTrayExpanded = false
             preferences.edit().remove(PREF_OUTPUT_TRAY_EXPANDED).apply()
@@ -2315,9 +2313,6 @@ class UIManager(
             } else {
                 collapsedHeight
             }
-        } else if (this.isOutputTrayAutoMode) {
-            terminalTrayExpanded = TextUtils.isEmpty(activeModule)
-            requestedHeight = if (terminalTrayExpanded) expandedHeight else collapsedHeight
         } else {
             requestedHeight = if (terminalTrayExpanded) expandedHeight else calculateHeaderOnlyTerminalTrayHeight()
         }
@@ -2331,7 +2326,7 @@ class UIManager(
             if (maxPx > 0) min(room, maxPx) else room,
             room,
             calculateHeaderOnlyTerminalTrayHeight(),
-            !this.isOutputAutoHideEnabled && (this.isOutputTrayNativeMode || this.isOutputTrayAutoMode),
+            !this.isOutputAutoHideEnabled && this.isOutputTrayNativeMode,
             minimumOpen
         )
         val targetHeight = constrainTerminalOutputHeight(
@@ -2387,7 +2382,6 @@ class UIManager(
             terminalTrayExpanded,
             this.isOutputHeaderArrowsOnly,
             this.isOutputTrayNativeMode,
-            this.isOutputTrayAutoMode,
             this.isOutputAutoHideEnabled,
             getColor(Theme.tab_text_color),
             outputUnread
@@ -2396,9 +2390,6 @@ class UIManager(
 
     private val isOutputTrayNativeMode: Boolean
         get() = OUTPUT_TRAY_MODE_NATIVE == outputTrayMode()
-
-    private val isOutputTrayAutoMode: Boolean
-        get() = OUTPUT_TRAY_MODE_AUTO == outputTrayMode()
 
     private val isOutputTrayToggledMode: Boolean
         get() = OUTPUT_TRAY_MODE_TOGGLED == outputTrayMode()
@@ -2424,8 +2415,9 @@ class UIManager(
         if (OUTPUT_TRAY_MODE_TOGGLED == mode && this.isOutputHeaderNone) {
             return OUTPUT_TRAY_MODE_NATIVE
         }
-        if (OUTPUT_TRAY_MODE_AUTO == mode
-            || OUTPUT_TRAY_MODE_TOGGLED == mode
+        // "auto" was the same pane as native under another label; saved and preset values read as native.
+        if (OUTPUT_TRAY_MODE_AUTO == mode) return OUTPUT_TRAY_MODE_NATIVE
+        if (OUTPUT_TRAY_MODE_TOGGLED == mode
             || OUTPUT_TRAY_MODE_NATIVE == mode
         ) {
             return mode

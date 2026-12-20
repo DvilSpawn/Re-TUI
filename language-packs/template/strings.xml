@@ -1611,7 +1611,6 @@ More: help -topic lua-widgets</string>
     <string name="home_edit_text_size">text size</string>
     <string name="home_edit_transparent">see-through</string>
     <string name="home_edit_tray">tray</string>
-    <string name="home_edit_tray_auto">auto</string>
     <string name="home_edit_tray_native">always open</string>
     <string name="home_edit_tray_toggled">tap to open</string>
     <string name="home_edit_undo">undo</string>
@@ -1652,8 +1651,6 @@ More: help -topic lua-widgets</string>
     <string name="integration_retuithemebridge_unable_to_create_frame_share_folder_ea7a1">Unable to create frame share folder.</string>
     <string name="integration_retuithemebridge_unable_to_publish_shared_frame_image_70d8d">Unable to publish shared frame image.</string>
     <string name="integration_terminaltraytoggleview_output_9dd6b">OUTPUT ^</string>
-    <string name="integration_terminaltraytoggleview_output_auto_b2829">OUTPUT AUTO ^</string>
-    <string name="integration_terminaltraytoggleview_output_auto_v_69560">OUTPUT AUTO v</string>
     <string name="integration_terminaltraytoggleview_output_feb35">OUTPUT</string>
     <string name="integration_terminaltraytoggleview_output_v_93c86">OUTPUT v</string>
     <string name="integration_termuxresultreceiver_termux_returned_no_result_bundle_ea063">Termux returned no result bundle.</string>
@@ -5342,7 +5339,7 @@ Disabling this option hides Re:TUI access; it does not lock Private Space. Save 
     <string name="setting_behavior_output_format_description">Define the output format </string>
     <string name="setting_behavior_output_header_mode_description">Output header display: normal, arrows, or none. None hides the manual tray toggle.</string>
     <string name="setting_behavior_output_time_format_description">Define the time format for the output lines. Letters are read as date and time codes, so wrap plain words in single quotes, for example 'Time:' HH:mm. An invalid format falls back to HH:mm:ss. You can resize parts with [size=30]HH:mm[/size]</string>
-    <string name="setting_behavior_output_tray_mode_description">Canonical output tray behavior: native, auto, or toggled</string>
+    <string name="setting_behavior_output_tray_mode_description">Canonical output tray behavior: native or toggled. auto, from older setups, works as native</string>
     <string name="setting_behavior_pomodoro_focus_minutes_description">Focus period length in minutes for Pomodoro sessions</string>
     <string name="setting_behavior_pomodoro_relax_minutes_description">Relax/break period length in minutes for Pomodoro sessions</string>
     <string name="setting_behavior_preferred_music_app_description">Package name of the preferred external music app. Leave empty for automatic detection.</string>

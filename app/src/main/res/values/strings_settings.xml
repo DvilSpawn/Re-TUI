@@ -118,7 +118,7 @@
     <!-- Behavior.kt: toggle_output_state -->
     <string name="setting_behavior_toggle_output_state_description" formatted="false">"Legacy output tray toggle. Use output_tray_mode=toggled for manual expanded/collapsed control"</string>
     <!-- Behavior.kt: output_tray_mode -->
-    <string name="setting_behavior_output_tray_mode_description" formatted="false">"Canonical output tray behavior: native, auto, or toggled"</string>
+    <string name="setting_behavior_output_tray_mode_description" formatted="false">"Canonical output tray behavior: native or toggled. auto, from older setups, works as native"</string>
     <!-- Behavior.kt: output_header_mode -->
     <string name="setting_behavior_output_header_mode_description" formatted="false">"Output header display: normal, arrows, or none. None hides the manual tray toggle."</string>
     <!-- Behavior.kt: auto_hide_output -->

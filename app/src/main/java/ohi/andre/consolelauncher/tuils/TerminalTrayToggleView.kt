@@ -32,7 +32,7 @@ import kotlin.math.roundToInt
  * behavior. This helper only applies the visual state to the TextView.
  */
 object TerminalTrayToggleView {
-    internal data class TextState(val landscape:Boolean,val expanded:Boolean,val native:Boolean,val auto:Boolean,val autoHide:Boolean)
+    internal data class TextState(val landscape:Boolean,val expanded:Boolean,val native:Boolean,val autoHide:Boolean)
     internal data class Binding(val none:Boolean,val arrowsOnly:Boolean,val state:TextState?=null)
 
     fun style(
@@ -93,7 +93,7 @@ object TerminalTrayToggleView {
             appearance.color(Theme.terminal_header_border_color),appearance)
         toggle.setTag(R.id.home_output_header_binding,source.copy(none=none,arrowsOnly=arrows))
         if(appearance.changed(Behavior.output_header_mode,saved)) source.state?.let { state ->
-            updateText(toggle.context,toggle,none,state.landscape,state.expanded,arrows,state.native,state.auto,
+            updateText(toggle.context,toggle,none,state.landscape,state.expanded,arrows,state.native,
                 !none && appearance.bool(Behavior.auto_hide_output),appearance.color(Theme.tab_text_color))
         } else if(arrows && toggle.foreground!=null) {
             source.state?.let { toggle.foreground=outputHeaderArrow(toggle.context,!it.expanded,appearance.color(Theme.tab_text_color)) }
@@ -109,14 +109,13 @@ object TerminalTrayToggleView {
         terminalTrayExpanded: Boolean,
         outputHeaderArrowsOnly: Boolean,
         outputTrayNativeMode: Boolean,
-        outputTrayAutoMode: Boolean,
         outputAutoHideEnabled: Boolean,
         outputColor: Int,
         unread: Boolean = false
     ) {
         if (toggle == null) return
         toggle.setTag(R.id.home_output_header_binding,Binding(outputHeaderNone,outputHeaderArrowsOnly,
-            TextState(landscapeLayoutActive,terminalTrayExpanded,outputTrayNativeMode,outputTrayAutoMode,outputAutoHideEnabled)))
+            TextState(landscapeLayoutActive,terminalTrayExpanded,outputTrayNativeMode,outputAutoHideEnabled)))
         if (outputHeaderNone) {
             toggle.text = ""
             hide(toggle)
@@ -124,7 +123,7 @@ object TerminalTrayToggleView {
         }
         toggle.visibility = View.VISIBLE
 
-        if (landscapeLayoutActive && !outputAutoHideEnabled && (outputTrayNativeMode || outputTrayAutoMode)) {
+        if (landscapeLayoutActive && !outputAutoHideEnabled && outputTrayNativeMode) {
             toggle.foreground = null
             toggle.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, null, null)
             if (!TextUtils.equals(toggle.text, context.getString(R.string.integration_terminaltraytoggleview_output_feb35))) {
@@ -147,7 +146,6 @@ object TerminalTrayToggleView {
         val text = when {
             outputAutoHideEnabled -> if (terminalTrayExpanded) context.getString(R.string.integration_terminaltraytoggleview_output_v_93c86) else context.getString(R.string.integration_terminaltraytoggleview_output_9dd6b)
             outputTrayNativeMode -> context.getString(R.string.integration_terminaltraytoggleview_output_feb35)
-            outputTrayAutoMode -> if (terminalTrayExpanded) context.getString(R.string.integration_terminaltraytoggleview_output_auto_v_69560) else context.getString(R.string.integration_terminaltraytoggleview_output_auto_b2829)
             else -> if (terminalTrayExpanded) context.getString(R.string.integration_terminaltraytoggleview_output_v_93c86) else context.getString(R.string.integration_terminaltraytoggleview_output_9dd6b)
         }
         // New output while the pane is closed: a boxed "!" after the label until it is opened.

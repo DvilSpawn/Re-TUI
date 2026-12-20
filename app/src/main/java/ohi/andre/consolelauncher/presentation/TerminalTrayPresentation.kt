@@ -77,7 +77,7 @@ internal object TerminalTrayPresentation {
         return trayBottom-bottomChrome-top-Tuils.dpToPx(root.context,16)
     }
 
-    /** Fit the output in [room]: native and auto fill it up to [fillHeight]; other modes only shrink. */
+    /** Fit the output in [room]: native fills it up to [fillHeight]; other modes only shrink. */
     // A tall top section must not squeeze the output to its header: an open pane keeps [minimum]
     // (a few lines) even if that covers the bottom of the top section.
     fun fitRoom(requested:Int,fillHeight:Int,room:Int,header:Int,fill:Boolean,minimum:Int=0):Int {
@@ -146,8 +146,7 @@ internal object TerminalTrayPresentation {
         val autoHide=!none && appearance.bool(Behavior.auto_hide_output)
         val toggled=mode=="toggled"
         val native=mode=="native"
-        val auto=mode=="auto"
-        val expanded=if(auto) !state.hasActiveModule else state.expanded
+        val expanded=state.expanded
         val landscape=root.resources.configuration.orientation==Configuration.ORIENTATION_LANDSCAPE && appearance.number(Behavior.orientation).toInt()!=1
         val fullLandscape=landscape && ((!toggled && !autoHide && !state.duo) || ((toggled || autoHide) && expanded))
         border?.visibility=if((autoHide || toggled) && !expanded) View.INVISIBLE else View.VISIBLE
@@ -187,7 +186,6 @@ internal object TerminalTrayPresentation {
             val requested=when {
                 autoHide -> if(expanded) expandedHeight else header
                 native -> if(!state.hasActiveModule) expandedHeight else collapsed
-                auto -> if(expanded) expandedHeight else collapsed
                 else -> if(expanded) expandedHeight else header
             }
             val inputHeight=root.findViewById<View>(R.id.persistent_input_container)?.measuredHeight?:0
@@ -195,18 +193,20 @@ internal object TerminalTrayPresentation {
             val consoleHeight=if(appearance.bool(SurfaceBorderOption.unified_status_border) && console?.visibility==View.VISIBLE) console.measuredHeight else 0
             val room=roomBelowTopContent(root,viewportHeight,inputHeight+consoleHeight)
             val cap=if(maxDp>0) min(room,Tuils.dpToPx(root.context,maxDp)) else room
-            val fitted=fitRoom(requested,cap,room,header,(native || auto) && !autoHide,
+            val fitted=fitRoom(requested,cap,room,header,native && !autoHide,
                 minimumOpen(chrome,max(lineMinimum,text?.lineHeight?:0),state.hasActiveModule))
             params?.height=constrain(fitted,viewportHeight,state.imeBottom,state.systemBottom,inputHeight+consoleHeight,state.imeVisible || state.imeBottom>0)
         }
         if(params!=null) container.layoutParams=params
-        TerminalTrayToggleView.updateText(root.context,toggle,none,landscape,expanded,arrows,native,auto,autoHide,appearance.color(ohi.andre.consolelauncher.managers.xml.options.Theme.tab_text_color))
+        TerminalTrayToggleView.updateText(root.context,toggle,none,landscape,expanded,arrows,native,autoHide,appearance.color(ohi.andre.consolelauncher.managers.xml.options.Theme.tab_text_color))
     }
 
     private fun trayMode(appearance:HomeAppearance,none:Boolean):String {
         val raw=appearance.raw(Behavior.output_tray_mode)?.trim()?.lowercase(java.util.Locale.US)
         if(raw=="toggled" && none) return "native"
-        if(raw in listOf("native","auto","toggled")) return raw!!
+        // "auto" was the same pane as native under another label; saved and preset values read as native.
+        if(raw=="auto") return "native"
+        if(raw in listOf("native","toggled")) return raw!!
         return if(!none && appearance.bool(Behavior.toggle_output_state)) "toggled" else "native"
     }
 }

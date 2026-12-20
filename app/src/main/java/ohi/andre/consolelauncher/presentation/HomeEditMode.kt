@@ -70,7 +70,7 @@ internal object HomeEditMode {
         Part("output", R.string.home_edit_part_output, viewId = R.id.terminal_container, rows = listOf(
             Row.Colour(Theme.output_text_color),
             Row.Number(Ui.input_output_size, R.string.home_edit_text_size, 8, 30),
-            Row.Cycle(Behavior.output_tray_mode, R.string.home_edit_tray, listOf("auto" to R.string.home_edit_tray_auto,
+            Row.Cycle(Behavior.output_tray_mode, R.string.home_edit_tray, listOf(
                 "native" to R.string.home_edit_tray_native, "toggled" to R.string.home_edit_tray_toggled)))),
         Part("input", R.string.home_edit_part_input, viewId = R.id.input_group, rows = listOf(
             Row.Colour(Theme.input_text_color),

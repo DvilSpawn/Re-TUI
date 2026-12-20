@@ -6533,13 +6533,6 @@
     },
     "type": "string"
   },
-  "home_edit_tray_auto": {
-    "formatted": true,
-    "forms": {
-      "other": "auto"
-    },
-    "type": "string"
-  },
   "home_edit_tray_native": {
     "formatted": true,
     "forms": {
@@ -6817,20 +6810,6 @@
     "formatted": false,
     "forms": {
       "other": "OUTPUT ^"
-    },
-    "type": "string"
-  },
-  "integration_terminaltraytoggleview_output_auto_b2829": {
-    "formatted": false,
-    "forms": {
-      "other": "OUTPUT AUTO ^"
-    },
-    "type": "string"
-  },
-  "integration_terminaltraytoggleview_output_auto_v_69560": {
-    "formatted": false,
-    "forms": {
-      "other": "OUTPUT AUTO v"
     },
     "type": "string"
   },
@@ -17871,7 +17850,7 @@
   "setting_behavior_output_tray_mode_description": {
     "formatted": false,
     "forms": {
-      "other": "Canonical output tray behavior: native, auto, or toggled"
+      "other": "Canonical output tray behavior: native or toggled. auto, from older setups, works as native"
     },
     "type": "string"
   },
