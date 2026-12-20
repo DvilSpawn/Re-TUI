@@ -140,6 +140,7 @@ class EdgeSidebarService : Service() {
         bezelColor = bezel
         iconColor = ink
         accentColor = EdgeSidebar.pillColor(appearance)
+        pillAlpha = EdgeSidebar.pillAlpha()
         items = dockItems(iconColor)
         contentDescription = getString(R.string.edge_sidebar_handle)
         setOnTouchListener(DockTouch())
@@ -191,6 +192,7 @@ class EdgeSidebarService : Service() {
         bezelColor = bezel
         textColor = ink
         accentColor = EdgeSidebar.pillColor(appearance)
+        pillAlpha = EdgeSidebar.pillAlpha()
         typeface = ohi.andre.consolelauncher.tuils.Tuils.getTypeface(this@EdgeSidebarService)
         fun icon(res: Int) = ContextCompat.getDrawable(this@EdgeSidebarService, res)!!.mutate().apply { setTint(textColor) }
         icons = mapOf(null to icon(R.drawable.ic_edge_home), EdgePills.Kind.TIMER to icon(R.drawable.ic_edge_timer),
@@ -270,7 +272,7 @@ class EdgeSidebarService : Service() {
         val (rect, shift) = screenRect(view, layout, view.stackWidth, view.stackHeight, view.rightEdge)
         view.alpha = 0f
         var drop: EdgeBlob? = null
-        return EdgeBlob(this, windows, rect, view.rightEdge, view.bezelColor, view.textColor, view.accentColor, view.barInset) { right, screenY ->
+        return EdgeBlob(this, windows, rect, view.rightEdge, view.bezelColor, view.textColor, view.accentColor, view.barInset, view) { right, screenY ->
             if (tab !== view) { drop?.dismiss(); return@EdgeBlob }
             val before = IntArray(2).also(view::getLocationOnScreen).toList()
             val gravity = Gravity.TOP or if (right) Gravity.END else Gravity.START
@@ -283,13 +285,14 @@ class EdgeSidebarService : Service() {
             layout.y = newY
             runCatching { windows.updateViewLayout(view, layout) }
             // The window moves when the system gets to it, not on a set frame. Show the tab only once it is really
-            // at its new place, and take the drop away only after the tab has drawn there, so neither flashes.
+            // at its new place, where the drop already looks exactly like it.
             fun reveal(framesLeft: Int) {
                 if (tab !== view) { drop?.dismiss(); return }
                 val now = IntArray(2).also(view::getLocationOnScreen).toList()
                 if (shifts && now == before && framesLeft > 0) { view.postOnAnimation { reveal(framesLeft - 1) }; return }
+                // The drop's last frame is the tab's own drawing, so it can stay until the tab has surely drawn: the
+                // two windows reach the screen on their own frames, and hiding it at once can leave one blank frame.
                 view.alpha = 1f
-                drop?.hideBar()
                 view.postOnAnimation { view.postOnAnimation { drop?.dismiss() } }
             }
             view.postOnAnimation { reveal(MOVE_WAIT_FRAMES) }

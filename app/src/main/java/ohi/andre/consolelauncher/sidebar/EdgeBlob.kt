@@ -39,6 +39,8 @@ class EdgeBlob(
     private val bar: Int,
     /** How far in from the edge the resting tab draws its bar; the drop settles there so the two line up. */
     private val restInset: Float,
+    /** The tab the drop lands as: it flattens into this shape and its last frame is the tab's own drawing. */
+    private val rest: EdgeStackView,
     private val done: (right: Boolean, centerY: Float) -> Unit
 ) {
     private val density = context.resources.displayMetrics.density
@@ -61,13 +63,16 @@ class EdgeBlob(
     private var offsetX = 0f
     private var offsetY = 0f
     private var finished = false
+    /** 0 to 1 once the drop has come to rest: it flattens from a bump into the tab's shape (#35). */
+    private var flat = 0f
+    private var flatStart = 0L
 
     private val view = object : View(context) {
         override fun onDraw(canvas: Canvas) = render(canvas)
     }
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = fill }
     private val rimPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = rim; alpha = 64; style = Paint.Style.STROKE; strokeWidth = density }
-    private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = bar; alpha = 150 }
+    private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = bar; alpha = EdgeSidebar.pillAlpha() }
     private val path = Path()
     private val oval = RectF()
     private val tick = Runnable { frame(System.nanoTime()) }
@@ -93,32 +98,22 @@ class EdgeBlob(
     private var dismissed = false
 
     /**
-     * Takes the drop off screen once the tab has taken its place: it shrinks back into the edge and fades, so the
-     * round drop melts into the slim tab instead of swapping for it in one frame.
+     * Takes the drop off screen once the tab shows at its place. The drop has already flattened into the tab's own
+     * drawing, so the swap changes nothing on screen.
      */
-    /** The tab now shows its own bar: drop this one so the two never sit side by side (#35). */
-    fun hideBar() { if (barPaint.alpha != 0) { barPaint.alpha = 0; view.invalidate() } }
-
     fun dismiss() {
-        hideBar()
         if (dismissed) return
         dismissed = true
         if (view.width == 0) { runCatching { windows.removeView(view) }; return }
-        view.pivotX = edgeX(targetRight) - offsetX
-        view.pivotY = targetY - offsetY
-        view.animate().alpha(0f).scaleX(0.35f).scaleY(0.7f).setDuration(MELT_MS)
-            .setInterpolator(android.view.animation.DecelerateInterpolator())
-            // Hidden first, removed a couple of frames later: removing the window straight away can show its last
-            // full-strength frame once more.
-            .withEndAction {
-                view.visibility = View.INVISIBLE
-                view.postOnAnimation { view.postOnAnimation { runCatching { windows.removeView(view) } } }
-            }.start()
+        // Hidden first, removed a couple of frames later: removing the window straight away can show its last
+        // frame once more.
+        view.visibility = View.INVISIBLE
+        view.postOnAnimation { view.postOnAnimation { runCatching { windows.removeView(view) } } }
     }
 
     private companion object {
         const val DISMISS_TIMEOUT_MS = 600L
-        const val MELT_MS = 180L
+        const val FLAT_NS = 140_000_000L
     }
 
     fun release() {
@@ -156,8 +151,11 @@ class EdgeBlob(
         if (settling) {
             val toTarget = hypot(blob.x - edgeX(targetRight), blob.y - targetY)
             targetPool = poolRadius * (1f - toTarget / reach).coerceIn(0f, 1f)
-            if (abs(blob.x - finger.x) < 1.5f && abs(blob.y - finger.y) < 1.5f && abs(vx) + abs(vy) < 40f) {
+            if (flatStart == 0L && abs(blob.x - finger.x) < 1.5f && abs(blob.y - finger.y) < 1.5f && abs(vx) + abs(vy) < 40f) flatStart = now
+            if (flatStart != 0L) flat = ((now - flatStart).toFloat() / FLAT_NS).coerceIn(0f, 1f)
+            if (flat >= 1f) {
                 finished = true
+                view.invalidate()
                 // The drop holds its last frame until the tab has been seen at its new place ([dismiss]); the
                 // timeout only cleans up if that never comes.
                 view.postDelayed({ dismiss() }, DISMISS_TIMEOUT_MS)
@@ -172,6 +170,7 @@ class EdgeBlob(
     private fun render(canvas: Canvas) {
         canvas.save()
         canvas.translate(-offsetX, -offsetY)
+        if (flat > 0f) { flatten(canvas); canvas.restore(); return }
         val bx = blob.x; val by = blob.y
         // Drop: stretched along its motion, squashed across it.
         val speed = hypot(vx, vy)
@@ -193,6 +192,51 @@ class EdgeBlob(
         oval.set(bx - halfW, by - halfH, bx + halfW, by + halfH)
         canvas.drawRoundRect(oval, halfW, halfW, barPaint)
         canvas.restore()
+    }
+
+    /** Where the tab's window sits on screen once landed: the service centres it on [targetY]. */
+    private fun restLeft() = if (targetRight) screenWidth() - rest.width else 0f
+    private fun restTop() = targetY - rest.height / 2f
+
+    /**
+     * The settled bump flattens into the tab: its outline eases from the drop's circle to the tab's rectangle, the
+     * pool sinks into the edge and the bar slides to the tab's bar. The last frame is the tab's own drawing.
+     */
+    private fun flatten(canvas: Canvas) {
+        if (flat >= 1f) {
+            canvas.translate(restLeft(), restTop())
+            rest.drawResting(canvas, targetRight)
+            return
+        }
+        val e = 1f - (1f - flat) * (1f - flat)
+        fun mix(a: Float, b: Float) = a + (b - a) * e
+        val bx = blob.x; val by = blob.y
+        val dropRadius = radius * (0.62f + 0.38f * (1f - targetPool / poolRadius))
+        val pool = targetPool * (1f - e)
+        val cx = edgeX(targetRight) + if (targetRight) pool * 0.35f else -pool * 0.35f
+        if (pool >= 0.5f) {
+            canvas.drawCircle(cx, targetY, pool, fillPaint)
+            if (metaball(pool, dropRadius, cx, targetY, bx, by)) canvas.drawPath(path, fillPaint)
+        }
+        val width = rest.stackWidth; val height = rest.stackHeight
+        val corner = min(width / 2, 10f * density)
+        val stackTop = restTop() + (rest.height - height) / 2
+        // The edge side reaches past the screen, so only the tab's outer corners show, as on the tab.
+        val inner = if (targetRight) screenWidth() - width else -corner
+        val outer = if (targetRight) screenWidth() + corner else width
+        oval.set(mix(bx - dropRadius, inner), mix(by - dropRadius, stackTop), mix(bx + dropRadius, outer), mix(by + dropRadius, stackTop + height))
+        val r = mix(dropRadius, corner)
+        canvas.drawRoundRect(oval, r, r, fillPaint)
+        canvas.drawRoundRect(oval, r, r, rimPaint)
+        val to = rest.restBar() ?: return
+        if (targetRight) to.set(rest.width - to.right, to.top, rest.width - to.left, to.bottom)
+        to.offset(restLeft(), restTop())
+        val dot = dropRadius * 0.16f
+        val halfH = dot + (dropRadius * 0.42f - dot) * (targetPool / poolRadius).coerceIn(0f, 1f)
+        val halfW = dot + (1.25f * density - dot) * (targetPool / poolRadius).coerceIn(0f, 1f)
+        oval.set(mix(bx - halfW, to.left), mix(by - halfH, to.top), mix(bx + halfW, to.right), mix(by + halfH, to.bottom))
+        val round = mix(halfW, to.width())
+        canvas.drawRoundRect(oval, round, round, barPaint)
     }
 
     /** A pool of tar at the screen edge and the neck joining it to the drop while they are close enough. */

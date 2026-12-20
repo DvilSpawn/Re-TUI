@@ -28,6 +28,7 @@ class EdgeDockView(context: Context, rightEdge: Boolean) : View(context) {
     var bezelColor = Color.BLACK
     var iconColor = Color.WHITE
     var accentColor = Color.WHITE
+    var pillAlpha = 150
 
     /** Grows upward from the bottom of its window rather than out from the middle. */
     var growsUp = false
@@ -120,7 +121,7 @@ class EdgeDockView(context: Context, rightEdge: Boolean) : View(context) {
         drawBezelRim(canvas, path, oval, paint, iconColor, density, w, top, bottom, f, r)
 
         // Resting pill, fading out as the dock opens.
-        val pillAlpha = ((1f - p * 2.5f).coerceIn(0f, 1f) * 150).toInt()
+        val pillAlpha = ((1f - p * 2.5f).coerceIn(0f, 1f) * pillAlpha).toInt()
         if (pillAlpha > 0) {
             paint.color = accentColor; paint.alpha = pillAlpha
             // The bar spans the tab, so on dark apps, where the black tab disappears, it still shows the real size.
