@@ -71,7 +71,21 @@
     <string name="changelog_continue">Continue to Launcher</string>
     <string name="changelog_pane_title">CHANGELOG</string>
     <string name="changelog_release_heading">Re:TUI V.%1$s · Build %2$d</string>
-    <string name="changelog_release_highlights">## Preset reset
+    <string name="changelog_release_highlights">## Unified console
+
+When the output is empty, the pane shrinks to its title line. The ⚙ button has its own place on the STATUS line, and the STATUS title matches OUTPUT. The status row says lock in full and marks charging with ϟ. Dock labels use one letter case, and the output has no scrollbar. Turn on unified_pane_top to show the status block at the top of the screen.
+
+## Presets and defaults
+
+New installs and `preset -reset` now use the Classic defaults. After a preset that sets colours only, Re:TUI offers the default layout with those colours; `preset -undo` takes back both. The auto output tray mode is now part of native.
+
+## Fixes
+
+- Suggestion chips are shorter.
+- The setup screen draws edge to edge.
+- An unknown suggestion algorithm no longer crashes Re:TUI; it uses the default one.
+
+## Preset reset
 
 `preset -reset` now restores the default status formats when Behaviour is selected. Selecting Look restores the default ASCII art and font. `preset -undo` brings back the previous setup.
 
