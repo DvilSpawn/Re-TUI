@@ -165,6 +165,7 @@ class preset : ParamCommand() {
         /** Applies the chosen [parts] of preset [name], its wallpaper too when that part was chosen. */
         fun applyParts(context: android.content.Context, name: String, parts: Set<PresetManager.Part>): String = try {
             val result = PresetManager.apply(name, parts)
+            PresetPartsSheet.offerDefaultLook(context, result) { report(context, it) }
             val wallpaper = if (PresetManager.Part.WALLPAPER in result.parts)
                 runCatching { PresetManager.applyWallpaper(context, name) }.exceptionOrNull() else null
             listOfNotNull(context.getString(R.string.command_preset_preset_applied_0611f, name.trim()),

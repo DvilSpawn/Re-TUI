@@ -136,6 +136,20 @@ object PresetPartsSheet {
             TuixtDialog.ConfirmAction { install(existing) }, TuixtDialog.ConfirmAction { install(null) })
     }
 
+    /**
+     * After a preset that set colours only, over a layout that is not the default one: offer the default layout too.
+     * It keeps the apply's undo copy, so preset -undo takes back both. [done] gets the result line.
+     */
+    fun offerDefaultLook(context: Context, result: PresetManager.ApplyResult, done: (String) -> Unit) {
+        if (result.parts - Part.WALLPAPER != setOf(Part.COLOURS) || !runCatching { PresetManager.lookDiffersFromDefaults() }.getOrDefault(false)) return
+        TuixtDialog.showChoice(context, context.getString(R.string.preset_default_look_title),
+            context.getString(R.string.preset_default_look_message), context.getString(R.string.preset_default_look_use),
+            context.getString(R.string.preset_default_look_keep), TuixtDialog.ConfirmAction {
+                done(try { summary(context, PresetManager.reset(setOf(Part.LOOK), keepUndo = true)) }
+                    catch (e: Exception) { e.message ?: context.getString(R.string.output_error) })
+            }, TuixtDialog.ConfirmAction { })
+    }
+
     /** Asks which parts of preset [name] to apply, then [onApply] with them. */
     fun askApply(context: Context, name: String, overPage: Boolean = false, onApply: (Set<Part>) -> Unit) {
         val available = runCatching { PresetManager.partsFor(name) }.getOrElse { onApply(Part.entries.toSet()); return }

@@ -590,14 +590,22 @@ object PresetManager {
         } finally { swap.deleteRecursively() }
     }
 
-    /** Sets [parts] back to Re:TUI's defaults. The setup before is kept for [undo]. */
+    /**
+     * Sets [parts] back to Re:TUI's defaults. The setup before is kept for [undo]; with [keepUndo] the copy from the
+     * apply just before stays, so one undo takes back both.
+     */
     @Throws(Exception::class)
-    fun reset(parts: Set<Part>): ApplyResult = synchronized(ohi.andre.consolelauncher.managers.settings.SettingsFiles.lock) {
-        snapshotForUndo()
+    fun reset(parts: Set<Part>, keepUndo: Boolean = false): ApplyResult = synchronized(ohi.andre.consolelauncher.managers.settings.SettingsFiles.lock) {
+        if (!keepUndo) snapshotForUndo()
         val empty = File.createTempFile(".preset-reset-", ".tmp", Tuils.getFolder())
         check(empty.delete() && empty.mkdir())
         try { applyFolder(empty, parts, explicit = true, own = false, resetting = true) } finally { empty.deleteRecursively() }
     }
+
+    /** Whether a Look reset would change any setting, that is, the layout is not Re:TUI's default one. */
+    fun lookDiffersFromDefaults(): Boolean =
+        changesForParts(File(Tuils.getFolder(), ".preset-no-folder"), setOf(Part.LOOK), explicit = true, own = false, resetting = true)
+            .any { (setting, value) -> value.orEmpty() != ohi.andre.consolelauncher.managers.settings.LauncherSettings.raw(setting).orEmpty() }
 
     private fun snapshotForUndo() {
         val undo = File(Tuils.getFolder(), UNDO_FOLDER)

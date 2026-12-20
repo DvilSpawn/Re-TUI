@@ -15687,6 +15687,34 @@
     },
     "type": "string"
   },
+  "preset_default_look_keep": {
+    "formatted": true,
+    "forms": {
+      "other": "Keep mine"
+    },
+    "type": "string"
+  },
+  "preset_default_look_message": {
+    "formatted": true,
+    "forms": {
+      "other": "This preset set colours only. Your layout is not the default one: use the default layout with these colours, or keep yours? preset -undo takes back both."
+    },
+    "type": "string"
+  },
+  "preset_default_look_title": {
+    "formatted": true,
+    "forms": {
+      "other": "Layout"
+    },
+    "type": "string"
+  },
+  "preset_default_look_use": {
+    "formatted": true,
+    "forms": {
+      "other": "Use default layout"
+    },
+    "type": "string"
+  },
   "preset_exists_keep_both": {
     "formatted": true,
     "forms": {

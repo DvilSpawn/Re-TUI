@@ -5013,6 +5013,10 @@ Apply it later through preset -apply. Active settings have not changed.</string>
     <string name="preset_community_view">View &amp; download</string>
     <string name="preset_community_wallpaper_option">Also download its wallpaper (%1$s) and set it when you apply this preset</string>
     <string name="preset_community_what_changes">What it changes</string>
+    <string name="preset_default_look_keep">Keep mine</string>
+    <string name="preset_default_look_message">This preset set colours only. Your layout is not the default one: use the default layout with these colours, or keep yours? preset -undo takes back both.</string>
+    <string name="preset_default_look_title">Layout</string>
+    <string name="preset_default_look_use">Use default layout</string>
     <string name="preset_exists_keep_both">Keep both</string>
     <string name="preset_exists_message">You already have %1$s. Replace it with this one, or keep both and save this one as a copy?</string>
     <string name="preset_exists_replace">Replace</string>
