@@ -71,7 +71,16 @@
     <string name="changelog_continue">Continue to Launcher</string>
     <string name="changelog_pane_title">CHANGELOG</string>
     <string name="changelog_release_heading">Re:TUI V.%1$s · Build %2$d</string>
-    <string name="changelog_release_highlights">## Unified console
+    <string name="changelog_release_highlights">## Settings and sidebar
+
+- The settings page no longer flashes when you change an option.
+- The highlight on the part you are editing no longer switches on while you scroll the preview.
+- The clock section preview no longer goes empty after a change.
+- New setting show_settings_button hides the ⚙ on the home screen. The `settings` command still opens the page.
+- The sidebar drop now lands exactly as the tab, also at the top and bottom of the screen, and the tab no longer shows under the open sidebar.
+- A custom edge_sidebar_pill_color is drawn solid.
+
+## Unified console
 
 When the output is empty, the pane shrinks to its title line. The ⚙ button has its own place on the STATUS line, and the STATUS title matches OUTPUT. The status row says lock in full and marks charging with ϟ. Dock labels use one letter case, and the output has no scrollbar. Turn on unified_pane_top to show the status block at the top of the screen.
 
