@@ -16,15 +16,38 @@
         android:orientation="vertical"
         android:visibility="gone">
 
-        <ohi.andre.consolelauncher.tuils.OutlineTextView
-            android:id="@+id/unified_status_title"
-            android:layout_width="wrap_content"
+        <!-- The title line: STATUS at the start, Classic's ⚙ in a fixed slot at the end, both set into the frame's line. -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
             android:layout_marginBottom="6dp"
-            android:paddingStart="4dp"
-            android:paddingEnd="4dp"
-            android:singleLine="true" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ohi.andre.consolelauncher.tuils.OutlineTextView
+                android:id="@+id/unified_status_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:singleLine="true" />
+
+            <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+
+            <ImageButton
+                android:id="@+id/unified_status_settings"
+                android:layout_width="36dp"
+                android:layout_height="28dp"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="10dp"
+                android:padding="6dp"
+                android:scaleType="fitCenter"
+                android:background="@null"
+                android:src="@drawable/remember_ic_settings"
+                android:contentDescription="@string/terminal_home_settings"
+                android:visibility="gone" />
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"

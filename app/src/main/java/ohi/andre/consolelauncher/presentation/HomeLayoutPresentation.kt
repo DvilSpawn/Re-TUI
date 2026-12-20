@@ -245,6 +245,17 @@ internal object HomeLayoutPresentation {
      */
     fun showClassicSettingsTab(root: View,appearance: HomeAppearance) {
         val settings=root.findViewById<android.widget.ImageButton>(R.id.terminal_home_settings_tab) ?: return
+        // In the unified pane the ⚙ has its own slot at the end of the STATUS line instead of floating over the pane.
+        val unified=root.findViewById<android.widget.ImageButton>(R.id.unified_status_settings)
+        if(unifiedPane(appearance) && unified!=null) {
+            root.findViewById<View>(R.id.search_mode_tabs)?.visibility=View.GONE
+            settings.visibility=View.GONE
+            unified.visibility=View.VISIBLE
+            unified.setColorFilter(appearance.color(Theme.time_text_color))
+            unified.setOnClickListener { openSettings(it) }
+            return
+        }
+        unified?.visibility=View.GONE
         root.findViewById<View>(R.id.search_mode_tabs)?.visibility=View.VISIBLE
         root.findViewById<View>(R.id.search_mode_clock_tab)?.visibility=View.GONE
         root.findViewById<View>(R.id.terminal_home_add_tab)?.visibility=View.GONE
