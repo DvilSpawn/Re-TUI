@@ -29,9 +29,12 @@ internal object UnifiedFramePresentation {
         val listener = tray.getTag(R.id.unified_frame_binding) as? View.OnLayoutChangeListener
         val status = root.findViewById<ViewGroup>(R.id.unified_status_container)
         val statusListener = status?.getTag(R.id.unified_frame_binding) as? View.OnLayoutChangeListener
+        // Inside the unified frame the output's scrollbar showed as a stray grey mark above the pane; it has none there.
+        val unified = HomeLayoutPresentation.unifiedPane(appearance)
+        for (id in intArrayOf(R.id.terminal_output_border, R.id.terminal_view)) root.findViewById<View>(id)?.isVerticalScrollBarEnabled = !unified
         // The unified pane is Classic's: the bar homes share this layout, and framed, their empty space became one
         // black panel over the wallpaper.
-        if (!HomeLayoutPresentation.unifiedPane(appearance)) {
+        if (!unified) {
             for (view in listOfNotNull(tray, status)) {
                 if (view.foreground is Frame) view.foreground = null
                 if (view.background is Frame) view.background = null
