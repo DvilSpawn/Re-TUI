@@ -350,6 +350,7 @@
     <string name="preset_default_look_message">This preset set colours only. Your layout is not the default one: use the default layout with these colours, or keep yours? preset -undo takes back both.</string>
     <string name="preset_default_look_use">Use default layout</string>
     <string name="preset_default_look_keep">Keep mine</string>
+    <string name="preset_default_look_done">Colours from %1$s, layout reset to default.</string>
     <string name="preset_warning_live_wallpaper">Its wallpaper is a live one: Android asks you to confirm it.</string>
     <string name="command_preset_skipped">"Left out %1$d setting(s) this version does not accept: %2$s"</string>
     <string name="command_preset_undone">"Your previous setup is back. Run preset -undo again to swap."</string>

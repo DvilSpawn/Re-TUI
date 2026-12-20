@@ -15687,6 +15687,13 @@
     },
     "type": "string"
   },
+  "preset_default_look_done": {
+    "formatted": true,
+    "forms": {
+      "other": "Colours from %1$s, layout reset to default."
+    },
+    "type": "string"
+  },
   "preset_default_look_keep": {
     "formatted": true,
     "forms": {
