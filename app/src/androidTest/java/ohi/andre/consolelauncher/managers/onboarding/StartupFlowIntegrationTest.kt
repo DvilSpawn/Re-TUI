@@ -21,6 +21,7 @@ import ohi.andre.consolelauncher.managers.settings.LauncherSettings
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager
 import ohi.andre.consolelauncher.managers.xml.options.Behavior
 import ohi.andre.consolelauncher.managers.xml.options.Theme
+import ohi.andre.consolelauncher.managers.xml.options.Toolbar
 import ohi.andre.consolelauncher.managers.xml.options.Ui
 import ohi.andre.consolelauncher.managers.xml.options.Notifications
 import ohi.andre.consolelauncher.tuils.Tuils
@@ -384,9 +385,13 @@ class StartupFlowIntegrationTest {
             }
             files.forEach { (file, bytes) -> assertEquals("Staging cannot write ${file.name}", bytes, if (file.exists()) file.readBytes().toList() else null) }
         }
+        StartupMenuManager.setLevel(context, StartupMenuManager.ADVANCED)
+        StartupMenuManager.toggle(context, StartupMenuManager.APP_DRAWER)
         StartupMenuManager.setPage(context, StartupMenuManager.THANKS)
         StartupMenuManager.setBuilding(context, true)
         StartupMenuManager.finish(context)
+        assertFalse(LauncherSettings.getBoolean(Behavior.swipe_up_apps_drawer))
+        assertFalse(LauncherSettings.getBoolean(Toolbar.show_apps_drawer_button))
         assertEquals("3.5", LauncherSettings.get(Ui.dashed_border_stroke_width))
         assertEquals(9, LauncherSettings.getInt(Ui.dashed_border_gap_length))
         assertTrue(LauncherSettings.getBoolean(Ui.enable_dashed_border))
@@ -507,8 +512,6 @@ class StartupFlowIntegrationTest {
             scenario.onActivity {
                 assertFalse(StartupMenuManager.autoTheme(it))
                 assertEquals(StartupMenuManager.BORDER_NONE, StartupMenuManager.border(it))
-                StartupMenuManager.setLevel(it, StartupMenuManager.ADVANCED)
-                StartupMenuManager.toggle(it, StartupMenuManager.APP_DRAWER)
                 assertTrue(StartupMenuManager.isFirstInstallPending(it))
             }
             scenario.recreate(); idle(); screenshot("startup-configure.png")
@@ -530,6 +533,9 @@ class StartupFlowIntegrationTest {
             assertFalse(LauncherSettings.getBoolean(Ui.show_weather))
             assertFalse(LauncherSettings.getBoolean(Ui.show_unlock_counter))
             assertTrue(LauncherSettings.getBoolean(Behavior.swipe_up_apps_drawer))
+            assertFalse(LauncherSettings.getBoolean(Toolbar.show_apps_drawer_button))
+            assertTrue(LauncherSettings.getBoolean(Behavior.show_module_dock))
+            assertTrue(LauncherSettings.getBoolean(Behavior.show_android_widget_drawer_button))
             assertFalse("Restored startup initializes and applies notification settings", LauncherSettings.getBoolean(Notifications.terminal_notifications))
             await("The completed setup must reveal a ready launcher") {
                 var ready = false

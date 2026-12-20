@@ -22137,7 +22137,7 @@
   "startup_basic_description": {
     "formatted": false,
     "forms": {
-      "other": "Basic keeps double-tap lock on. Locking asks for Android access on first use. Weather, unlock history, optional drawers, integrations, notifications, sounds, and visual effects stay off."
+      "other": "Basic shows the module dock and widget button. Swipe up for the app drawer. Double-tap lock asks for Android access on first use. Weather, unlock history, integrations, notifications, sounds, and visual effects start off."
     },
     "type": "string"
   },

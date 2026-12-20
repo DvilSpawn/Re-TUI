@@ -98,6 +98,7 @@ object StartupMenuManager {
     const val SOUNDS = "sounds"
 
     private val ids = listOf(APP_DRAWER, MODULE_DOCK, WIDGETS, NOTIFICATIONS, STATUS, LOCK, TERMUX, TASKER, SOUNDS)
+    private val basicFeatures = setOf(APP_DRAWER, MODULE_DOCK, WIDGETS, LOCK)
 
     data class Toggle(val id: String, val label: String, val description: String, val enabled: Boolean)
     data class ActionResult(val message: String, val reload: Boolean = false)
@@ -293,7 +294,7 @@ object StartupMenuManager {
     }
 
     internal fun selectedFeature(level: String, id: String, enabled: Boolean): Boolean =
-        if (level == ADVANCED) enabled else id == LOCK
+        if (level == ADVANCED) enabled else id in basicFeatures
 
     internal fun effectValues(level: String, cyberdeck: Boolean, crt: Boolean): Pair<Boolean, Boolean> =
         if (level == ADVANCED) cyberdeck to crt else false to false
@@ -301,7 +302,7 @@ object StartupMenuManager {
     internal fun prepare(preferences: SharedPreferences) {
         val editor = preferences.edit().putBoolean(KEY_ACTIVE, true)
         if (preferences.getInt(KEY_MENU_VERSION, 0) == 0) {
-            ids.forEach { editor.putBoolean(choiceKey(it), it == LOCK) }
+            ids.forEach { editor.putBoolean(choiceKey(it), it in basicFeatures) }
             editor.putString(KEY_LEVEL, BASIC)
             editor.putBoolean(KEY_AUTO_THEME, false)
             editor.putString(KEY_BORDER, BORDER_NONE)
@@ -324,10 +325,13 @@ object StartupMenuManager {
     }
 
     private fun applyChoices(context: Context, palette: AutoColorManager.Snapshot?): AutoColorManager.Snapshot? {
-        fun selected(id: String): Boolean = selectedFeature(level(context), id, enabled(context, id))
+        val setupLevel = level(context)
+        fun selected(id: String): Boolean = selectedFeature(setupLevel, id, enabled(context, id))
 
         LauncherSettings.set(context, Behavior.swipe_up_apps_drawer, selected(APP_DRAWER).toString())
-        LauncherSettings.set(context, ohi.andre.consolelauncher.managers.xml.options.Toolbar.show_apps_drawer_button, selected(APP_DRAWER).toString())
+        // Basic uses the swipe gesture. Advanced's app drawer choice also controls the toolbar button.
+        LauncherSettings.set(context, ohi.andre.consolelauncher.managers.xml.options.Toolbar.show_apps_drawer_button,
+            (setupLevel == ADVANCED && selected(APP_DRAWER)).toString())
         LauncherSettings.set(context, Behavior.show_module_dock, selected(MODULE_DOCK).toString())
         LauncherSettings.set(context, Behavior.show_android_widget_drawer_button, selected(WIDGETS).toString())
         // Startup can be restored without a live LauncherActivity owning notification settings.
@@ -342,7 +346,7 @@ object StartupMenuManager {
         LauncherSettings.set(context, Behavior.show_tmux_workspace_button, selected(TERMUX).toString())
         TaskerIntegrationManager.setEnabled(context, selected(TASKER))
         LauncherSettings.set(context, Behavior.launcher_sounds, selected(SOUNDS).toString())
-        val effects = effectValues(level(context), cyberdeck(context), crt(context))
+        val effects = effectValues(setupLevel, cyberdeck(context), crt(context))
         LauncherSettings.set(context, Behavior.enable_cyberdeck_mode, effects.first.toString())
         LauncherSettings.set(context, Behavior.enable_crt_filter, effects.second.toString())
 
