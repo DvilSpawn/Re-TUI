@@ -18736,6 +18736,13 @@
     },
     "type": "string"
   },
+  "setting_surfaceborders_unified_pane_top_description": {
+    "formatted": false,
+    "forms": {
+      "other": "With the unified console on, show the status block and modules at the top of the screen; output, input, toolbar and suggestions stay at the bottom"
+    },
+    "type": "string"
+  },
   "setting_surfaceborders_unified_status_border_description": {
     "formatted": false,
     "forms": {

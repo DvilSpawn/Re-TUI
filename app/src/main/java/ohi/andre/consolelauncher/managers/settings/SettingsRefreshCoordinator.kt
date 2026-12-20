@@ -20,7 +20,7 @@ internal object SettingsRefreshCoordinator {
         private set
 
     internal fun appearanceOnly(setting: XMLPrefsSave): Boolean =
-        setting is Theme || (setting is SurfaceBorderOption && setting != SurfaceBorderOption.unified_status_border) ||
+        setting is Theme || (setting is SurfaceBorderOption && setting != SurfaceBorderOption.unified_status_border && setting != SurfaceBorderOption.unified_pane_top) ||
             (setting is Suggestions && (setting.type() == XMLPrefsSave.COLOR || setting == Suggestions.suggestions_size)) ||
             (setting is Ui && (setting.label().orEmpty().endsWith("_size") || setting in setOf(
                 Ui.system_font, Ui.font_file, Ui.font_size_offset, Ui.system_wallpaper, Ui.auto_color_pick,

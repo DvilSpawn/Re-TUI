@@ -11,6 +11,7 @@ enum class SurfaceBorderOption(
     private val description: Int
 ) : XMLPrefsSave {
     unified_status_border("false", XMLPrefsSave.BOOLEAN, R.string.setting_surfaceborders_unified_status_border_description),
+    unified_pane_top("false", XMLPrefsSave.BOOLEAN, R.string.setting_surfaceborders_unified_pane_top_description),
     ram_border_enabled("true", XMLPrefsSave.BOOLEAN, R.string.setting_surfaceborders_ram_border_enabled_description),
     ram_border_color("auto", XMLPrefsSave.AUTO_COLOR, R.string.setting_surfaceborders_ram_border_color_description),
     device_border_enabled("true", XMLPrefsSave.BOOLEAN, R.string.setting_surfaceborders_device_border_enabled_description),

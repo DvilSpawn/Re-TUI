@@ -5466,6 +5466,7 @@ Disabling this option hides Re:TUI access; it does not lock Private Space. Save 
     <string name="setting_surfaceborders_time_border_enabled_description">Show the time surface border</string>
     <string name="setting_surfaceborders_toolbar_border_color_description">Toolbar border color; AUTO inherits the active accent</string>
     <string name="setting_surfaceborders_toolbar_border_enabled_description">Show the toolbar surface border</string>
+    <string name="setting_surfaceborders_unified_pane_top_description">With the unified console on, show the status block and modules at the top of the screen; output, input, toolbar and suggestions stay at the bottom</string>
     <string name="setting_surfaceborders_unified_status_border_description">Use one bottom console for output, status, modules, input, toolbar, and suggestions</string>
     <string name="setting_surfaceborders_unlock_border_color_description">Unlock border color; AUTO inherits the active accent</string>
     <string name="setting_surfaceborders_unlock_border_enabled_description">Show the unlock surface border</string>

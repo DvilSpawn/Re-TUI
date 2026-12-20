@@ -87,7 +87,7 @@ object MonoMode {
         in fixedFalse, in fixedTrue, in fixedZero, Ui.font_file, Ui.font_size_offset, Ui.dashed_border_gap_length, Ui.dashed_border_stroke_width, Ui.shadow_params, Ui.text_redraw_times, Ui.statusbar_light_icons -> true
         is Theme -> true
         is Suggestions -> setting.type() == XMLPrefsSave.COLOR
-        is SurfaceBorderOption -> setting !== SurfaceBorderOption.unified_status_border
+        is SurfaceBorderOption -> setting !== SurfaceBorderOption.unified_status_border && setting !== SurfaceBorderOption.unified_pane_top
         else -> false
     }
 

@@ -1436,8 +1436,11 @@ class UIManager(
         duoLayoutActive=false
     }
 
+    /** unified_pane_top: the status block and modules stay at the top as in landscape; the rest of the pane stays below. */
+    private fun unifiedPaneTop() = getBoolean(ohi.andre.consolelauncher.managers.xml.options.SurfaceBorderOption.unified_pane_top)
+
     private fun attachUnifiedBottomConsoleIfReady() {
-        if (searchOnlyMode || !unifiedStatusActive) return
+        if (searchOnlyMode || !unifiedStatusActive || unifiedPaneTop()) return
         val root=mRootView as? ViewGroup ?:return
         if(!ohi.andre.consolelauncher.presentation.HomeLayoutPresentation.attachUnified(root)) return
         updateUnifiedBottomModuleBounds()
@@ -1522,7 +1525,7 @@ class UIManager(
 
         // The unified pane's status is the top section moved into the bottom console. In landscape it goes back to
         // wherever the top section goes, so the split and Duo layouts work as they do in classic.
-        if (unifiedStatusActive && !shouldUseResponsiveLandscape(configuration)) {
+        if (unifiedStatusActive && !shouldUseResponsiveLandscape(configuration) && !unifiedPaneTop()) {
             val root = mRootView as ViewGroup
             if (landscapeLayoutActive
                 || mainContainer!!.parent !== root
