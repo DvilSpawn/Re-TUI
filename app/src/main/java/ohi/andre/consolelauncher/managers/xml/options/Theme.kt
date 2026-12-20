@@ -13,7 +13,7 @@ enum class Theme(
     val advanced: Boolean = false
 ) : XMLPrefsSave {
 background_color("#FF000000", R.string.setting_theme_background_color_description),
-    wallpaper_overlay_color("#00000000", R.string.setting_theme_wallpaper_overlay_color_description),
+    wallpaper_overlay_color("#FF000000", R.string.setting_theme_wallpaper_overlay_color_description),
     settings_wallpaper_overlay_color("#66000000", R.string.setting_theme_settings_wallpaper_overlay_color_description),
     /** Terminal mode's own overlay, in place of [wallpaper_overlay_color]; auto keeps that one. */
     terminal_overlay_color(R.string.setting_theme_terminal_overlay_color_description),

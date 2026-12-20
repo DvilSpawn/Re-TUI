@@ -36,10 +36,11 @@ class StartupMenuManagerTest {
 
     @Test
     fun basicUsesOnlyTheSimpleFeatureDefaults() {
-        assertTrue(StartupMenuManager.selectedFeature(StartupMenuManager.BASIC, StartupMenuManager.STATUS, false))
+        assertFalse(StartupMenuManager.selectedFeature(StartupMenuManager.BASIC, StartupMenuManager.STATUS, true))
         assertTrue(StartupMenuManager.selectedFeature(StartupMenuManager.BASIC, StartupMenuManager.LOCK, false))
         assertFalse(StartupMenuManager.selectedFeature(StartupMenuManager.BASIC, StartupMenuManager.APP_DRAWER, true))
         assertTrue(StartupMenuManager.selectedFeature(StartupMenuManager.ADVANCED, StartupMenuManager.APP_DRAWER, true))
+        assertTrue(StartupMenuManager.selectedFeature(StartupMenuManager.ADVANCED, StartupMenuManager.STATUS, true))
     }
 
     @Test

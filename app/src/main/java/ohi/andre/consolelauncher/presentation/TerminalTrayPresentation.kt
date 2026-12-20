@@ -8,6 +8,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import ohi.andre.consolelauncher.R
+import ohi.andre.consolelauncher.managers.settings.LauncherMode
 import ohi.andre.consolelauncher.managers.xml.options.Behavior
 import ohi.andre.consolelauncher.managers.xml.options.SurfaceBorderOption
 import ohi.andre.consolelauncher.managers.xml.options.Ui
@@ -116,7 +117,9 @@ internal object TerminalTrayPresentation {
         val margins=appearance.raw(Ui.output_field_margins).orEmpty().replace(Regex("[\\[\\]\\s]"),"").split(',').map { it.trim().toIntOrNull()?:0 }
         val horizontal=max(0,margins.getOrElse(2){0})+Tuils.dpToPx(root.context,8)
         val vertical=max(0,margins.getOrElse(3){0})
-        val top=vertical+topContentInset(root,appearance.raw(Behavior.output_header_mode)?.trim()?.equals("none",true)==true)
+        val headerHidden=appearance.raw(Behavior.output_header_mode)?.trim()?.equals("none",true)==true ||
+            hidesEmptyHeading(root,appearance)
+        val top=vertical+topContentInset(root,headerHidden)
         val bottom=vertical+Tuils.dpToPx(root.context,6)
         if(border.paddingLeft!=horizontal || border.paddingRight!=horizontal || border.paddingTop!=top || border.paddingBottom!=bottom)
             border.setPadding(horizontal,top,horizontal,bottom)
@@ -200,8 +203,21 @@ internal object TerminalTrayPresentation {
             params?.height=constrain(fitted,viewportHeight,state.imeBottom,state.systemBottom,inputHeight+consoleHeight,state.imeVisible || state.imeBottom>0)
         }
         if(params!=null) container.layoutParams=params
-        TerminalTrayToggleView.updateText(root.context,toggle,none,landscape,expanded,arrows,native,auto,autoHide,appearance.color(ohi.andre.consolelauncher.managers.xml.options.Theme.tab_text_color))
+        TerminalTrayToggleView.updateText(root.context,toggle,none,landscape,expanded,arrows,native,auto,autoHide,
+            appearance.color(ohi.andre.consolelauncher.managers.xml.options.Theme.tab_text_color),
+            hideEmptyHeading=hidesEmptyHeading(root,appearance))
     }
+
+    fun hidesEmptyHeading(root:View, appearance:HomeAppearance):Boolean {
+        val mode=LauncherMode.resolve(appearance.raw(Behavior.launcher_mode),appearance.bool(Behavior.search_only_mode))
+        val headerMode=appearance.raw(Behavior.output_header_mode)?.trim()
+        val canToggle=appearance.bool(Behavior.auto_hide_output) || trayMode(appearance,false)=="toggled"
+        return hidesEmptyHeading(mode,headerMode,canToggle,root.findViewById<TextView>(R.id.terminal_view)?.text)
+    }
+
+    // Toggled output needs its control even when there is no text to display.
+    internal fun hidesEmptyHeading(mode:String, headerMode:String?, canToggle:Boolean, output:CharSequence?):Boolean =
+        mode==LauncherMode.CLASSIC && !canToggle && !headerMode.equals("arrows",true) && output.isNullOrBlank()
 
     private fun trayMode(appearance:HomeAppearance,none:Boolean):String {
         val raw=appearance.raw(Behavior.output_tray_mode)?.trim()?.lowercase(java.util.Locale.US)

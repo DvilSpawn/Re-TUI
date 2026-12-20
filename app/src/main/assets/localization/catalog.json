@@ -22137,7 +22137,7 @@
   "startup_basic_description": {
     "formatted": false,
     "forms": {
-      "other": "Basic keeps weather, unlock count, and double-tap lock on. Locking asks for Android access on first use. Optional drawers, integrations, notifications, sounds, and visual effects stay off."
+      "other": "Basic keeps double-tap lock on. Locking asks for Android access on first use. Weather, unlock history, optional drawers, integrations, notifications, sounds, and visual effects stay off."
     },
     "type": "string"
   },

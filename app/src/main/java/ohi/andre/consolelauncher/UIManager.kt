@@ -2140,6 +2140,7 @@ class UIManager(
             outputUnread = unread
             updateTerminalTrayToggleText()
         }
+        applyTerminalOutputContentInsets()
         applyTerminalTrayState(false)
     }
 
@@ -2379,6 +2380,9 @@ class UIManager(
     private var outputUnread = false
 
     private fun updateTerminalTrayToggleText() {
+        val root = mRootView ?: return
+        val appearance = statusAppearance ?: ohi.andre.consolelauncher.presentation.HomeAppearance.saved()
+        val oldVisibility = terminalTrayToggle?.visibility
         TerminalTrayToggleView.updateText(
             mContext,
             terminalTrayToggle,
@@ -2390,8 +2394,10 @@ class UIManager(
             this.isOutputTrayAutoMode,
             this.isOutputAutoHideEnabled,
             getColor(Theme.tab_text_color),
-            outputUnread
+            outputUnread,
+            hideEmptyHeading = ohi.andre.consolelauncher.presentation.TerminalTrayPresentation.hidesEmptyHeading(root, appearance)
         )
+        if (oldVisibility != terminalTrayToggle?.visibility) terminalOutputBorder?.let(TerminalBorderRuntime::rebind)
     }
 
     private val isOutputTrayNativeMode: Boolean

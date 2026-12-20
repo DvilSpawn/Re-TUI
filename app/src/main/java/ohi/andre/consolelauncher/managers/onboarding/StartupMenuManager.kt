@@ -144,8 +144,8 @@ object StartupMenuManager {
         prefs(context).edit().putInt(KEY_SCROLL, value.coerceAtLeast(0)).apply()
     }
     fun level(context: Context): String = prefs(context).getString(KEY_LEVEL, BASIC) ?: BASIC
-    fun autoTheme(context: Context): Boolean = prefs(context).getBoolean(KEY_AUTO_THEME, true)
-    fun border(context: Context): String = prefs(context).getString(KEY_BORDER, BORDER_SOLID) ?: BORDER_SOLID
+    fun autoTheme(context: Context): Boolean = prefs(context).getBoolean(KEY_AUTO_THEME, false)
+    fun border(context: Context): String = prefs(context).getString(KEY_BORDER, BORDER_NONE) ?: BORDER_NONE
     fun borderStroke(context: Context): Float = validStroke(prefs(context).getFloat(KEY_STROKE, 1.5f))
     fun borderGap(context: Context): Int = prefs(context).getInt(KEY_GAP, 4).coerceIn(1, 24)
     fun setBorderStroke(context: Context, value: Float) {
@@ -293,7 +293,7 @@ object StartupMenuManager {
     }
 
     internal fun selectedFeature(level: String, id: String, enabled: Boolean): Boolean =
-        if (level == ADVANCED) enabled else id == STATUS || id == LOCK
+        if (level == ADVANCED) enabled else id == LOCK
 
     internal fun effectValues(level: String, cyberdeck: Boolean, crt: Boolean): Pair<Boolean, Boolean> =
         if (level == ADVANCED) cyberdeck to crt else false to false
@@ -301,10 +301,10 @@ object StartupMenuManager {
     internal fun prepare(preferences: SharedPreferences) {
         val editor = preferences.edit().putBoolean(KEY_ACTIVE, true)
         if (preferences.getInt(KEY_MENU_VERSION, 0) == 0) {
-            ids.forEach { editor.putBoolean(choiceKey(it), it == STATUS || it == LOCK) }
+            ids.forEach { editor.putBoolean(choiceKey(it), it == LOCK) }
             editor.putString(KEY_LEVEL, BASIC)
-            editor.putBoolean(KEY_AUTO_THEME, true)
-            editor.putString(KEY_BORDER, BORDER_SOLID)
+            editor.putBoolean(KEY_AUTO_THEME, false)
+            editor.putString(KEY_BORDER, BORDER_NONE)
             editor.putBoolean(KEY_CYBERDECK, false)
             editor.putBoolean(KEY_CRT, false)
         }
@@ -342,8 +342,6 @@ object StartupMenuManager {
         LauncherSettings.set(context, Behavior.show_tmux_workspace_button, selected(TERMUX).toString())
         TaskerIntegrationManager.setEnabled(context, selected(TASKER))
         LauncherSettings.set(context, Behavior.launcher_sounds, selected(SOUNDS).toString())
-        // New users start with the output tray in auto, so the home screen reads as full rather than empty.
-        LauncherSettings.set(context, Behavior.output_tray_mode, "auto")
         val effects = effectValues(level(context), cyberdeck(context), crt(context))
         LauncherSettings.set(context, Behavior.enable_cyberdeck_mode, effects.first.toString())
         LauncherSettings.set(context, Behavior.enable_crt_filter, effects.second.toString())
@@ -357,7 +355,7 @@ object StartupMenuManager {
                 palette ?: AutoColorManager.currentWallpaperColorSnapshot(context))
         } else {
             LauncherSettings.set(context, Ui.auto_color_pick, "false")
-            LauncherSettings.set(context, Theme.wallpaper_overlay_color, "#00000000")
+            LauncherSettings.set(context, Theme.wallpaper_overlay_color, Theme.wallpaper_overlay_color.defaultValue())
         }
         return null
     }

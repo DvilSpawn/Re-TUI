@@ -17,6 +17,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.DrawableCompat
 import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.presentation.HomeAppearance
+import ohi.andre.consolelauncher.presentation.TerminalTrayPresentation
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings
 import ohi.andre.consolelauncher.managers.xml.options.Behavior
 import ohi.andre.consolelauncher.managers.xml.options.Theme
@@ -58,9 +59,10 @@ object TerminalTrayToggleView {
     }
 
     private fun renderStyle(context:Context,toggle:TextView,none:Boolean,arrows:Boolean,color:Int,
-                            textSize:Float,font:Typeface?,background:Int,border:Int,appearance:HomeAppearance?=null) {
+                            textSize:Float,font:Typeface?,background:Int,border:Int,appearance:HomeAppearance?=null,
+                            hideEmptyHeading:Boolean=false) {
         if (none) { hide(toggle); return }
-        toggle.visibility=View.VISIBLE
+        toggle.visibility=if(hideEmptyHeading) View.GONE else View.VISIBLE
         toggle.setTextColor(color)
         toggle.setTypeface(font,Typeface.BOLD)
         LauncherFontScale.setBaseSize(toggle,textSize,appearance?.number(Ui.font_size_offset)?.toInt()?:0)
@@ -87,14 +89,16 @@ object TerminalTrayToggleView {
         val mode=appearance.raw(Behavior.output_header_mode)?.trim()?.lowercase(java.util.Locale.US)
         val none=mode=="none"
         val arrows=mode=="arrows"
+        val hideEmptyHeading=TerminalTrayPresentation.hidesEmptyHeading(root,appearance)
         val size=appearance.number(Ui.output_header_text_size,12f).toInt().coerceIn(8,32).toFloat()
         renderStyle(toggle.context,toggle,none,arrows,appearance.color(Theme.tab_text_color),size,
             appearance.font(toggle.context),appearance.color(Theme.terminal_header_background_color),
-            appearance.color(Theme.terminal_header_border_color),appearance)
+            appearance.color(Theme.terminal_header_border_color),appearance,hideEmptyHeading)
         toggle.setTag(R.id.home_output_header_binding,source.copy(none=none,arrowsOnly=arrows))
         if(appearance.changed(Behavior.output_header_mode,saved)) source.state?.let { state ->
             updateText(toggle.context,toggle,none,state.landscape,state.expanded,arrows,state.native,state.auto,
-                !none && appearance.bool(Behavior.auto_hide_output),appearance.color(Theme.tab_text_color))
+                !none && appearance.bool(Behavior.auto_hide_output),appearance.color(Theme.tab_text_color),
+                hideEmptyHeading=hideEmptyHeading)
         } else if(arrows && toggle.foreground!=null) {
             source.state?.let { toggle.foreground=outputHeaderArrow(toggle.context,!it.expanded,appearance.color(Theme.tab_text_color)) }
         }
@@ -112,7 +116,8 @@ object TerminalTrayToggleView {
         outputTrayAutoMode: Boolean,
         outputAutoHideEnabled: Boolean,
         outputColor: Int,
-        unread: Boolean = false
+        unread: Boolean = false,
+        hideEmptyHeading: Boolean = false
     ) {
         if (toggle == null) return
         toggle.setTag(R.id.home_output_header_binding,Binding(outputHeaderNone,outputHeaderArrowsOnly,
@@ -122,7 +127,7 @@ object TerminalTrayToggleView {
             hide(toggle)
             return
         }
-        toggle.visibility = View.VISIBLE
+        toggle.visibility = if (hideEmptyHeading) View.GONE else View.VISIBLE
 
         if (landscapeLayoutActive && !outputAutoHideEnabled && (outputTrayNativeMode || outputTrayAutoMode)) {
             toggle.foreground = null

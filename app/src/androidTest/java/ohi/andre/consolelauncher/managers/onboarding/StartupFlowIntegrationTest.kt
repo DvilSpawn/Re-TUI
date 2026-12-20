@@ -20,6 +20,7 @@ import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.managers.settings.LauncherSettings
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager
 import ohi.andre.consolelauncher.managers.xml.options.Behavior
+import ohi.andre.consolelauncher.managers.xml.options.Theme
 import ohi.andre.consolelauncher.managers.xml.options.Ui
 import ohi.andre.consolelauncher.managers.xml.options.Notifications
 import ohi.andre.consolelauncher.tuils.Tuils
@@ -297,7 +298,6 @@ class StartupFlowIntegrationTest {
         try {
             open().use { scenario ->
                 StartupMenuManager.setDefaultLauncher(context, true)
-                StartupMenuManager.toggleAutoTheme(context)
                 scenario.onActivity { preparation.set(it); nextButton.set(it.findViewById(R.id.startup_next)) }
                 next(scenario)
                 next(scenario)
@@ -384,7 +384,6 @@ class StartupFlowIntegrationTest {
             }
             files.forEach { (file, bytes) -> assertEquals("Staging cannot write ${file.name}", bytes, if (file.exists()) file.readBytes().toList() else null) }
         }
-        StartupMenuManager.toggleAutoTheme(context)
         StartupMenuManager.setPage(context, StartupMenuManager.THANKS)
         StartupMenuManager.setBuilding(context, true)
         StartupMenuManager.finish(context)
@@ -413,7 +412,6 @@ class StartupFlowIntegrationTest {
                 StartupMenuManager.setBorder(it, "dashed")
                 StartupMenuManager.setBorderStroke(it, 3.5f)
                 StartupMenuManager.setBorderGap(it, 9)
-                StartupMenuManager.toggleAutoTheme(it)
             }
             next(scenario); next(scenario)
             lateinit var screen: StartupMenuActivity
@@ -507,9 +505,9 @@ class StartupFlowIntegrationTest {
             idle(); screenshot("startup-welcome.png")
             next(scenario)
             scenario.onActivity {
+                assertFalse(StartupMenuManager.autoTheme(it))
+                assertEquals(StartupMenuManager.BORDER_NONE, StartupMenuManager.border(it))
                 StartupMenuManager.setLevel(it, StartupMenuManager.ADVANCED)
-                StartupMenuManager.setBorder(it, StartupMenuManager.BORDER_NONE)
-                StartupMenuManager.toggleAutoTheme(it)
                 StartupMenuManager.toggle(it, StartupMenuManager.APP_DRAWER)
                 assertTrue(StartupMenuManager.isFirstInstallPending(it))
             }
@@ -527,6 +525,10 @@ class StartupFlowIntegrationTest {
             await("The final build must complete") { real.getBoolean("complete", false) }
             assertFalse(StartupMenuManager.isFirstInstallPending(context))
             assertFalse(LauncherSettings.getBoolean(Ui.enable_dashed_border))
+            assertEquals("#FF000000", LauncherSettings.get(Theme.wallpaper_overlay_color))
+            assertFalse(LauncherSettings.getBoolean(Ui.auto_color_pick))
+            assertFalse(LauncherSettings.getBoolean(Ui.show_weather))
+            assertFalse(LauncherSettings.getBoolean(Ui.show_unlock_counter))
             assertTrue(LauncherSettings.getBoolean(Behavior.swipe_up_apps_drawer))
             assertFalse("Restored startup initializes and applies notification settings", LauncherSettings.getBoolean(Notifications.terminal_notifications))
             await("The completed setup must reveal a ready launcher") {

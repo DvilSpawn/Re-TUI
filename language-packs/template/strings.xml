@@ -5964,7 +5964,7 @@ Download Music Pictures
     <string name="startup_auto_theme">Auto-theme</string>
     <string name="startup_back">Back</string>
     <string name="startup_basic">BASIC</string>
-    <string name="startup_basic_description">Basic keeps weather, unlock count, and double-tap lock on. Locking asks for Android access on first use. Optional drawers, integrations, notifications, sounds, and visual effects stay off.</string>
+    <string name="startup_basic_description">Basic keeps double-tap lock on. Locking asks for Android access on first use. Weather, unlock history, optional drawers, integrations, notifications, sounds, and visual effects stay off.</string>
     <string name="startup_boot_action_timer_and_reminder_sounds">Boot, action, timer, and reminder sounds.</string>
     <string name="startup_border">BORDER</string>
     <string name="startup_border_gap">Gap between dashes: %1$s dp</string>
