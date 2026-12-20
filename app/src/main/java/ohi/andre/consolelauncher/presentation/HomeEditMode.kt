@@ -311,6 +311,14 @@ internal object HomeEditMode {
         return if (rect.intersect(RectF(seen))) rect else RectF()
     }
 
+    /** Lights the chosen part: where it shows now, and its whole size, scrolled out or not. */
+    private fun light(frame: Frame) {
+        val part = selected
+        frame.lit = part?.let { rectOf(it) }
+        val scale = scaledRoot?.scaleX ?: 1f
+        frame.whole = part?.let { view(it) }?.let { it.width * it.height * scale * scale } ?: 0f
+    }
+
     /** The part under a tap in the preview: the smallest one that holds it, so a line wins over its pane. */
     private fun partAt(x: Float, y: Float): Part? = parts()
         .filter { !it.backdrop && (it.outlined || it.label != null) }
@@ -441,6 +449,8 @@ internal object HomeEditMode {
     private class Frame(context: Context) : FrameLayout(context) {
         val hole = RectF()
         var lit: RectF? = null
+        /** The lit part's whole area, also what is scrolled out of the box. */
+        var whole = 0f
         /** The slider beside the box: how much of the home the box shows (0 hides it) and where, 0 top to 1 bottom. */
         var seen = 0f
         var at = 0f
@@ -499,8 +509,9 @@ internal object HomeEditMode {
                 // Not while a colour is open: inverted, the part would not show the colour being picked.
                 val colour = SettingsPane.openRow?.let { SettingsPane.setting(it) }?.type() == ohi.andre.consolelauncher.managers.xml.classes.XMLPrefsSave.COLOR
                 // Nor on a part that fills most of the box (Terminal's fetch): the whole preview would turn to the
-                // accent. The outline and the dim around it mark it instead.
-                val big = inBox.width() * inBox.height() > 0.4f * hole.width() * hole.height()
+                // accent. The outline and the dim around it mark it instead. Its whole size counts, so scrolling it
+                // half out of the box does not switch the highlight on.
+                val big = maxOf(whole, inBox.width() * inBox.height()) > 0.4f * hole.width() * hole.height()
                 if (android.os.Build.VERSION.SDK_INT >= 29 && !colour && !big) canvas.drawRect(inBox, invert)
                 // A part taller than the box is cut at its edge, outline too.
                 stroke.color = accent; canvas.drawRect(inBox, stroke)
@@ -712,9 +723,9 @@ internal object HomeEditMode {
             root.animate().cancel()
             if (first || frame.sliding || frame.dragging) root.translationY = ty
             else root.animate().translationY(ty).setDuration(180)
-                .setUpdateListener { overlay?.let { f -> f.lit = selected?.let { rectOf(it) }; f.invalidate() } }.start()
+                .setUpdateListener { overlay?.let { f -> light(f); f.invalidate() } }.start()
         }
-        frame.lit = selected?.let { rectOf(it) }
+        light(frame)
         frame.invalidate()
     }
 
