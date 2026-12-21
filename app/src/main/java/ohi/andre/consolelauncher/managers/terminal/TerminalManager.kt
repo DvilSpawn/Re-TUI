@@ -625,7 +625,7 @@ class TerminalManager(
         var NO_COLOR: Int = Int.Companion.MAX_VALUE
 
         /** Lines kept when max_lines is unlimited; each output line carries several spans. */
-        internal const val OUTPUT_LINE_CAP = 1000
+        internal const val OUTPUT_LINE_CAP = 300
 
         /** Start of the text that keeps only the last [maxLines] lines, or 0 when nothing needs trimming. */
         internal fun overflowStart(text: CharSequence, maxLines: Int): Int {
