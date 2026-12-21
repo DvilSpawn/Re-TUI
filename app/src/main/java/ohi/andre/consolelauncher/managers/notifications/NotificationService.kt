@@ -16,8 +16,6 @@ import ohi.andre.consolelauncher.UIManager
 import ohi.andre.consolelauncher.managers.time.TimeManager
 import ohi.andre.consolelauncher.managers.xml.options.Behavior
 import java.util.Collections
-import java.util.Queue
-import java.util.concurrent.ArrayBlockingQueue
 import java.util.regex.Pattern
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -77,8 +75,7 @@ class NotificationService : NotificationListenerService() {
         val printToTerminal: Boolean
     )
 
-    // Null once disposed, while Android may still deliver notifications and the worker may still be finishing.
-    @Volatile private var queue: Queue<QueuedNotification>? = null
+    private val queue = StoppableQueue<QueuedNotification>(5)
     private val queueLock = Any()
     private val pastNotificationsLock = Any()
 
@@ -532,10 +529,9 @@ class NotificationService : NotificationListenerService() {
                 while (true) {
                     if (isInterrupted()) return
 
-                    val pending = queue
-                    if (pending != null) {
+                    if (queue.running) {
                         var queuedNotification: QueuedNotification?
-                        while ((pending.poll().also { queuedNotification = it }) != null) {
+                        while ((queue.poll().also { queuedNotification = it }) != null) {
                             val queued = queuedNotification ?: continue
                             val currentSbn = queued.notification
                             Log.d(
@@ -733,7 +729,7 @@ class NotificationService : NotificationListenerService() {
                     }
 
                     synchronized(queueLock) {
-                        while (!isInterrupted() && queue?.isEmpty() != false) {
+                        while (!isInterrupted() && queue.isEmpty()) {
                             try {
                                 (queueLock as Object).wait()
                             } catch (e: InterruptedException) {
@@ -748,7 +744,7 @@ class NotificationService : NotificationListenerService() {
         manager = getPackageManager()
         pastNotifications = HashMap<String?, MutableList<Notification>?>()
 
-        queue = ArrayBlockingQueue<QueuedNotification>(5)
+        queue.start()
         if (!feedRequestReceiverRegistered) {
             LocalBroadcastManager.getInstance(this).registerReceiver(
                 feedRequestReceiver, IntentFilter(
@@ -871,10 +867,7 @@ class NotificationService : NotificationListenerService() {
             dismissReceiverRegistered = false
         }
 
-        if (queue != null) {
-            queue!!.clear()
-            queue = null
-        }
+        queue.stop()
 
         active = false
     }
@@ -886,7 +879,7 @@ class NotificationService : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         serviceHandler.post { ohi.andre.consolelauncher.wallpaper.nagomi.NagomiNotifications.posted(this, sbn) }
-        if (!enabled || queue == null) return
+        if (!enabled || !queue.running) return
 
         Log.d("TUI-Music", "onNotificationPosted: " + sbn.getPackageName())
 
@@ -901,7 +894,7 @@ class NotificationService : NotificationListenerService() {
             }
         }
 
-        queue?.offer(QueuedNotification(sbn, true))
+        queue.offer(QueuedNotification(sbn, true))
         notifyNotificationWorker()
     }
 
@@ -981,7 +974,7 @@ class NotificationService : NotificationListenerService() {
     }
 
     private fun seedActiveNotifications(printToTerminal: Boolean = true) {
-        if (!enabled || queue == null) {
+        if (!enabled || !queue.running) {
             return
         }
 
@@ -993,7 +986,7 @@ class NotificationService : NotificationListenerService() {
 
             for (sbn in activeNotifications) {
                 if (sbn != null) {
-                    queue?.offer(QueuedNotification(sbn, printToTerminal))
+                    queue.offer(QueuedNotification(sbn, printToTerminal))
                     notifyNotificationWorker()
                 }
             }
@@ -1033,9 +1026,7 @@ class NotificationService : NotificationListenerService() {
     private fun reloadNotificationConfig() {
         loadConfig()
 
-        if (queue != null) {
-            queue!!.clear()
-        }
+        queue.clear()
 
         overlayNotifications.clear()
 
