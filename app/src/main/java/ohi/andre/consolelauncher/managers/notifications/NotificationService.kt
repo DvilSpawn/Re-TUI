@@ -77,7 +77,8 @@ class NotificationService : NotificationListenerService() {
         val printToTerminal: Boolean
     )
 
-    private var queue: Queue<QueuedNotification>? = null
+    // Null once disposed, while Android may still deliver notifications and the worker may still be finishing.
+    @Volatile private var queue: Queue<QueuedNotification>? = null
     private val queueLock = Any()
     private val pastNotificationsLock = Any()
 
@@ -531,9 +532,10 @@ class NotificationService : NotificationListenerService() {
                 while (true) {
                     if (isInterrupted()) return
 
-                    if (queue != null) {
+                    val pending = queue
+                    if (pending != null) {
                         var queuedNotification: QueuedNotification?
-                        while ((queue!!.poll().also { queuedNotification = it }) != null) {
+                        while ((pending.poll().also { queuedNotification = it }) != null) {
                             val queued = queuedNotification ?: continue
                             val currentSbn = queued.notification
                             Log.d(
@@ -731,7 +733,7 @@ class NotificationService : NotificationListenerService() {
                     }
 
                     synchronized(queueLock) {
-                        while (!isInterrupted() && (queue == null || queue!!.isEmpty())) {
+                        while (!isInterrupted() && queue?.isEmpty() != false) {
                             try {
                                 (queueLock as Object).wait()
                             } catch (e: InterruptedException) {
@@ -884,7 +886,7 @@ class NotificationService : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         serviceHandler.post { ohi.andre.consolelauncher.wallpaper.nagomi.NagomiNotifications.posted(this, sbn) }
-        if (!enabled) return
+        if (!enabled || queue == null) return
 
         Log.d("TUI-Music", "onNotificationPosted: " + sbn.getPackageName())
 
@@ -899,7 +901,7 @@ class NotificationService : NotificationListenerService() {
             }
         }
 
-        queue!!.offer(QueuedNotification(sbn, true))
+        queue?.offer(QueuedNotification(sbn, true))
         notifyNotificationWorker()
     }
 
@@ -991,7 +993,7 @@ class NotificationService : NotificationListenerService() {
 
             for (sbn in activeNotifications) {
                 if (sbn != null) {
-                    queue!!.offer(QueuedNotification(sbn, printToTerminal))
+                    queue?.offer(QueuedNotification(sbn, printToTerminal))
                     notifyNotificationWorker()
                 }
             }

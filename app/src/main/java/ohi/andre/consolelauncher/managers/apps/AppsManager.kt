@@ -1703,9 +1703,13 @@ class AppsManager(context: Context) : XMLPrefsElement {
     }
 
     private inner class AppsHolder(
-        var apps: MutableList<LaunchInfo>,
+        apps: MutableList<LaunchInfo>,
         private val values: XMLPrefsList
     ) {
+        /** Replaced, never changed in place: launches re-sort it off the main thread while typing reads it. */
+        @Volatile var apps: MutableList<LaunchInfo> = apps
+            private set
+
         val MOST_USED: Int = 10
         val NULL: Int = 11
         val USER_DEFINIED: Int = 12
@@ -1862,21 +1866,23 @@ class AppsManager(context: Context) : XMLPrefsElement {
             update(true)
         }
 
+        @Synchronized
         fun add(info: LaunchInfo?) {
             if (!apps.contains(info)) {
-                apps.add(info!!)
+                apps = ArrayList(apps).also { it.add(info!!) }
                 update(false)
             }
         }
 
+        @Synchronized
         fun remove(info: LaunchInfo?) {
-            apps.remove(info)
+            apps = ArrayList(apps).also { it.remove(info) }
             update(true)
         }
 
         fun sort() {
             try {
-                Collections.sort<LaunchInfo>(this.apps, mostUsedComparator)
+                apps = ArrayList(apps).also { it.sortWith(mostUsedComparator) }
             } catch (e: NullPointerException) {
             }
         }
@@ -1892,6 +1898,7 @@ class AppsManager(context: Context) : XMLPrefsElement {
             suggestedAppMgr!!.attemptInsertSuggestion(info)
         }
 
+        @Synchronized
         fun update(refreshSuggestions: Boolean) {
             AppUtils.checkEquality(this.apps)
             sort()
