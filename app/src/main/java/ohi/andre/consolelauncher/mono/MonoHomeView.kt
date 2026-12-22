@@ -1080,7 +1080,8 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
     }
 
     /** One line of a menu: a choice, or with no [run] a section heading. A [current] choice is marked and inert. */
-    private class Choice(val label: String, val note: String? = null, val current: Boolean = false, val run: (() -> Unit)? = null)
+    /** With [edit], the row offers add (its [run]) and edit as two equal buttons, in place of a tap on the row. */
+    private class Choice(val label: String, val note: String? = null, val current: Boolean = false, val run: (() -> Unit)? = null, val edit: (() -> Unit)? = null)
 
     private fun heading(label: String) = Choice(label)
     private fun choice(label: String, note: String? = null, run: () -> Unit) = Choice(label, note, run = run)
@@ -1108,7 +1109,15 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
                 setPadding(dp(6), dp(5), dp(6), dp(5))
                 addView(kit.text((if (choice.current) "> " else "  ") + choice.label, color = if (choice.current) kit.dim else ink), LinearLayout.LayoutParams(0, -2, 1f))
                 choice.note?.let { addView(kit.text(it, MonoKit.SMALL_SP, kit.dim)) }
-                if (!choice.current) {
+                if (choice.edit != null) {
+                    listOf(context.getString(R.string.terminal_home_action_add) to choice.run, context.getString(R.string.terminal_home_action_edit) to choice.edit).forEach { (label, run) ->
+                        addView(kit.text(label, MonoKit.SMALL_SP).apply {
+                            gravity = Gravity.CENTER
+                            kit.pressable(this, framed = true)
+                            setOnClickListener { chooser.visibility = GONE; run?.invoke() }
+                        }, LinearLayout.LayoutParams(dp(52), dp(30)).apply { marginStart = dp(6) })
+                    }
+                } else if (!choice.current) {
                     kit.pressable(this, framed = false)
                     setOnClickListener { chooser.visibility = GONE; choice.run?.invoke() }
                 }
@@ -1193,6 +1202,8 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
             }
         }
         choices += heading("")
+        if (item.kind == MonoLayout.Kind.LUA && ohi.andre.consolelauncher.commands.tuixt.WidgetCreatorActivity.editable(context, item.widget))
+            choices += choice(context.getString(R.string.terminal_home_action_edit)) { ohi.andre.consolelauncher.commands.tuixt.WidgetCreatorActivity.edit(context, item.widget!!) }
         choices += choice(context.getString(R.string.mono_remove_panel)) { save(MonoLayout.remove(pages, page, slot)) }
         val title = if (panel is MonoTermPanel) context.getString(R.string.mono_term_title).lowercase(java.util.Locale.getDefault()) + (window?.let { w -> " " + (terms.windows.firstOrNull { it.first == w }?.second ?: w) } ?: "")
             else if (item.kind == MonoLayout.Kind.LUA) (ohi.andre.consolelauncher.managers.lua.LuaWidgetManager.getName(item.widget) ?: item.widget.orEmpty()).lowercase(java.util.Locale.getDefault())
@@ -1238,6 +1249,12 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
         fun add(id: String, script: String?) { placed(id, script)?.let(::save) ?: noRoom() }
         val full = context.getString(R.string.mono_no_room_note)
         val rows = arrayListOf(heading(context.getString(R.string.mono_add_widgets)))
+        // Your own first: after making one, it is what you came for.
+        own.forEach { id ->
+            val script = manager.readScript(id)
+            rows += Choice((manager.getName(id) ?: id).lowercase(java.util.Locale.getDefault()), full.takeIf { placed(id, script) == null },
+                run = { add(id, script) }, edit = { ohi.andre.consolelauncher.commands.tuixt.WidgetCreatorActivity.edit(context, id) })
+        }
         bundled.forEach { entry ->
             val sizes = LuaPanel.sizes(entry.script)
             val note = if (placed(entry.id, entry.script) == null) full else "${sizes[0].first}×${sizes[0].second}"
@@ -1250,10 +1267,6 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
                     .exceptionOrNull()?.let { android.widget.Toast.makeText(context, it.message, android.widget.Toast.LENGTH_LONG).show(); return@choice }
                 add(entry.id, manager.readScript(entry.id))
             }
-        }
-        own.forEach { id ->
-            val script = manager.readScript(id)
-            rows += choice((manager.getName(id) ?: id).lowercase(java.util.Locale.getDefault()), full.takeIf { placed(id, script) == null }) { add(id, script) }
         }
         return rows
     }

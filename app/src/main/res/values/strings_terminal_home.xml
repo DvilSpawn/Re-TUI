@@ -18,6 +18,8 @@
     <string name="terminal_home_add_retui">Re:TUI · %1$d</string>
     <string name="terminal_home_add_yours">Your Lua · %1$d</string>
     <string name="terminal_home_action_add">add</string>
+    <string name="terminal_home_action_edit">edit</string>
+    <string name="terminal_home_action_delete">delete</string>
     <string name="terminal_home_face_pick">face: %1$s, tap to change</string>
     <string name="terminal_home_bundled_permissions">uses %1$s</string>
     <string name="terminal_home_bundled_update">newer copy in this version</string>

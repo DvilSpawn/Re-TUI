@@ -53,8 +53,8 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         /** A Lua widget's faces that need the full width: `-- wide = "world|dashboard"`. */
         /** How long a preview gets to draw itself live before it is pictured. */
         const val PREVIEW_SETTLE_MS = 450L
-        /** A card's button slots, side by side under its dropdown, and the gap between them. */
-        const val CARD_SLOTS = 2
+        /** A card's button slots, side by side under its dropdown, and the gap between them: add, edit, delete for your own. */
+        const val CARD_SLOTS = 3
         const val CARD_GAP_DP = 8
         val WIDE_HEADER = Regex("""(?m)^--\s*wide\s*=\s*"([^"]*)"""")
         /** A Lua widget that wears no name pill, so it sits bare on the pane: `-- bare = "true"`. */
@@ -798,11 +798,14 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             if (faces != null && faces.size > 1 && pick != null) {
                 info.addView(faceDropdown(faces, face, pick), LinearLayout.LayoutParams(controls, -2).apply { topMargin = dp(8) })
             }
-            // Two button slots of one size under the dropdown, add always in the first, so nothing moves between cards.
+            // Button slots of one size under the dropdown, add always in the first, so nothing moves between cards.
             if (actions.isNotEmpty()) {
                 val foot = LinearLayout(context).apply { weightSum = CARD_SLOTS.toFloat() }
+                val slot = (controls - (CARD_SLOTS - 1) * dp(CARD_GAP_DP)) / CARD_SLOTS - dp(4)
                 actions.take(CARD_SLOTS).forEachIndexed { i, (label, tap) ->
-                    foot.addView(button(label, tap), LinearLayout.LayoutParams(0, -2, 1f).apply { if (i > 0) marginStart = dp(CARD_GAP_DP) })
+                    // A word too long for its slot is set a little smaller rather than cut.
+                    val b = button(label, tap).apply { val w = paint.measureText(label); if (w > slot) setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, textSize * slot / w) }
+                    foot.addView(b, LinearLayout.LayoutParams(0, -2, 1f).apply { if (i > 0) marginStart = dp(CARD_GAP_DP) })
                 }
                 info.addView(foot, LinearLayout.LayoutParams(controls, -2).apply { topMargin = dp(8) })
             }
@@ -868,12 +871,24 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             }
             note(context.getString(R.string.terminal_home_add_widget_hint))
         }
-        /** The library: the widgets that ship with Re:TUI, always listed, then your own Lua. */
+        /** The library: your own Lua first, then the widgets that ship with Re:TUI, always listed. */
         private fun luaList() {
             val bundled = BundledWidgets.entries(context)
             val shipped = bundled.map { it.id }.toSet()
             val own = LuaWidgetManager.listIds().filterNotNull().filter { it !in shipped && LuaWidgetManager.getScriptType(it) != "app" }
             if (bundled.isEmpty() && own.isEmpty()) { note(context.getString(R.string.terminal_home_library_empty)); return }
+            // Your own come first: they are what you came for after making one.
+            if (own.isNotEmpty()) heading(context.getString(R.string.terminal_home_add_yours, own.size))
+            own.forEach { id ->
+                val name = LuaWidgetManager.getName(id) ?: id
+                val edit = listOf(context.getString(R.string.terminal_home_action_edit) to { dialog.dismiss(); ohi.andre.consolelauncher.commands.tuixt.WidgetCreatorActivity.edit(context, id) },
+                    context.getString(R.string.terminal_home_action_delete) to {
+                        ohi.andre.consolelauncher.commands.tuixt.TuixtDialog.showConfirm(context, context.getString(R.string.widget_creator_delete_widget),
+                            context.getString(R.string.widget_creator_delete_widget_ask, name), context.getString(R.string.widget_creator_delete),
+                            context.getString(R.string.widget_creator_stay)) { LuaWidgetManager.delete(id); show(2) }
+                    })
+                luaCard(id, name, id, LuaWidgetManager.readScript(id).orEmpty(), edit) { true }
+            }
             if (bundled.isNotEmpty()) heading(context.getString(R.string.terminal_home_add_retui, bundled.size))
             bundled.forEach { entry ->
                 val state = BundledWidgets.state(context, entry)
@@ -901,8 +916,6 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
                     installed || install()
                 }
             }
-            if (own.isNotEmpty()) heading(context.getString(R.string.terminal_home_add_yours, own.size))
-            own.forEach { id -> luaCard(id, LuaWidgetManager.getName(id) ?: id, id, LuaWidgetManager.readScript(id).orEmpty(), emptyList()) { true } }
             note(context.getString(R.string.terminal_home_add_lua_hint))
         }
         /**
@@ -1289,6 +1302,9 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         }
         heading("")
         choice(context.getString(R.string.terminal_home_edit_settings)) { showSettings(id) }
+        luaTiles[id]?.view?.widgetId?.takeIf { w -> ohi.andre.consolelauncher.commands.tuixt.WidgetCreatorActivity.editable(context, w) }?.let { w ->
+            choice(context.getString(R.string.terminal_home_action_edit)) { ohi.andre.consolelauncher.commands.tuixt.WidgetCreatorActivity.edit(context, w) }
+        }
         choice(context.getString(R.string.terminal_home_edit_remove)) { runtimes[id]?.let(::remove) ?: widgets[id]?.let(::removeWidget) ?: luaTiles[id]?.let(::removeLua) }
         val list = LinearLayout(context).apply {
             orientation = VERTICAL; background = kit.box(); isClickable = true

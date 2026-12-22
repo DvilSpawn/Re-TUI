@@ -22,7 +22,7 @@ import kotlin.math.roundToInt
  * whole number to fit the view and centred.
  *
  * Ops (positional, extras by name): clear(color) · pixel(x, y, color) · fill(x, y, w, h, color, dither=0..1) ·
- * rect(x, y, w, h, color) · line(x0, y0, x1, y1, color) · circle(cx, cy, r, color, fill=false) ·
+ * rect(x, y, w, h, color) (fill and rect take r= and corners="all|top|bottom") · line(x0, y0, x1, y1, color) · circle(cx, cy, r, color, fill=false) ·
  * text(x, y, text, color, size=1, align="left|center|right") · bar(x, y, w, h, value, color, bg) ·
  * sprite(x, y, frames, color, fps=4, palette={char=color}, flip=false) · pond(fish={c1, c2, c3}, mono=false): the koi
  * tile's pond, which moves on its own and answers taps itself. Colours are "#rrggbb", "#aarrggbb" or the
@@ -90,11 +90,21 @@ class LuaCanvasView(context: Context) : PixelWallpaperView(context, 32f) {
             "fill" -> {
                 val c = color(a[5]); val d = ((a.named("dither") as? Number)?.toFloat() ?: 1f).coerceIn(0f, 1f)
                 val x = a.int(1); val y = a.int(2); val w = a.int(3); val h = a.int(4)
-                Op { fillRect(x, y, w, h, c, d) }
+                val r = radius(a, w, h); val k = cornersOf(a)
+                if (r > 0) Op { roundRect(x, y, w, h, r, c, true, d, k) } else Op { fillRect(x, y, w, h, c, d) }
             }
             "rect" -> {
                 val x = a.int(1); val y = a.int(2); val w = a.int(3); val h = a.int(4); val c = color(a[5])
-                Op { line(x, y, x + w - 1, y, c); line(x, y + h - 1, x + w - 1, y + h - 1, c); line(x, y, x, y + h - 1, c); line(x + w - 1, y, x + w - 1, y + h - 1, c) }
+                val r = radius(a, w, h); val k = cornersOf(a)
+                if (r > 0) Op { roundRect(x, y, w, h, r, c, false, 1f, k) }
+                else Op { line(x, y, x + w - 1, y, c); line(x, y + h - 1, x + w - 1, y + h - 1, c); line(x, y, x, y + h - 1, c); line(x + w - 1, y, x + w - 1, y + h - 1, c) }
+            }
+            "arc" -> {
+                // A ring filled clockwise from the top: value 0..1, its colour, then the rest of the ring's (optional).
+                val cx = a.int(1); val cy = a.int(2); val r = a.int(3).coerceIn(1, 256)
+                val value = a.num(4).toFloat().coerceIn(0f, 1f); val c = color(a[5]); val back = color(a[6] ?: a.named("bg"), Color.TRANSPARENT)
+                val thick = ((a.named("thick") as? Number)?.toInt() ?: 2).coerceIn(1, r)
+                Op { arc(cx, cy, r, thick, value, c, back) }
             }
             "line" -> { val c = color(a[5]); val x0 = a.int(1); val y0 = a.int(2); val x1 = a.int(3); val y1 = a.int(4); Op { line(x0, y0, x1, y1, c) } }
             "circle" -> {
@@ -141,7 +151,8 @@ class LuaCanvasView(context: Context) : PixelWallpaperView(context, 32f) {
                 val fill = a.named("fill") == true
                 val caption = a.named("caption")?.toString()?.takeIf { it.isNotEmpty() && it != "null" }
                 val url = a.str(1); val bx = a.int(2); val by = a.int(3); val bw = a.int(4); val bh = a.int(5)
-                if (!allowNetwork || !url.startsWith("https://") || (!fill && (bw <= 0 || bh <= 0))) return null
+                val local = LuaImages.localFile(url) != null
+                if (!local && (!allowNetwork || !url.startsWith("https://")) || (!fill && (bw <= 0 || bh <= 0))) return null
                 var source: android.graphics.Bitmap? = null
                 var pixels = IntArray(0)
                 Op {
@@ -284,6 +295,46 @@ class LuaCanvasView(context: Context) : PixelWallpaperView(context, 32f) {
             val e2 = 2 * err
             if (e2 >= dy) { err += dy; x += sx }
             if (e2 <= dx) { err += dx; y += sy }
+        }
+    }
+
+    /** A corner radius (`r = n`), at most half the shorter side. */
+    /** Which corners r rounds: all of them, the top two or the bottom two. */
+    private fun cornersOf(a: Args) = a.named("corners")?.toString()?.lowercase()?.takeIf { it == "top" || it == "bottom" } ?: "all"
+
+    private fun radius(a: Args, w: Int, h: Int) = ((a.named("r") as? Number)?.toInt() ?: 0).coerceIn(0, max(0, min(w, h) / 2))
+
+    /** Whether cell (xx, yy) of the box x, y, w, h lies inside its corners rounded by [r]. */
+    private fun inRounded(xx: Int, yy: Int, x: Int, y: Int, w: Int, h: Int, r: Int, corners: String = "all"): Boolean {
+        if (xx < x || yy < y || xx >= x + w || yy >= y + h) return false
+        if (r <= 0) return true
+        val cx = when { xx < x + r -> x + r; xx > x + w - 1 - r -> x + w - 1 - r; else -> return true }
+        val cy = when {
+            yy < y + r -> if (corners == "bottom") return true else y + r
+            yy > y + h - 1 - r -> if (corners == "top") return true else y + h - 1 - r
+            else -> return true
+        }
+        val dx = xx - cx; val dy = yy - cy
+        return dx * dx + dy * dy <= (r + 0.5f) * (r + 0.5f)
+    }
+
+    private fun roundRect(x: Int, y: Int, w: Int, h: Int, r: Int, c: Int, solid: Boolean, dither: Float, corners: String = "all") {
+        for (yy in y until y + h) for (xx in x until x + w) {
+            if (!inRounded(xx, yy, x, y, w, h, r, corners)) continue
+            if (!solid && inRounded(xx, yy, x + 1, y + 1, w - 2, h - 2, max(0, r - 1), corners)) continue
+            if (dither >= 1f || dither > PixelDither.threshold(xx, yy)) plot(xx, yy, c)
+        }
+    }
+
+    private fun arc(cx: Int, cy: Int, r: Int, thick: Int, value: Float, c: Int, back: Int) {
+        val outer = (r + 0.5f) * (r + 0.5f); val inner = (r - thick + 0.5f) * (r - thick + 0.5f)
+        for (y in -r..r) for (x in -r..r) {
+            val d = (x * x + y * y).toFloat()
+            if (d > outer || d < inner) continue
+            var turn = (kotlin.math.atan2(x.toDouble(), -y.toDouble()) / (2 * Math.PI)).toFloat()
+            if (turn < 0f) turn += 1f
+            val ink = if (turn < value) c else back
+            if (Color.alpha(ink) != 0) plot(cx + x, cy + y, ink)
         }
     }
 

@@ -26,7 +26,12 @@ object DotDigits {
         '?' to "110 001 010 000 010", '+' to "000 010 111 010 000", '(' to "001 010 010 010 001",
         ')' to "100 010 010 010 100", '\'' to "010 010 000 000 000", '_' to "000 000 000 000 111",
         '=' to "000 111 000 111 000", '<' to "001 010 100 010 001", '>' to "100 010 001 010 100",
-        '#' to "101 111 101 111 101", '*' to "101 010 101 000 000"
+        '#' to "101 111 101 111 101", '*' to "101 010 101 000 000",
+        '[' to "110 100 100 100 110", ']' to "011 001 001 001 011", '@' to "010 101 111 100 011",
+        '~' to "000 001 111 100 000", '$' to "011 110 010 011 110", '&' to "010 101 010 101 011",
+        '"' to "101 101 000 000 000", ';' to "000 010 000 010 100", '|' to "010 010 010 010 010",
+        '\\' to "100 100 010 001 001", '^' to "010 101 000 000 000", '{' to "011 010 110 010 011",
+        '}' to "110 010 011 010 110", '·' to "000 000 010 000 000", '•' to "000 010 111 010 000"
     ).mapValues { (_, rows) -> rows.split(' ').map { it.toInt(2) }.toIntArray() }
 
     fun width(text: String): Int = if (text.isEmpty()) 0 else text.length * ADVANCE - 1
@@ -43,7 +48,12 @@ object DotDigits {
         }
     }
 
-    fun rows(c: Char): IntArray = glyphs[c.uppercaseChar()] ?: glyphs.getValue(' ')
+    /** A character the font has no letter for draws as a checked box, so it shows instead of vanishing. */
+    private val MISSING = intArrayOf(0b111, 0b101, 0b010, 0b101, 0b111)
+
+    fun has(c: Char): Boolean = glyphs.containsKey(c.uppercaseChar())
+
+    fun rows(c: Char): IntArray = glyphs[c.uppercaseChar()] ?: MISSING
 
     /** A lightning bolt, 3×5, that stands in for the dot while charging. */
     val BOLT = intArrayOf(0b001, 0b010, 0b111, 0b010, 0b100)
