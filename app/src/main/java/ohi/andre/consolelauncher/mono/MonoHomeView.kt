@@ -1080,7 +1080,8 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
     }
 
     /** One line of a menu: a choice, or with no [run] a section heading. A [current] choice is marked and inert. */
-    private class Choice(val label: String, val note: String? = null, val current: Boolean = false, val run: (() -> Unit)? = null)
+    /** With [edit], the row offers add (its [run]) and edit as two equal buttons, in place of a tap on the row. */
+    private class Choice(val label: String, val note: String? = null, val current: Boolean = false, val run: (() -> Unit)? = null, val edit: (() -> Unit)? = null)
 
     private fun heading(label: String) = Choice(label)
     private fun choice(label: String, note: String? = null, run: () -> Unit) = Choice(label, note, run = run)
@@ -1108,7 +1109,15 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
                 setPadding(dp(6), dp(5), dp(6), dp(5))
                 addView(kit.text((if (choice.current) "> " else "  ") + choice.label, color = if (choice.current) kit.dim else ink), LinearLayout.LayoutParams(0, -2, 1f))
                 choice.note?.let { addView(kit.text(it, MonoKit.SMALL_SP, kit.dim)) }
-                if (!choice.current) {
+                if (choice.edit != null) {
+                    listOf(context.getString(R.string.terminal_home_action_add) to choice.run, context.getString(R.string.terminal_home_action_edit) to choice.edit).forEach { (label, run) ->
+                        addView(kit.text(label, MonoKit.SMALL_SP).apply {
+                            gravity = Gravity.CENTER
+                            kit.pressable(this, framed = true)
+                            setOnClickListener { chooser.visibility = GONE; run?.invoke() }
+                        }, LinearLayout.LayoutParams(dp(52), dp(30)).apply { marginStart = dp(6) })
+                    }
+                } else if (!choice.current) {
                     kit.pressable(this, framed = false)
                     setOnClickListener { chooser.visibility = GONE; choice.run?.invoke() }
                 }
@@ -1253,7 +1262,8 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
         }
         own.forEach { id ->
             val script = manager.readScript(id)
-            rows += choice((manager.getName(id) ?: id).lowercase(java.util.Locale.getDefault()), full.takeIf { placed(id, script) == null }) { add(id, script) }
+            rows += Choice((manager.getName(id) ?: id).lowercase(java.util.Locale.getDefault()), full.takeIf { placed(id, script) == null },
+                run = { add(id, script) }, edit = { ohi.andre.consolelauncher.commands.tuixt.WidgetCreatorActivity.edit(context, id) })
         }
         return rows
     }

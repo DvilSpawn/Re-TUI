@@ -124,7 +124,7 @@ internal object WidgetCreator {
         head.append("-- size = \"").append(design.optInt("cols", 4)).append('x').append(design.optInt("rows", 2)).append("\"\n")
         head.append("-- bare = \"true\"\n")
         if (permissions.isNotEmpty()) head.append("-- permissions = \"").append(permissions.joinToString(", ")).append("\"\n")
-        head.append("-- Made with the widget creator: widget -creator ").append(id).append('\n')
+        head.append("-- Made with the widget creator: widget creator ").append(id).append('\n')
         head.append("-- Saving changes to this script by hand makes it a code widget the creator no longer opens.\n\n")
         return head.toString() + code + "\n" + OPEN + "\n" + design.toString() + "\n" + CLOSE + "\n"
     }

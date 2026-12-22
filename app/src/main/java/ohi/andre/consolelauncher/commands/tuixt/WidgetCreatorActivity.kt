@@ -864,6 +864,13 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
         private const val REQUEST_PICTURE = 7301
         private const val EXTRA_NAME = "name"
 
+        /** Edits your widget [id]: in the creator when it made it and it is unchanged, else in the code editor. */
+        @JvmStatic
+        fun edit(context: Context, id: String) {
+            if (WidgetCreator.isCreatorScript(LuaWidgetManager.readScript(id).orEmpty(), id)) open(context, id)
+            else WidgetEditorActivity.openWidget(context, id)
+        }
+
         /** Opens the creator: on the widget called [name] when there is one, else on a new widget (named [name]). */
         @JvmStatic
         fun open(context: Context, name: String?) {

@@ -1573,8 +1573,8 @@ Terminal: tap + on the input bar, then the library tab.
 Mono: tap the add panel slot at the end of a page.
 
 Make one without code in the widget creator:
-$ widget -creator
-$ widget -creator my widget
+$ widget creator
+$ widget creator my widget
 
 Write your own as a Lua module; it shows up with them:
 $ module -new lua counter
@@ -6582,6 +6582,7 @@ Updated: </string>
     <string name="term_now_alarm">Alarm</string>
     <string name="term_now_time">Date/Time</string>
     <string name="terminal_home_action_add">add</string>
+    <string name="terminal_home_action_edit">edit</string>
     <string name="terminal_home_add">Add terminal</string>
     <string name="terminal_home_add_built_in">Built in · %1$d</string>
     <string name="terminal_home_add_go">add</string>

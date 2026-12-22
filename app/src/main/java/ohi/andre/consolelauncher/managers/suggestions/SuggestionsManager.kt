@@ -2425,6 +2425,8 @@ class SuggestionsManager(
                     Suggestion.Companion.TYPE_COMMAND
                 )
             )
+        } else if ("widget" == normalized) {
+            suggestions.add(Suggestion(beforeLastSpace, "creator", true, Suggestion.Companion.TYPE_COMMAND))
         } else if ("module" == normalized) {
             suggestModuleRootOptions(suggestions, afterLastSpace, beforeLastSpace)
         } else if ("module -show" == normalized

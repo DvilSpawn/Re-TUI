@@ -902,7 +902,10 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
                 }
             }
             if (own.isNotEmpty()) heading(context.getString(R.string.terminal_home_add_yours, own.size))
-            own.forEach { id -> luaCard(id, LuaWidgetManager.getName(id) ?: id, id, LuaWidgetManager.readScript(id).orEmpty(), emptyList()) { true } }
+            own.forEach { id ->
+                val edit = listOf(context.getString(R.string.terminal_home_action_edit) to { dialog.dismiss(); ohi.andre.consolelauncher.commands.tuixt.WidgetCreatorActivity.edit(context, id) })
+                luaCard(id, LuaWidgetManager.getName(id) ?: id, id, LuaWidgetManager.readScript(id).orEmpty(), edit) { true }
+            }
             note(context.getString(R.string.terminal_home_add_lua_hint))
         }
         /**

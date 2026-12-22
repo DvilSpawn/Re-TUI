@@ -2182,7 +2182,11 @@ class AndroidWidgetDrawerManager(
             ohi.andre.consolelauncher.commands.tuixt.WidgetCreatorActivity.open(context, null)
         })
         own.filter { matches(it, LuaWidgetManager.getName(it).orEmpty()) }.forEach { id ->
-            content.addView(luaRow(LuaWidgetManager.getName(id) ?: id, context.getString(R.string.widget_pane_yours)) { hideWidgetPicker(); addLuaWidget(id) })
+            content.addView(luaRow(LuaWidgetManager.getName(id) ?: id, context.getString(R.string.widget_pane_yours), edit = {
+                hideWidgetPicker()
+                hide()
+                ohi.andre.consolelauncher.commands.tuixt.WidgetCreatorActivity.edit(context, id)
+            }) { hideWidgetPicker(); addLuaWidget(id) })
         }
         bundled.filter { matches(it.name, it.description) }.forEach { entry ->
             content.addView(luaRow(entry.name, context.getString(R.string.widget_pane_builtin)) {
@@ -2194,7 +2198,7 @@ class AndroidWidgetDrawerManager(
     }
 
     /** A Re:TUI widget in the picker: one slim line, its name and, quiet on the right, where it comes from. [create] is the creator's row, outlined in dashes. */
-    private fun luaRow(title: String, detail: String, create: Boolean = false, action: () -> Unit): View {
+    private fun luaRow(title: String, detail: String, create: Boolean = false, edit: (() -> Unit)? = null, action: () -> Unit): View {
         val textColor = ThemeColorResolver.color(Theme.widget_row_text_color)
         val accent = ThemeColorResolver.color(Theme.widget_header_text_color)
         fun dp(v: Int) = Tuils.dpToPx(context, v)
@@ -2209,11 +2213,15 @@ class AndroidWidgetDrawerManager(
             setPadding(dp(6), 0, dp(6), 0)
             if (create) background = GradientDrawable().apply { setColor(Color.TRANSPARENT); setStroke(dp(1), accent, dp(4).toFloat(), dp(3).toFloat()) }
             contentDescription = title
-            setOnClickListener { action() }
+            // Your own widgets offer add and edit as two equal buttons; the others add on a tap.
+            if (edit == null) setOnClickListener { action() }
         }
         if (create) row.addView(label("+", accent, 13f), LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8) })
         row.addView(label(title, textColor, 13f), LinearLayout.LayoutParams(0, -2, 1f))
         row.addView(label(detail, ThemeColorResolver.withMaxAlpha(textColor, 153), 11f), LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(8) })
+        if (edit != null) listOf(context.getString(R.string.terminal_home_action_add) to action, context.getString(R.string.terminal_home_action_edit) to edit).forEach { (name, tap) ->
+            row.addView(pickerButton(name).apply { textSize = 12f; setOnClickListener { tap() } }, LinearLayout.LayoutParams(dp(56), dp(28)).apply { marginStart = dp(6) })
+        }
         return LinearLayout(context).apply {
             setPadding(0, 0, 0, dp(2))
             addView(row, LinearLayout.LayoutParams(-1, dp(if (create) 36 else 34)))

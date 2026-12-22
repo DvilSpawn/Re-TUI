@@ -6060,7 +6060,7 @@
   "help_widget": {
     "formatted": true,
     "forms": {
-      "other": "Home widgets are Lua widgets. 25 come with Re:TUI, and they work in Terminal and Mono.\n\nTerminal: tap + on the input bar, then the library tab.\nMono: tap the add panel slot at the end of a page.\n\nMake one without code in the widget creator:\n$ widget -creator\n$ widget -creator my widget\n\nWrite your own as a Lua module; it shows up with them:\n$ module -new lua counter\n$ module -edit counter\n\nThe widgets pane (toolbar button) holds Android AppWidgets and Re:TUI widgets.\nMore: help -topic lua-widgets"
+      "other": "Home widgets are Lua widgets. 25 come with Re:TUI, and they work in Terminal and Mono.\n\nTerminal: tap + on the input bar, then the library tab.\nMono: tap the add panel slot at the end of a page.\n\nMake one without code in the widget creator:\n$ widget creator\n$ widget creator my widget\n\nWrite your own as a Lua module; it shows up with them:\n$ module -new lua counter\n$ module -edit counter\n\nThe widgets pane (toolbar button) holds Android AppWidgets and Re:TUI widgets.\nMore: help -topic lua-widgets"
     },
     "type": "string"
   },
@@ -25850,6 +25850,13 @@
     "formatted": true,
     "forms": {
       "other": "add"
+    },
+    "type": "string"
+  },
+  "terminal_home_action_edit": {
+    "formatted": true,
+    "forms": {
+      "other": "edit"
     },
     "type": "string"
   },

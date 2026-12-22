@@ -5,7 +5,7 @@ import ohi.andre.consolelauncher.commands.CommandAbstraction
 import ohi.andre.consolelauncher.commands.ExecutePack
 
 /**
- * Opens the widget creator (`widget -creator [name]`). Otherwise retired: dock Lua scripts are modules (`module …`),
+ * Opens the widget creator (`widget creator [name]`). Otherwise retired: dock Lua scripts are modules (`module …`),
  * and Android AppWidgets live in the widgets pane (toolbar button).
  */
 class widget : CommandAbstraction {
@@ -13,7 +13,7 @@ class widget : CommandAbstraction {
         val arg = pack.get(Any::class.java, 0)
         val input = arg?.toString()?.trim().orEmpty()
         val words = input.split(Regex("\\s+"), limit = 2)
-        if (words[0].removePrefix("-").equals("creator", ignoreCase = true)) {
+        if (words[0].equals("creator", ignoreCase = true)) {
             ohi.andre.consolelauncher.commands.tuixt.WidgetCreatorActivity.open(pack.context, words.getOrNull(1)?.trim())
             return pack.context.getString(R.string.widget_creator_opening)
         }
