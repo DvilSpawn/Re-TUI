@@ -484,9 +484,7 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
         /** Editor only: dashes where the widget ends, and around the chosen layer. */
         override fun onDraw(canvas: Canvas) {
             val w = WidgetCreator.width(design); val h = WidgetCreator.height(design)
-            val m = dp(this@WidgetCreatorActivity, 6f)
-            val cell = max(1, min((width - 2 * m) / w, (height - 2 * m) / h)).toFloat()
-            val left = m + ((width - 2 * m) / cell.toInt() - w) / 2 * cell; val top = m + ((height - 2 * m) / cell.toInt() - h) / 2 * cell
+            val (left, top, cell) = grid(this, w, h)
             val half = one / 2
             canvas.drawRect(left - half, top - half, left + w * cell + half, top + h * cell + half, edge)
             val l = layer ?: return
@@ -496,9 +494,7 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
         }
         override fun onTouchEvent(e: MotionEvent): Boolean {
             val w = WidgetCreator.width(design); val h = WidgetCreator.height(design)
-            val m = dp(this@WidgetCreatorActivity, 6f)
-            val cell = max(1, min((width - 2 * m) / w, (height - 2 * m) / h)).toFloat()
-            val left = m + ((width - 2 * m) / cell.toInt() - w) / 2 * cell; val top = m + ((height - 2 * m) / cell.toInt() - h) / 2 * cell
+            val (left, top, cell) = grid(this, w, h)
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     val cx = ((e.x - left) / cell).toInt(); val cy = ((e.y - top) / cell).toInt()
@@ -519,6 +515,15 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
             }
             return true
         }
+    }
+
+    /** Where the preview's canvas draws, seen from [over]: its left and top, and the size of one dot, as the canvas scales. */
+    private fun grid(over: View, w: Int, h: Int): Triple<Float, Float, Float> {
+        fun find(v: View?): LuaCanvasView? = v as? LuaCanvasView ?: (v as? ViewGroup)?.let { g -> (0 until g.childCount).firstNotNullOfOrNull { find(g.getChildAt(it)) } }
+        val canvas = find(tile)?.takeIf { it.width > 0 } ?: run { over.postInvalidateDelayed(50L); return Triple(0f, 0f, 1f) }
+        val cell = max(1, min(canvas.width / w, canvas.height / h))
+        val at = IntArray(2).also { canvas.getLocationInWindow(it) }; val mine = IntArray(2).also { over.getLocationInWindow(it) }
+        return Triple(at[0] - mine[0] + (canvas.width - w * cell) / 2f, at[1] - mine[1] + (canvas.height - h * cell) / 2f, cell.toFloat())
     }
 
     /** The top layer at canvas cell (x, y), or -1. Text is measured roughly, as the dot font draws it. */
@@ -729,8 +734,15 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
         body.addView(text(message, ink).apply { isSingleLine = false })
         body.addView(LinearLayout(this).apply {
             (0 until 3).forEach { addView(View(context), cell(it)) }
-            addView(box(no) { closeOverlay(); onNo() }, cell(3))
-            addView(box(yes, true) { closeOverlay(); onYes() }, cell(4))
+            val buttons = listOf(box(no) { closeOverlay(); onNo() }, box(yes, true) { closeOverlay(); onYes() })
+            buttons.forEachIndexed { i, b -> addView(b, cell(3 + i)) }
+            // A label too long for one slot gives both buttons two slots each, still equal; none is cut short.
+            post {
+                if (buttons.any { (it.layout?.getEllipsisCount(0) ?: 0) > 0 }) {
+                    removeViewAt(1); removeViewAt(1)
+                    buttons.forEach { (it.layoutParams as LinearLayout.LayoutParams).weight = 2f; it.requestLayout() }
+                }
+            }
         }, LinearLayout.LayoutParams(-1, dp(this, 44f)).apply { topMargin = dp(this@WidgetCreatorActivity, 12f) })
         showSheet(title, body)
     }
