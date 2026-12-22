@@ -29860,7 +29860,7 @@
   "widget_creator_saved": {
     "formatted": true,
     "forms": {
-      "other": "saved · add %1$s from the widget lists"
+      "other": "saved · %1$s"
     },
     "type": "string"
   },

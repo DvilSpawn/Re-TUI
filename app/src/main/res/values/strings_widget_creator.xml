@@ -65,7 +65,7 @@
     <string name="widget_creator_s_date_year">year passed</string>
     <string name="widget_creator_s_battery_pct">battery level</string>
     <string name="widget_creator_s_music_line">music progress</string>
-    <string name="widget_creator_saved">saved · add %1$s from the widget lists</string>
+    <string name="widget_creator_saved">saved · %1$s</string>
     <string name="widget_creator_save_failed">Could not save: %1$s</string>
     <string name="widget_creator_name_needed">Give the widget a name with letters or numbers.</string>
     <string name="widget_creator_name_taken">%1$s is already a widget made another way. Pick another name.</string>

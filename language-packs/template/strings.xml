@@ -7171,7 +7171,7 @@ TASKER       </string>
     <string name="widget_creator_s_time_hms">minute passed</string>
     <string name="widget_creator_save">save</string>
     <string name="widget_creator_save_failed">Could not save: %1$s</string>
-    <string name="widget_creator_saved">saved · add %1$s from the widget lists</string>
+    <string name="widget_creator_saved">saved · %1$s</string>
     <string name="widget_creator_size">size</string>
     <string name="widget_creator_snap_bottom">bottom</string>
     <string name="widget_creator_snap_centre">centre</string>
