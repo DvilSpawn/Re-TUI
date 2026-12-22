@@ -49,10 +49,8 @@ object SettingModes {
         // The old switch between Classic and Search, read only while launcher_mode is empty: launcher_mode sets the
         // mode now, so only the search home's own section shows it.
         put(Behavior.search_only_mode, setOf(LauncherMode.SEARCH))
-        // Classic's module dock and the ASCII art above it.
-        listOf(Behavior.show_module_dock, Behavior.ascii_animation, Behavior.ascii_animation_frame_delay_ms,
-            Behavior.ascii_animation_max_file_kb, Behavior.ascii_effect, Behavior.ascii_effect_loop_seconds,
-            Behavior.ascii_effect_speed, Ui.module_dock_spacing_dp, Ui.status_lines_margins, SurfaceBorderOption.unified_status_border,
+        // Classic's module dock.
+        listOf(Behavior.show_module_dock, Ui.module_dock_spacing_dp, Ui.status_lines_margins, SurfaceBorderOption.unified_status_border,
             Ui.enable_battery_status).forEach { put(it, CLASSIC) }
         // Weather shows in Classic's status, Mono's weather panel and Dot's temperature ring.
         listOf(Behavior.weather_location, Behavior.weather_temperature_measure,
@@ -60,8 +58,10 @@ object SettingModes {
             Behavior.location_update_mintime, Behavior.location_update_mindistance)
             .forEach { put(it, setOf(LauncherMode.CLASSIC, LauncherMode.MONO, LauncherMode.DOT)) }
         put(Ui.show_weather, setOf(LauncherMode.CLASSIC, LauncherMode.MONO))
-        // Terminal's fetch draws the ASCII art in its colour and height, and the user@device line Classic's session line has.
-        listOf(Theme.ascii_text_color, Ui.ascii_pane_height_rows, Ui.username, Ui.deviceName).forEach { put(it, setOf(LauncherMode.CLASSIC, LauncherMode.TERMINAL)) }
+        // Terminal's fetch draws the ASCII art in its colour and height, with its frames and intro effect, and the user@device line Classic's session line has.
+        listOf(Theme.ascii_text_color, Ui.ascii_pane_height_rows, Ui.username, Ui.deviceName, Behavior.ascii_animation,
+            Behavior.ascii_animation_frame_delay_ms, Behavior.ascii_animation_max_file_kb, Behavior.ascii_effect,
+            Behavior.ascii_effect_loop_seconds, Behavior.ascii_effect_speed).forEach { put(it, setOf(LauncherMode.CLASSIC, LauncherMode.TERMINAL)) }
         // Classic's toolbar, module dock and unified status pane; the other homes do not draw them.
         listOf(Theme.toolbar_icon_color, Theme.toolbar_background_color, Ui.toolbar_margins, Theme.unified_status_background_color,
             Theme.module_dock_background_color, Theme.module_dock_text_color, Theme.module_dock_border_color,

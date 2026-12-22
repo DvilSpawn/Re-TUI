@@ -20,11 +20,13 @@ import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.managers.settings.ThemeColorResolver
 import ohi.andre.consolelauncher.managers.status.AsciiAnimationManager
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager
+import ohi.andre.consolelauncher.managers.xml.options.Behavior
 import ohi.andre.consolelauncher.managers.xml.options.Theme
 import ohi.andre.consolelauncher.managers.xml.options.Ui
 import ohi.andre.consolelauncher.tuils.AsciiArtTextView
 import ohi.andre.consolelauncher.tuils.LauncherFontScale
 import ohi.andre.consolelauncher.tuils.Tuils
+import ohi.andre.consolelauncher.tuils.asciifx.AsciiEffects
 import java.io.File
 import kotlin.math.roundToInt
 
@@ -35,6 +37,7 @@ import kotlin.math.roundToInt
 internal class TerminalFetchView(context: Context, private val apps: () -> Int, private val now: () -> List<Pair<String, String>>) :
     LinearLayout(context) {
     private val art = AsciiArtTextView(context)
+    private var anim: AsciiAnimationManager? = null
     private val details = LinearLayout(context).apply { orientation = VERTICAL }
     private val live = LinearLayout(context).apply { orientation = VERTICAL }
     /** The details and live lines: under the art, or beside it once the fetch is wide (a phone held sideways). */
@@ -76,10 +79,13 @@ internal class TerminalFetchView(context: Context, private val apps: () -> Int, 
     fun refresh() {
         val asciiColor = ThemeColorResolver.color(Theme.ascii_text_color)
         val file = File(Tuils.getFolder(), "ascii.txt")
-        val text = if (file.exists()) runCatching { AsciiAnimationManager(0, asciiColor, null).load(file, false) }.getOrNull() else null
+        anim?.stop()
+        // The same frames and intro effect as Classic's ASCII line, from the same settings.
+        anim = AsciiAnimationManager(XMLPrefsManager.getInt(Behavior.ascii_animation_frame_delay_ms).toLong(), asciiColor) { _, frame -> showArt(frame, asciiColor) }
+        val text = if (file.exists()) runCatching { anim!!.load(file, XMLPrefsManager.getBoolean(Behavior.ascii_animation)) }.getOrNull() else null
         art.visibility = if (text.isNullOrBlank()) GONE else VISIBLE
-        art.setAsciiFrame(text?.toString(), (text as? AsciiAnimationManager.AsciiFrameText)?.color() ?: asciiColor, -1,
-            XMLPrefsManager.getInt(Ui.ascii_pane_height_rows), (text as? AsciiAnimationManager.AsciiFrameText)?.colors())
+        showArt(text, asciiColor)
+        if (windowVisibility == VISIBLE) playArt()
 
         details.removeAllViews()
         val appsLabel = context.getString(R.string.term_fetch_apps)
@@ -139,7 +145,28 @@ internal class TerminalFetchView(context: Context, private val apps: () -> Int, 
     }
 
     override fun onAttachedToWindow() { super.onAttachedToWindow(); removeCallbacks(tick); post(tick) }
-    override fun onDetachedFromWindow() { removeCallbacks(tick); super.onDetachedFromWindow() }
+    override fun onDetachedFromWindow() { removeCallbacks(tick); stopArt(); super.onDetachedFromWindow() }
+
+    /** Home shown again: frames run and the intro effect plays; hidden, both stop. */
+    override fun onWindowVisibilityChanged(visibility: Int) {
+        super.onWindowVisibilityChanged(visibility)
+        if (visibility == VISIBLE) playArt() else stopArt()
+    }
+
+    private fun showArt(text: CharSequence?, asciiColor: Int) {
+        art.setAsciiFrame(text?.toString(), (text as? AsciiAnimationManager.AsciiFrameText)?.color() ?: asciiColor, -1,
+            XMLPrefsManager.getInt(Ui.ascii_pane_height_rows), (text as? AsciiAnimationManager.AsciiFrameText)?.colors())
+    }
+
+    private fun playArt() {
+        val manager = anim ?: return
+        manager.start()
+        if (manager.animated) return
+        art.playEffect(XMLPrefsManager.get(Behavior.ascii_effect), XMLPrefsManager.getInt(Behavior.ascii_effect_loop_seconds).coerceAtLeast(0),
+            speed = AsciiEffects.speed(XMLPrefsManager.get(Behavior.ascii_effect_speed)))
+    }
+
+    private fun stopArt() { anim?.stop(); art.stopEffect() }
 
     /** The app list loads after the pane is built, and changes on installs, so its count updates on its own. */
     fun refreshApps() {
