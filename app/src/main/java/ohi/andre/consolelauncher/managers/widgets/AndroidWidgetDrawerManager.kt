@@ -1931,6 +1931,14 @@ class AndroidWidgetDrawerManager(
                 hide()
                 ohi.andre.consolelauncher.presentation.HomeEditMode.openSettingsFrom(context, "home/widgets")
             })
+            // Your own Lua widget, held: edit it in the creator or the code editor, as the picker's edit does.
+            loadRecords().firstOrNull { editMode && it.appWidgetId == editingWidgetId && isLua(it.appWidgetId) }?.let(::luaIdOf)
+                ?.takeIf { ohi.andre.consolelauncher.commands.tuixt.WidgetCreatorActivity.editable(context, it) }?.let { id ->
+                    add(FabOption("✎", null, context.getString(R.string.widget_pane_edit_widget)) {
+                        hide()
+                        ohi.andre.consolelauncher.commands.tuixt.WidgetCreatorActivity.edit(context, id)
+                    })
+                }
             if (editMode && editingWidgetId != INVALID_WIDGET_ID) add(FabOption("✕", null, context.getString(R.string.widget_pane_remove)) {
                 loadRecords().firstOrNull { it.appWidgetId == editingWidgetId }?.let(::removeWidget)
                 editingWidgetId = INVALID_WIDGET_ID

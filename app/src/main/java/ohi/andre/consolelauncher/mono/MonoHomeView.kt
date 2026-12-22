@@ -1202,6 +1202,8 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
             }
         }
         choices += heading("")
+        if (item.kind == MonoLayout.Kind.LUA && ohi.andre.consolelauncher.commands.tuixt.WidgetCreatorActivity.editable(context, item.widget))
+            choices += choice(context.getString(R.string.terminal_home_action_edit)) { ohi.andre.consolelauncher.commands.tuixt.WidgetCreatorActivity.edit(context, item.widget!!) }
         choices += choice(context.getString(R.string.mono_remove_panel)) { save(MonoLayout.remove(pages, page, slot)) }
         val title = if (panel is MonoTermPanel) context.getString(R.string.mono_term_title).lowercase(java.util.Locale.getDefault()) + (window?.let { w -> " " + (terms.windows.firstOrNull { it.first == w }?.second ?: w) } ?: "")
             else if (item.kind == MonoLayout.Kind.LUA) (ohi.andre.consolelauncher.managers.lua.LuaWidgetManager.getName(item.widget) ?: item.widget.orEmpty()).lowercase(java.util.Locale.getDefault())

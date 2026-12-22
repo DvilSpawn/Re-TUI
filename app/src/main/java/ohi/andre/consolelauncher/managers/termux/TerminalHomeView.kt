@@ -1302,6 +1302,9 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         }
         heading("")
         choice(context.getString(R.string.terminal_home_edit_settings)) { showSettings(id) }
+        luaTiles[id]?.view?.widgetId?.takeIf { w -> ohi.andre.consolelauncher.commands.tuixt.WidgetCreatorActivity.editable(context, w) }?.let { w ->
+            choice(context.getString(R.string.terminal_home_action_edit)) { ohi.andre.consolelauncher.commands.tuixt.WidgetCreatorActivity.edit(context, w) }
+        }
         choice(context.getString(R.string.terminal_home_edit_remove)) { runtimes[id]?.let(::remove) ?: widgets[id]?.let(::removeWidget) ?: luaTiles[id]?.let(::removeLua) }
         val list = LinearLayout(context).apply {
             orientation = VERTICAL; background = kit.box(); isClickable = true

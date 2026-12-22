@@ -1186,6 +1186,11 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
         private const val EMPTY = 2
         private const val EXTRA_NAME = "name"
 
+        /** Whether [id] is your own widget, so it can be edited: not one that ships with Re:TUI, and not an app. */
+        @JvmStatic
+        fun editable(context: Context, id: String?): Boolean = !id.isNullOrEmpty() && LuaWidgetManager.exists(id) &&
+            LuaWidgetManager.getScriptType(id) != "app" && ohi.andre.consolelauncher.managers.lua.BundledWidgets.entries(context).none { it.id == id }
+
         /** Edits your widget [id]: in the creator when it made it and it is unchanged, else in the code editor. */
         @JvmStatic
         fun edit(context: Context, id: String) {

@@ -30326,6 +30326,13 @@
     },
     "type": "string"
   },
+  "widget_pane_edit_widget": {
+    "formatted": true,
+    "forms": {
+      "other": "Edit this widget"
+    },
+    "type": "string"
+  },
   "widget_pane_empty": {
     "formatted": true,
     "forms": {
