@@ -1247,6 +1247,12 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
         fun add(id: String, script: String?) { placed(id, script)?.let(::save) ?: noRoom() }
         val full = context.getString(R.string.mono_no_room_note)
         val rows = arrayListOf(heading(context.getString(R.string.mono_add_widgets)))
+        // Your own first: after making one, it is what you came for.
+        own.forEach { id ->
+            val script = manager.readScript(id)
+            rows += Choice((manager.getName(id) ?: id).lowercase(java.util.Locale.getDefault()), full.takeIf { placed(id, script) == null },
+                run = { add(id, script) }, edit = { ohi.andre.consolelauncher.commands.tuixt.WidgetCreatorActivity.edit(context, id) })
+        }
         bundled.forEach { entry ->
             val sizes = LuaPanel.sizes(entry.script)
             val note = if (placed(entry.id, entry.script) == null) full else "${sizes[0].first}×${sizes[0].second}"
@@ -1259,11 +1265,6 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
                     .exceptionOrNull()?.let { android.widget.Toast.makeText(context, it.message, android.widget.Toast.LENGTH_LONG).show(); return@choice }
                 add(entry.id, manager.readScript(entry.id))
             }
-        }
-        own.forEach { id ->
-            val script = manager.readScript(id)
-            rows += Choice((manager.getName(id) ?: id).lowercase(java.util.Locale.getDefault()), full.takeIf { placed(id, script) == null },
-                run = { add(id, script) }, edit = { ohi.andre.consolelauncher.commands.tuixt.WidgetCreatorActivity.edit(context, id) })
         }
         return rows
     }

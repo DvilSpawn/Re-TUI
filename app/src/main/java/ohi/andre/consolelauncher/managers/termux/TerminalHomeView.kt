@@ -868,12 +868,24 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             }
             note(context.getString(R.string.terminal_home_add_widget_hint))
         }
-        /** The library: the widgets that ship with Re:TUI, always listed, then your own Lua. */
+        /** The library: your own Lua first, then the widgets that ship with Re:TUI, always listed. */
         private fun luaList() {
             val bundled = BundledWidgets.entries(context)
             val shipped = bundled.map { it.id }.toSet()
             val own = LuaWidgetManager.listIds().filterNotNull().filter { it !in shipped && LuaWidgetManager.getScriptType(it) != "app" }
             if (bundled.isEmpty() && own.isEmpty()) { note(context.getString(R.string.terminal_home_library_empty)); return }
+            // Your own come first: they are what you came for after making one.
+            if (own.isNotEmpty()) heading(context.getString(R.string.terminal_home_add_yours, own.size))
+            own.forEach { id ->
+                val name = LuaWidgetManager.getName(id) ?: id
+                val edit = listOf(context.getString(R.string.terminal_home_action_edit) to { dialog.dismiss(); ohi.andre.consolelauncher.commands.tuixt.WidgetCreatorActivity.edit(context, id) },
+                    context.getString(R.string.terminal_home_action_delete) to {
+                        ohi.andre.consolelauncher.commands.tuixt.TuixtDialog.showConfirm(context, context.getString(R.string.widget_creator_delete_widget),
+                            context.getString(R.string.widget_creator_delete_widget_ask, name), context.getString(R.string.widget_creator_delete),
+                            context.getString(R.string.widget_creator_stay)) { LuaWidgetManager.delete(id); show(2) }
+                    })
+                luaCard(id, name, id, LuaWidgetManager.readScript(id).orEmpty(), edit) { true }
+            }
             if (bundled.isNotEmpty()) heading(context.getString(R.string.terminal_home_add_retui, bundled.size))
             bundled.forEach { entry ->
                 val state = BundledWidgets.state(context, entry)
@@ -900,11 +912,6 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
                 luaCard(entry.id, entry.name, description, if (installed) LuaWidgetManager.readScript(entry.id).orEmpty() else entry.script, extra) {
                     installed || install()
                 }
-            }
-            if (own.isNotEmpty()) heading(context.getString(R.string.terminal_home_add_yours, own.size))
-            own.forEach { id ->
-                val edit = listOf(context.getString(R.string.terminal_home_action_edit) to { dialog.dismiss(); ohi.andre.consolelauncher.commands.tuixt.WidgetCreatorActivity.edit(context, id) })
-                luaCard(id, LuaWidgetManager.getName(id) ?: id, id, LuaWidgetManager.readScript(id).orEmpty(), edit) { true }
             }
             note(context.getString(R.string.terminal_home_add_lua_hint))
         }

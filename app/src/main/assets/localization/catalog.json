@@ -25853,6 +25853,13 @@
     },
     "type": "string"
   },
+  "terminal_home_action_delete": {
+    "formatted": true,
+    "forms": {
+      "other": "delete"
+    },
+    "type": "string"
+  },
   "terminal_home_action_edit": {
     "formatted": true,
     "forms": {
@@ -29335,7 +29342,7 @@
   "widget_creator_add_note": {
     "formatted": true,
     "forms": {
-      "other": "New layers land in the preview; drag them or use the arrows to place. Tap actions come in v2."
+      "other": "A new layer lands under the last one. Drag it, use the arrows, snap it, or tap its x,y to type a place. Tap actions come in v2."
     },
     "type": "string"
   },
@@ -29416,6 +29423,13 @@
     },
     "type": "string"
   },
+  "widget_creator_code_hint": {
+    "formatted": true,
+    "forms": {
+      "other": "saves, then opens the code editor"
+    },
+    "type": "string"
+  },
   "widget_creator_code_widget": {
     "formatted": true,
     "forms": {
@@ -29437,10 +29451,59 @@
     },
     "type": "string"
   },
+  "widget_creator_corners": {
+    "formatted": true,
+    "forms": {
+      "other": "corners"
+    },
+    "type": "string"
+  },
+  "widget_creator_corners_all": {
+    "formatted": true,
+    "forms": {
+      "other": "all"
+    },
+    "type": "string"
+  },
+  "widget_creator_corners_bottom": {
+    "formatted": true,
+    "forms": {
+      "other": "bottom"
+    },
+    "type": "string"
+  },
+  "widget_creator_corners_top": {
+    "formatted": true,
+    "forms": {
+      "other": "top"
+    },
+    "type": "string"
+  },
   "widget_creator_delete": {
     "formatted": true,
     "forms": {
       "other": "delete"
+    },
+    "type": "string"
+  },
+  "widget_creator_delete_widget": {
+    "formatted": true,
+    "forms": {
+      "other": "delete widget"
+    },
+    "type": "string"
+  },
+  "widget_creator_delete_widget_ask": {
+    "formatted": true,
+    "forms": {
+      "other": "Delete %1$s for good? Copies on Terminal home or Mono pages stop showing it."
+    },
+    "type": "string"
+  },
+  "widget_creator_delete_widget_hint": {
+    "formatted": true,
+    "forms": {
+      "other": "removes it for good"
     },
     "type": "string"
   },
@@ -29458,6 +29521,13 @@
     },
     "type": "string"
   },
+  "widget_creator_done": {
+    "formatted": true,
+    "forms": {
+      "other": "done"
+    },
+    "type": "string"
+  },
   "widget_creator_fill": {
     "formatted": true,
     "forms": {
@@ -29466,6 +29536,13 @@
     "type": "string"
   },
   "widget_creator_gallery": {
+    "formatted": true,
+    "forms": {
+      "other": "gallery"
+    },
+    "type": "string"
+  },
+  "widget_creator_gallery_open": {
     "formatted": true,
     "forms": {
       "other": "gallery"
@@ -29524,7 +29601,7 @@
   "widget_creator_ink_custom": {
     "formatted": true,
     "forms": {
-      "other": "own colour…"
+      "other": "own colour"
     },
     "type": "string"
   },
@@ -29542,10 +29619,24 @@
     },
     "type": "string"
   },
+  "widget_creator_ink_for": {
+    "formatted": true,
+    "forms": {
+      "other": "%1$s colour"
+    },
+    "type": "string"
+  },
   "widget_creator_ink_title": {
     "formatted": true,
     "forms": {
       "other": "ink"
+    },
+    "type": "string"
+  },
+  "widget_creator_layer_name": {
+    "formatted": true,
+    "forms": {
+      "other": "layer name"
     },
     "type": "string"
   },
@@ -29567,6 +29658,20 @@
     "formatted": true,
     "forms": {
       "other": "mono"
+    },
+    "type": "string"
+  },
+  "widget_creator_more": {
+    "formatted": true,
+    "forms": {
+      "other": "⋯"
+    },
+    "type": "string"
+  },
+  "widget_creator_more_title": {
+    "formatted": true,
+    "forms": {
+      "other": "more"
     },
     "type": "string"
   },
@@ -29647,10 +29752,17 @@
     },
     "type": "string"
   },
+  "widget_creator_place": {
+    "formatted": true,
+    "forms": {
+      "other": "place x,y"
+    },
+    "type": "string"
+  },
   "widget_creator_preview_legend": {
     "formatted": true,
     "forms": {
-      "other": "preview · %1$s"
+      "other": "preview · %1$s · %2$s"
     },
     "type": "string"
   },
@@ -29658,6 +29770,41 @@
     "formatted": true,
     "forms": {
       "other": "round"
+    },
+    "type": "string"
+  },
+  "widget_creator_reading_empty": {
+    "formatted": true,
+    "forms": {
+      "other": "empty"
+    },
+    "type": "string"
+  },
+  "widget_creator_reading_live": {
+    "formatted": true,
+    "forms": {
+      "other": "live"
+    },
+    "type": "string"
+  },
+  "widget_creator_reading_sample": {
+    "formatted": true,
+    "forms": {
+      "other": "sample"
+    },
+    "type": "string"
+  },
+  "widget_creator_rename": {
+    "formatted": true,
+    "forms": {
+      "other": "rename"
+    },
+    "type": "string"
+  },
+  "widget_creator_rename_hint": {
+    "formatted": true,
+    "forms": {
+      "other": "the widget's name"
     },
     "type": "string"
   },
@@ -29713,7 +29860,7 @@
   "widget_creator_saved": {
     "formatted": true,
     "forms": {
-      "other": "%1$s saved. Add it from the widget list in Terminal, Mono or the widget pane."
+      "other": "saved · add %1$s from the widget lists"
     },
     "type": "string"
   },
@@ -29721,6 +29868,55 @@
     "formatted": true,
     "forms": {
       "other": "size"
+    },
+    "type": "string"
+  },
+  "widget_creator_snap_bottom": {
+    "formatted": true,
+    "forms": {
+      "other": "bottom"
+    },
+    "type": "string"
+  },
+  "widget_creator_snap_centre": {
+    "formatted": true,
+    "forms": {
+      "other": "centre"
+    },
+    "type": "string"
+  },
+  "widget_creator_snap_left": {
+    "formatted": true,
+    "forms": {
+      "other": "left"
+    },
+    "type": "string"
+  },
+  "widget_creator_snap_middle": {
+    "formatted": true,
+    "forms": {
+      "other": "middle"
+    },
+    "type": "string"
+  },
+  "widget_creator_snap_right": {
+    "formatted": true,
+    "forms": {
+      "other": "right"
+    },
+    "type": "string"
+  },
+  "widget_creator_snap_top": {
+    "formatted": true,
+    "forms": {
+      "other": "top"
+    },
+    "type": "string"
+  },
+  "widget_creator_snap_widget": {
+    "formatted": true,
+    "forms": {
+      "other": "widget"
     },
     "type": "string"
   },
@@ -29818,7 +30014,7 @@
   "widget_creator_type_picture_hint": {
     "formatted": true,
     "forms": {
-      "other": "from your gallery"
+      "other": "opens your gallery"
     },
     "type": "string"
   },
@@ -30036,6 +30232,34 @@
     "formatted": true,
     "forms": {
       "other": "w"
+    },
+    "type": "string"
+  },
+  "widget_creator_warn_edge": {
+    "formatted": true,
+    "forms": {
+      "other": "runs past the edge and is cut off"
+    },
+    "type": "string"
+  },
+  "widget_creator_warn_glyphs": {
+    "formatted": true,
+    "forms": {
+      "other": "the dot font has no letter for %1$s; it shows as a box"
+    },
+    "type": "string"
+  },
+  "widget_creator_warn_mono": {
+    "formatted": true,
+    "forms": {
+      "other": "Mono draws own colours in its one ink"
+    },
+    "type": "string"
+  },
+  "widget_creator_warn_weather": {
+    "formatted": true,
+    "forms": {
+      "other": "weather needs a place: set one in the weather settings"
     },
     "type": "string"
   },
