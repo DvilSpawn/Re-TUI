@@ -12,7 +12,8 @@ object BundledWidgets {
     private const val DIR = "widgets"
     private const val INSTALLS = "retui_module_library_installs"
 
-    data class Entry(val id: String, val name: String, val description: String, val script: String) {
+    /** [previous]: checksums of scripts earlier versions shipped for this widget, so an untouched copy is known as one. */
+    data class Entry(val id: String, val name: String, val description: String, val script: String, val previous: Set<String> = emptySet()) {
         val sha256: String get() = ModuleLibrary.hash(script)
     }
 
@@ -23,8 +24,10 @@ object BundledWidgets {
         (0 until list.length()).map { i ->
             val item = list.getJSONObject(i)
             val id = item.getString("id")
+            val previous = item.optJSONArray("previous")
             Entry(id, item.getString("name"), item.getString("description"),
-                context.assets.open("$DIR/$id.lua").bufferedReader().use { it.readText() })
+                context.assets.open("$DIR/$id.lua").bufferedReader().use { it.readText() },
+                (0 until (previous?.length() ?: 0)).map { previous!!.getString(it) }.toSet())
         }
     }.getOrDefault(emptyList())
 
@@ -55,27 +58,31 @@ object BundledWidgets {
     }
 
     /**
-     * Once per app version: a copy still exactly as an earlier version shipped it moves to the script shipped now, the same
-     * as tapping update. Edited copies, copies from the online library and copies of unknown origin are left alone.
+     * Once after each install or update of the app: a copy still exactly as an earlier version shipped it moves to the
+     * script shipped now, the same as tapping update. Edited copies and copies from the online library are left alone.
      */
     fun refreshUnedited(context: Context) {
         val prefs = context.getSharedPreferences(INSTALLS, Context.MODE_PRIVATE)
-        val version = ohi.andre.consolelauncher.BuildConfig.VERSION_CODE
-        if (prefs.getInt(REFRESHED, 0) == version) return
+        val installed = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime }.getOrDefault(0L)
+        if (prefs.getLong(REFRESHED, -1L) == installed) return
         entries(context).forEach { entry ->
             if (prefs.contains(entry.id + ".version") || !LuaWidgetManager.exists(entry.id)) return@forEach
             val current = ModuleLibrary.hash(LuaWidgetManager.readScript(entry.id).orEmpty())
-            if (!shouldRefresh(current, prefs.getString(entry.id + ".hash", null), entry.sha256)) return@forEach
+            if (!shouldRefresh(current, installedAs(prefs.getString(entry.id + ".hash", null), current, entry.previous), entry.sha256)) return@forEach
             val enabled = LuaWidgetManager.isEnabled(entry.id)
             runCatching { install(context, entry) }
             LuaWidgetManager.setEnabled(entry.id, enabled)
         }
-        prefs.edit().putInt(REFRESHED, version).apply()
+        prefs.edit().putLong(REFRESHED, installed).apply()
     }
+
+    /** The script a copy was installed as: the one recorded at install, or else an earlier shipped script it still matches. */
+    internal fun installedAs(recorded: String?, current: String, previous: Set<String>): String? =
+        recorded ?: current.takeIf { it in previous }
 
     /** Unedited (still the script it was installed as) and something newer ships. */
     internal fun shouldRefresh(current: String, installed: String?, shipped: String): Boolean =
         installed != null && current == installed && installed != shipped
 
-    private const val REFRESHED = "bundled.refreshed_version"
+    private const val REFRESHED = "bundled.refreshed_at_install"
 }

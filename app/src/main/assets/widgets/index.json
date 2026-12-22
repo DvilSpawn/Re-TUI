@@ -63,7 +63,8 @@
     {
       "id": "retui_feed",
       "name": "Feed",
-      "description": "the newest headlines from any RSS or Atom feed"
+      "description": "the newest headlines from any RSS or Atom feed",
+      "previous": ["7b5729154c6439fc4b6d0d6c1153fed9b609b4b83113ebdc21526472690130e3"]
     },
     {
       "id": "retui_markets",
@@ -73,12 +74,14 @@
     {
       "id": "retui_daily",
       "name": "Daily",
-      "description": "quote of the day or word of the day"
+      "description": "quote of the day or word of the day",
+      "previous": ["7a8cfb7f722f03eec3603298cdd9119647a056f61bcd0da4c88d3ed637edff5e"]
     },
     {
       "id": "retui_picture",
       "name": "Picture",
-      "description": "Wikimedia's picture of the day, dithered in Mono"
+      "description": "Wikimedia's picture of the day, dithered in Mono",
+      "previous": ["09d19bb0a30fe5bfb02ae21090a61a27e2b4dcfeb4e18613df03fd71adac788c"]
     },
     {
       "id": "retui_departures",
