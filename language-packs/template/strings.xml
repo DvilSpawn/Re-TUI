@@ -71,7 +71,12 @@
     <string name="changelog_continue">Continue to Launcher</string>
     <string name="changelog_pane_title">CHANGELOG</string>
     <string name="changelog_release_heading">Re:TUI V.%1$s · Build %2$d</string>
-    <string name="changelog_release_highlights">## Crash fixes
+    <string name="changelog_release_highlights">## Widgets
+
+- The built-in Picture, Daily and Feed widgets open their links again when you tap them.
+- Built-in widgets you have not edited now update themselves when a new version brings a newer copy.
+
+## Crash fixes
 
 - A notification that arrives just after the notification service stops no longer crashes Re:TUI.
 - Typing on the command line right after opening an app no longer crashes Re:TUI.

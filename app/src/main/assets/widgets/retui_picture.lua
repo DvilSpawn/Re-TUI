@@ -1,7 +1,7 @@
 -- name = "Picture"
 -- type = "module"
 -- retui = "1"
--- permissions = "network, active-tick"
+-- permissions = "network, active-tick, intents"
 -- option_caption = "on|off"
 
 -- Wikimedia Commons' picture of the day, cropped to the panel: in colour, or dithered in Mono's one ink.
