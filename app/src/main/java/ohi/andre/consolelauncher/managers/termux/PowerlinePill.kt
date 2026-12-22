@@ -87,6 +87,12 @@ class PowerlinePill(color: Int, private val tip: Float, private val notched: Boo
         }
         private fun style() = ohi.andre.consolelauncher.managers.settings.LauncherSettings.get(ohi.andre.consolelauncher.managers.xml.options.Ui.terminal_pill_style)
 
+        /** The spaces before and after a name: marks go around the name itself, so "$ " reads "[$] ", gap kept. */
+        fun spaces(text: CharSequence): Pair<String, String> {
+            val t = text.toString()
+            return t.takeWhile { it == ' ' } to if (t.isBlank()) "" else t.takeLastWhile { it == ' ' }
+        }
+
         /** The folders of a path a breadcrumb shows: the last three, after "…" when there are more. */
         fun folders(text: CharSequence): List<String>? {
             val t = text.toString().trim()
@@ -135,8 +141,9 @@ private class Marks(private val view: TextView, private val left: String, privat
     override fun draw(canvas: Canvas) {
         paint.set(view.paint); paint.color = color
         val y = view.baseline.toFloat()
-        canvas.drawText(left, bounds.left + inset, y, paint)
-        canvas.drawText(right, bounds.right - paint.measureText(right), y, paint)
+        val (lead, trail) = PowerlinePill.spaces(view.text)
+        canvas.drawText(left, bounds.left + inset + paint.measureText(lead), y, paint)
+        canvas.drawText(right, bounds.right - paint.measureText(right) - paint.measureText(trail), y, paint)
     }
     override fun setAlpha(alpha: Int) { paint.alpha = alpha }
     override fun setColorFilter(colorFilter: ColorFilter?) { paint.colorFilter = colorFilter }
