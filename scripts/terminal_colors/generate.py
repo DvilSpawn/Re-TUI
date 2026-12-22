@@ -15,6 +15,8 @@ from xml.etree import ElementTree as ET
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 JAVA = REPO / "app/src/main/java/ohi/andre/consolelauncher"
+# Themes shown beyond the 21 gallery picks; their source JSON may carry "overrides".
+EXTRA = ["mfd"]
 ANSI = "black red green yellow blue purple cyan white brightBlack brightRed brightGreen brightYellow brightBlue brightPurple brightCyan brightWhite".split()
 
 
@@ -177,7 +179,7 @@ def featured_ids():
     ids = re.findall(r'href="/en/themes/([^/]+)/"', section)
     if len(ids) != 21 or len(set(ids)) != 21:
         raise ValueError('Featured gallery selection changed; review the pinned source')
-    return ids
+    return ids + EXTRA
 
 
 def main():
@@ -194,7 +196,7 @@ def main():
     assets = REPO / "app/src/androidTest/assets/terminal-colors"
     (assets / "downloads").mkdir(parents=True, exist_ok=True)
     selected = featured_ids()
-    assert set(selected) <= set(source_index['ids'])
+    assert set(selected) - set(EXTRA) <= set(source_index['ids'])
     # Remove packages from the previous generated catalog when its scope shrinks.
     for folder in (output, assets):
         previous = folder / 'catalog.json'
@@ -209,7 +211,7 @@ def main():
     def attribution(name):
         base = re.sub(r'\s*\(edited\)\s*', '', name, flags=re.I)
         for candidate, basis in ((base, 'exact theme'), (base.split()[0], 'theme family')):
-            if len(candidate) < 4:
+            if len(candidate) < 4 and candidate.lower() not in EXTRA:
                 continue
             pattern = r'(?<![A-Za-z0-9])' + r'[^A-Za-z0-9]*'.join(re.escape(c) for c in candidate if c.isalnum()) + r'(?![A-Za-z0-9])'
             for paragraph in credits:
@@ -223,6 +225,13 @@ def main():
         palette = record["palette"]
         theme, suggestions, changes, checks = map_palette(palette, registry)
         assert all(c["status"] == "pass" for c in checks), slug
+        # An override sets launcher roles directly, for this theme only.
+        for part, values in (("theme", theme), ("suggestions", suggestions)):
+            for role, value in record.get("overrides", {}).get(part, {}).items():
+                assert role in values, (slug, role)
+                if values[role] != value:
+                    changes.append({"role": role, "source": "override", "original": values[role], "adjusted": value})
+                values[role] = value
         path = downloads / (slug + ".retui")
         package(path, palette["name"], theme, suggestions, version)
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
@@ -239,7 +248,7 @@ def main():
                         "adjustments": changes, "checks": checks})
     catalog = {"schema": 1, "retrievedDate": source_index["retrievedDate"], "galleryUrl": source_index["galleryUrl"],
                "selection": "featured", "sourceSnapshotCount": source_index['count'],
-               "description": "Re:TUI readability adaptations of the 21 featured Term gallery palettes.", "themes": themes}
+               "description": "Re:TUI readability adaptations of the 21 featured Term gallery palettes, plus MFD.", "themes": themes}
     for path in (output / "catalog.json", assets / "catalog.json"):
         path.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n")
     (HERE / "generated").mkdir(exist_ok=True)
