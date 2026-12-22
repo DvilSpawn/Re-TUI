@@ -599,8 +599,8 @@
       "name": "MFD",
       "mode": "dark",
       "download": "downloads/mfd.retui",
-      "bytes": 2029,
-      "sha256": "449dcc4511bd9aa6cf55837fde534ce8d2b5420389bc98d18fb65ecc6d38f96b",
+      "bytes": 2030,
+      "sha256": "9d796c47f8cad3b8db8221ae0850cf2044e858b93c5fefb1433546adb2cbf4a4",
       "background": "#001407",
       "foreground": "#adb7b2",
       "swatches": [
