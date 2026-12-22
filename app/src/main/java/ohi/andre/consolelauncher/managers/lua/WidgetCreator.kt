@@ -85,8 +85,11 @@ internal object WidgetCreator {
     private fun num(layer: JSONObject, key: String, default: Int = 0) = layer.optInt(key, default)
     private fun ink(raw: String) = if (raw.startsWith("#")) lua(raw) else lua(raw.ifEmpty { "fg" })
 
-    /** The Lua widget for [design]: what every host runs. */
-    fun generate(design: JSONObject, id: String): String {
+    /**
+     * The Lua widget for [design]: what every host runs. [fixed], for the creator's preview only, puts a set reading in
+     * place of a value: words for text, or a share as a number from 0 to 1; null keeps the value's own Lua.
+     */
+    fun generate(design: JSONObject, id: String, fixed: ((Value, Boolean) -> String?)? = null): String {
         val layers = design.optJSONArray("layers") ?: JSONArray()
         val list = (0 until layers.length()).mapNotNull { layers.optJSONObject(it) }
         val used = list.mapNotNull { if (it.optString("type") in setOf("text", "bar", "ring")) value(it.optString("value")) else null }
@@ -105,7 +108,7 @@ internal object WidgetCreator {
         if ("music" in needs) body.append("local function song() if not cache.song then cache.song = music:now() or {} end return cache.song end\n")
         if ("weather" in needs) body.append(WEATHER)
         body.append("\nfunction draw()\n  cache = {}\n  local t = os.date(\"*t\")\n  local ops = {}\n")
-        for (layer in list) body.append(op(layer))
+        for (layer in list) body.append(op(layer, fixed))
         val tick = when {
             "time.hms" in keys -> 1
             needs.isEmpty() && keys.isEmpty() -> 0
@@ -129,17 +132,19 @@ internal object WidgetCreator {
         return head.toString() + code + "\n" + OPEN + "\n" + design.toString() + "\n" + CLOSE + "\n"
     }
 
-    private fun op(layer: JSONObject): String {
+    private fun op(layer: JSONObject, fixed: ((Value, Boolean) -> String?)?): String {
         val x = num(layer, "x"); val y = num(layer, "y"); val w = num(layer, "w", 8).coerceAtLeast(1); val h = num(layer, "h", 8).coerceAtLeast(1)
         val ink = ink(layer.optString("ink", "fg"))
         val back = ink(layer.optString("back", "dim"))
-        val share = value(layer.optString("value"))?.share ?: "0"
+        val v = value(layer.optString("value"))
+        val share = v?.share?.let { own -> fixed?.invoke(v, true) ?: own } ?: "0"
         return "  " + when (layer.optString("type")) {
             "text" -> {
-                val v = value(layer.optString("value"))?.text ?: lua(layer.optString("text"))
-                "ops[#ops + 1] = {\"text\", $x, $y, string.upper($v), $ink, size = ${num(layer, "size", 1).coerceIn(1, 8)}, align = ${lua(layer.optString("align", "left"))}}"
+                val words = v?.text?.let { own -> fixed?.invoke(v, false)?.let(::lua) ?: own } ?: lua(layer.optString("text"))
+                "ops[#ops + 1] = {\"text\", $x, $y, string.upper($words), $ink, size = ${num(layer, "size", 1).coerceIn(1, 8)}, align = ${lua(layer.optString("align", "left"))}}"
             }
-            "rect" -> "ops[#ops + 1] = {\"${if (layer.optBoolean("fill")) "fill" else "rect"}\", $x, $y, $w, $h, $ink, r = ${num(layer, "r").coerceAtLeast(0)}}"
+            "rect" -> "ops[#ops + 1] = {\"${if (layer.optBoolean("fill")) "fill" else "rect"}\", $x, $y, $w, $h, $ink, r = ${num(layer, "r").coerceAtLeast(0)}" +
+                (layer.optString("corners").takeIf { it == "top" || it == "bottom" }?.let { ", corners = ${lua(it)}" } ?: "") + "}"
             "circle" -> "ops[#ops + 1] = {\"circle\", ${x + w / 2}, ${y + w / 2}, ${w / 2}, $ink, fill = ${layer.optBoolean("fill")}}"
             "bar" -> "ops[#ops + 1] = {\"bar\", $x, $y, $w, $h, $share, $ink, $back}"
             "ring" -> "ops[#ops + 1] = {\"arc\", ${x + w / 2}, ${y + w / 2}, ${w / 2}, $share, $ink, $back, thick = ${num(layer, "thick", 2).coerceAtLeast(1)}}"

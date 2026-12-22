@@ -29,7 +29,6 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import android.widget.Toast
 import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.commands.tuixt.TuixtLayout.addFoldAwareHost
 import ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.dp
@@ -62,6 +61,8 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
     private val undo = ArrayList<String>()
     private var selected = -1
     private var mono = false
+    /** What the preview's values read: made-up samples, the phone's own readings now, or nothing to show. */
+    private var reading = SAMPLE
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var screen: FrameLayout
     private lateinit var nameView: TextView
@@ -74,6 +75,7 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
     private lateinit var propsFrame: View
     private lateinit var props: LinearLayout
     private lateinit var undoButton: TextView
+    private lateinit var saveButton: TextView
     /** A sheet or the value picker, over the screen; back closes it first. */
     private var overlay: View? = null
     /** Rows whose right column reads a value now; the ticker keeps them current. */
@@ -81,7 +83,8 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
     private var tile: TerminalLuaTile? = null
     private val rebuild = Runnable { showPreview() }
     private val ticker = object : Runnable {
-        override fun run() { tile?.tick(); liveRows.forEach { (view, l) -> view.text = layerValue(l) }; handler.postDelayed(this, 1000L) }
+        // Text is only set when it reads differently: a screen reader is not told of a change every second.
+        override fun run() { tile?.tick(); liveRows.forEach { (view, l) -> layerValue(l).let { if (view.text.toString() != it) view.text = it } }; handler.postDelayed(this, 1000L) }
     }
 
     private val layers: JSONArray get() = design.optJSONArray("layers") ?: JSONArray().also { design.put("layers", it) }
@@ -103,32 +106,48 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
         nameView = text("", dim, 12f).apply { setOnClickListener { rename() } }
         root.addView(header(getString(R.string.widget_creator_title), nameView) { onBackPressed() })
 
-        val content = column()
+        // The preview stays put, the layer list scrolls in what is left, and the chosen layer's settings sit just above
+        // the bottom bar: however many layers there are, nothing has to be scrolled to reach them.
         previewLegend = legend("")
         previewHost = FrameLayout(this).apply { background = PreviewGround() }
         chips = LinearLayout(this)
-        content.addView(frame(previewLegend, column().apply {
+        root.addView(frame(previewLegend, column().apply {
             addView(previewHost, LinearLayout.LayoutParams(-1, dp(this@WidgetCreatorActivity, 150f)))
             addView(chips, LinearLayout.LayoutParams(-1, dp(this@WidgetCreatorActivity, 32f)).apply { topMargin = dp(this@WidgetCreatorActivity, 8f) })
         }))
         layerTitle = legend("")
         layerList = column()
-        content.addView(frame(layerTitle, layerList))
-        propsLegend = legend("")
+        root.addView(frame(layerTitle, ScrollView(this).apply { isVerticalScrollBarEnabled = false; addView(layerList) }, stretch = true),
+            LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(this@WidgetCreatorActivity, 6f) })
+        propsLegend = legend("").apply { setOnClickListener { renameLayer() } }
         props = column()
         propsFrame = frame(propsLegend, props)
-        content.addView(propsFrame)
-        root.addView(ScrollView(this).apply { isVerticalScrollBarEnabled = false; addView(content) }, LinearLayout.LayoutParams(-1, 0, 1f))
+        root.addView(propsFrame)
 
         val bar = LinearLayout(this)
         undoButton = box(getString(R.string.widget_creator_undo)) { undoLast() }
+        saveButton = box(getString(R.string.widget_creator_save), true) { if (saved()) finish() else save() }
         listOf(box(getString(R.string.widget_creator_add)) { addLayer() }, box(getString(R.string.widget_creator_delete)) { deleteLayer() },
-            box(getString(R.string.widget_creator_code)) { openCode() }, undoButton, box(getString(R.string.widget_creator_save), true) { save() })
+            undoButton, box(getString(R.string.widget_creator_more)) { more() }, saveButton)
             .forEachIndexed { i, b -> bar.addView(b, cell(i)) }
         root.addView(bar, LinearLayout.LayoutParams(-1, dp(this, 44f)).apply { topMargin = dp(this@WidgetCreatorActivity, 8f) })
         setContentView(screen)
 
         open()
+    }
+
+    /**
+     * `widget creator <name>` while the creator is open: this activity is single-task, so the new name arrives here.
+     * It opens that widget, after asking when the one open has changes.
+     */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        val name = intent.getStringExtra(EXTRA_NAME)?.trim().orEmpty()
+        if (name.isNotEmpty() && LuaWidgetManager.idFromName(name) == (widgetId ?: LuaWidgetManager.idFromName(design.optString("name")))) return
+        val reopen = { setIntent(intent); closeOverlay(); widgetId = null; undo.clear(); open() }
+        if (design.toString() == savedDesign) reopen()
+        else confirm(getString(R.string.widget_creator_discard_title), getString(R.string.widget_creator_discard),
+            getString(R.string.widget_creator_leave), getString(R.string.widget_creator_stay)) { reopen() }
     }
 
     /** Opens the widget the intent names: its design, a copy of a design changed as code, or a new one. */
@@ -144,17 +163,19 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
                 found != null && WidgetCreator.isCreatorScript(script, id) -> { widgetId = id; design = found }
                 found != null -> {
                     design = found.put("name", found.optString("name") + " 2")
-                    TuixtDialog.showConfirm(this, getString(R.string.widget_creator_code_widget_title),
+                    confirm(getString(R.string.widget_creator_code_widget_title),
                         getString(R.string.widget_creator_code_widget, LuaWidgetManager.getName(id) ?: id),
-                        getString(R.string.widget_creator_copy), getString(R.string.widget_creator_leave), { }, { finish() })
+                        getString(R.string.widget_creator_copy), getString(R.string.widget_creator_leave), { finish() }) { }
                 }
-                else -> TuixtDialog.showConfirm(this, getString(R.string.widget_creator_code_widget_title),
+                else -> confirm(getString(R.string.widget_creator_code_widget_title),
                     getString(R.string.widget_creator_not_creator, LuaWidgetManager.getName(id) ?: id),
-                    getString(R.string.widget_creator_code_editor), getString(R.string.widget_creator_leave),
-                    { WidgetEditorActivity.openWidget(this, id); finish() }, { finish() })
+                    getString(R.string.widget_creator_code_editor), getString(R.string.widget_creator_leave), { finish() }) {
+                    WidgetEditorActivity.openWidget(this, id); finish()
+                }
             }
         }
-        savedDesign = if (widgetId != null) design.toString() else ""
+        // Nothing to lose until something changes: leaving an untouched new widget asks nothing.
+        savedDesign = design.toString()
         selected = if (layers.length() > 0) layers.length() - 1 else -1
         refresh()
     }
@@ -167,15 +188,17 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
     override fun onBackPressed() {
         overlay?.let { closeOverlay(); return }
         if (design.toString() == savedDesign) { finish(); return }
-        TuixtDialog.showConfirm(this, getString(R.string.widget_creator_discard_title), getString(R.string.widget_creator_discard),
+        confirm(getString(R.string.widget_creator_discard_title), getString(R.string.widget_creator_discard),
             getString(R.string.widget_creator_leave), getString(R.string.widget_creator_stay)) { finish() }
     }
 
     // ---- everything shown ----
 
     private fun refresh() {
-        nameView.text = "${widgetId ?: LuaWidgetManager.idFromName(design.optString("name"))} · ${design.optInt("cols")}×${design.optInt("rows")}"
-        previewLegend.text = getString(R.string.widget_creator_preview_legend, getString(if (mono) R.string.widget_creator_mono else R.string.widget_creator_terminal))
+        showName()
+        previewLegend.text = getString(R.string.widget_creator_preview_legend, getString(if (mono) R.string.widget_creator_mono else R.string.widget_creator_terminal),
+            getString(readingName(reading)))
+        previewHost.background?.invalidateSelf()
         paintUndo()
         drawChips()
         drawLayers()
@@ -187,20 +210,48 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
         handler.removeCallbacks(rebuild); handler.postDelayed(rebuild, 120L)
     }
 
-    /** Remembers the design before a change, for undo. */
+    /** Remembers the design before a change, for undo. A change is coming, so save is on offer again. */
     private fun remember() {
         val now = design.toString()
         if (undo.lastOrNull() != now) undo.add(now)
         if (undo.size > 50) undo.removeAt(0)
         paintUndo()
+        saveButton.text = getString(R.string.widget_creator_save)
     }
 
-    private fun paintUndo() = undoButton.setTextColor(if (undo.isEmpty()) dim else ink)
+    /** Undo greys out with nothing to undo; save turns to done once what is shown is what was saved. */
+    private fun paintUndo() {
+        undoButton.setTextColor(if (undo.isEmpty()) dim else ink)
+        saveButton.text = getString(if (saved()) R.string.widget_creator_done else R.string.widget_creator_save)
+    }
+
+    private fun saved() = widgetId != null && design.toString() == savedDesign
+
+    private fun showName() {
+        nameView.setTextColor(dim)
+        nameView.text = "${widgetId ?: LuaWidgetManager.idFromName(design.optString("name"))} · ${design.optInt("cols")}×${design.optInt("rows")}"
+    }
+
+    private val unsay = Runnable { showName() }
+
+    /** A short line in the header, in the accent, in place of the name for a few seconds: saved, or what went wrong. */
+    private fun say(words: String) {
+        nameView.setTextColor(accent)
+        nameView.text = words
+        handler.removeCallbacks(unsay); handler.postDelayed(unsay, 3500L)
+    }
 
     private fun rename() {
-        TuixtDialog.showInput(this, getString(R.string.widget_creator_name_hint), design.optString("name"),
-            getString(R.string.widget_creator_save), getString(R.string.widget_creator_stay)) { words ->
-            if (!words.isNullOrBlank()) { remember(); design.put("name", words.trim()); refresh() }
+        ask(getString(R.string.widget_creator_name_hint), design.optString("name")) { words ->
+            if (words.isNotBlank()) { remember(); design.put("name", words.trim()); refresh() }
+        }
+    }
+
+    /** A layer's name is the one in the list; tapping the settings' title renames it. */
+    private fun renameLayer() {
+        val l = layer ?: return
+        ask(getString(R.string.widget_creator_layer_name), l.optString("name")) { words ->
+            if (words.isNotBlank()) { remember(); l.put("name", words.trim()); refresh() }
         }
     }
 
@@ -216,8 +267,8 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
         val all = WidgetCreator.SIZES.map { (c, r) ->
             val on = design.optInt("cols") == c && design.optInt("rows") == r
             box("$c×$r", on) { remember(); design.put("cols", c).put("rows", r); refresh() }
-        } + box(getString(R.string.widget_creator_term), !mono) { mono = false; refresh() } +
-            box(getString(R.string.widget_creator_mono), mono) { mono = true; refresh() }
+        } + box(getString(if (mono) R.string.widget_creator_mono else R.string.widget_creator_term)) { mono = !mono; refresh() } +
+            box(getString(readingName(reading))) { reading = (reading + 1) % 3; refresh() }
         all.forEachIndexed { i, b -> chips.addView(b, cell(i)) }
     }
 
@@ -271,7 +322,7 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
         propsFrame.visibility = if (l == null) View.GONE else View.VISIBLE
         l ?: return
         val type = l.optString("type")
-        propsLegend.text = "${typeLabel(type)} · ${l.optString("name")}"
+        propsLegend.text = "${typeLabel(type)} · ${l.optString("name")} ✎"
         val keys = when (type) {
             "text" -> listOf("size")
             "rect" -> listOf("w", "h", "r")
@@ -280,12 +331,17 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
             else -> listOf("w", "h")
         }
         val top = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        val at = text("", dim, 12f).apply { gravity = Gravity.CENTER }
+        val at = text("", dim, 12f).apply {
+            gravity = Gravity.CENTER; isSingleLine = false; maxLines = 2; background = outline(line, dashed = true)
+            setPadding(0, dp(this@WidgetCreatorActivity, 4f), 0, dp(this@WidgetCreatorActivity, 4f))
+            setOnClickListener { typePlace(l) }
+        }
         top.addView(crossPad(l, at))
-        top.addView(at, LinearLayout.LayoutParams(dp(this, 56f), -2))
+        top.addView(at, LinearLayout.LayoutParams(dp(this, 56f), -2).apply { marginStart = dp(this@WidgetCreatorActivity, 6f) })
         keys.forEach { key -> top.addView(stepper(l, key), LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(this@WidgetCreatorActivity, 6f) }) }
         (keys.size until 3).forEach { _ -> top.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f).apply { marginStart = dp(this@WidgetCreatorActivity, 6f) }) }
         props.addView(top)
+        props.addView(snapRow(l), LinearLayout.LayoutParams(-1, dp(this, 30f)).apply { topMargin = dp(this@WidgetCreatorActivity, 8f) })
         val drops = ArrayList<View>()
         if (type != "picture") drops += drop(getString(R.string.widget_creator_ink), inkLine(l.optString("ink", "fg")), ink) { pickInk("ink") }
         if (type == "text" || type == "bar" || type == "ring") drops += drop(getString(R.string.widget_creator_value), "${valueName(l)} ▾", accent) { pickValue() }
@@ -296,32 +352,110 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
         if (type == "text") drops += drop(getString(R.string.widget_creator_align), alignName(l.optString("align", "left")), ink) {
             remember(); l.put("align", when (l.optString("align")) { "left" -> "center"; "center" -> "right"; else -> "left" }); refresh()
         }
-        if (type == "picture") drops += drop(getString(R.string.widget_creator_type_picture), "${getString(R.string.widget_creator_choose)} ▾", accent) { pickPicture() }
+        if (type == "rect") drops += drop(getString(R.string.widget_creator_corners), "${cornersName(l.optString("corners", "all"))} ▾", ink) {
+            remember(); l.put("corners", when (l.optString("corners", "all")) { "all" -> "top"; "top" -> "bottom"; else -> "all" }); refresh()
+        }
+        if (type == "picture") drops += drop(getString(R.string.widget_creator_type_picture), "${getString(R.string.widget_creator_gallery_open)} ▾", accent) { pickPicture() }
         drops.chunked(2).forEach { pair ->
             val row = LinearLayout(this)
             pair.forEachIndexed { i, v -> row.addView(v, LinearLayout.LayoutParams(0, -1, 1f).apply { if (i > 0) marginStart = dp(this@WidgetCreatorActivity, 6f) }) }
             if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f).apply { marginStart = dp(this@WidgetCreatorActivity, 6f) })
             props.addView(row, LinearLayout.LayoutParams(-1, dp(this, 36f)).apply { topMargin = dp(this@WidgetCreatorActivity, 8f) })
         }
+        warnings(l)?.let { props.addView(text(it, accent, 11f).apply { isSingleLine = false }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(this@WidgetCreatorActivity, 6f) }) }
+    }
+
+    /** What will go wrong with [l] as it stands: letters the dot font lacks, edges it runs past, inks Mono flattens. */
+    private fun warnings(l: JSONObject): String? {
+        val out = ArrayList<String>()
+        if (l.optString("type") == "text") missing(shownText(l)).takeIf { it.isNotEmpty() }?.let { out += getString(R.string.widget_creator_warn_glyphs, it) }
+        if (clips(l)) out += getString(R.string.widget_creator_warn_edge)
+        if (listOf("ink", "back").any { l.optString(it).startsWith("#") }) out += getString(R.string.widget_creator_warn_mono)
+        if (l.optString("value").startsWith("weather.") && ohi.andre.consolelauncher.managers.status.WeatherManager.cachedLocation(this) == null)
+            out += getString(R.string.widget_creator_warn_weather)
+        return out.takeIf { it.isNotEmpty() }?.joinToString("\n") { "! $it" }
+    }
+
+    /** The characters of [words] the dot font has no letter for, each once. */
+    private fun missing(words: String) = words.filter { !ohi.andre.consolelauncher.wallpaper.pixel.DotDigits.has(it) }.toSet().joinToString(" ")
+
+    /** The words a text layer draws: its own, or what its value reads in the preview. */
+    private fun shownText(l: JSONObject) = if (l.optString("value") == "text") l.optString("text") else layerValue(l)
+
+    /** Whether any of [l] lies past the widget's edge, where it is cut off. */
+    private fun clips(l: JSONObject): Boolean {
+        val (x0, y0, w, h) = bounds(l)
+        return x0 < 0 || y0 < 0 || x0 + w > WidgetCreator.width(design) || y0 + h > WidgetCreator.height(design)
+    }
+
+    /**
+     * Snap: the first slot says what to line up with (the widget, or the layer under this one in the list), the rest
+     * move the layer to its left, centre, right, top, middle or bottom. Against the widget, edges keep a 4-cell margin.
+     */
+    private fun snapRow(l: JSONObject): View {
+        val row = LinearLayout(this)
+        val index = selected
+        val under = if (snapToLayer && index > 0) layers.optJSONObject(index - 1) else null
+        row.addView(box("${under?.optString("name") ?: getString(R.string.widget_creator_snap_widget)} ▾", under != null) {
+            snapToLayer = !snapToLayer && index > 0; drawProps()
+        }, LinearLayout.LayoutParams(0, -1, 1.6f))
+        listOf(R.string.widget_creator_snap_left to "l", R.string.widget_creator_snap_centre to "c", R.string.widget_creator_snap_right to "r",
+            R.string.widget_creator_snap_top to "t", R.string.widget_creator_snap_middle to "m", R.string.widget_creator_snap_bottom to "b").forEach { (label, how) ->
+            row.addView(box(getString(label)) { snap(l, under, how) }.apply { textSize = 11f; setPadding(0, 0, 0, 0) },
+                LinearLayout.LayoutParams(0, -1, 1f).apply { marginStart = dp(this@WidgetCreatorActivity, 4f) })
+        }
+        return row
+    }
+
+    private var snapToLayer = false
+
+    private fun snap(l: JSONObject, to: JSONObject?, how: String) {
+        val (x0, y0, w, h) = bounds(l)
+        val m = if (to == null) 4 else 0
+        val (tx, ty, tw, th) = to?.let { bounds(it) } ?: listOf(0, 0, WidgetCreator.width(design), WidgetCreator.height(design))
+        remember()
+        when (how) {
+            "l" -> l.put("x", l.optInt("x") + tx + m - x0)
+            "c" -> l.put("x", l.optInt("x") + tx + (tw - w) / 2 - x0)
+            "r" -> l.put("x", l.optInt("x") + tx + tw - m - w - x0)
+            "t" -> l.put("y", l.optInt("y") + ty + m - y0)
+            "m" -> l.put("y", l.optInt("y") + ty + (th - h) / 2 - y0)
+            else -> l.put("y", l.optInt("y") + ty + th - m - h - y0)
+        }
+        refresh()
+    }
+
+    /** Typed places: "x,y" for where the layer is. */
+    private fun typePlace(l: JSONObject) {
+        ask(getString(R.string.widget_creator_place), "${l.optInt("x")},${l.optInt("y")}", number = true) { words ->
+            val parts = words.split(',', ' ').mapNotNull { it.trim().toIntOrNull() }
+            if (parts.size != 2) return@ask
+            remember()
+            l.put("x", parts[0].coerceIn(-WidgetCreator.width(design), WidgetCreator.width(design) - 1))
+            l.put("y", parts[1].coerceIn(-WidgetCreator.height(design), WidgetCreator.height(design) - 1))
+            refresh()
+        }
     }
 
     /** "■ text ▾", the square in the ink itself. */
-    private fun inkLine(ink: String): CharSequence {
+    private fun inkLine(ink: String, arrow: Boolean = true): CharSequence {
         val colour = when (ink) { "fg" -> this.ink; "dim" -> dim; "accent" -> accent; "bg" -> page
             else -> runCatching { android.graphics.Color.parseColor(ink) }.getOrDefault(this.ink) }
-        return android.text.SpannableString("■ ${inkName(ink)} ▾").apply { setSpan(android.text.style.ForegroundColorSpan(colour), 0, 1, 0) }
+        return android.text.SpannableString("■ ${inkName(ink)}${if (arrow) " ▾" else ""}").apply { setSpan(android.text.style.ForegroundColorSpan(colour), 0, 1, 0) }
     }
 
     // ---- the preview ----
 
+    /** Mono's preview is drawn as Mono draws it: in Mono's own ink on its paper, not in the creator's colours. */
     private fun theme(): LuaCanvasView.Theme =
-        if (mono) LuaCanvasView.Theme(ink, panel, ink, mono = true) else LuaCanvasView.Theme(ink, panel, accent)
+        if (mono) ohi.andre.consolelauncher.managers.settings.MonoMode.let { LuaCanvasView.Theme(it.ink(), it.paper(), it.ink(), mono = true) }
+        else LuaCanvasView.Theme(ink, panel, accent)
 
     private fun showPreview() {
         tile?.release()
         previewHost.removeAllViews()
         val id = widgetId ?: "creator_draft"
-        val made = TerminalLuaTile(this, id, WidgetCreator.generate(design, id)) { theme() }
+        val made = TerminalLuaTile(this, id, WidgetCreator.generate(design, id, fixed())) { theme() }
         tile = made
         previewHost.addView(made, FrameLayout.LayoutParams(-1, -1).apply { val m = dp(this@WidgetCreatorActivity, 6f); setMargins(m, m, m, m) })
         previewHost.addView(dragLayer(), FrameLayout.LayoutParams(-1, -1))
@@ -409,7 +543,7 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
                     closeOverlay()
                     remember()
                     val count = (0 until layers.length()).count { layers.getJSONObject(it).optString("type") == type } + 1
-                    layers.put(WidgetCreator.newLayer(design, type, count))
+                    layers.put(stagger(WidgetCreator.newLayer(design, type, count)))
                     selected = layers.length() - 1
                     refresh()
                     if (type == "picture") pickPicture()
@@ -438,6 +572,18 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
         showOverlay(scrim)
     }
 
+    /** A new layer goes under the last one, lined up with it, while it fits; else where it would land on its own. */
+    private fun stagger(l: JSONObject): JSONObject {
+        val last = layers.optJSONObject(layers.length() - 1) ?: return l
+        if (l.optString("type") == "picture") return l
+        val (lx, ly, _, lh) = bounds(last)
+        val (x0, y0, _, h) = bounds(l)
+        val y = ly + lh + 4
+        if (y + h > WidgetCreator.height(design)) return l
+        l.put("x", l.optInt("x") + lx - x0).put("y", l.optInt("y") + y - y0)
+        return l
+    }
+
     private fun showOverlay(view: View) {
         closeOverlay()
         overlay = view
@@ -457,16 +603,144 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
         refresh()
     }
 
+    /**
+     * The ink sheet, as the add-layer sheet: the four theme inks, then your own colour typed as hex. The swatch and use
+     * follow the field only once it reads as a colour, so a half-typed value never paints anything.
+     */
     private fun pickInk(key: String) {
         val l = layer ?: return
-        val inks = WidgetCreator.INKS
-        TuixtDialog.showOptions(this, getString(R.string.widget_creator_ink_title), inks.map { inkName(it) } + getString(R.string.widget_creator_ink_custom),
-            inks.indexOf(l.optString(key))) { index ->
-            if (index < inks.size) { remember(); l.put(key, inks[index]); refresh(); return@showOptions }
-            val start = runCatching { android.graphics.Color.parseColor(l.optString(key)) }.getOrDefault(TuixtTheme.accentColor())
-            TuixtDialog.showColorPicker(this, start, getString(R.string.widget_creator_ink_title)) { c ->
-                remember(); l.put(key, String.format("#%08X", c)); refresh()
-            }
+        val now = l.optString(key, if (key == "back") "dim" else "fg")
+        val list = column()
+        WidgetCreator.INKS.forEachIndexed { i, name ->
+            list.addView(sheetRow(inkLine(name, arrow = false), if (name == now) "✓" else "", name == now) {
+                closeOverlay(); remember(); l.put(key, name); refresh()
+            }, LinearLayout.LayoutParams(-1, dp(this, 40f)).apply { if (i > 0) topMargin = dp(this@WidgetCreatorActivity, 6f) })
+        }
+        val own = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        val swatch = text("■", runCatching { Color.parseColor(now) }.getOrDefault(dim), 18f).apply { gravity = Gravity.CENTER }
+        val field = field(if (now.startsWith("#")) now else "#", "#RRGGBB")
+        val use = box(getString(R.string.widget_creator_use), true) {}
+        fun parse(): Int? = field.text.toString().trim().let { t -> if (Regex("#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})").matches(t)) Color.parseColor(t) else null }
+        fun paint() { val c = parse(); if (c != null) swatch.setTextColor(c); use.alpha = if (c != null) 1f else 0.4f }
+        field.addTextChangedListener(watcher { paint() })
+        field.setOnFocusChangeListener { v, has -> if (has) (v as EditText).post { v.selectAll() } }
+        use.setOnClickListener { val c = parse() ?: return@setOnClickListener; closeOverlay(); remember(); l.put(key, String.format("#%08X", c)); refresh() }
+        paint()
+        own.addView(swatch, LinearLayout.LayoutParams(dp(this, 30f), -1))
+        own.addView(field, LinearLayout.LayoutParams(0, -1, 1f))
+        own.addView(use, LinearLayout.LayoutParams(dp(this, 64f), -1).apply { marginStart = dp(this@WidgetCreatorActivity, 6f) })
+        list.addView(frame(legend(getString(R.string.widget_creator_ink_custom)), own), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(this@WidgetCreatorActivity, 4f) })
+        list.addView(closeRow())
+        showSheet(getString(R.string.widget_creator_ink_for, if (key == "back") getString(R.string.widget_creator_back) else getString(R.string.widget_creator_ink)), list, top = true)
+    }
+
+    /** A sheet's row, outlined as the add-layer rows: [label] on the left, [note] quiet on the right. */
+    private fun sheetRow(label: CharSequence, note: String, on: Boolean = false, action: () -> Unit) = LinearLayout(this).apply {
+        gravity = Gravity.CENTER_VERTICAL
+        setPadding(dp(this@WidgetCreatorActivity, 10f), 0, dp(this@WidgetCreatorActivity, 10f), 0)
+        background = outline(if (on) accent else line)
+        setOnClickListener { action() }
+        addView(text(label, if (on) accent else ink), LinearLayout.LayoutParams(0, -2, 1f))
+        addView(text(note, dim, 11f))
+    }
+
+    /** The row of five slots under a sheet, close in the last. */
+    private fun closeRow() = LinearLayout(this).apply {
+        (0 until 4).forEach { addView(View(context), cell(it)) }
+        addView(box(getString(R.string.widget_creator_close)) { closeOverlay() }, cell(4))
+        layoutParams = LinearLayout.LayoutParams(-1, dp(this@WidgetCreatorActivity, 44f)).apply { topMargin = dp(this@WidgetCreatorActivity, 10f) }
+    }
+
+    /** An outlined one-line field in the creator's font and colours. */
+    private fun field(value: String, hint: String) = EditText(this).apply {
+        setText(value)
+        this.hint = hint
+        setSingleLine(true)
+        typeface = Tuils.getTypeface(this@WidgetCreatorActivity)
+        textSize = 13f
+        setTextColor(ink); setHintTextColor(dim)
+        background = outline(line)
+        setPadding(dp(this@WidgetCreatorActivity, 10f), 0, dp(this@WidgetCreatorActivity, 10f), 0)
+    }
+
+    /**
+     * A framed sheet over a dimmed creator, as the add-layer sheet. [top] puts it at the top of the screen, where a
+     * keyboard can never cover its buttons.
+     */
+    private fun showSheet(title: String, body: View, top: Boolean = false) {
+        val sheet = frame(legend(title, accent), body, accent, fill = page)
+        val scrim = FrameLayout(this).apply {
+            setBackgroundColor((page and 0x00FFFFFF) or (0xA6 shl 24))
+            isClickable = true
+            setOnClickListener { closeOverlay() }
+            val m = dp(this@WidgetCreatorActivity, 12f)
+            addView(sheet.apply { isClickable = true }, FrameLayout.LayoutParams(-1, -2, if (top) Gravity.TOP else Gravity.BOTTOM).apply { setMargins(m, m, m, m) })
+        }
+        showOverlay(scrim)
+    }
+
+    /**
+     * Asks for words in the creator's own style: the field starts on what is there now, all of it selected, with the
+     * keyboard up. [number] asks for digits. For text, a line under the field names letters the dot font cannot draw.
+     */
+    private fun ask(title: String, now: String, number: Boolean = false, glyphs: Boolean = false, use: (String) -> Unit) {
+        val body = column()
+        val input = field(now, title).apply {
+            if (number) inputType = android.text.InputType.TYPE_CLASS_PHONE
+            setSelectAllOnFocus(true)
+            imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_DONE
+        }
+        body.addView(input, LinearLayout.LayoutParams(-1, dp(this, 40f)))
+        val warn = text("", accent, 11f).apply { isSingleLine = false; visibility = View.GONE }
+        if (glyphs) {
+            fun check(words: String) { val m = missing(words.uppercase()); warn.visibility = if (m.isEmpty()) View.GONE else View.VISIBLE; warn.text = "! " + getString(R.string.widget_creator_warn_glyphs, m) }
+            input.addTextChangedListener(watcher { check(it) }); check(now)
+        }
+        body.addView(warn, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(this@WidgetCreatorActivity, 6f) })
+        val ime = getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
+        fun done(take: Boolean) { ime.hideSoftInputFromWindow(input.windowToken, 0); closeOverlay(); if (take) use(input.text.toString()) }
+        input.setOnEditorActionListener { _, _, _ -> done(true); true }
+        body.addView(LinearLayout(this).apply {
+            (0 until 3).forEach { addView(View(context), cell(it)) }
+            addView(box(getString(R.string.widget_creator_cancel)) { done(false) }, cell(3))
+            addView(box(getString(R.string.widget_creator_use), true) { done(true) }, cell(4))
+        }, LinearLayout.LayoutParams(-1, dp(this, 44f)).apply { topMargin = dp(this@WidgetCreatorActivity, 10f) })
+        showSheet(title, body, top = true)
+        input.requestFocus()
+        input.post { ime.showSoftInput(input, 0) }
+    }
+
+    /** Asks a yes-or-no in the creator's own style. [yes] is drawn in the accent, on the right. */
+    private fun confirm(title: String, message: String, yes: String, no: String, onNo: () -> Unit = {}, onYes: () -> Unit) {
+        val body = column()
+        body.addView(text(message, ink).apply { isSingleLine = false })
+        body.addView(LinearLayout(this).apply {
+            (0 until 3).forEach { addView(View(context), cell(it)) }
+            addView(box(no) { closeOverlay(); onNo() }, cell(3))
+            addView(box(yes, true) { closeOverlay(); onYes() }, cell(4))
+        }, LinearLayout.LayoutParams(-1, dp(this, 44f)).apply { topMargin = dp(this@WidgetCreatorActivity, 12f) })
+        showSheet(title, body)
+    }
+
+    /** The bar's ⋯: what is not needed while making a widget. */
+    private fun more() {
+        val list = column()
+        listOf(Triple(R.string.widget_creator_rename, R.string.widget_creator_rename_hint) { closeOverlay(); rename() },
+            Triple(R.string.widget_creator_code, R.string.widget_creator_code_hint) { closeOverlay(); openCode() },
+            Triple(R.string.widget_creator_delete_widget, R.string.widget_creator_delete_widget_hint) { closeOverlay(); deleteWidget() }).forEachIndexed { i, (label, hint, run) ->
+            list.addView(sheetRow(getString(label), getString(hint)) { run() }, LinearLayout.LayoutParams(-1, dp(this, 44f)).apply { if (i > 0) topMargin = dp(this@WidgetCreatorActivity, 6f) })
+        }
+        list.addView(closeRow())
+        showSheet(getString(R.string.widget_creator_more_title), list)
+    }
+
+    /** Deletes the widget for good, after asking; a widget never saved just closes. */
+    private fun deleteWidget() {
+        val id = widgetId ?: run { finish(); return }
+        confirm(getString(R.string.widget_creator_delete_widget), getString(R.string.widget_creator_delete_widget_ask, LuaWidgetManager.getName(id) ?: id),
+            getString(R.string.widget_creator_delete), getString(R.string.widget_creator_stay)) {
+            LuaWidgetManager.delete(id)
+            finish()
         }
     }
 
@@ -495,10 +769,11 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
         body.addView(frame(legend(getString(R.string.widget_creator_value_for, l.optString("name"))), search.also {
             it.layoutParams = LinearLayout.LayoutParams(-1, dp(this, 38f))
         }))
-        if (text) body.addView(frame(legend(getString(R.string.widget_creator_value_text)), valueRow(getString(R.string.widget_creator_own_words), "abc", false) {
-            TuixtDialog.showInput(this, getString(R.string.widget_creator_text_title), l.optString("text"),
-                getString(R.string.widget_creator_use), getString(R.string.widget_creator_cancel)) { words ->
-                remember(); l.put("value", "text"); if (!words.isNullOrBlank()) l.put("text", words.trim()); closeOverlay(); refresh()
+        if (text) body.addView(frame(legend(getString(R.string.widget_creator_value_text)), valueRow(getString(R.string.widget_creator_own_words),
+            if (l.optString("value") == "text") "\"${l.optString("text")}\"" else "abc", l.optString("value") == "text") {
+            closeOverlay()
+            ask(getString(R.string.widget_creator_text_title), l.optString("text"), glyphs = true) { words ->
+                remember(); l.put("value", "text"); if (words.isNotBlank()) l.put("text", words.trim()); refresh()
             }
         }, rows = true))
         body.addView(groups)
@@ -562,7 +837,7 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
             val bitmap = contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample }) }
             LuaImages.saveLocal(checkNotNull(bitmap))
         }.getOrNull()
-        if (url == null) { Toast.makeText(this, R.string.widget_creator_picture_failed, Toast.LENGTH_SHORT).show(); return }
+        if (url == null) { say(getString(R.string.widget_creator_picture_failed)); return }
         remember(); l.put("picture", url); refresh()
     }
 
@@ -570,7 +845,7 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
     private fun save(): Boolean {
         val name = design.optString("name").trim()
         val base = LuaWidgetManager.idFromName(name)
-        if (base.isEmpty()) { Toast.makeText(this, R.string.widget_creator_name_needed, Toast.LENGTH_LONG).show(); return false }
+        if (base.isEmpty()) { say(getString(R.string.widget_creator_name_needed)); return false }
         design.put("name", name)
         return try {
             val id = widgetId ?: generateSequence(1) { it + 1 }.map { if (it == 1) base else "${base}_$it" }.first { !LuaWidgetManager.exists(it) }
@@ -579,10 +854,11 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
             LuaWidgetManager.setEnabled(id, true)
             widgetId = id
             savedDesign = design.toString()
-            Toast.makeText(this, getString(R.string.widget_creator_saved, name), Toast.LENGTH_LONG).show()
+            paintUndo()
+            say(getString(R.string.widget_creator_saved, name))
             true
         } catch (e: Exception) {
-            Toast.makeText(this, getString(R.string.widget_creator_save_failed, e.message), Toast.LENGTH_LONG).show()
+            say(getString(R.string.widget_creator_save_failed, e.message))
             false
         }
     }
@@ -615,6 +891,12 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
         else -> ink
     }
 
+    private fun cornersName(corners: String) = getString(when (corners) {
+        "top" -> R.string.widget_creator_corners_top; "bottom" -> R.string.widget_creator_corners_bottom; else -> R.string.widget_creator_corners_all
+    })
+
+    private fun readingName(reading: Int) = when (reading) { LIVE -> R.string.widget_creator_reading_live; EMPTY -> R.string.widget_creator_reading_empty; else -> R.string.widget_creator_reading_sample }
+
     private fun alignName(align: String) = getString(when (align) {
         "center" -> R.string.widget_creator_align_center; "right" -> R.string.widget_creator_align_right; else -> R.string.widget_creator_align_left
     })
@@ -641,8 +923,42 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
 
     // ---- what it reads now ----
 
+    /** The preview's readings: none set for samples (the widget's own preview data), else the phone's now, or empty. */
+    private fun fixed(): ((WidgetCreator.Value, Boolean) -> String?)? = when (reading) {
+        LIVE -> { v, share -> if (share) "%.4f".format(java.util.Locale.ENGLISH, share(v.key)) else live(v.key, false) }
+        EMPTY -> { v, share -> if (share) (if (v.key.startsWith("music.")) "0" else null) else empty(v.key) }
+        else -> null
+    }
+
+    /** What a value reads with nothing to show: no song, no notifications, no weather yet. Time and battery always read. */
+    private fun empty(key: String): String? = when (key) {
+        "music.title", "music.line" -> "-"
+        "music.artist", "notifications.last", "battery.state" -> ""
+        "notifications.count" -> "0"
+        "weather.temp", "weather.sky" -> "--"
+        else -> null
+    }
+
     private var battery: Intent? = null
     private var batteryAt = 0L
+
+    /** [key] as a share now, 0 to 1. */
+    private fun share(key: String): Double {
+        val now = java.util.Calendar.getInstance()
+        val hour = now.get(java.util.Calendar.HOUR_OF_DAY); val min = now.get(java.util.Calendar.MINUTE); val sec = now.get(java.util.Calendar.SECOND)
+        return when (key) {
+            "time.hm" -> (hour * 3600 + min * 60 + sec) / 86400.0
+            "time.hms" -> sec / 60.0
+            "date.year" -> (now.get(java.util.Calendar.DAY_OF_YEAR) - 1) / 365.0
+            "battery.pct" -> batteryPct() / 100.0
+            else -> runCatching { ExternalMusicControl.nowPlaying(this) }.getOrNull()?.takeIf { it.duration > 0 }?.let { it.position.toDouble() / it.duration } ?: 0.0
+        }
+    }
+
+    private fun batteryPct(): Int {
+        if (System.currentTimeMillis() - batteryAt > 10_000L) { battery = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)); batteryAt = System.currentTimeMillis() }
+        return battery?.let { it.getIntExtra(BatteryManager.EXTRA_LEVEL, 0) * 100 / max(1, it.getIntExtra(BatteryManager.EXTRA_SCALE, 100)) } ?: 0
+    }
 
     /** [key] as the widget would show it now ([share]: as a share, in %). Weather is the widget's own fetch, so it reads "--" here. */
     private fun live(key: String, share: Boolean): String {
@@ -650,19 +966,9 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
         val en = java.util.Locale.ENGLISH
         fun two(n: Int) = String.format(en, "%02d", n)
         val hour = now.get(java.util.Calendar.HOUR_OF_DAY); val min = now.get(java.util.Calendar.MINUTE); val sec = now.get(java.util.Calendar.SECOND)
-        if (System.currentTimeMillis() - batteryAt > 10_000L) { battery = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)); batteryAt = System.currentTimeMillis() }
-        val pct = battery?.let { it.getIntExtra(BatteryManager.EXTRA_LEVEL, 0) * 100 / max(1, it.getIntExtra(BatteryManager.EXTRA_SCALE, 100)) } ?: 0
+        val pct = batteryPct()
         val song = if (key.startsWith("music.")) runCatching { ExternalMusicControl.nowPlaying(this) }.getOrNull() else null
-        if (share) {
-            val f = when (key) {
-                "time.hm" -> (hour * 3600 + min * 60 + sec) / 86400.0
-                "time.hms" -> sec / 60.0
-                "date.year" -> (now.get(java.util.Calendar.DAY_OF_YEAR) - 1) / 365.0
-                "battery.pct" -> pct / 100.0
-                else -> song?.takeIf { it.duration > 0 }?.let { it.position.toDouble() / it.duration } ?: 0.0
-            }
-            return "${(f * 100).roundToInt()}%"
-        }
+        if (share) return "${(share(key) * 100).roundToInt()}%"
         val notes = { NotificationService.feed.filter { !it.groupSummary } }
         fun date(pattern: String) = java.text.SimpleDateFormat(pattern, en).format(now.time).uppercase(en)
         return when (key) {
@@ -724,14 +1030,16 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
     }
 
     /** A thin frame with [legend] in its top line, as the media player frames its lists. [rows]: rows run to the frame's sides. */
-    private fun frame(legend: TextView, body: View, color: Int = line, rows: Boolean = false, fill: Int = Color.TRANSPARENT) = FrameLayout(this).apply {
+    private fun frame(legend: TextView, body: View, color: Int = line, rows: Boolean = false, fill: Int = Color.TRANSPARENT, stretch: Boolean = false) = FrameLayout(this).apply {
         val side = if (rows) 0 else dp(this@WidgetCreatorActivity, 10f)
+        // [stretch]: the frame fills the height it is given, and so does its body.
+        val tall = if (stretch) -1 else -2
         val inner = FrameLayout(context).apply {
             background = outline(color, fill = fill)
             setPadding(side, dp(this@WidgetCreatorActivity, if (rows) 12f else 16f), side, dp(this@WidgetCreatorActivity, if (rows) 4f else 10f))
-            addView(body, FrameLayout.LayoutParams(-1, -2))
+            addView(body, FrameLayout.LayoutParams(-1, tall))
         }
-        addView(inner, FrameLayout.LayoutParams(-1, -2).apply { topMargin = dp(this@WidgetCreatorActivity, 7f) })
+        addView(inner, FrameLayout.LayoutParams(-1, tall).apply { topMargin = dp(this@WidgetCreatorActivity, 7f) })
         addView(legend, FrameLayout.LayoutParams(-2, dp(this@WidgetCreatorActivity, 15f)).apply { leftMargin = dp(this@WidgetCreatorActivity, 8f) })
         legend.gravity = Gravity.CENTER_VERTICAL
         layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(this@WidgetCreatorActivity, 6f) }
@@ -768,9 +1076,9 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
         addView(text(value, color, 12f))
     }
 
-    /** Arrows in a cross that move the layer a cell per tap, and keep moving while held; [at] shows where it is. */
+    /** Arrows in a cross that move the layer a cell per tap, and keep moving while held; [at] shows where it is and its size. */
     private fun crossPad(l: JSONObject, at: TextView): View {
-        fun show() { at.text = "${l.optInt("x")},${l.optInt("y")}" }
+        fun show() { val b = bounds(l); at.text = "${l.optInt("x")},${l.optInt("y")}\n${b[2]}×${b[3]}" }
         show()
         val size = dp(this, 30f)
         val pad = column()
@@ -798,9 +1106,15 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
             "w" -> R.string.widget_creator_w; "h" -> R.string.widget_creator_h
             "size" -> R.string.widget_creator_size; "r" -> R.string.widget_creator_radius; else -> R.string.widget_creator_thick
         }), dim, 11f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, dp(this, 16f)))
-        val value = text(l.optInt(key).toString(), ink).apply { gravity = Gravity.CENTER }
+        val value = text(l.optInt(key).toString(), ink).apply { gravity = Gravity.CENTER; background = outline(line, dashed = true) }
         val range = when (key) {
             "size" -> 1..8; "w" -> 1..WidgetCreator.width(design); "h" -> 1..WidgetCreator.height(design); "r" -> 0..16; else -> 1..16
+        }
+        value.setOnClickListener {
+            ask("${(box.getChildAt(0) as TextView).text} · ${range.first}–${range.last}", l.optInt(key).toString(), number = true) { words ->
+                val n = words.trim().toIntOrNull() ?: return@ask
+                remember(); l.put(key, n.coerceIn(range)); refresh()
+            }
         }
         fun step(by: Int) = { l.put(key, (l.optInt(key) + by).coerceIn(range)); value.text = l.optInt(key).toString() }
         box.addView(box("+") {}.also { it.textSize = 14f; held(it, step(1)) }, LinearLayout.LayoutParams(-1, dp(this, 26f)))
@@ -842,9 +1156,14 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
 
     /** The preview's ground: a touch lighter than the page, with a faint dot grid. */
     private inner class PreviewGround : Drawable() {
-        private val fill = Paint().apply { color = panel }
-        private val dot = Paint().apply { color = SettingsColorSafety.composite((ink and 0x00FFFFFF) or (0x1F shl 24), panel) }
+        private val fill = Paint()
+        private val dot = Paint()
         override fun draw(canvas: Canvas) {
+            // Mono's preview stands on Mono's paper, with its dots in Mono's ink.
+            val ground = if (mono) ohi.andre.consolelauncher.managers.settings.MonoMode.paper() else panel
+            val pen = if (mono) ohi.andre.consolelauncher.managers.settings.MonoMode.ink() else ink
+            fill.color = ground
+            dot.color = SettingsColorSafety.composite((pen and 0x00FFFFFF) or (0x1F shl 24), ground)
             canvas.drawRect(bounds, fill)
             val step = dp(this@WidgetCreatorActivity, 6f); val one = dp(this@WidgetCreatorActivity, 1f).toFloat()
             var y = bounds.top + step / 2
@@ -862,6 +1181,9 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
 
     companion object {
         private const val REQUEST_PICTURE = 7301
+        private const val SAMPLE = 0
+        private const val LIVE = 1
+        private const val EMPTY = 2
         private const val EXTRA_NAME = "name"
 
         /** Edits your widget [id]: in the creator when it made it and it is unchanged, else in the code editor. */
