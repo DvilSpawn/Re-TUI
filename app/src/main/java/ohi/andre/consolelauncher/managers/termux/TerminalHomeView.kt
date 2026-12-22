@@ -798,11 +798,14 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             if (faces != null && faces.size > 1 && pick != null) {
                 info.addView(faceDropdown(faces, face, pick), LinearLayout.LayoutParams(controls, -2).apply { topMargin = dp(8) })
             }
-            // Two button slots of one size under the dropdown, add always in the first, so nothing moves between cards.
+            // Button slots of one size under the dropdown, add always in the first, so nothing moves between cards.
             if (actions.isNotEmpty()) {
                 val foot = LinearLayout(context).apply { weightSum = CARD_SLOTS.toFloat() }
+                val slot = (controls - (CARD_SLOTS - 1) * dp(CARD_GAP_DP)) / CARD_SLOTS - dp(4)
                 actions.take(CARD_SLOTS).forEachIndexed { i, (label, tap) ->
-                    foot.addView(button(label, tap), LinearLayout.LayoutParams(0, -2, 1f).apply { if (i > 0) marginStart = dp(CARD_GAP_DP) })
+                    // A word too long for its slot is set a little smaller rather than cut.
+                    val b = button(label, tap).apply { val w = paint.measureText(label); if (w > slot) setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, textSize * slot / w) }
+                    foot.addView(b, LinearLayout.LayoutParams(0, -2, 1f).apply { if (i > 0) marginStart = dp(CARD_GAP_DP) })
                 }
                 info.addView(foot, LinearLayout.LayoutParams(controls, -2).apply { topMargin = dp(8) })
             }
