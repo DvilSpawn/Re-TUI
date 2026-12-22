@@ -148,7 +148,7 @@ internal class TerminalHomeMode(private val host: HomeModeHost) : HomeMode {
     /** The search bar's prompt as a powerline pill, matching the session titles; Terminal mode only. */
     private fun stylePrompt() {
         val prefix = host.root?.findViewById<android.widget.TextView>(R.id.prefix_view) ?: return
-        ohi.andre.consolelauncher.managers.termux.PowerlinePill.style(prefix,
+        ohi.andre.consolelauncher.managers.termux.PowerlinePill.terminal(prefix,
             ohi.andre.consolelauncher.managers.settings.ThemeColorResolver.color(ohi.andre.consolelauncher.managers.xml.options.Theme.terminal_pill_color),
             notched = false)
         prefix.gravity = android.view.Gravity.CENTER_VERTICAL

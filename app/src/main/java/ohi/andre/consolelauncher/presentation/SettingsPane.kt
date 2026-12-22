@@ -501,6 +501,12 @@ internal object SettingsPane {
         })
         if (kind == SettingControls.Kind.NUMBER) raw.inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_SIGNED
         col.addView(k.line(k.text("raw", k.dim), raw.apply { minWidth = dp(act, 180) }))
+        // Pill marks the font cannot draw show as boxes: say which, as the widget creator does.
+        if (s === Ui.terminal_pill_left || s === Ui.terminal_pill_right) {
+            val paint = android.graphics.Paint().apply { typeface = Tuils.getTypeface(act) }
+            val lacking = value.codePoints().toArray().map { String(Character.toChars(it)) }.filter { !paint.hasGlyph(it) }.distinct()
+            if (lacking.isNotEmpty()) col.addView(k.text("! " + act.getString(R.string.settings_page_pill_glyphs, lacking.joinToString(" ")), k.accent))
+        }
         col.addView(k.line(k.button("↺ " + act.getString(R.string.settings_page_default, s.defaultValue().orEmpty().ifEmpty { "—" })) {
             change(act, mapOf(s to s.defaultValue()), "set $name ${quote(s.defaultValue().orEmpty())}")
         }.apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END; maxWidth = dp(act, 300) }))

@@ -25,6 +25,7 @@ object SettingControls {
             put("weather_temperature_measure", listOf("metric", "imperial", "standard"))
             put("calculator_digit_grouping", ohi.andre.consolelauncher.calculator.CalculatorSession.GROUPINGS)
             put("ascii_effect", ohi.andre.consolelauncher.tuils.asciifx.AsciiEffects.NAMES)
+            put("terminal_pill_style", listOf("arrow", "bracket", "breadcrumb", "custom"))
             put("ascii_effect_speed", ohi.andre.consolelauncher.tuils.asciifx.AsciiEffects.SPEEDS)
             // The toolbar's two shortcut buttons draw one of a fixed set of icons.
             ohi.andre.consolelauncher.managers.ToolbarShortcutManager.icons().map { it.key }.let { icons ->

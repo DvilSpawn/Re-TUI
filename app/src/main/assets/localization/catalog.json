@@ -21116,6 +21116,27 @@
     },
     "type": "string"
   },
+  "setting_ui_terminal_pill_left_description": {
+    "formatted": true,
+    "forms": {
+      "other": "With terminal_pill_style custom: up to 3 characters before each pill's name, e.g. >> (may be empty)"
+    },
+    "type": "string"
+  },
+  "setting_ui_terminal_pill_right_description": {
+    "formatted": true,
+    "forms": {
+      "other": "With terminal_pill_style custom: up to 3 characters after each pill's name (may be empty)"
+    },
+    "type": "string"
+  },
+  "setting_ui_terminal_pill_style_description": {
+    "formatted": true,
+    "forms": {
+      "other": "How Terminal home draws its pills (session names, windows, widget names, the prompt): arrow, bracket, breadcrumb (a folder as one arrow per folder) or custom (your own marks, terminal_pill_left and terminal_pill_right)"
+    },
+    "type": "string"
+  },
   "setting_ui_text_redraw_times_description": {
     "formatted": false,
     "forms": {
@@ -21682,6 +21703,13 @@
     "formatted": true,
     "forms": {
       "other": "$ ls\nDownload Music Pictures\n--> Camera"
+    },
+    "type": "string"
+  },
+  "settings_page_pill_glyphs": {
+    "formatted": true,
+    "forms": {
+      "other": "your font has no letter for %1$s"
     },
     "type": "string"
   },

@@ -167,7 +167,7 @@ object SettingsMap {
             "weather_temperature_measure", "weather_update_time"),
         "home/dot" to listOf("launcher_mode", "show_settings_button", "weather_location", "weather_temperature_measure", "weather_update_time",
             "swipe_up_apps_drawer", "swipe_down_notifications"),
-        "home/terminal" to listOf("launcher_mode", "show_settings_button", "terminal_border_color", "terminal_window_background_color",
+        "home/terminal" to listOf("launcher_mode", "show_settings_button", "terminal_pill_style", "terminal_pill_left", "terminal_pill_right", "terminal_border_color", "terminal_window_background_color",
             "terminal_header_background_color", "terminal_header_border_color", "time_text_color", "username", "deviceName", "ascii_text_color", "ascii_pane_height_rows",
             "ascii_animation", "ascii_animation_frame_delay_ms", "ascii_animation_max_file_kb", "ascii_effect", "ascii_effect_speed",
             "ascii_effect_loop_seconds",

@@ -40,6 +40,7 @@ object SettingModes {
         put(Theme.terminal_overlay_color, setOf(LauncherMode.TERMINAL))
         put(Theme.terminal_pill_color, setOf(LauncherMode.TERMINAL))
         put(Theme.terminal_pill2_color, setOf(LauncherMode.TERMINAL))
+        listOf(Ui.terminal_pill_style, Ui.terminal_pill_left, Ui.terminal_pill_right).forEach { put(it, setOf(LauncherMode.TERMINAL)) }
         // The homes that split on wide screens and around a hinge.
         listOf(Behavior.duo_mode, Ui.landscape_fold_gutter_mm).forEach { put(it, SPLITTING) }
         listOf(Behavior.duo_swap_top_panes, Ui.split_duo_launcher, Ui.show_ascii_landscape, Ui.display_margin_landscape_mm)

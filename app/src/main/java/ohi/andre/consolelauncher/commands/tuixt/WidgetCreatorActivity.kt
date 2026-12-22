@@ -462,7 +462,7 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
         val pill = if (!mono && WidgetCreator.pill(design)) TextView(this).apply {
             text = design.optString("name").ifBlank { id }; typeface = ohi.andre.consolelauncher.tuils.Tuils.getTypeface(context)
             setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 10f)
-            ohi.andre.consolelauncher.managers.termux.PowerlinePill.style(this,
+            ohi.andre.consolelauncher.managers.termux.PowerlinePill.terminal(this,
                 ohi.andre.consolelauncher.managers.settings.ThemeColorResolver.color(ohi.andre.consolelauncher.managers.xml.options.Theme.terminal_pill_color), notched = false)
         } else null
         val m = dp(this, 6f)

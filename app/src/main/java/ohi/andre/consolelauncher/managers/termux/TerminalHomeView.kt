@@ -1137,7 +1137,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             // A panel with its own chip (the clock's date) wears the name as the chip's first segment, as a
             // session's pill shows its title then its window: one line, two colours.
             row.addView(kit.tab(label), row.indexOfChild(chip), LinearLayout.LayoutParams(-2, -1))
-            PowerlinePill.style(chip, ThemeColorResolver.color(Theme.terminal_pill2_color), notched = true)
+            PowerlinePill.terminal(chip, ThemeColorResolver.color(Theme.terminal_pill2_color), notched = true)
             (chip.layoutParams as? LinearLayout.LayoutParams)?.marginStart = -dp(5)
         }
         return if (label != null && (chip == null || row == null)) named(kit, label, panel.view) else panel.view
@@ -1173,7 +1173,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             pill = { pill ->
                 // The same face and size as a session's title pill.
                 pill.typeface = face; pill.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, PILL_SP)
-                PowerlinePill.style(pill, ThemeColorResolver.color(Theme.terminal_pill_color), notched = false)
+                PowerlinePill.terminal(pill, ThemeColorResolver.color(Theme.terminal_pill_color), notched = false)
             }), textSp = TERMINAL_TEXT_SP)
         widgets.values.forEach(::buildPanel)
         luaTiles.values.forEach { it.view.refreshTheme(); dressLua(it) }
@@ -1207,9 +1207,9 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             pill.includeFontPadding = false; pill.setPadding(0, dp(2), 0, dp(2))
             pill.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, PILL_SP)
         }
-        PowerlinePill.style(r.heading, ThemeColorResolver.color(Theme.terminal_pill_color), notched = false)
+        PowerlinePill.terminal(r.heading, ThemeColorResolver.color(Theme.terminal_pill_color), notched = false)
         r.window.typeface = Tuils.getTypeface(context); r.window.gravity = Gravity.CENTER_VERTICAL; r.window.maxLines = 1
-        PowerlinePill.style(r.window, ThemeColorResolver.color(Theme.terminal_pill2_color), notched = true)
+        PowerlinePill.terminal(r.window, ThemeColorResolver.color(Theme.terminal_pill2_color), notched = true)
         r.done.setText(R.string.mono_term_done); r.done.typeface = Tuils.getTypeface(context); r.done.gravity = Gravity.CENTER_VERTICAL
         r.done.includeFontPadding = false; r.done.setPadding(0, dp(2), 0, dp(2))
         PowerlinePill.fill(r.done, ThemeColorResolver.color(Theme.terminal_pill_color))
