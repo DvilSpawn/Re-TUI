@@ -83,7 +83,7 @@
     <string name="widget_pane_builtin">built-in</string>
     <string name="widget_pane_yours">yours</string>
     <string name="widget_pane_android_section">Android widgets</string>
-    <string name="widget_creator_type_text_hint">dot font, size 1–8</string>
+    <string name="widget_creator_type_text_hint">dot font, size 1–16</string>
     <string name="widget_creator_type_rect_hint">fill, outline, rounded</string>
     <string name="widget_creator_type_circle_hint">fill or outline</string>
     <string name="widget_creator_type_bar_hint">a value, 0–100%</string>

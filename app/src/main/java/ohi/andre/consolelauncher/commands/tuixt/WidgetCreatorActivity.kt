@@ -160,9 +160,9 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
             val script = LuaWidgetManager.readScript(id)
             val found = WidgetCreator.designOf(script)
             when {
-                found != null && WidgetCreator.isCreatorScript(script, id) -> { widgetId = id; design = found }
+                found != null && WidgetCreator.isCreatorScript(script, id) -> { widgetId = id; design = WidgetCreator.upgrade(found) }
                 found != null -> {
-                    design = found.put("name", found.optString("name") + " 2")
+                    design = WidgetCreator.upgrade(found).put("name", found.optString("name") + " 2")
                     confirm(getString(R.string.widget_creator_code_widget_title),
                         getString(R.string.widget_creator_code_widget, LuaWidgetManager.getName(id) ?: id),
                         getString(R.string.widget_creator_copy), getString(R.string.widget_creator_leave), { finish() }) { }
@@ -391,7 +391,7 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
 
     /**
      * Snap: the first slot says what to line up with (the widget, or the layer under this one in the list), the rest
-     * move the layer to its left, centre, right, top, middle or bottom. Against the widget, edges keep a 4-cell margin.
+     * move the layer to its left, centre, right, top, middle or bottom. Against the widget, edges keep an 8-dot margin.
      */
     private fun snapRow(l: JSONObject): View {
         val row = LinearLayout(this)
@@ -412,7 +412,7 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
 
     private fun snap(l: JSONObject, to: JSONObject?, how: String) {
         val (x0, y0, w, h) = bounds(l)
-        val m = if (to == null) 4 else 0
+        val m = if (to == null) 8 else 0
         val (tx, ty, tw, th) = to?.let { bounds(it) } ?: listOf(0, 0, WidgetCreator.width(design), WidgetCreator.height(design))
         remember()
         when (how) {
@@ -522,7 +522,7 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
     private fun hit(x: Int, y: Int): Int {
         for (i in layers.length() - 1 downTo 0) {
             val (x0, y0, w, h) = bounds(layers.getJSONObject(i))
-            if (x in x0 until x0 + max(w, 3) && y in y0 - 1 until y0 + h + 1) return i
+            if (x in x0 until x0 + max(w, 6) && y in y0 - 2 until y0 + h + 2) return i
         }
         return -1
     }
@@ -533,7 +533,7 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
         val (w, h) = when (l.optString("type")) {
             "text" -> l.optInt("size", 1).let { s -> 4 * s * max(1, (if (l.optString("value") == "text") l.optString("text") else layerValue(l)).length) - s to 5 * s }
             "circle", "ring" -> l.optInt("w") to l.optInt("w")
-            else -> l.optInt("w") to max(2, l.optInt("h"))
+            else -> l.optInt("w") to max(4, l.optInt("h"))
         }
         val x0 = when (l.optString("align")) { "center" -> lx - w / 2; "right" -> lx - w; else -> lx }
         return listOf(x0, ly, w, h)
@@ -588,7 +588,7 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
         if (l.optString("type") == "picture") return l
         val (lx, ly, _, lh) = bounds(last)
         val (x0, y0, _, h) = bounds(l)
-        val y = ly + lh + 4
+        val y = ly + lh + 8
         if (y + h > WidgetCreator.height(design)) return l
         l.put("x", l.optInt("x") + lx - x0).put("y", l.optInt("y") + y - y0)
         return l
@@ -1097,9 +1097,9 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
             arrows.forEach { arrow ->
                 row.addView(if (arrow == null) View(this) else box(arrow.first) {}.also { view ->
                     view.textSize = 14f
-                    held(view) {
-                        l.put("x", (l.optInt("x") + arrow.second.first).coerceIn(0, WidgetCreator.width(design) - 1))
-                        l.put("y", (l.optInt("y") + arrow.second.second).coerceIn(0, WidgetCreator.height(design) - 1))
+                    held(view) { n ->
+                        l.put("x", (l.optInt("x") + n * arrow.second.first).coerceIn(0, WidgetCreator.width(design) - 1))
+                        l.put("y", (l.optInt("y") + n * arrow.second.second).coerceIn(0, WidgetCreator.height(design) - 1))
                         show()
                     }
                 }, LinearLayout.LayoutParams(size, size))
@@ -1118,7 +1118,7 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
         }), dim, 11f).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, dp(this, 16f)))
         val value = text(l.optInt(key).toString(), ink).apply { gravity = Gravity.CENTER; background = outline(line, dashed = true) }
         val range = when (key) {
-            "size" -> 1..8; "w" -> 1..WidgetCreator.width(design); "h" -> 1..WidgetCreator.height(design); "r" -> 0..16; else -> 1..16
+            "size" -> 1..16; "w" -> 1..WidgetCreator.width(design); "h" -> 1..WidgetCreator.height(design); "r" -> 0..32; else -> 1..32
         }
         value.setOnClickListener {
             ask("${(box.getChildAt(0) as TextView).text} · ${range.first}–${range.last}", l.optInt(key).toString(), number = true) { words ->
@@ -1126,19 +1126,26 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
                 remember(); l.put(key, n.coerceIn(range)); refresh()
             }
         }
-        fun step(by: Int) = { l.put(key, (l.optInt(key) + by).coerceIn(range)); value.text = l.optInt(key).toString() }
+        fun step(by: Int) = { n: Int -> l.put(key, (l.optInt(key) + by * n).coerceIn(range)); value.text = l.optInt(key).toString() }
         box.addView(box("+") {}.also { it.textSize = 14f; held(it, step(1)) }, LinearLayout.LayoutParams(-1, dp(this, 26f)))
         box.addView(value, LinearLayout.LayoutParams(-1, dp(this, 22f)))
         box.addView(box("−") {}.also { it.textSize = 14f; held(it, step(-1)) }, LinearLayout.LayoutParams(-1, dp(this, 26f)))
         return box
     }
 
-    /** Runs [step] on touch and again while held; the whole hold is one undo step. */
+    /**
+     * Runs [step] by 1 on touch and again while held, speeding up the longer the hold: steps of 1, then 2, 4 and 8
+     * half a second apart. The whole hold is one undo step.
+     */
     @android.annotation.SuppressLint("ClickableViewAccessibility")
-    private fun held(view: View, step: () -> Unit) {
+    private fun held(view: View, step: (Int) -> Unit) {
         var added = false
+        var since = 0L
         val again = object : Runnable {
-            override fun run() { step(); changed(); handler.postDelayed(this, 150L) }
+            override fun run() {
+                val repeating = android.os.SystemClock.uptimeMillis() - since - 400L
+                step(1 shl (repeating / 500L).toInt().coerceIn(0, 3)); changed(); handler.postDelayed(this, 150L)
+            }
         }
         view.setOnClickListener(null)
         view.setOnTouchListener { v, e ->
@@ -1146,7 +1153,8 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
                 MotionEvent.ACTION_DOWN -> {
                     v.isPressed = true
                     val before = undo.size; remember(); added = undo.size > before
-                    step(); changed(); handler.postDelayed(again, 400L)
+                    since = android.os.SystemClock.uptimeMillis()
+                    step(1); changed(); handler.postDelayed(again, 400L)
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     v.isPressed = false
