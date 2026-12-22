@@ -93,6 +93,8 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         val box = HoldFrame { arrange(tile.id) }
         /** The size the widget was last started at; a resize starts it again at the new one. */
         var started: Pair<Int, Int>? = null
+        /** Whether it was last dressed bare, so a pill switched in the creator shows on return. */
+        var bare: Boolean? = null
     }
     private val luaTiles = linkedMapOf<String, LuaRuntime>()
     private var panelHost: MonoPanelHost? = null
@@ -369,7 +371,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         if (running) return
         running = true
         main.removeCallbacks(tick); main.post(tick); refreshWidgets()
-        luaTiles.values.forEach { runCatching { it.view.resume() } }
+        luaTiles.values.forEach { l -> runCatching { if (l.bare != bareScript(l)) dressLua(l); l.view.resume() } }
         LocalBroadcastManager.getInstance(context).registerReceiver(receiver, IntentFilter(UIManager.ACTION_TERMUX_RESULT)); registered = true
         val ready = TermuxBridgeManager.status(context)
         if (!ready.termuxInstalled || !ready.runCommandDeclared || !ready.runCommandGranted) { status.setText(R.string.terminal_home_setup); return }
@@ -1086,9 +1088,10 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
     private fun dressLua(l: LuaRuntime) {
         (l.view.parent as? ViewGroup)?.removeView(l.view)
         l.box.removeAllViews()
-        val bare = BARE_HEADER.containsMatchIn(LuaWidgetManager.readScript(l.view.widgetId).orEmpty())
+        val bare = bareScript(l).also { l.bare = it }
         l.box.addView(kit?.takeIf { !bare }?.let { named(it, l.view.title, l.view) } ?: l.view, FrameLayout.LayoutParams(-1, -1))
     }
+    private fun bareScript(l: LuaRuntime) = BARE_HEADER.containsMatchIn(LuaWidgetManager.readScript(l.view.widgetId).orEmpty())
     /**
      * [content] under a name pill, as the titled panels and the sessions wear theirs, so where one tile ends and the
      * next begins reads at a glance.

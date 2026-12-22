@@ -7156,6 +7156,7 @@ TASKER       </string>
     <string name="widget_creator_opening">Opening the widget creator.</string>
     <string name="widget_creator_own_words">type your own words</string>
     <string name="widget_creator_picture_failed">That picture could not be read.</string>
+    <string name="widget_creator_pill">pill</string>
     <string name="widget_creator_place">place x,y</string>
     <string name="widget_creator_preview_legend">preview · %1$s · %2$s</string>
     <string name="widget_creator_radius">round</string>

@@ -44,7 +44,10 @@ internal object WidgetCreator {
 
     // ---- designs ----
 
-    fun newDesign(name: String) = JSONObject().put("v", 1).put("name", name).put("cols", 4).put("rows", 2).put("layers", JSONArray())
+    fun newDesign(name: String) = JSONObject().put("v", 1).put("name", name).put("cols", 4).put("rows", 2).put("pill", true).put("layers", JSONArray())
+
+    /** Whether the widget wears its name pill on Terminal home; designs from before the switch stay bare. */
+    fun pill(design: JSONObject) = design.optBoolean("pill", false)
 
     fun width(design: JSONObject) = design.optInt("cols", 4).coerceIn(1, 4) * 32
     fun height(design: JSONObject) = design.optInt("rows", 2).coerceIn(1, 4) * 32
@@ -125,7 +128,7 @@ internal object WidgetCreator {
         head.append("-- name = ").append(lua(design.optString("name").ifBlank { id })).append('\n')
         head.append("-- type = \"module\"\n-- retui = \"1\"\n")
         head.append("-- size = \"").append(design.optInt("cols", 4)).append('x').append(design.optInt("rows", 2)).append("\"\n")
-        head.append("-- bare = \"true\"\n")
+        if (!pill(design)) head.append("-- bare = \"true\"\n")
         if (permissions.isNotEmpty()) head.append("-- permissions = \"").append(permissions.joinToString(", ")).append("\"\n")
         head.append("-- Made with the widget creator: widget creator ").append(id).append('\n')
         head.append("-- Saving changes to this script by hand makes it a code widget the creator no longer opens.\n\n")

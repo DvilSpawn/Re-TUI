@@ -29752,6 +29752,13 @@
     },
     "type": "string"
   },
+  "widget_creator_pill": {
+    "formatted": true,
+    "forms": {
+      "other": "pill"
+    },
+    "type": "string"
+  },
   "widget_creator_place": {
     "formatted": true,
     "forms": {
