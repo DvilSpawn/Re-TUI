@@ -53,8 +53,8 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         /** A Lua widget's faces that need the full width: `-- wide = "world|dashboard"`. */
         /** How long a preview gets to draw itself live before it is pictured. */
         const val PREVIEW_SETTLE_MS = 450L
-        /** A card's button slots, side by side under its dropdown, and the gap between them. */
-        const val CARD_SLOTS = 2
+        /** A card's button slots, side by side under its dropdown, and the gap between them: add, edit, delete for your own. */
+        const val CARD_SLOTS = 3
         const val CARD_GAP_DP = 8
         val WIDE_HEADER = Regex("""(?m)^--\s*wide\s*=\s*"([^"]*)"""")
         /** A Lua widget that wears no name pill, so it sits bare on the pane: `-- bare = "true"`. */
