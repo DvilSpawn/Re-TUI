@@ -46,6 +46,11 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import ohi.andre.consolelauncher.LauncherActivity
+import ohi.andre.consolelauncher.managers.lua.BundledWidgets
+import ohi.andre.consolelauncher.managers.lua.LuaCanvasView
+import ohi.andre.consolelauncher.managers.lua.LuaWidgetManager
+import ohi.andre.consolelauncher.managers.termux.TerminalHomeView
+import ohi.andre.consolelauncher.managers.termux.TerminalLuaTile
 import ohi.andre.consolelauncher.managers.suggestions.SuggestionChipStyler
 import ohi.andre.consolelauncher.managers.preset.SpaceManager
 import ohi.andre.consolelauncher.R
@@ -125,8 +130,8 @@ class AndroidWidgetDrawerManager(
         val frame = resizePreviewFrame
         val preview = widgetGrid?.resizePreview?.second
         if (frame != null && preview != null) {
-            val host = frame.getChildAt(0) as AppWidgetHostView
-            updateHostWidgetSize(host, (preview.width - frame.paddingLeft - frame.paddingRight).coerceAtLeast(1),
+            val host = frame.getChildAt(0) as? AppWidgetHostView
+            if (host != null) updateHostWidgetSize(host, (preview.width - frame.paddingLeft - frame.paddingRight).coerceAtLeast(1),
                 (preview.height - frame.paddingTop - frame.paddingBottom).coerceAtLeast(1))
             frame.tag = null
         }
@@ -170,6 +175,19 @@ class AndroidWidgetDrawerManager(
         drawerRoot.visibility = View.VISIBLE
         if (paneDialog == null) openPaneWindow()
         scheduleRender()
+        luaTiles().forEach { it.resume() }
+        drawerRoot.removeCallbacks(luaTick)
+        drawerRoot.postDelayed(luaTick, LUA_TICK_MS)
+    }
+
+    /** The Lua widgets on the pane, and their shared tick while it is open. */
+    private fun luaTiles() = widgetFrames.values.mapNotNull { it.getChildAt(0) as? TerminalLuaTile }
+    private val luaTick: Runnable = object : Runnable {
+        override fun run() {
+            if (!isOpen) return
+            luaTiles().forEach { runCatching { it.tick() } }
+            drawerRoot?.postDelayed(this, LUA_TICK_MS)
+        }
     }
 
     private fun hidePaneKeyboard() {
@@ -237,6 +255,7 @@ class AndroidWidgetDrawerManager(
         hidePaneKeyboard()
         stopListening()
         drawerRoot?.removeCallbacks(renderRunnable)
+        drawerRoot?.removeCallbacks(luaTick)
         drawerRoot?.visibility = View.GONE
         val dialog = paneDialog
         paneDialog = null
@@ -660,8 +679,7 @@ class AndroidWidgetDrawerManager(
             return
         }
 
-        val providerInfo = appWidgetManager.getAppWidgetInfo(targetRecord.appWidgetId) ?: return
-        val bounds = widgetSpanBounds(providerInfo)
+        val bounds = spanBoundsFor(targetRecord.appWidgetId) ?: return
         val typedHeight = parts.getOrNull(2)?.toIntOrNull()
         if (typedHeight == null) {
             for (height in bounds.minRows..min(bounds.maxRows, MAX_COMMAND_SPAN_SUGGESTION)) {
@@ -770,6 +788,7 @@ class AndroidWidgetDrawerManager(
     }
 
     private fun widgetLabel(record: WidgetRecord): String {
+        if (isLua(record.appWidgetId)) return luaIdOf(record).let { LuaWidgetManager.getName(it) ?: it }
         return appWidgetManager.getAppWidgetInfo(record.appWidgetId)
             ?.loadLabel(context.packageManager)
             ?.toString()
@@ -931,10 +950,12 @@ class AndroidWidgetDrawerManager(
                     val query = search.text.toString().trim()
                     content.removeAllViews()
                     val filtered = providers.filter { it.appLabel.contains(query, true) || it.widgetLabel.contains(query, true) }
+                    populateLuaSection(content, query)
+                    content.addView(sectionLabel(context.getString(R.string.widget_pane_android_section)))
                     populateWidgetPicker(content, filtered)
                     LauncherFontScale.applyRecursively(content)
                     if (filtered.isEmpty() && providers.isNotEmpty()) {
-                        (content.getChildAt(0) as? TextView)?.setText(R.string.widget_pane_no_matches)
+                        (content.getChildAt(content.childCount - 1) as? TextView)?.setText(R.string.widget_pane_no_matches)
                     }
                 }
                 search.addTextChangedListener(object : TextWatcher {
@@ -1273,6 +1294,7 @@ class AndroidWidgetDrawerManager(
         }
 
         val retained = validRecords.map { it.appWidgetId }.toSet()
+        widgetFrames.filterKeys { it !in retained }.values.forEach { (it.getChildAt(0) as? TerminalLuaTile)?.release() }
         widgetFrames.keys.retainAll(retained)
         val baseColumns = baseColumnCount()
         val cellSize = uniformCellSize(grid, baseColumns)
@@ -1304,21 +1326,23 @@ class AndroidWidgetDrawerManager(
         showEditGrid()
 
         for (record in displayRecords) {
-            val providerInfo = appWidgetManager.getAppWidgetInfo(record.appWidgetId) ?: continue
+            val lua = isLua(record.appWidgetId)
+            val providerInfo = if (lua) null else appWidgetManager.getAppWidgetInfo(record.appWidgetId) ?: continue
             val widgetWidth = max(1, (cellSize * record.colSpan) - (cellMargin * 2))
             val widgetHeight = max(1, (cellSize * record.rowSpan) - (cellMargin * 2))
             val frame = widgetFrames.getOrPut(record.appWidgetId) {
                 WidgetFrame(context, record.appWidgetId).apply {
-                    val hostView = appWidgetHost.createView(widgetHostContext, record.appWidgetId, providerInfo)
+                    val hostView = if (providerInfo == null) luaTile(record)
+                        else appWidgetHost.createView(widgetHostContext, record.appWidgetId, providerInfo)
                     addView(hostView, FrameLayout.LayoutParams(-1, -1))
                 }
             }
-            val hostView = frame.getChildAt(0) as AppWidgetHostView
             frame.setPadding(0, 0, 0, 0)
             frame.clipToPadding = false
             val size = widgetWidth to widgetHeight
             if (frame.tag != size) {
-                updateHostWidgetSize(hostView, size.first, size.second)
+                (frame.getChildAt(0) as? AppWidgetHostView)?.let { updateHostWidgetSize(it, size.first, size.second) }
+                (frame.getChildAt(0) as? TerminalLuaTile)?.start(record.colSpan, record.rowSpan)
                 frame.tag = size
             }
             while (frame.childCount > 1) frame.removeViewAt(1)
@@ -1386,7 +1410,7 @@ class AndroidWidgetDrawerManager(
     }
 
     private fun addEditControls(frame: FrameLayout, record: WidgetRecord) {
-        val bounds = appWidgetManager.getAppWidgetInfo(record.appWidgetId)?.let(::widgetSpanBounds) ?: return
+        val bounds = spanBoundsFor(record.appWidgetId) ?: return
         if (bounds.minColumns == bounds.maxColumns && bounds.minRows == bounds.maxRows) return
         for (top in listOf(true, false)) for (left in listOf(true, false)) {
             val corner = (if (top) "top" else "bottom") + "-" + (if (left) "left" else "right")
@@ -1482,7 +1506,7 @@ class AndroidWidgetDrawerManager(
         if (restoreProvider && hadPreview) {
             val width = (frame.layoutParams.width - frame.paddingLeft - frame.paddingRight).coerceAtLeast(1)
             val height = (frame.layoutParams.height - frame.paddingTop - frame.paddingBottom).coerceAtLeast(1)
-            updateHostWidgetSize(frame.getChildAt(0) as AppWidgetHostView, width, height)
+            (frame.getChildAt(0) as? AppWidgetHostView)?.let { updateHostWidgetSize(it, width, height) }
             frame.tag = width to height
         } else frame.tag = null
         if (render) renderWidgets()
@@ -1498,7 +1522,7 @@ class AndroidWidgetDrawerManager(
     }
 
     private fun resizedCorner(current: WidgetRecord, left: Boolean, top: Boolean, dx: Float, dy: Float): WidgetRecord? {
-        val bounds = appWidgetManager.getAppWidgetInfo(current.appWidgetId)?.let(::widgetSpanBounds) ?: return null
+        val bounds = spanBoundsFor(current.appWidgetId) ?: return null
         val horizontal = if (left) ResizeEdge.LEFT else ResizeEdge.RIGHT
         val vertical = if (top) ResizeEdge.TOP else ResizeEdge.BOTTOM
         val width = resizeHorizontalEdgeByCells(current, horizontal, dragDeltaCells(horizontal, dx, dy), bounds)
@@ -1732,7 +1756,7 @@ class AndroidWidgetDrawerManager(
     private fun cleanupTrackedOrphans(records: List<WidgetRecord>) {
         if (!recordsReadable) return
         val otherIds = SpaceManager.widgetIdsInOtherSpaces(context) ?: return
-        val savedIds = records.map { it.appWidgetId }.toSet()
+        val savedIds = records.map { it.appWidgetId }.filterNot(::isLua).toSet()
         val pendingId = activePendingWidgetId()
         val retainedIds = (savedIds + otherIds).toMutableSet()
         if (pendingId != INVALID_WIDGET_ID) {
@@ -1760,6 +1784,7 @@ class AndroidWidgetDrawerManager(
     }
 
     private fun deleteWidgetId(appWidgetId: Int, logErrors: Boolean = true) {
+        if (isLua(appWidgetId)) return
         try {
             appWidgetHost.deleteAppWidgetId(appWidgetId)
         } catch (e: RuntimeException) {
@@ -2094,9 +2119,9 @@ class AndroidWidgetDrawerManager(
             ?: Tuils.dpToPx(context, MIN_WIDGET_CELL_DP),
         cellMargin: Int = cellMargin()
     ): WidgetRecord {
-        val providerInfo = appWidgetManager.getAppWidgetInfo(record.appWidgetId) ?: return record
-        val span = widgetSpanBounds(providerInfo, cellSize, cellMargin)
-            .constrain(record.colSpan, record.rowSpan)
+        val span = (if (isLua(record.appWidgetId)) spanBoundsFor(record.appWidgetId)
+            else appWidgetManager.getAppWidgetInfo(record.appWidgetId)?.let { widgetSpanBounds(it, cellSize, cellMargin) })
+            ?.constrain(record.colSpan, record.rowSpan) ?: return record
         return record.copy(
             col = max(0, record.col),
             colSpan = span.colSpan,
@@ -2109,7 +2134,86 @@ class AndroidWidgetDrawerManager(
         AndroidWidgetLayout.nextOpenPosition(records, colSpan, rowSpan, startRow, columnCount)
 
     private fun List<WidgetRecord>.filterValid(): List<WidgetRecord> {
-        return filter { appWidgetManager.getAppWidgetInfo(it.appWidgetId) != null }
+        return filter { isLua(it.appWidgetId) || appWidgetManager.getAppWidgetInfo(it.appWidgetId) != null }
+    }
+
+    // ---- Lua widgets: the same tiles as Terminal home, kept as records with ids below LUA_ID_BASE ----
+
+    private fun isLua(appWidgetId: Int) = appWidgetId <= LUA_ID_BASE
+    private fun luaIdOf(record: WidgetRecord) = record.provider.removePrefix(LuaWidgetManager.SOURCE_PREFIX)
+
+    /** A Lua widget takes any width of the pane and up to four rows. */
+    private fun spanBoundsFor(appWidgetId: Int): WidgetSpanBounds? =
+        if (isLua(appWidgetId)) WidgetSpanBounds(WidgetSpan(2, 2), 1, baseColumnCount(), 1, 4)
+        else appWidgetManager.getAppWidgetInfo(appWidgetId)?.let { widgetSpanBounds(it) }
+
+    private fun luaTile(record: WidgetRecord) = TerminalLuaTile(context, luaIdOf(record), null) {
+        val fg = ThemeColorResolver.color(Theme.widget_panel_text_color) or 0xFF000000.toInt()
+        val border = ThemeColorResolver.color(Theme.widget_panel_border_color)
+        LuaCanvasView.Theme(fg, ThemeColorResolver.color(Theme.widget_panel_background_color) or 0xFF000000.toInt(),
+            if (border and 0xFFFFFF == 0) fg else border or 0xFF000000.toInt())
+    }
+
+    /** Puts Lua widget [id] on the pane at the size its script asks for (`-- size = "4x2"`), else 2×2. */
+    private fun addLuaWidget(id: String) {
+        val records = loadRecords().filterValid().toMutableList()
+        if (!recordsReadable) return
+        val size = TerminalHomeView.SIZE_HEADER.find(LuaWidgetManager.readScript(id).orEmpty())?.groupValues
+        val cols = (size?.get(1)?.toInt() ?: 2).coerceAtMost(baseColumnCount())
+        val rows = size?.get(2)?.toInt() ?: 2
+        val taken = records.map { it.appWidgetId } + SpaceManager.widgetIdsInOtherSpaces(context).orEmpty()
+        val appWidgetId = min(LUA_ID_BASE, (taken.filter(::isLua).minOrNull() ?: (LUA_ID_BASE + 1)) - 1)
+        val position = nextOpenPosition(records, cols, rows, columnCount = baseColumnCount())
+        records.add(WidgetRecord(nextWidgetCode(records), appWidgetId, LuaWidgetManager.SOURCE_PREFIX + id, position.col, position.row, cols, rows))
+        saveRecords(records)
+        renderWidgets()
+    }
+
+    /** The picker's first section: make a widget, then the Re:TUI widgets (shipped, then your own) matching [query]. */
+    private fun populateLuaSection(content: LinearLayout, query: String) {
+        val bundled = BundledWidgets.entries(context)
+        val shipped = bundled.map { it.id }.toSet()
+        val own = LuaWidgetManager.listIds().filterNotNull().filter { it !in shipped && LuaWidgetManager.getScriptType(it) != "app" }
+        fun matches(vararg words: String) = query.isEmpty() || words.any { it.contains(query, true) }
+        content.addView(sectionLabel(context.getString(R.string.widget_pane_retui_section)))
+        if (query.isEmpty()) content.addView(luaRow(context.getString(R.string.widget_pane_create), context.getString(R.string.widget_pane_create_hint)) {
+            hideWidgetPicker()
+            hide()
+            ohi.andre.consolelauncher.commands.tuixt.WidgetCreatorActivity.open(context, null)
+        })
+        own.filter { matches(it, LuaWidgetManager.getName(it).orEmpty()) }.forEach { id ->
+            content.addView(luaRow(LuaWidgetManager.getName(id) ?: id, context.getString(R.string.widget_pane_yours)) { hideWidgetPicker(); addLuaWidget(id) })
+        }
+        bundled.filter { matches(it.name, it.description) }.forEach { entry ->
+            content.addView(luaRow(entry.name, context.getString(R.string.widget_pane_builtin) + " · " + entry.description) {
+                hideWidgetPicker()
+                if (BundledWidgets.state(context, entry) == BundledWidgets.State.NOT_INSTALLED && runCatching { BundledWidgets.install(context, entry) }.isFailure) return@luaRow
+                addLuaWidget(entry.id)
+            })
+        }
+    }
+
+    private fun luaRow(title: String, detail: String, action: () -> Unit): View {
+        val textColor = ThemeColorResolver.color(Theme.widget_row_text_color)
+        val row = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            isClickable = true
+            isFocusable = true
+            setPadding(Tuils.dpToPx(context, 10), Tuils.dpToPx(context, 8), Tuils.dpToPx(context, 10), Tuils.dpToPx(context, 8))
+            background = TerminalBorderRuntime.panelDrawable(context, Color.TRANSPARENT, ThemeColorResolver.color(Theme.widget_panel_border_color),
+                1.0f, moduleCornerRadius(), dashedBorders(), target = FrameTarget.WIDGET_DRAWER)
+            contentDescription = title
+            setOnClickListener { action() }
+        }
+        row.addView(TextView(context).apply { text = title; setTextColor(textColor); textSize = 12f; typeface = Tuils.getTypeface(context) })
+        row.addView(TextView(context).apply {
+            text = detail; setTextColor(ThemeColorResolver.withMaxAlpha(textColor, 153)); textSize = 9f; maxLines = 2
+            typeface = Tuils.getTypeface(context)
+        })
+        return LinearLayout(context).apply {
+            setPadding(0, 0, 0, Tuils.dpToPx(context, 6))
+            addView(row, LinearLayout.LayoutParams(-1, -2))
+        }
     }
 
     private fun loadAllocatedWidgetIds(): Set<Int> {
@@ -2462,6 +2566,9 @@ class AndroidWidgetDrawerManager(
         private const val KEY_PENDING_WIDGET_ID = "pending_widget_id"
         private const val KEY_PENDING_WIDGET_STARTED_AT = "pending_widget_started_at"
         private const val INVALID_WIDGET_ID = -1
+        /** Lua widgets on the pane have record ids at or below this: never real AppWidget ids, which are positive. */
+        private const val LUA_ID_BASE = -1000
+        private const val LUA_TICK_MS = 1000L
         private const val MIN_GRID_COLUMNS = 2
         private const val MAX_GRID_COLUMNS = 12
         private const val MAX_WIDGET_SPACING_DP = 24

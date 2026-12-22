@@ -62,6 +62,13 @@
     },
     "type": "string"
   },
+  "activity_label_widget_creator": {
+    "formatted": true,
+    "forms": {
+      "other": "Re:TUI Widget creator"
+    },
+    "type": "string"
+  },
   "activity_not_found": {
     "formatted": true,
     "forms": {
@@ -6053,7 +6060,7 @@
   "help_widget": {
     "formatted": true,
     "forms": {
-      "other": "Home widgets are Lua widgets. 25 come with Re:TUI, and they work in Terminal and Mono.\n\nTerminal: tap + on the input bar, then the library tab.\nMono: tap the add panel slot at the end of a page.\n\nWrite your own as a Lua module; it shows up with them:\n$ module -new lua counter\n$ module -edit counter\n\nAndroid AppWidgets use the widgets pane (toolbar button).\nMore: help -topic lua-widgets"
+      "other": "Home widgets are Lua widgets. 25 come with Re:TUI, and they work in Terminal and Mono.\n\nTerminal: tap + on the input bar, then the library tab.\nMono: tap the add panel slot at the end of a page.\n\nMake one without code in the widget creator:\n$ widget -creator\n$ widget -creator my widget\n\nWrite your own as a Lua module; it shows up with them:\n$ module -new lua counter\n$ module -edit counter\n\nThe widgets pane (toolbar button) holds Android AppWidgets and Re:TUI widgets.\nMore: help -topic lua-widgets"
     },
     "type": "string"
   },
@@ -29311,6 +29318,594 @@
     },
     "type": "string"
   },
+  "widget_creator_add": {
+    "formatted": true,
+    "forms": {
+      "other": "+ layer"
+    },
+    "type": "string"
+  },
+  "widget_creator_add_title": {
+    "formatted": true,
+    "forms": {
+      "other": "add layer"
+    },
+    "type": "string"
+  },
+  "widget_creator_align": {
+    "formatted": true,
+    "forms": {
+      "other": "align · %1$s"
+    },
+    "type": "string"
+  },
+  "widget_creator_align_center": {
+    "formatted": true,
+    "forms": {
+      "other": "center"
+    },
+    "type": "string"
+  },
+  "widget_creator_align_left": {
+    "formatted": true,
+    "forms": {
+      "other": "left"
+    },
+    "type": "string"
+  },
+  "widget_creator_align_right": {
+    "formatted": true,
+    "forms": {
+      "other": "right"
+    },
+    "type": "string"
+  },
+  "widget_creator_back": {
+    "formatted": true,
+    "forms": {
+      "other": "back · %1$s"
+    },
+    "type": "string"
+  },
+  "widget_creator_code": {
+    "formatted": true,
+    "forms": {
+      "other": "code"
+    },
+    "type": "string"
+  },
+  "widget_creator_code_editor": {
+    "formatted": true,
+    "forms": {
+      "other": "code editor"
+    },
+    "type": "string"
+  },
+  "widget_creator_code_widget": {
+    "formatted": true,
+    "forms": {
+      "other": "%1$s was changed as code, so the creator no longer opens it. Start a new copy from its last creator design?"
+    },
+    "type": "string"
+  },
+  "widget_creator_code_widget_title": {
+    "formatted": true,
+    "forms": {
+      "other": "code widget"
+    },
+    "type": "string"
+  },
+  "widget_creator_copy": {
+    "formatted": true,
+    "forms": {
+      "other": "new copy"
+    },
+    "type": "string"
+  },
+  "widget_creator_delete": {
+    "formatted": true,
+    "forms": {
+      "other": "delete"
+    },
+    "type": "string"
+  },
+  "widget_creator_discard": {
+    "formatted": true,
+    "forms": {
+      "other": "Leave without saving?"
+    },
+    "type": "string"
+  },
+  "widget_creator_discard_title": {
+    "formatted": true,
+    "forms": {
+      "other": "unsaved changes"
+    },
+    "type": "string"
+  },
+  "widget_creator_fill_off": {
+    "formatted": true,
+    "forms": {
+      "other": "fill · off"
+    },
+    "type": "string"
+  },
+  "widget_creator_fill_on": {
+    "formatted": true,
+    "forms": {
+      "other": "fill · on"
+    },
+    "type": "string"
+  },
+  "widget_creator_h": {
+    "formatted": true,
+    "forms": {
+      "other": "h"
+    },
+    "type": "string"
+  },
+  "widget_creator_ink": {
+    "formatted": true,
+    "forms": {
+      "other": "ink · %1$s"
+    },
+    "type": "string"
+  },
+  "widget_creator_ink_accent": {
+    "formatted": true,
+    "forms": {
+      "other": "accent"
+    },
+    "type": "string"
+  },
+  "widget_creator_ink_bg": {
+    "formatted": true,
+    "forms": {
+      "other": "paper"
+    },
+    "type": "string"
+  },
+  "widget_creator_ink_custom": {
+    "formatted": true,
+    "forms": {
+      "other": "own colour…"
+    },
+    "type": "string"
+  },
+  "widget_creator_ink_dim": {
+    "formatted": true,
+    "forms": {
+      "other": "soft"
+    },
+    "type": "string"
+  },
+  "widget_creator_ink_fg": {
+    "formatted": true,
+    "forms": {
+      "other": "text"
+    },
+    "type": "string"
+  },
+  "widget_creator_ink_title": {
+    "formatted": true,
+    "forms": {
+      "other": "ink"
+    },
+    "type": "string"
+  },
+  "widget_creator_layers": {
+    "formatted": true,
+    "forms": {
+      "other": "layers · %1$d"
+    },
+    "type": "string"
+  },
+  "widget_creator_leave": {
+    "formatted": true,
+    "forms": {
+      "other": "leave"
+    },
+    "type": "string"
+  },
+  "widget_creator_mono": {
+    "formatted": true,
+    "forms": {
+      "other": "mono"
+    },
+    "type": "string"
+  },
+  "widget_creator_name_hint": {
+    "formatted": true,
+    "forms": {
+      "other": "Widget name"
+    },
+    "type": "string"
+  },
+  "widget_creator_name_needed": {
+    "formatted": true,
+    "forms": {
+      "other": "Give the widget a name with letters or numbers."
+    },
+    "type": "string"
+  },
+  "widget_creator_name_taken": {
+    "formatted": true,
+    "forms": {
+      "other": "%1$s is already a widget made another way. Pick another name."
+    },
+    "type": "string"
+  },
+  "widget_creator_new_name": {
+    "formatted": true,
+    "forms": {
+      "other": "My widget"
+    },
+    "type": "string"
+  },
+  "widget_creator_no_layers": {
+    "formatted": true,
+    "forms": {
+      "other": "No layers yet. Tap + layer."
+    },
+    "type": "string"
+  },
+  "widget_creator_not_creator": {
+    "formatted": true,
+    "forms": {
+      "other": "%1$s was not made in the creator. Open it in the code editor instead."
+    },
+    "type": "string"
+  },
+  "widget_creator_opening": {
+    "formatted": true,
+    "forms": {
+      "other": "Opening the widget creator."
+    },
+    "type": "string"
+  },
+  "widget_creator_picture": {
+    "formatted": true,
+    "forms": {
+      "other": "choose picture"
+    },
+    "type": "string"
+  },
+  "widget_creator_picture_failed": {
+    "formatted": true,
+    "forms": {
+      "other": "That picture could not be read."
+    },
+    "type": "string"
+  },
+  "widget_creator_preview": {
+    "formatted": true,
+    "forms": {
+      "other": "preview"
+    },
+    "type": "string"
+  },
+  "widget_creator_radius": {
+    "formatted": true,
+    "forms": {
+      "other": "round"
+    },
+    "type": "string"
+  },
+  "widget_creator_s_battery_pct": {
+    "formatted": true,
+    "forms": {
+      "other": "battery level"
+    },
+    "type": "string"
+  },
+  "widget_creator_s_date_year": {
+    "formatted": true,
+    "forms": {
+      "other": "year passed"
+    },
+    "type": "string"
+  },
+  "widget_creator_s_music_line": {
+    "formatted": true,
+    "forms": {
+      "other": "music progress"
+    },
+    "type": "string"
+  },
+  "widget_creator_s_time_hm": {
+    "formatted": true,
+    "forms": {
+      "other": "day passed"
+    },
+    "type": "string"
+  },
+  "widget_creator_s_time_hms": {
+    "formatted": true,
+    "forms": {
+      "other": "minute passed"
+    },
+    "type": "string"
+  },
+  "widget_creator_save": {
+    "formatted": true,
+    "forms": {
+      "other": "save"
+    },
+    "type": "string"
+  },
+  "widget_creator_save_failed": {
+    "formatted": true,
+    "forms": {
+      "other": "Could not save: %1$s"
+    },
+    "type": "string"
+  },
+  "widget_creator_saved": {
+    "formatted": true,
+    "forms": {
+      "other": "%1$s saved. Add it from the widget list in Terminal, Mono or the widget pane."
+    },
+    "type": "string"
+  },
+  "widget_creator_size": {
+    "formatted": true,
+    "forms": {
+      "other": "size"
+    },
+    "type": "string"
+  },
+  "widget_creator_stay": {
+    "formatted": true,
+    "forms": {
+      "other": "stay"
+    },
+    "type": "string"
+  },
+  "widget_creator_term": {
+    "formatted": true,
+    "forms": {
+      "other": "term"
+    },
+    "type": "string"
+  },
+  "widget_creator_text_title": {
+    "formatted": true,
+    "forms": {
+      "other": "words"
+    },
+    "type": "string"
+  },
+  "widget_creator_thick": {
+    "formatted": true,
+    "forms": {
+      "other": "thick"
+    },
+    "type": "string"
+  },
+  "widget_creator_title": {
+    "formatted": true,
+    "forms": {
+      "other": "widget creator"
+    },
+    "type": "string"
+  },
+  "widget_creator_type_bar": {
+    "formatted": true,
+    "forms": {
+      "other": "bar · a value as 0–100%"
+    },
+    "type": "string"
+  },
+  "widget_creator_type_circle": {
+    "formatted": true,
+    "forms": {
+      "other": "circle · fill or outline"
+    },
+    "type": "string"
+  },
+  "widget_creator_type_line": {
+    "formatted": true,
+    "forms": {
+      "other": "line · a divider"
+    },
+    "type": "string"
+  },
+  "widget_creator_type_picture": {
+    "formatted": true,
+    "forms": {
+      "other": "picture · from your gallery"
+    },
+    "type": "string"
+  },
+  "widget_creator_type_rect": {
+    "formatted": true,
+    "forms": {
+      "other": "rectangle · fill or outline, rounded"
+    },
+    "type": "string"
+  },
+  "widget_creator_type_ring": {
+    "formatted": true,
+    "forms": {
+      "other": "ring · a value as an arc"
+    },
+    "type": "string"
+  },
+  "widget_creator_type_text": {
+    "formatted": true,
+    "forms": {
+      "other": "text · dot font, size 1–8"
+    },
+    "type": "string"
+  },
+  "widget_creator_undo": {
+    "formatted": true,
+    "forms": {
+      "other": "undo"
+    },
+    "type": "string"
+  },
+  "widget_creator_v_battery_pct": {
+    "formatted": true,
+    "forms": {
+      "other": "battery · 72%"
+    },
+    "type": "string"
+  },
+  "widget_creator_v_battery_state": {
+    "formatted": true,
+    "forms": {
+      "other": "battery charging · CHARGING"
+    },
+    "type": "string"
+  },
+  "widget_creator_v_date_day": {
+    "formatted": true,
+    "forms": {
+      "other": "weekday · MONDAY"
+    },
+    "type": "string"
+  },
+  "widget_creator_v_date_dm": {
+    "formatted": true,
+    "forms": {
+      "other": "day and month · 22 DEC"
+    },
+    "type": "string"
+  },
+  "widget_creator_v_date_short": {
+    "formatted": true,
+    "forms": {
+      "other": "date · MON 22 DEC"
+    },
+    "type": "string"
+  },
+  "widget_creator_v_date_year": {
+    "formatted": true,
+    "forms": {
+      "other": "year · 2026"
+    },
+    "type": "string"
+  },
+  "widget_creator_v_music_artist": {
+    "formatted": true,
+    "forms": {
+      "other": "music artist"
+    },
+    "type": "string"
+  },
+  "widget_creator_v_music_line": {
+    "formatted": true,
+    "forms": {
+      "other": "music title - artist"
+    },
+    "type": "string"
+  },
+  "widget_creator_v_music_title": {
+    "formatted": true,
+    "forms": {
+      "other": "music title"
+    },
+    "type": "string"
+  },
+  "widget_creator_v_notifications_count": {
+    "formatted": true,
+    "forms": {
+      "other": "notifications · 3"
+    },
+    "type": "string"
+  },
+  "widget_creator_v_notifications_last": {
+    "formatted": true,
+    "forms": {
+      "other": "latest notification title"
+    },
+    "type": "string"
+  },
+  "widget_creator_v_time_hm": {
+    "formatted": true,
+    "forms": {
+      "other": "time · 12:41"
+    },
+    "type": "string"
+  },
+  "widget_creator_v_time_hm12": {
+    "formatted": true,
+    "forms": {
+      "other": "time 12-hour · 12:41 PM"
+    },
+    "type": "string"
+  },
+  "widget_creator_v_time_hms": {
+    "formatted": true,
+    "forms": {
+      "other": "time with seconds · 12:41:07"
+    },
+    "type": "string"
+  },
+  "widget_creator_v_weather_sky": {
+    "formatted": true,
+    "forms": {
+      "other": "weather sky · CLOUDY"
+    },
+    "type": "string"
+  },
+  "widget_creator_v_weather_temp": {
+    "formatted": true,
+    "forms": {
+      "other": "weather · 18°"
+    },
+    "type": "string"
+  },
+  "widget_creator_value": {
+    "formatted": true,
+    "forms": {
+      "other": "value · %1$s"
+    },
+    "type": "string"
+  },
+  "widget_creator_value_search": {
+    "formatted": true,
+    "forms": {
+      "other": "Search values"
+    },
+    "type": "string"
+  },
+  "widget_creator_value_text": {
+    "formatted": true,
+    "forms": {
+      "other": "fixed text"
+    },
+    "type": "string"
+  },
+  "widget_creator_value_title": {
+    "formatted": true,
+    "forms": {
+      "other": "pick a value"
+    },
+    "type": "string"
+  },
+  "widget_creator_w": {
+    "formatted": true,
+    "forms": {
+      "other": "w"
+    },
+    "type": "string"
+  },
+  "widget_creator_x": {
+    "formatted": true,
+    "forms": {
+      "other": "x"
+    },
+    "type": "string"
+  },
+  "widget_creator_y": {
+    "formatted": true,
+    "forms": {
+      "other": "y"
+    },
+    "type": "string"
+  },
   "widget_pane_add": {
     "formatted": true,
     "forms": {
@@ -29318,10 +29913,38 @@
     },
     "type": "string"
   },
+  "widget_pane_android_section": {
+    "formatted": true,
+    "forms": {
+      "other": "Android widgets"
+    },
+    "type": "string"
+  },
+  "widget_pane_builtin": {
+    "formatted": true,
+    "forms": {
+      "other": "built-in"
+    },
+    "type": "string"
+  },
   "widget_pane_close": {
     "formatted": true,
     "forms": {
       "other": "Close widgets"
+    },
+    "type": "string"
+  },
+  "widget_pane_create": {
+    "formatted": true,
+    "forms": {
+      "other": "+ create a widget"
+    },
+    "type": "string"
+  },
+  "widget_pane_create_hint": {
+    "formatted": true,
+    "forms": {
+      "other": "opens the widget creator"
     },
     "type": "string"
   },
@@ -29395,6 +30018,13 @@
     },
     "type": "string"
   },
+  "widget_pane_retui_section": {
+    "formatted": true,
+    "forms": {
+      "other": "Re:TUI widgets"
+    },
+    "type": "string"
+  },
   "widget_pane_search": {
     "formatted": true,
     "forms": {
@@ -29413,6 +30043,13 @@
     "formatted": true,
     "forms": {
       "other": "Widgets"
+    },
+    "type": "string"
+  },
+  "widget_pane_yours": {
+    "formatted": true,
+    "forms": {
+      "other": "yours"
     },
     "type": "string"
   },

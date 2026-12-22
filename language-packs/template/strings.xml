@@ -10,6 +10,7 @@
     <string name="activity_label_846ff3e2eb">Re:TUI Widget Config</string>
     <string name="activity_label_afc97f0f35">Re:TUI Notes</string>
     <string name="activity_label_ce041b1ca7">Re:TUI Startup</string>
+    <string name="activity_label_widget_creator">Re:TUI Widget creator</string>
     <string name="activity_not_found">Activity not found</string>
     <string name="admin_permission">Lock the screen on double tap</string>
     <string name="app_other_profile_label">%1$s (Profile)</string>
@@ -1571,11 +1572,15 @@ $ webhook myhook active</string>
 Terminal: tap + on the input bar, then the library tab.
 Mono: tap the add panel slot at the end of a page.
 
+Make one without code in the widget creator:
+$ widget -creator
+$ widget -creator my widget
+
 Write your own as a Lua module; it shows up with them:
 $ module -new lua counter
 $ module -edit counter
 
-Android AppWidgets use the widgets pane (toolbar button).
+The widgets pane (toolbar button) holds Android AppWidgets and Re:TUI widgets.
 More: help -topic lua-widgets</string>
     <string name="help_wifi">Toggle Wi-Fi on older Android versions, or open Wi-Fi settings on modern Android versions where direct toggles are restricted.</string>
     <string name="hint_file_console_input">Enter file command</string>
@@ -7089,8 +7094,96 @@ TASKER       </string>
     <string name="weather_location_required">Weather location is not set. Type: tuiweather -set_location London (or latitude,longitude)</string>
     <string name="weather_response_invalid">The weather service returned an invalid response.</string>
     <string name="weather_updated">Weather updated at</string>
+    <string name="widget_creator_add">+ layer</string>
+    <string name="widget_creator_add_title">add layer</string>
+    <string name="widget_creator_align">align · %1$s</string>
+    <string name="widget_creator_align_center">center</string>
+    <string name="widget_creator_align_left">left</string>
+    <string name="widget_creator_align_right">right</string>
+    <string name="widget_creator_back">back · %1$s</string>
+    <string name="widget_creator_code">code</string>
+    <string name="widget_creator_code_editor">code editor</string>
+    <string name="widget_creator_code_widget">%1$s was changed as code, so the creator no longer opens it. Start a new copy from its last creator design?</string>
+    <string name="widget_creator_code_widget_title">code widget</string>
+    <string name="widget_creator_copy">new copy</string>
+    <string name="widget_creator_delete">delete</string>
+    <string name="widget_creator_discard">Leave without saving?</string>
+    <string name="widget_creator_discard_title">unsaved changes</string>
+    <string name="widget_creator_fill_off">fill · off</string>
+    <string name="widget_creator_fill_on">fill · on</string>
+    <string name="widget_creator_h">h</string>
+    <string name="widget_creator_ink">ink · %1$s</string>
+    <string name="widget_creator_ink_accent">accent</string>
+    <string name="widget_creator_ink_bg">paper</string>
+    <string name="widget_creator_ink_custom">own colour…</string>
+    <string name="widget_creator_ink_dim">soft</string>
+    <string name="widget_creator_ink_fg">text</string>
+    <string name="widget_creator_ink_title">ink</string>
+    <string name="widget_creator_layers">layers · %1$d</string>
+    <string name="widget_creator_leave">leave</string>
+    <string name="widget_creator_mono">mono</string>
+    <string name="widget_creator_name_hint">Widget name</string>
+    <string name="widget_creator_name_needed">Give the widget a name with letters or numbers.</string>
+    <string name="widget_creator_name_taken">%1$s is already a widget made another way. Pick another name.</string>
+    <string name="widget_creator_new_name">My widget</string>
+    <string name="widget_creator_no_layers">No layers yet. Tap + layer.</string>
+    <string name="widget_creator_not_creator">%1$s was not made in the creator. Open it in the code editor instead.</string>
+    <string name="widget_creator_opening">Opening the widget creator.</string>
+    <string name="widget_creator_picture">choose picture</string>
+    <string name="widget_creator_picture_failed">That picture could not be read.</string>
+    <string name="widget_creator_preview">preview</string>
+    <string name="widget_creator_radius">round</string>
+    <string name="widget_creator_s_battery_pct">battery level</string>
+    <string name="widget_creator_s_date_year">year passed</string>
+    <string name="widget_creator_s_music_line">music progress</string>
+    <string name="widget_creator_s_time_hm">day passed</string>
+    <string name="widget_creator_s_time_hms">minute passed</string>
+    <string name="widget_creator_save">save</string>
+    <string name="widget_creator_save_failed">Could not save: %1$s</string>
+    <string name="widget_creator_saved">%1$s saved. Add it from the widget list in Terminal, Mono or the widget pane.</string>
+    <string name="widget_creator_size">size</string>
+    <string name="widget_creator_stay">stay</string>
+    <string name="widget_creator_term">term</string>
+    <string name="widget_creator_text_title">words</string>
+    <string name="widget_creator_thick">thick</string>
+    <string name="widget_creator_title">widget creator</string>
+    <string name="widget_creator_type_bar">bar · a value as 0–100%</string>
+    <string name="widget_creator_type_circle">circle · fill or outline</string>
+    <string name="widget_creator_type_line">line · a divider</string>
+    <string name="widget_creator_type_picture">picture · from your gallery</string>
+    <string name="widget_creator_type_rect">rectangle · fill or outline, rounded</string>
+    <string name="widget_creator_type_ring">ring · a value as an arc</string>
+    <string name="widget_creator_type_text">text · dot font, size 1–8</string>
+    <string name="widget_creator_undo">undo</string>
+    <string name="widget_creator_v_battery_pct">battery · 72%</string>
+    <string name="widget_creator_v_battery_state">battery charging · CHARGING</string>
+    <string name="widget_creator_v_date_day">weekday · MONDAY</string>
+    <string name="widget_creator_v_date_dm">day and month · 22 DEC</string>
+    <string name="widget_creator_v_date_short">date · MON 22 DEC</string>
+    <string name="widget_creator_v_date_year">year · 2026</string>
+    <string name="widget_creator_v_music_artist">music artist</string>
+    <string name="widget_creator_v_music_line">music title - artist</string>
+    <string name="widget_creator_v_music_title">music title</string>
+    <string name="widget_creator_v_notifications_count">notifications · 3</string>
+    <string name="widget_creator_v_notifications_last">latest notification title</string>
+    <string name="widget_creator_v_time_hm">time · 12:41</string>
+    <string name="widget_creator_v_time_hm12">time 12-hour · 12:41 PM</string>
+    <string name="widget_creator_v_time_hms">time with seconds · 12:41:07</string>
+    <string name="widget_creator_v_weather_sky">weather sky · CLOUDY</string>
+    <string name="widget_creator_v_weather_temp">weather · 18°</string>
+    <string name="widget_creator_value">value · %1$s</string>
+    <string name="widget_creator_value_search">Search values</string>
+    <string name="widget_creator_value_text">fixed text</string>
+    <string name="widget_creator_value_title">pick a value</string>
+    <string name="widget_creator_w">w</string>
+    <string name="widget_creator_x">x</string>
+    <string name="widget_creator_y">y</string>
     <string name="widget_pane_add">+ Add widget</string>
+    <string name="widget_pane_android_section">Android widgets</string>
+    <string name="widget_pane_builtin">built-in</string>
     <string name="widget_pane_close">Close widgets</string>
+    <string name="widget_pane_create">+ create a widget</string>
+    <string name="widget_pane_create_hint">opens the widget creator</string>
     <string name="widget_pane_done">Done</string>
     <string name="widget_pane_edit">Edit</string>
     <string name="widget_pane_edit_hint">Drag to move. Drag a corner to resize. Tap ✓ to finish.</string>
@@ -7101,9 +7194,11 @@ TASKER       </string>
     <string name="widget_pane_remove">Remove</string>
     <string name="widget_pane_resize_corner">Resize widget from %1$s corner</string>
     <string name="widget_pane_retry">Retry</string>
+    <string name="widget_pane_retui_section">Re:TUI widgets</string>
     <string name="widget_pane_search">Search widgets or apps</string>
     <string name="widget_pane_settings">Settings</string>
     <string name="widget_pane_title">Widgets</string>
+    <string name="widget_pane_yours">yours</string>
     <string name="wifi_label">WiFi:</string>
     <string name="workspace_bridge_connecting">Connecting</string>
     <string name="workspace_bridge_disconnected">Disconnected · refresh to reconnect</string>

@@ -409,6 +409,17 @@
         </activity>
 
         <activity
+            android:name=".commands.tuixt.WidgetCreatorActivity"
+            android:label="@string/activity_label_widget_creator"
+            android:theme="@style/Custom.Popup"
+            android:windowSoftInputMode="stateHidden|adjustResize"
+            android:exported="false">
+            <meta-data
+                android:name="androidx.core.app.PARENT_ACTIVITY"
+                android:value=".LauncherActivity" />
+        </activity>
+
+        <activity
             android:name=".commands.tuixt.WidgetConfigActivity"
             android:excludeFromRecents="true"
             android:label="@string/activity_label_846ff3e2eb"
