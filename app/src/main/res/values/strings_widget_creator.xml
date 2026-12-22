@@ -140,4 +140,5 @@
     <string name="widget_creator_corners_bottom">bottom</string>
     <string name="widget_creator_gallery_open">gallery</string>
     <string name="widget_creator_ink_for">%1$s colour</string>
+    <string name="widget_creator_pill">pill</string>
 </resources>

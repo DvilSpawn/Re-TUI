@@ -268,7 +268,8 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
             val on = design.optInt("cols") == c && design.optInt("rows") == r
             box("$c×$r", on) { remember(); design.put("cols", c).put("rows", r); refresh() }
         } + box(getString(if (mono) R.string.widget_creator_mono else R.string.widget_creator_term)) { mono = !mono; refresh() } +
-            box(getString(readingName(reading))) { reading = (reading + 1) % 3; refresh() }
+            box(getString(readingName(reading))) { reading = (reading + 1) % 3; refresh() } +
+            box(getString(R.string.widget_creator_pill), WidgetCreator.pill(design)) { remember(); design.put("pill", !WidgetCreator.pill(design)); refresh() }
         all.forEachIndexed { i, b -> chips.addView(b, cell(i)) }
     }
 
@@ -457,7 +458,16 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
         val id = widgetId ?: "creator_draft"
         val made = TerminalLuaTile(this, id, WidgetCreator.generate(design, id, fixed())) { theme() }
         tile = made
-        previewHost.addView(made, FrameLayout.LayoutParams(-1, -1).apply { val m = dp(this@WidgetCreatorActivity, 6f); setMargins(m, m, m, m) })
+        // Terminal home shows the name above the widget when its pill is on; Mono always shows widgets bare.
+        val pill = if (!mono && WidgetCreator.pill(design)) TextView(this).apply {
+            text = design.optString("name").ifBlank { id }; typeface = ohi.andre.consolelauncher.tuils.Tuils.getTypeface(context)
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 10f)
+            ohi.andre.consolelauncher.managers.termux.PowerlinePill.style(this,
+                ohi.andre.consolelauncher.managers.settings.ThemeColorResolver.color(ohi.andre.consolelauncher.managers.xml.options.Theme.terminal_pill_color), notched = false)
+        } else null
+        val m = dp(this, 6f)
+        previewHost.addView(made, FrameLayout.LayoutParams(-1, -1).apply { setMargins(m, m + (if (pill != null) dp(this@WidgetCreatorActivity, 16f) else 0), m, m) })
+        pill?.let { previewHost.addView(it, FrameLayout.LayoutParams(-2, -2).apply { setMargins(m, m, 0, 0) }) }
         previewHost.addView(dragLayer(), FrameLayout.LayoutParams(-1, -1))
         made.start(design.optInt("cols", 4), design.optInt("rows", 2))
     }
