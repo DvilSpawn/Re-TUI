@@ -1,7 +1,7 @@
 -- name = "Feed"
 -- type = "module"
 -- retui = "1"
--- permissions = "network, active-tick"
+-- permissions = "network, active-tick, intents"
 -- option_feed = "text:https://hnrss.org/frontpage"
 
 -- The newest headlines from any RSS or Atom feed; tap one to open it. Checked every half hour.

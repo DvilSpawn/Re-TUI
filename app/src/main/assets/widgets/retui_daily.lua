@@ -1,7 +1,7 @@
 -- name = "Daily"
 -- type = "module"
 -- retui = "1"
--- permissions = "network, active-tick"
+-- permissions = "network, active-tick, intents"
 -- option_face = "quote|word"
 
 -- Wikiquote's quote of the day, or Wiktionary's word of the day. One small download a day; tap to read more.
