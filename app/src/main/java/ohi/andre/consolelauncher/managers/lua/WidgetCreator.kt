@@ -52,8 +52,10 @@ internal object WidgetCreator {
     /** Whether the widget wears its name pill on Terminal home; designs from before the switch stay bare. */
     fun pill(design: JSONObject) = design.optBoolean("pill", false)
 
-    fun width(design: JSONObject) = design.optInt("cols", 4).coerceIn(1, 4) * DOTS
-    fun height(design: JSONObject) = design.optInt("rows", 2).coerceIn(1, 4) * DOTS
+    /** A design from before version 2 still writes its 32-dot script, so it is known as the creator's own. */
+    private fun dots(design: JSONObject) = if (design.optInt("v", 1) >= 2) DOTS else 32
+    fun width(design: JSONObject) = design.optInt("cols", 4).coerceIn(1, 4) * dots(design)
+    fun height(design: JSONObject) = design.optInt("rows", 2).coerceIn(1, 4) * dots(design)
 
     /** A design from before the finer grid (32 dots a cell) doubled once, so it looks the same and only gets finer. */
     fun upgrade(design: JSONObject): JSONObject {
