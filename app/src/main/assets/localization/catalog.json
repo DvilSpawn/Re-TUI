@@ -29325,6 +29325,13 @@
     },
     "type": "string"
   },
+  "widget_creator_add_note": {
+    "formatted": true,
+    "forms": {
+      "other": "New layers land in the preview; drag them or use the arrows to place. Tap actions come in v2."
+    },
+    "type": "string"
+  },
   "widget_creator_add_title": {
     "formatted": true,
     "forms": {
@@ -29335,7 +29342,7 @@
   "widget_creator_align": {
     "formatted": true,
     "forms": {
-      "other": "align · %1$s"
+      "other": "align"
     },
     "type": "string"
   },
@@ -29363,7 +29370,28 @@
   "widget_creator_back": {
     "formatted": true,
     "forms": {
-      "other": "back · %1$s"
+      "other": "back"
+    },
+    "type": "string"
+  },
+  "widget_creator_cancel": {
+    "formatted": true,
+    "forms": {
+      "other": "cancel"
+    },
+    "type": "string"
+  },
+  "widget_creator_choose": {
+    "formatted": true,
+    "forms": {
+      "other": "choose"
+    },
+    "type": "string"
+  },
+  "widget_creator_close": {
+    "formatted": true,
+    "forms": {
+      "other": "close"
     },
     "type": "string"
   },
@@ -29423,17 +29451,38 @@
     },
     "type": "string"
   },
-  "widget_creator_fill_off": {
+  "widget_creator_fill": {
     "formatted": true,
     "forms": {
-      "other": "fill · off"
+      "other": "fill"
     },
     "type": "string"
   },
-  "widget_creator_fill_on": {
+  "widget_creator_gallery": {
     "formatted": true,
     "forms": {
-      "other": "fill · on"
+      "other": "gallery"
+    },
+    "type": "string"
+  },
+  "widget_creator_group_media": {
+    "formatted": true,
+    "forms": {
+      "other": "music + weather"
+    },
+    "type": "string"
+  },
+  "widget_creator_group_phone": {
+    "formatted": true,
+    "forms": {
+      "other": "phone"
+    },
+    "type": "string"
+  },
+  "widget_creator_group_time": {
+    "formatted": true,
+    "forms": {
+      "other": "time + date"
     },
     "type": "string"
   },
@@ -29447,7 +29496,7 @@
   "widget_creator_ink": {
     "formatted": true,
     "forms": {
-      "other": "ink · %1$s"
+      "other": "ink"
     },
     "type": "string"
   },
@@ -29556,6 +29605,20 @@
     },
     "type": "string"
   },
+  "widget_creator_off": {
+    "formatted": true,
+    "forms": {
+      "other": "off"
+    },
+    "type": "string"
+  },
+  "widget_creator_on": {
+    "formatted": true,
+    "forms": {
+      "other": "on"
+    },
+    "type": "string"
+  },
   "widget_creator_opening": {
     "formatted": true,
     "forms": {
@@ -29563,10 +29626,10 @@
     },
     "type": "string"
   },
-  "widget_creator_picture": {
+  "widget_creator_own_words": {
     "formatted": true,
     "forms": {
-      "other": "choose picture"
+      "other": "type your own words"
     },
     "type": "string"
   },
@@ -29577,10 +29640,10 @@
     },
     "type": "string"
   },
-  "widget_creator_preview": {
+  "widget_creator_preview_legend": {
     "formatted": true,
     "forms": {
-      "other": "preview"
+      "other": "preview · %1$s"
     },
     "type": "string"
   },
@@ -29668,6 +29731,13 @@
     },
     "type": "string"
   },
+  "widget_creator_terminal": {
+    "formatted": true,
+    "forms": {
+      "other": "terminal"
+    },
+    "type": "string"
+  },
   "widget_creator_text_title": {
     "formatted": true,
     "forms": {
@@ -29692,49 +29762,98 @@
   "widget_creator_type_bar": {
     "formatted": true,
     "forms": {
-      "other": "bar · a value as 0–100%"
+      "other": "bar"
+    },
+    "type": "string"
+  },
+  "widget_creator_type_bar_hint": {
+    "formatted": true,
+    "forms": {
+      "other": "a value, 0–100%"
     },
     "type": "string"
   },
   "widget_creator_type_circle": {
     "formatted": true,
     "forms": {
-      "other": "circle · fill or outline"
+      "other": "circle"
+    },
+    "type": "string"
+  },
+  "widget_creator_type_circle_hint": {
+    "formatted": true,
+    "forms": {
+      "other": "fill or outline"
     },
     "type": "string"
   },
   "widget_creator_type_line": {
     "formatted": true,
     "forms": {
-      "other": "line · a divider"
+      "other": "line"
+    },
+    "type": "string"
+  },
+  "widget_creator_type_line_hint": {
+    "formatted": true,
+    "forms": {
+      "other": "divider"
     },
     "type": "string"
   },
   "widget_creator_type_picture": {
     "formatted": true,
     "forms": {
-      "other": "picture · from your gallery"
+      "other": "picture"
+    },
+    "type": "string"
+  },
+  "widget_creator_type_picture_hint": {
+    "formatted": true,
+    "forms": {
+      "other": "from your gallery"
     },
     "type": "string"
   },
   "widget_creator_type_rect": {
     "formatted": true,
     "forms": {
-      "other": "rectangle · fill or outline, rounded"
+      "other": "rectangle"
+    },
+    "type": "string"
+  },
+  "widget_creator_type_rect_hint": {
+    "formatted": true,
+    "forms": {
+      "other": "fill, outline, rounded"
     },
     "type": "string"
   },
   "widget_creator_type_ring": {
     "formatted": true,
     "forms": {
-      "other": "ring · a value as an arc"
+      "other": "ring"
+    },
+    "type": "string"
+  },
+  "widget_creator_type_ring_hint": {
+    "formatted": true,
+    "forms": {
+      "other": "a value as an arc"
     },
     "type": "string"
   },
   "widget_creator_type_text": {
     "formatted": true,
     "forms": {
-      "other": "text · dot font, size 1–8"
+      "other": "text"
+    },
+    "type": "string"
+  },
+  "widget_creator_type_text_hint": {
+    "formatted": true,
+    "forms": {
+      "other": "dot font, size 1–8"
     },
     "type": "string"
   },
@@ -29745,45 +29864,52 @@
     },
     "type": "string"
   },
+  "widget_creator_use": {
+    "formatted": true,
+    "forms": {
+      "other": "use"
+    },
+    "type": "string"
+  },
   "widget_creator_v_battery_pct": {
     "formatted": true,
     "forms": {
-      "other": "battery · 72%"
+      "other": "battery"
     },
     "type": "string"
   },
   "widget_creator_v_battery_state": {
     "formatted": true,
     "forms": {
-      "other": "battery charging · CHARGING"
+      "other": "battery charging"
     },
     "type": "string"
   },
   "widget_creator_v_date_day": {
     "formatted": true,
     "forms": {
-      "other": "weekday · MONDAY"
+      "other": "weekday"
     },
     "type": "string"
   },
   "widget_creator_v_date_dm": {
     "formatted": true,
     "forms": {
-      "other": "day and month · 22 DEC"
+      "other": "day and month"
     },
     "type": "string"
   },
   "widget_creator_v_date_short": {
     "formatted": true,
     "forms": {
-      "other": "date · MON 22 DEC"
+      "other": "date"
     },
     "type": "string"
   },
   "widget_creator_v_date_year": {
     "formatted": true,
     "forms": {
-      "other": "year · 2026"
+      "other": "year"
     },
     "type": "string"
   },
@@ -29811,63 +29937,77 @@
   "widget_creator_v_notifications_count": {
     "formatted": true,
     "forms": {
-      "other": "notifications · 3"
+      "other": "notifications"
     },
     "type": "string"
   },
   "widget_creator_v_notifications_last": {
     "formatted": true,
     "forms": {
-      "other": "latest notification title"
+      "other": "latest notification"
     },
     "type": "string"
   },
   "widget_creator_v_time_hm": {
     "formatted": true,
     "forms": {
-      "other": "time · 12:41"
+      "other": "time"
     },
     "type": "string"
   },
   "widget_creator_v_time_hm12": {
     "formatted": true,
     "forms": {
-      "other": "time 12-hour · 12:41 PM"
+      "other": "time 12-hour"
     },
     "type": "string"
   },
   "widget_creator_v_time_hms": {
     "formatted": true,
     "forms": {
-      "other": "time with seconds · 12:41:07"
+      "other": "time with seconds"
     },
     "type": "string"
   },
   "widget_creator_v_weather_sky": {
     "formatted": true,
     "forms": {
-      "other": "weather sky · CLOUDY"
+      "other": "sky"
     },
     "type": "string"
   },
   "widget_creator_v_weather_temp": {
     "formatted": true,
     "forms": {
-      "other": "weather · 18°"
+      "other": "temperature"
     },
     "type": "string"
   },
   "widget_creator_value": {
     "formatted": true,
     "forms": {
-      "other": "value · %1$s"
+      "other": "value"
+    },
+    "type": "string"
+  },
+  "widget_creator_value_for": {
+    "formatted": true,
+    "forms": {
+      "other": "value for · %1$s"
+    },
+    "type": "string"
+  },
+  "widget_creator_value_note": {
+    "formatted": true,
+    "forms": {
+      "other": "Right column = what it reads now. Bars and rings list only values that are a share (%). Weather is fetched by the widget itself."
     },
     "type": "string"
   },
   "widget_creator_value_search": {
     "formatted": true,
     "forms": {
-      "other": "Search values"
+      "other": "search values"
     },
     "type": "string"
   },
@@ -29923,14 +30063,14 @@
   "widget_pane_create": {
     "formatted": true,
     "forms": {
-      "other": "+ create a widget"
+      "other": "create a widget"
     },
     "type": "string"
   },
   "widget_pane_create_hint": {
     "formatted": true,
     "forms": {
-      "other": "opens the widget creator"
+      "other": "opens creator"
     },
     "type": "string"
   },

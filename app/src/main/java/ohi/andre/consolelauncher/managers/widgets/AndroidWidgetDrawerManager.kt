@@ -2176,7 +2176,7 @@ class AndroidWidgetDrawerManager(
         val own = LuaWidgetManager.listIds().filterNotNull().filter { it !in shipped && LuaWidgetManager.getScriptType(it) != "app" }
         fun matches(vararg words: String) = query.isEmpty() || words.any { it.contains(query, true) }
         content.addView(sectionLabel(context.getString(R.string.widget_pane_retui_section)))
-        if (query.isEmpty()) content.addView(luaRow(context.getString(R.string.widget_pane_create), context.getString(R.string.widget_pane_create_hint)) {
+        if (query.isEmpty()) content.addView(luaRow(context.getString(R.string.widget_pane_create), context.getString(R.string.widget_pane_create_hint), create = true) {
             hideWidgetPicker()
             hide()
             ohi.andre.consolelauncher.commands.tuixt.WidgetCreatorActivity.open(context, null)
@@ -2185,7 +2185,7 @@ class AndroidWidgetDrawerManager(
             content.addView(luaRow(LuaWidgetManager.getName(id) ?: id, context.getString(R.string.widget_pane_yours)) { hideWidgetPicker(); addLuaWidget(id) })
         }
         bundled.filter { matches(it.name, it.description) }.forEach { entry ->
-            content.addView(luaRow(entry.name, context.getString(R.string.widget_pane_builtin) + " · " + entry.description) {
+            content.addView(luaRow(entry.name, context.getString(R.string.widget_pane_builtin)) {
                 hideWidgetPicker()
                 if (BundledWidgets.state(context, entry) == BundledWidgets.State.NOT_INSTALLED && runCatching { BundledWidgets.install(context, entry) }.isFailure) return@luaRow
                 addLuaWidget(entry.id)
@@ -2193,26 +2193,30 @@ class AndroidWidgetDrawerManager(
         }
     }
 
-    private fun luaRow(title: String, detail: String, action: () -> Unit): View {
+    /** A Re:TUI widget in the picker: one slim line, its name and, quiet on the right, where it comes from. [create] is the creator's row, outlined in dashes. */
+    private fun luaRow(title: String, detail: String, create: Boolean = false, action: () -> Unit): View {
         val textColor = ThemeColorResolver.color(Theme.widget_row_text_color)
+        val accent = ThemeColorResolver.color(Theme.widget_header_text_color)
+        fun dp(v: Int) = Tuils.dpToPx(context, v)
+        fun label(value: String, color: Int, size: Float) = TextView(context).apply {
+            text = value; setTextColor(color); textSize = size; typeface = Tuils.getTypeface(context); maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+        }
         val row = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
             isClickable = true
             isFocusable = true
-            setPadding(Tuils.dpToPx(context, 10), Tuils.dpToPx(context, 8), Tuils.dpToPx(context, 10), Tuils.dpToPx(context, 8))
-            background = TerminalBorderRuntime.panelDrawable(context, Color.TRANSPARENT, ThemeColorResolver.color(Theme.widget_panel_border_color),
-                1.0f, moduleCornerRadius(), dashedBorders(), target = FrameTarget.WIDGET_DRAWER)
+            setPadding(dp(6), 0, dp(6), 0)
+            if (create) background = GradientDrawable().apply { setColor(Color.TRANSPARENT); setStroke(dp(1), accent, dp(4).toFloat(), dp(3).toFloat()) }
             contentDescription = title
             setOnClickListener { action() }
         }
-        row.addView(TextView(context).apply { text = title; setTextColor(textColor); textSize = 12f; typeface = Tuils.getTypeface(context) })
-        row.addView(TextView(context).apply {
-            text = detail; setTextColor(ThemeColorResolver.withMaxAlpha(textColor, 153)); textSize = 9f; maxLines = 2
-            typeface = Tuils.getTypeface(context)
-        })
+        if (create) row.addView(label("+", accent, 13f), LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8) })
+        row.addView(label(title, textColor, 13f), LinearLayout.LayoutParams(0, -2, 1f))
+        row.addView(label(detail, ThemeColorResolver.withMaxAlpha(textColor, 153), 11f), LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(8) })
         return LinearLayout(context).apply {
-            setPadding(0, 0, 0, Tuils.dpToPx(context, 6))
-            addView(row, LinearLayout.LayoutParams(-1, -2))
+            setPadding(0, 0, 0, dp(2))
+            addView(row, LinearLayout.LayoutParams(-1, dp(if (create) 36 else 34)))
         }
     }
 
