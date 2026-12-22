@@ -281,6 +281,19 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
     /** Over the preview: a tap picks the layer under the finger, a drag moves the chosen one cell by cell. */
     private fun dragLayer() = object : View(this) {
         var downX = 0f; var downY = 0f; var startX = 0; var startY = 0; var moving = false
+        val edge = android.graphics.Paint().apply {
+            style = android.graphics.Paint.Style.STROKE; strokeWidth = dp(this@WidgetCreatorActivity, 1f).toFloat()
+            color = TuixtTheme.color(ohi.andre.consolelauncher.managers.xml.options.Theme.muted_text_color)
+        }
+        /** Editor only: a thin line where the widget ends. */
+        override fun onDraw(canvas: android.graphics.Canvas) {
+            val w = WidgetCreator.width(design); val h = WidgetCreator.height(design)
+            val m = dp(this@WidgetCreatorActivity, 6f)
+            val cell = max(1, min((width - 2 * m) / w, (height - 2 * m) / h)).toFloat()
+            val left = m + ((width - 2 * m) / cell.toInt() - w) / 2 * cell; val top = m + ((height - 2 * m) / cell.toInt() - h) / 2 * cell
+            val half = edge.strokeWidth / 2
+            canvas.drawRect(left - half, top - half, left + w * cell + half, top + h * cell + half, edge)
+        }
         override fun onTouchEvent(e: MotionEvent): Boolean {
             val w = WidgetCreator.width(design); val h = WidgetCreator.height(design)
             val m = dp(this@WidgetCreatorActivity, 6f)
