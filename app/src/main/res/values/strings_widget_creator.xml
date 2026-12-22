@@ -22,8 +22,6 @@
     <string name="widget_creator_type_ring">ring · a value as an arc</string>
     <string name="widget_creator_type_picture">picture · from your gallery</string>
     <string name="widget_creator_type_line">line · a divider</string>
-    <string name="widget_creator_x">x</string>
-    <string name="widget_creator_y">y</string>
     <string name="widget_creator_w">w</string>
     <string name="widget_creator_h">h</string>
     <string name="widget_creator_size">size</string>

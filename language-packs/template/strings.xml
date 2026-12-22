@@ -7176,8 +7176,6 @@ TASKER       </string>
     <string name="widget_creator_value_text">fixed text</string>
     <string name="widget_creator_value_title">pick a value</string>
     <string name="widget_creator_w">w</string>
-    <string name="widget_creator_x">x</string>
-    <string name="widget_creator_y">y</string>
     <string name="widget_pane_add">+ Add widget</string>
     <string name="widget_pane_android_section">Android widgets</string>
     <string name="widget_pane_builtin">built-in</string>

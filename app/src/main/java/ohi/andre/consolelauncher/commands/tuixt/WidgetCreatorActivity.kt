@@ -7,7 +7,6 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.text.Editable
-import android.text.InputType
 import android.text.TextWatcher
 import android.view.Gravity
 import android.view.MotionEvent
@@ -200,8 +199,8 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
         for (i in 0 until layers.length()) {
             val l = layers.getJSONObject(i)
             val row = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-            val what = when (l.optString("type")) { "text" -> if (l.optString("value") == "text") "\"${l.optString("text")}\"" else "{${l.optString("value")}}"
-                "bar", "ring" -> "{${l.optString("value")}}"; else -> "" }
+            val what = when (l.optString("type")) { "text" -> if (l.optString("value") == "text") "\"${l.optString("text")}\"" else "· ${valueName(l)}"
+                "bar", "ring" -> "· ${valueName(l)}"; else -> "" }
             row.addView(TextView(this).apply {
                 text = "${glyph(l.optString("type"))}  ${l.optString("name")}  $what"
                 TuixtTheme.styleListItem(this@WidgetCreatorActivity, this, i == selected)
@@ -232,14 +231,16 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
         val type = l.optString("type")
         props.addView(label(typeLabel(type)))
         val keys = when (type) {
-            "text" -> listOf("x", "y", "size")
-            "rect" -> listOf("x", "y", "w", "h", "r")
-            "circle" -> listOf("x", "y", "w")
-            "ring" -> listOf("x", "y", "w", "thick")
-            else -> listOf("x", "y", "w", "h")
+            "text" -> listOf("size")
+            "rect" -> listOf("w", "h", "r")
+            "circle" -> listOf("w")
+            "ring" -> listOf("w", "thick")
+            else -> listOf("w", "h")
         }
+        props.addView(positionPad(l))
         val fields = LinearLayout(this)
-        keys.forEach { key -> fields.addView(number(l, key), LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(this@WidgetCreatorActivity, 4f) }) }
+        keys.forEach { key -> fields.addView(stepper(l, key), LinearLayout.LayoutParams(0, -2, 1f).apply { val g = dp(this@WidgetCreatorActivity, 2f); setMargins(g, 0, g, 0) }) }
+        (keys.size until 4).forEach { _ -> fields.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f)) }
         props.addView(fields)
         val buttons = ArrayList<TextView>()
         if (type != "picture") buttons += button(getString(R.string.widget_creator_ink, inkName(l.optString("ink", "fg")))) { pickInk("ink") }
@@ -448,7 +449,7 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
 
     private fun valueName(l: JSONObject): String {
         val key = l.optString("value")
-        return if (key == "text" || WidgetCreator.value(key) == null) getString(R.string.widget_creator_value_text) else key
+        return if (key == "text" || WidgetCreator.value(key) == null) getString(R.string.widget_creator_value_text) else valueLabel(key, l.optString("type") != "text")
     }
 
     private fun valueLabel(key: String, share: Boolean): String = getString(if (share) when (key) {
@@ -505,26 +506,70 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
         setPadding(0, dp(this@WidgetCreatorActivity, 6f), 0, dp(this@WidgetCreatorActivity, 4f))
     }
 
-    /** A whole-number field for one of the layer's settings, its name above it. */
-    private fun number(l: JSONObject, key: String): View {
-        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        box.addView(label(getString(when (key) {
-            "x" -> R.string.widget_creator_x; "y" -> R.string.widget_creator_y; "w" -> R.string.widget_creator_w; "h" -> R.string.widget_creator_h
-            "size" -> R.string.widget_creator_size; "r" -> R.string.widget_creator_radius; else -> R.string.widget_creator_thick
-        })).apply { setPadding(0, 0, 0, dp(this@WidgetCreatorActivity, 2f)) })
-        box.addView(EditText(this).apply {
-            TuixtTheme.styleInput(this@WidgetCreatorActivity, this)
-            setSingleLine(true)
-            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_SIGNED
-            setText(l.optInt(key).toString())
-            setOnFocusChangeListener { _, focused -> if (focused) remember() }
-            addTextChangedListener(watcher { raw ->
-                val v = raw.toIntOrNull() ?: return@watcher
-                val clamped = when (key) { "size" -> v.coerceIn(1, 8); "x", "y" -> v.coerceIn(-128, 256); else -> v.coerceIn(0, 256) }
-                if (l.optInt(key) != clamped) { l.put(key, clamped); changed() }
+    /** Four arrows that move the layer a cell per tap, and keep moving while held; where it is, small, after them. */
+    private fun positionPad(l: JSONObject): View {
+        val row = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        val at = label("").apply { gravity = Gravity.CENTER; setSingleLine(true) }
+        fun show() { at.text = "${l.optInt("x")},${l.optInt("y")}" }
+        show()
+        listOf("←" to (-1 to 0), "↑" to (0 to -1), "↓" to (0 to 1), "→" to (1 to 0)).forEach { (arrow, d) ->
+            row.addView(slot(arrow, false) {}.also { view ->
+                view.textSize = 16f
+                held(view) {
+                    l.put("x", (l.optInt("x") + d.first).coerceIn(0, WidgetCreator.width(design) - 1))
+                    l.put("y", (l.optInt("y") + d.second).coerceIn(0, WidgetCreator.height(design) - 1))
+                    show()
+                }
             })
-        }, LinearLayout.LayoutParams(-1, -2))
+        }
+        row.addView(at, LinearLayout.LayoutParams(dp(this, 64f), -2))
+        return row
+    }
+
+    /** One of the layer's sizes: its name, + above the number, − below it. */
+    private fun stepper(l: JSONObject, key: String): View {
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
+        box.addView(label(getString(when (key) {
+            "w" -> R.string.widget_creator_w; "h" -> R.string.widget_creator_h
+            "size" -> R.string.widget_creator_size; "r" -> R.string.widget_creator_radius; else -> R.string.widget_creator_thick
+        })).apply { gravity = Gravity.CENTER })
+        val value = label(l.optInt(key).toString()).apply {
+            gravity = Gravity.CENTER; textSize = 14f; setTextColor(TuixtTheme.textColor())
+            setPadding(0, dp(this@WidgetCreatorActivity, 2f), 0, dp(this@WidgetCreatorActivity, 2f))
+        }
+        val range = when (key) {
+            "size" -> 1..8; "w" -> 1..WidgetCreator.width(design); "h" -> 1..WidgetCreator.height(design); "r" -> 0..16; else -> 1..16
+        }
+        fun step(by: Int) = { l.put(key, (l.optInt(key) + by).coerceIn(range)); value.text = l.optInt(key).toString() }
+        box.addView(button("+") {}.also { tighten(it); it.textSize = 16f; held(it, step(1)) }, LinearLayout.LayoutParams(-1, -2))
+        box.addView(value, LinearLayout.LayoutParams(-1, -2))
+        box.addView(button("−") {}.also { tighten(it); it.textSize = 16f; held(it, step(-1)) }, LinearLayout.LayoutParams(-1, -2))
         return box
+    }
+
+    /** Runs [step] on touch and again while held; the whole hold is one undo step. */
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    private fun held(view: View, step: () -> Unit) {
+        var added = false
+        val again = object : Runnable {
+            override fun run() { step(); changed(); handler.postDelayed(this, 150L) }
+        }
+        view.setOnClickListener(null)
+        view.setOnTouchListener { v, e ->
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    v.isPressed = true
+                    val before = undo.size; remember(); added = undo.size > before
+                    step(); changed(); handler.postDelayed(again, 400L)
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    v.isPressed = false
+                    handler.removeCallbacks(again)
+                    if (added && undo.lastOrNull() == design.toString()) undo.removeAt(undo.size - 1)
+                }
+            }
+            true
+        }
     }
 
     private fun watcher(onText: (String) -> Unit) = object : TextWatcher {

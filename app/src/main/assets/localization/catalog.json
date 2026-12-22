@@ -29892,20 +29892,6 @@
     },
     "type": "string"
   },
-  "widget_creator_x": {
-    "formatted": true,
-    "forms": {
-      "other": "x"
-    },
-    "type": "string"
-  },
-  "widget_creator_y": {
-    "formatted": true,
-    "forms": {
-      "other": "y"
-    },
-    "type": "string"
-  },
   "widget_pane_add": {
     "formatted": true,
     "forms": {
