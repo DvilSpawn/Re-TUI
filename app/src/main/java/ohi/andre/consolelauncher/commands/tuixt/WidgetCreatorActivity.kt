@@ -58,6 +58,8 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
     private var widgetId: String? = null
     private var design = WidgetCreator.newDesign("")
     private var savedDesign = ""
+    private var opened = ""
+    private var older: String? = null
     private val undo = ArrayList<String>()
     private var selected = -1
     private var mono = false
@@ -145,7 +147,7 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
         val name = intent.getStringExtra(EXTRA_NAME)?.trim().orEmpty()
         if (name.isNotEmpty() && LuaWidgetManager.idFromName(name) == (widgetId ?: LuaWidgetManager.idFromName(design.optString("name")))) return
         val reopen = { setIntent(intent); closeOverlay(); widgetId = null; undo.clear(); open() }
-        if (design.toString() == savedDesign) reopen()
+        if (design.toString() == savedDesign || design.toString() == opened) reopen()
         else confirm(getString(R.string.widget_creator_discard_title), getString(R.string.widget_creator_discard),
             getString(R.string.widget_creator_leave), getString(R.string.widget_creator_stay)) { reopen() }
     }
@@ -160,7 +162,7 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
             val script = LuaWidgetManager.readScript(id)
             val found = WidgetCreator.designOf(script)
             when {
-                found != null && WidgetCreator.isCreatorScript(script, id) -> { widgetId = id; design = WidgetCreator.upgrade(found) }
+                found != null && WidgetCreator.isCreatorScript(script, id) -> { widgetId = id; older = found.toString(); design = WidgetCreator.upgrade(found) }
                 found != null -> {
                     design = WidgetCreator.upgrade(found).put("name", found.optString("name") + " 2")
                     confirm(getString(R.string.widget_creator_code_widget_title),
@@ -175,7 +177,8 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
             }
         }
         // Nothing to lose until something changes: leaving an untouched new widget asks nothing.
-        savedDesign = design.toString()
+        // A design doubled to the finer grid offers save (the widget looks the same), but leaving it asks nothing.
+        opened = design.toString(); savedDesign = older ?: opened; older = null
         selected = if (layers.length() > 0) layers.length() - 1 else -1
         refresh()
     }
@@ -187,7 +190,7 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         overlay?.let { closeOverlay(); return }
-        if (design.toString() == savedDesign) { finish(); return }
+        if (design.toString() == savedDesign || design.toString() == opened) { finish(); return }
         confirm(getString(R.string.widget_creator_discard_title), getString(R.string.widget_creator_discard),
             getString(R.string.widget_creator_leave), getString(R.string.widget_creator_stay)) { finish() }
     }
