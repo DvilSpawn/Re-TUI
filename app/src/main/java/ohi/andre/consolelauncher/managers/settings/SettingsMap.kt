@@ -169,6 +169,8 @@ object SettingsMap {
             "swipe_up_apps_drawer", "swipe_down_notifications"),
         "home/terminal" to listOf("launcher_mode", "show_settings_button", "terminal_border_color", "terminal_window_background_color",
             "terminal_header_background_color", "terminal_header_border_color", "time_text_color", "username", "deviceName", "ascii_text_color", "ascii_pane_height_rows",
+            "ascii_animation", "ascii_animation_frame_delay_ms", "ascii_animation_max_file_kb", "ascii_effect", "ascii_effect_speed",
+            "ascii_effect_loop_seconds",
             "input_text_color", "output_text_color", "workspace_output_text_color", "workspace_output_background_color",
             "weather_location", "weather_temperature_measure", "weather_update_time", "search_results_border_color"),
         // Everything the search home draws: the results (styled like suggestion chips), the clock tab and its border.
