@@ -44,26 +44,40 @@ internal object WidgetCreator {
 
     // ---- designs ----
 
-    fun newDesign(name: String) = JSONObject().put("v", 1).put("name", name).put("cols", 4).put("rows", 2).put("pill", true).put("layers", JSONArray())
+    /** Dots per cell, as the Picture widget: 128 on a 2x2's side, 256 (the canvas cap) on a 4-cell side. */
+    const val DOTS = 64
+
+    fun newDesign(name: String) = JSONObject().put("v", 2).put("name", name).put("cols", 4).put("rows", 2).put("pill", true).put("layers", JSONArray())
 
     /** Whether the widget wears its name pill on Terminal home; designs from before the switch stay bare. */
     fun pill(design: JSONObject) = design.optBoolean("pill", false)
 
-    fun width(design: JSONObject) = design.optInt("cols", 4).coerceIn(1, 4) * 32
-    fun height(design: JSONObject) = design.optInt("rows", 2).coerceIn(1, 4) * 32
+    fun width(design: JSONObject) = design.optInt("cols", 4).coerceIn(1, 4) * DOTS
+    fun height(design: JSONObject) = design.optInt("rows", 2).coerceIn(1, 4) * DOTS
+
+    /** A design from before the finer grid (32 dots a cell) doubled once, so it looks the same and only gets finer. */
+    fun upgrade(design: JSONObject): JSONObject {
+        if (design.optInt("v", 1) >= 2) return design
+        val layers = design.optJSONArray("layers") ?: JSONArray()
+        for (i in 0 until layers.length()) {
+            val l = layers.optJSONObject(i) ?: continue
+            listOf("x", "y", "w", "h", "r", "thick", "size").forEach { key -> if (l.has(key)) l.put(key, l.optInt(key) * 2) }
+        }
+        return design.put("v", 2)
+    }
 
     /** A new layer of [type], placed near the middle of the canvas. */
     fun newLayer(design: JSONObject, type: String, number: Int): JSONObject {
         val w = width(design); val h = height(design)
         val layer = JSONObject().put("type", type).put("name", "$type $number").put("ink", "fg")
         when (type) {
-            "text" -> layer.put("x", 4).put("y", h / 2 - 3).put("size", 2).put("align", "left").put("value", "text").put("text", "HELLO")
-            "rect" -> layer.put("x", w / 4).put("y", h / 4).put("w", w / 2).put("h", h / 2).put("fill", false).put("r", 3)
-            "circle" -> layer.put("x", w / 2 - 10).put("y", h / 2 - 10).put("w", 20).put("fill", true)
-            "bar" -> layer.put("x", 4).put("y", h - 10).put("w", w - 8).put("h", 4).put("value", "battery.pct").put("back", "dim")
-            "ring" -> layer.put("x", w / 2 - 14).put("y", h / 2 - 14).put("w", 28).put("thick", 3).put("value", "battery.pct").put("back", "dim").put("ink", "accent")
+            "text" -> layer.put("x", 8).put("y", h / 2 - 6).put("size", 4).put("align", "left").put("value", "text").put("text", "HELLO")
+            "rect" -> layer.put("x", w / 4).put("y", h / 4).put("w", w / 2).put("h", h / 2).put("fill", false).put("r", 6)
+            "circle" -> layer.put("x", w / 2 - 20).put("y", h / 2 - 20).put("w", 40).put("fill", true)
+            "bar" -> layer.put("x", 8).put("y", h - 20).put("w", w - 16).put("h", 8).put("value", "battery.pct").put("back", "dim")
+            "ring" -> layer.put("x", w / 2 - 28).put("y", h / 2 - 28).put("w", 56).put("thick", 6).put("value", "battery.pct").put("back", "dim").put("ink", "accent")
             "picture" -> layer.put("x", 0).put("y", 0).put("w", w / 2).put("h", h).put("picture", "")
-            "line" -> layer.put("x", 4).put("y", h / 2).put("w", w - 8).put("h", 1).put("ink", "dim")
+            "line" -> layer.put("x", 8).put("y", h / 2).put("w", w - 16).put("h", 2).put("ink", "dim")
         }
         return layer
     }
@@ -144,7 +158,7 @@ internal object WidgetCreator {
         return "  " + when (layer.optString("type")) {
             "text" -> {
                 val words = v?.text?.let { own -> fixed?.invoke(v, false)?.let(::lua) ?: own } ?: lua(layer.optString("text"))
-                "ops[#ops + 1] = {\"text\", $x, $y, string.upper($words), $ink, size = ${num(layer, "size", 1).coerceIn(1, 8)}, align = ${lua(layer.optString("align", "left"))}}"
+                "ops[#ops + 1] = {\"text\", $x, $y, string.upper($words), $ink, size = ${num(layer, "size", 1).coerceIn(1, 16)}, align = ${lua(layer.optString("align", "left"))}}"
             }
             "rect" -> "ops[#ops + 1] = {\"${if (layer.optBoolean("fill")) "fill" else "rect"}\", $x, $y, $w, $h, $ink, r = ${num(layer, "r").coerceAtLeast(0)}" +
                 (layer.optString("corners").takeIf { it == "top" || it == "bottom" }?.let { ", corners = ${lua(it)}" } ?: "") + "}"

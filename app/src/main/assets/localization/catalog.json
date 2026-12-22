@@ -30063,7 +30063,7 @@
   "widget_creator_type_text_hint": {
     "formatted": true,
     "forms": {
-      "other": "dot font, size 1–8"
+      "other": "dot font, size 1–16"
     },
     "type": "string"
   },

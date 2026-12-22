@@ -113,7 +113,7 @@ class LuaCanvasView(context: Context) : PixelWallpaperView(context, 32f) {
             }
             "text" -> {
                 val x = a.int(1); val y = a.int(2); val text = a.str(3); val c = color(a[4])
-                val size = ((a.named("size") as? Number)?.toInt() ?: 1).coerceIn(1, 8)
+                val size = ((a.named("size") as? Number)?.toInt() ?: 1).coerceIn(1, 16)
                 val width = DotDigits.width(text) * size
                 val left = when (a.named("align")?.toString()) { "center", "centre" -> x - width / 2; "right" -> x - width + 1; else -> x }
                 // Letters stay solid in one ink: dithered, a 3×5 letter cannot be read.

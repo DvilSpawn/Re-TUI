@@ -7200,7 +7200,7 @@ TASKER       </string>
     <string name="widget_creator_type_ring">ring</string>
     <string name="widget_creator_type_ring_hint">a value as an arc</string>
     <string name="widget_creator_type_text">text</string>
-    <string name="widget_creator_type_text_hint">dot font, size 1–8</string>
+    <string name="widget_creator_type_text_hint">dot font, size 1–16</string>
     <string name="widget_creator_undo">undo</string>
     <string name="widget_creator_use">use</string>
     <string name="widget_creator_v_battery_pct">battery</string>
