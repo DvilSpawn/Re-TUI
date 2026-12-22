@@ -53,4 +53,29 @@ object BundledWidgets {
         LuaWidgetManager.approve(entry.id)
         LuaWidgetManager.setEnabled(entry.id, true)
     }
+
+    /**
+     * Once per app version: a copy still exactly as an earlier version shipped it moves to the script shipped now, the same
+     * as tapping update. Edited copies, copies from the online library and copies of unknown origin are left alone.
+     */
+    fun refreshUnedited(context: Context) {
+        val prefs = context.getSharedPreferences(INSTALLS, Context.MODE_PRIVATE)
+        val version = ohi.andre.consolelauncher.BuildConfig.VERSION_CODE
+        if (prefs.getInt(REFRESHED, 0) == version) return
+        entries(context).forEach { entry ->
+            if (prefs.contains(entry.id + ".version") || !LuaWidgetManager.exists(entry.id)) return@forEach
+            val current = ModuleLibrary.hash(LuaWidgetManager.readScript(entry.id).orEmpty())
+            if (!shouldRefresh(current, prefs.getString(entry.id + ".hash", null), entry.sha256)) return@forEach
+            val enabled = LuaWidgetManager.isEnabled(entry.id)
+            runCatching { install(context, entry) }
+            LuaWidgetManager.setEnabled(entry.id, enabled)
+        }
+        prefs.edit().putInt(REFRESHED, version).apply()
+    }
+
+    /** Unedited (still the script it was installed as) and something newer ships. */
+    internal fun shouldRefresh(current: String, installed: String?, shipped: String): Boolean =
+        installed != null && current == installed && installed != shipped
+
+    private const val REFRESHED = "bundled.refreshed_version"
 }

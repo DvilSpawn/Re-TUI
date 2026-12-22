@@ -235,6 +235,8 @@ class LauncherActivity : ohi.andre.consolelauncher.localization.LocalizedAppComp
         refreshFromLoadedPrefs()
         LauncherSettings.freezeLegacyWallpaperAuto(this)
         SpaceManager.ensureInitialized(this)
+        // Built-in widgets you have not edited follow the version that ships with this build.
+        runCatching { ohi.andre.consolelauncher.managers.lua.BundledWidgets.refreshUnedited(this) }
 
         // Dot mode is pure black from the first frame: no wallpaper showing through while the launcher starts.
         val dotMode = ohi.andre.consolelauncher.managers.settings.LauncherMode.isDot()
