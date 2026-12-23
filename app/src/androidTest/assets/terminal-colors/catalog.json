@@ -599,15 +599,15 @@
       "name": "MFD",
       "mode": "dark",
       "download": "downloads/mfd.retui",
-      "bytes": 2029,
-      "sha256": "449dcc4511bd9aa6cf55837fde534ce8d2b5420389bc98d18fb65ecc6d38f96b",
+      "bytes": 2032,
+      "sha256": "f9e53b9df40be3950603babcc01a97be3e1c619827989350c0879f89dfb36ddd",
       "background": "#001407",
       "foreground": "#adb7b2",
       "swatches": [
         "#f66d22",
-        "#528d42",
+        "#38662f",
         "#779d50",
-        "#628e56",
+        "#b9dfa8",
         "#ff9246",
         "#4a924c"
       ],
@@ -618,7 +618,7 @@
         "basis": "exact theme",
         "source": "CREDITS.md"
       },
-      "adjustmentCount": 189,
+      "adjustmentCount": 191,
       "screenshot": null,
       "verification": "untested"
     }
