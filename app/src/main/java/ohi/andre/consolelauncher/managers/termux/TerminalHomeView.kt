@@ -45,6 +45,18 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
     }
 
     internal companion object {
+        /** The colours a Lua widget is drawn in on Terminal home; the widget creator previews in the same. */
+        fun homeTheme(): ohi.andre.consolelauncher.managers.lua.LuaCanvasView.Theme {
+            val fg = ThemeColorResolver.color(Theme.workspace_output_text_color)
+            val accent = ThemeColorResolver.color(Theme.workspace_panel_border_color)
+            // Borderless themes make the panel border transparent; the accent falls back to the text colour.
+            val edit = accent.let { if (it and 0xffffff == 0) fg else it } or 0xFF000000.toInt()
+            // The background made solid enough to read over the wallpaper.
+            val paper = ThemeColorResolver.color(Theme.workspace_output_background_color).let {
+                if (Color.alpha(it) < 0xC0) androidx.core.graphics.ColorUtils.compositeColors(Color.argb(0xE0, Color.red(it), Color.green(it), Color.blue(it)), Color.BLACK) else it
+            }
+            return ohi.andre.consolelauncher.managers.lua.LuaCanvasView.Theme(fg or 0xFF000000.toInt(), paper, edit)
+        }
         const val COLS = 4
         /** Every pill on the pane, sessions' and widgets' alike: small, so the names mark tiles without crowding them. */
         const val PILL_SP = 12f
@@ -857,7 +869,15 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             }
             return drop
         }
+        /** Making a widget starts at the top of both the widget and library tabs, above everything you can add. */
+        private fun makeYourOwn() {
+            row(context.getString(R.string.widget_creator_new_widget), context.getString(R.string.widget_pane_create_hint)) {
+                dialog.dismiss()
+                ohi.andre.consolelauncher.commands.tuixt.WidgetCreatorActivity.open(context, null, ohi.andre.consolelauncher.managers.lua.WidgetPlacement.TERMINAL)
+            }
+        }
         private fun widgetList() {
+            makeYourOwn()
             val kinds = MonoLayout.Kind.values().filter { it != MonoLayout.Kind.TERM }
             val onHome = widgets.values.map { it.kind }.toSet()
             heading(context.getString(R.string.terminal_home_add_built_in, kinds.size))
@@ -883,11 +903,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             val bundled = BundledWidgets.entries(context)
             val shipped = bundled.map { it.id }.toSet()
             val own = LuaWidgetManager.listIds().filterNotNull().filter { it !in shipped && LuaWidgetManager.getScriptType(it) != "app" }
-            // Making one starts here too, above everything you can add.
-            row(context.getString(R.string.widget_creator_new_widget), context.getString(R.string.widget_pane_create_hint)) {
-                dialog.dismiss()
-                ohi.andre.consolelauncher.commands.tuixt.WidgetCreatorActivity.open(context, null, ohi.andre.consolelauncher.managers.lua.WidgetPlacement.TERMINAL)
-            }
+            makeYourOwn()
             if (bundled.isEmpty() && own.isEmpty()) { note(context.getString(R.string.terminal_home_library_empty)); return }
             // Your own come first: they are what you came for after making one.
             if (own.isNotEmpty()) heading(context.getString(R.string.terminal_home_add_yours, own.size))
@@ -1150,7 +1166,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         layout.settle()
         releaseInput(); save(); placeTiles()
     }
-    private fun luaTheme() = ohi.andre.consolelauncher.managers.lua.LuaCanvasView.Theme(fg or 0xFF000000.toInt(), paper(), editAccent)
+    private fun luaTheme() = homeTheme()
     private fun renderWidget(w: WidgetRuntime) {
         widgets[w.tile.id] = w
         board.addView(w.box)
@@ -1194,9 +1210,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         rebuildKit()
     }
     /** The Terminal theme's background made solid enough to read over the wallpaper: widgets and the edit bar sit on it. */
-    private fun paper() = ThemeColorResolver.color(Theme.workspace_output_background_color).let {
-        if (Color.alpha(it) < 0xC0) androidx.core.graphics.ColorUtils.compositeColors(Color.argb(0xE0, Color.red(it), Color.green(it), Color.blue(it)), Color.BLACK) else it
-    }
+    private fun paper() = homeTheme().bg
     private fun rebuildKit() {
         // Widgets look like the sessions beside them: no box of their own, titles in the session's pill. Buttons and
         // badges inside them wear the launcher's own borders (dashed or solid, radius, colour, frame packs).

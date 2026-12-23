@@ -54,6 +54,13 @@ internal object WidgetCreator {
 
     /** A design from before version 2 still writes its 32-dot script, so it is known as the creator's own. */
     private fun dots(design: JSONObject) = if (design.optInt("v", 1) >= 2) DOTS else 32
+    /** Where a span [old] long from [start] begins once it is [new] long, keeping its centre; kept within [room] when it fits. */
+    fun recentre(start: Int, old: Int, new: Int, room: Int): Int =
+        (start + (old - new) / 2).let { if (new <= room) it.coerceIn(0, room - new) else it }
+
+    /** Where a span [size] long begins to sit beside the one from [at], [span] long: [after] it or before it, [gap] away. */
+    fun beside(at: Int, span: Int, size: Int, after: Boolean, gap: Int = 4): Int = if (after) at + span + gap else at - gap - size
+
     fun width(design: JSONObject) = design.optInt("cols", 4).coerceIn(1, 4) * dots(design)
     fun height(design: JSONObject) = design.optInt("rows", 2).coerceIn(1, 4) * dots(design)
 
