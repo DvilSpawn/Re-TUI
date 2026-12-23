@@ -29342,7 +29342,7 @@
   "widget_pane_edit_hint": {
     "formatted": true,
     "forms": {
-      "other": "Drag to move. Drag a corner to resize. Tap ✓ to finish."
+      "other": "Drag to move. Drag a corner to resize. Hold ✓ to remove. Tap ✓ to finish."
     },
     "type": "string"
   },

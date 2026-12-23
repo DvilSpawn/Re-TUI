@@ -7093,7 +7093,7 @@ TASKER       </string>
     <string name="widget_pane_close">Close widgets</string>
     <string name="widget_pane_done">Done</string>
     <string name="widget_pane_edit">Edit</string>
-    <string name="widget_pane_edit_hint">Drag to move. Drag a corner to resize. Tap ✓ to finish.</string>
+    <string name="widget_pane_edit_hint">Drag to move. Drag a corner to resize. Hold ✓ to remove. Tap ✓ to finish.</string>
     <string name="widget_pane_empty">Your widgets live here.</string>
     <string name="widget_pane_fab_description">Add widget. Hold for edit and settings.</string>
     <string name="widget_pane_fab_done">Done editing</string>
