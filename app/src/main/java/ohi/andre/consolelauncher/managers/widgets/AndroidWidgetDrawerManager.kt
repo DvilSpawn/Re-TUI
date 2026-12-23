@@ -118,6 +118,7 @@ class AndroidWidgetDrawerManager(
     private var pickerOverlay: View? = null
     private var pickerLoadGeneration = 0
     private var editingWidgetId = INVALID_WIDGET_ID
+    private var removeButton: View? = null
     private var resizePreviewFrame: WidgetFrame? = null
     private var providerResizePosted = false
     private val providerResizeRunnable = Runnable {
@@ -1346,6 +1347,7 @@ class AndroidWidgetDrawerManager(
             if (frame.parent == null) grid.addView(frame, params)
         }
 
+        placeRemoveButton()
         updateLabels(supportedRecords.size)
         emptyView?.visibility = if (supportedRecords.isEmpty()) View.VISIBLE else View.GONE
         // In edit mode the button finishes editing; otherwise it adds a widget.
@@ -1389,7 +1391,6 @@ class AndroidWidgetDrawerManager(
         val bounds = appWidgetManager.getAppWidgetInfo(record.appWidgetId)?.let(::widgetSpanBounds)
         val resizable = bounds != null && (bounds.minColumns != bounds.maxColumns || bounds.minRows != bounds.maxRows)
         val grip = Tuils.dpToPx(context, 48).coerceAtMost(min(frameWidth, frameHeight) / 2)
-        addRemoveButton(frame, record, frameWidth, if (resizable) grip else 0)
         if (bounds == null || !resizable) return
         for (top in listOf(true, false)) for (left in listOf(true, false)) {
             val corner = (if (top) "top" else "bottom") + "-" + (if (left) "left" else "right")
@@ -1473,30 +1474,50 @@ class AndroidWidgetDrawerManager(
         }
     }
 
-    /** The ✕ on the selected widget, styled as the ✓ button, beside the top-right grip; too narrow, it centres. */
-    private fun addRemoveButton(frame: FrameLayout, record: WidgetRecord, frameWidth: Int, grip: Int) {
-        val size = Tuils.dpToPx(context, FAB_DP).coerceAtMost(frameWidth / 2)
-        val beside = frameWidth >= size + 2 * grip
-        val button = android.widget.ImageView(context).apply {
-            tag = REMOVE_BUTTON_TAG
-            contentDescription = context.getString(R.string.widget_pane_remove)
-            setImageDrawable(fabGlyph("✕", FAB_GLYPH_DP, ThemeColorResolver.color(Theme.widget_control_text_color)))
-            scaleType = android.widget.ImageView.ScaleType.FIT_XY
-            background = TerminalBorderRuntime.panelDrawable(context,
-                ThemeColorResolver.color(Theme.widget_control_background_color),
-                ThemeColorResolver.color(Theme.widget_panel_border_color),
-                1f, moduleCornerRadius(), dashedBorders(), target = FrameTarget.WIDGET_DRAWER)
-            setOnClickListener {
-                editingWidgetId = INVALID_WIDGET_ID
-                removeWidget(record)
+    /**
+     * The ✕ on the selected widget, styled as the ✓ button. It sits outside the widget so it never covers it: above its
+     * top-right corner, else to its right, below or to its left, whichever side has room in the pane.
+     */
+    private fun placeRemoveButton() {
+        removeButton?.let { (it.parent as? ViewGroup)?.removeView(it) }
+        removeButton = null
+        val grid = widgetGrid ?: return
+        val host = grid.parent as? FrameLayout ?: return
+        val record = loadRecords().firstOrNull { it.appWidgetId == editingWidgetId } ?: return
+        grid.post {
+            val frame = findEditingWidgetFrame()
+            if (!isOpen || removeButton != null || frame == null || editingWidgetId != record.appWidgetId) return@post
+            val size = Tuils.dpToPx(context, FAB_DP)
+            val gap = Tuils.dpToPx(context, 4)
+            val left = grid.left + frame.left
+            val top = grid.top + frame.top
+            val right = grid.left + frame.right
+            val bottom = grid.top + frame.bottom
+            val height = max(host.height, grid.top + grid.height)
+            val others = (0 until grid.childCount).map(grid::getChildAt).filter { it !== frame }
+                .map { android.graphics.Rect(grid.left + it.left, grid.top + it.top, grid.left + it.right, grid.top + it.bottom) }
+            val sides = listOf(right - size to top - gap - size, right + gap to top, right - size to bottom + gap, left - gap - size to top)
+                .filter { (x, y) -> x >= 0 && y >= 0 && x + size <= host.width && y + size <= height }
+            // A side over another widget is used only when no side is clear; with no room at all, the widget's own corner.
+            val (x, y) = sides.firstOrNull { (x, y) -> others.none { it.intersects(x, y, x + size, y + size) } }
+                ?: sides.firstOrNull() ?: (right - size to top)
+            val button = android.widget.ImageView(context).apply {
+                contentDescription = context.getString(R.string.widget_pane_remove)
+                setImageDrawable(fabGlyph("✕", FAB_GLYPH_DP, ThemeColorResolver.color(Theme.widget_control_text_color)))
+                scaleType = android.widget.ImageView.ScaleType.FIT_XY
+                background = TerminalBorderRuntime.panelDrawable(context,
+                    ThemeColorResolver.color(Theme.widget_control_background_color),
+                    ThemeColorResolver.color(Theme.widget_panel_border_color),
+                    1f, moduleCornerRadius(), dashedBorders(), target = FrameTarget.WIDGET_DRAWER)
+                elevation = Tuils.dpToPx(context, 6).toFloat()
+                setOnClickListener {
+                    editingWidgetId = INVALID_WIDGET_ID
+                    removeWidget(record)
+                }
             }
+            host.addView(button, FrameLayout.LayoutParams(size, size).apply { leftMargin = x; topMargin = y })
+            removeButton = button
         }
-        frame.addView(button, FrameLayout.LayoutParams(size, size,
-            Gravity.TOP or if (beside) Gravity.RIGHT else Gravity.CENTER_HORIZONTAL).apply {
-            // Just inside the selection outline, so the outline stays whole.
-            topMargin = Tuils.dpToPx(context, 4)
-            if (beside) rightMargin = grip
-        })
     }
 
     private fun finishResizePreview(render: Boolean = true, restoreProvider: Boolean = true) {
@@ -2327,6 +2348,7 @@ class AndroidWidgetDrawerManager(
             val deltaY = lastRawY - downRawY + scrollShift()
             if (!dragMoved && abs(deltaX) <= touchSlop && abs(deltaY) <= touchSlop) return
             dragMoved = true
+            removeButton?.visibility = View.INVISIBLE
             translationX = deltaX
             translationY = deltaY
             previewMove(appWidgetId, deltaX, deltaY)
@@ -2380,7 +2402,7 @@ class AndroidWidgetDrawerManager(
             if (event.actionMasked == MotionEvent.ACTION_DOWN) {
                 resizeGesture = editingWidgetId == appWidgetId && (1 until childCount).any { index ->
                     val child = getChildAt(index)
-                    (child.tag?.toString()?.startsWith("widget-resize-") == true || child.tag == REMOVE_BUTTON_TAG) &&
+                    child.tag?.toString()?.startsWith("widget-resize-") == true &&
                         event.x >= child.left && event.x < child.right && event.y >= child.top && event.y < child.bottom
                 }
                 if (resizeGesture) { removeCallbacks(editRunnable); longPressTriggered = false }
@@ -2478,7 +2500,6 @@ class AndroidWidgetDrawerManager(
     companion object {
         // One size for the + and every option: a 44dp square, its mark ~20dp, in dp so system font scale can't split them apart.
         private const val FAB_DP = 44
-        private const val REMOVE_BUTTON_TAG = "widget-remove"
         private const val FAB_ICON_DP = 20
         private const val FAB_GLYPH_DP = 22f
         private const val FAB_PLUS_DP = 32f
