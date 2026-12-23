@@ -12378,7 +12378,7 @@
   "offline_help_appearance_body": {
     "formatted": true,
     "forms": {
-      "other": "The settings page, wallpapers, widgets, fonts, colors, the Mono home, floating tools and optional idle fade. Choose a numbered topic. Use 0 to return to the launcher."
+      "other": "The settings page, wallpapers, fonts, colors, the Mono home, floating tools and optional idle fade. Choose a numbered topic. Use 0 to return to the launcher."
     },
     "type": "string"
   },
@@ -13145,6 +13145,20 @@
     },
     "type": "string"
   },
+  "offline_help_article_make_a_widget_body": {
+    "formatted": false,
+    "forms": {
+      "other": "## Add a widget\n\nTerminal: tap + on the input bar, then the widget tab for built-in panels or the library tab for Lua widgets, and tap add on a card. Mono: tap an empty slot on a page. The widget pane: open it from the toolbar and type add. A new widget lands at the bottom of Terminal home; home scrolls to it and flashes it.\n\n## Make your own\n\nType widget creator, or tap + new widget at the top of the library tab (Mono and the widget pane have the same row). Pick a size, then + layer for text, shapes, bars, rings, pictures and lines. Tap a text layer in the preview to type its words; shows picks a live value instead, such as the time or the battery. Drag a layer, or use the arrows: hold one to move faster. Save keeps the widget and offers to add it to home.\n\n## Edit or delete yours\n\nHold your widget on home and choose edit, or use edit on its card in the library. Delete is on the card too, and in the creator under ⋯. A widget you changed as code opens in the code editor instead."
+    },
+    "type": "string"
+  },
+  "offline_help_article_make_a_widget_title": {
+    "formatted": false,
+    "forms": {
+      "other": "Add, make, edit and delete widgets"
+    },
+    "type": "string"
+  },
   "offline_help_article_manual_security_contract_body": {
     "formatted": false,
     "forms": {
@@ -13856,6 +13870,20 @@
     "formatted": true,
     "forms": {
       "other": "tutorial → open offline Getting started"
+    },
+    "type": "string"
+  },
+  "offline_help_widgets_body": {
+    "formatted": true,
+    "forms": {
+      "other": "Add widgets to home, make your own, edit or delete them. Choose a numbered topic. Use 0 to return to the launcher."
+    },
+    "type": "string"
+  },
+  "offline_help_widgets_title": {
+    "formatted": true,
+    "forms": {
+      "other": "Widgets"
     },
     "type": "string"
   },
@@ -29731,6 +29759,13 @@
     },
     "type": "string"
   },
+  "widget_creator_new_widget": {
+    "formatted": true,
+    "forms": {
+      "other": "+ new widget"
+    },
+    "type": "string"
+  },
   "widget_creator_no_layers": {
     "formatted": true,
     "forms": {
@@ -29791,6 +29826,55 @@
     "formatted": true,
     "forms": {
       "other": "place x,y"
+    },
+    "type": "string"
+  },
+  "widget_creator_place_ask": {
+    "formatted": true,
+    "forms": {
+      "other": "Add %1$s to %2$s now?"
+    },
+    "type": "string"
+  },
+  "widget_creator_place_mono": {
+    "formatted": true,
+    "forms": {
+      "other": "this Mono page"
+    },
+    "type": "string"
+  },
+  "widget_creator_place_no": {
+    "formatted": true,
+    "forms": {
+      "other": "not now"
+    },
+    "type": "string"
+  },
+  "widget_creator_place_pane": {
+    "formatted": true,
+    "forms": {
+      "other": "the widget pane"
+    },
+    "type": "string"
+  },
+  "widget_creator_place_terminal": {
+    "formatted": true,
+    "forms": {
+      "other": "Terminal home"
+    },
+    "type": "string"
+  },
+  "widget_creator_place_title": {
+    "formatted": true,
+    "forms": {
+      "other": "saved"
+    },
+    "type": "string"
+  },
+  "widget_creator_place_yes": {
+    "formatted": true,
+    "forms": {
+      "other": "add to home"
     },
     "type": "string"
   },
@@ -30224,7 +30308,7 @@
   "widget_creator_value": {
     "formatted": true,
     "forms": {
-      "other": "value"
+      "other": "shows"
     },
     "type": "string"
   },

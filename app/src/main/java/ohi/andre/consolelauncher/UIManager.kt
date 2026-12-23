@@ -7769,6 +7769,10 @@ class UIManager(
         tuiNotesManager?.start()
         resumeAsciiAnimation()
         playAsciiEffect()
+        // Back from the creator with a new widget to put on the pane: the pane opens and takes it.
+        if (ohi.andre.consolelauncher.managers.lua.WidgetPlacement.waiting(ohi.andre.consolelauncher.managers.lua.WidgetPlacement.PANE)) {
+            showAndroidWidgetDrawer()
+        }
         if (androidWidgetDrawerManager?.isOpen == true) {
             androidWidgetDrawerManager?.startListening()
         } else {

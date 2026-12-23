@@ -371,6 +371,11 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         if (running) return
         running = true
         main.removeCallbacks(tick); main.post(tick); refreshWidgets()
+        // A widget just made in the creator, which you asked to put here.
+        ohi.andre.consolelauncher.managers.lua.WidgetPlacement.take(ohi.andre.consolelauncher.managers.lua.WidgetPlacement.TERMINAL)?.let { id ->
+            val (cols, rows) = ohi.andre.consolelauncher.managers.lua.WidgetPlacement.size(LuaWidgetManager.readScript(id).orEmpty())
+            addLua(id, cols = cols, rows = rows)
+        }
         luaTiles.values.forEach { l -> runCatching { if (l.bare != bareScript(l)) dressLua(l); l.view.resume() } }
         LocalBroadcastManager.getInstance(context).registerReceiver(receiver, IntentFilter(UIManager.ACTION_TERMUX_RESULT)); registered = true
         val ready = TermuxBridgeManager.status(context)
@@ -878,6 +883,11 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             val bundled = BundledWidgets.entries(context)
             val shipped = bundled.map { it.id }.toSet()
             val own = LuaWidgetManager.listIds().filterNotNull().filter { it !in shipped && LuaWidgetManager.getScriptType(it) != "app" }
+            // Making one starts here too, above everything you can add.
+            row(context.getString(R.string.widget_creator_new_widget), context.getString(R.string.widget_pane_create_hint)) {
+                dialog.dismiss()
+                ohi.andre.consolelauncher.commands.tuixt.WidgetCreatorActivity.open(context, null, ohi.andre.consolelauncher.managers.lua.WidgetPlacement.TERMINAL)
+            }
             if (bundled.isEmpty() && own.isEmpty()) { note(context.getString(R.string.terminal_home_library_empty)); return }
             // Your own come first: they are what you came for after making one.
             if (own.isNotEmpty()) heading(context.getString(R.string.terminal_home_add_yours, own.size))
@@ -1070,13 +1080,37 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
         val id = UUID.randomUUID().toString()
         kinds[id] = kind
         val tile = layout.add(id, kind.columns, kind.rows) ?: run { kinds.remove(id); Toast.makeText(context, R.string.terminal_home_full, Toast.LENGTH_SHORT).show(); return }
-        layout.settle(); renderWidget(WidgetRuntime(tile, kind)); placeTiles(); save()
+        layout.settle(); renderWidget(WidgetRuntime(tile, kind)); placeTiles(); save(); reveal(widgets[id]?.box)
     }
     private fun addLua(widgetId: String, options: Map<String, String> = emptyMap(), cols: Int = 2, rows: Int = 2) {
         val id = UUID.randomUUID().toString()
         luaIds[id] = widgetId
         val tile = layout.add(id, cols, rows) ?: run { luaIds.remove(id); Toast.makeText(context, R.string.terminal_home_full, Toast.LENGTH_SHORT).show(); return }
-        layout.settle(); renderLua(tile, widgetId, options); placeTiles(); save()
+        layout.settle(); renderLua(tile, widgetId, options); placeTiles(); save(); reveal(luaTiles[id]?.box)
+    }
+    /**
+     * A tile just added: the pane scrolls so it sits mid-screen, clear of the command bar, and it blinks twice so the eye
+     * finds it. With animations off it only scrolls.
+     */
+    private fun reveal(view: View?) {
+        view ?: return
+        androidx.core.view.OneShotPreDrawListener.add(scroll) {
+            val child = scroll.getChildAt(0) ?: return@add
+            val rect = android.graphics.Rect(0, 0, view.width, view.height)
+            runCatching { (child as ViewGroup).offsetDescendantRectToMyCoords(view, rect) }.onFailure { return@add }
+            val y = (rect.top - (scroll.height - rect.height()) / 2).coerceIn(0, (child.height - scroll.height).coerceAtLeast(0))
+            val still = android.provider.Settings.Global.getFloat(context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+            if (still) { scroll.scrollTo(0, y); return@add }
+            scroll.smoothScrollTo(0, y)
+            android.animation.ObjectAnimator.ofFloat(view, View.ALPHA, 1f, 0.2f, 1f, 0.2f, 1f).apply {
+                duration = 900; startDelay = 250
+                addListener(object : android.animation.AnimatorListenerAdapter() {
+                    override fun onAnimationEnd(a: android.animation.Animator) { view.alpha = 1f }
+                    override fun onAnimationCancel(a: android.animation.Animator) { view.alpha = 1f }
+                })
+                start()
+            }
+        }
     }
     private fun renderLua(tile: TerminalHomeLayout.Tile, widgetId: String, options: Map<String, String> = emptyMap()) {
         val l = LuaRuntime(tile, TerminalLuaTile(context, widgetId, null) { luaTheme() }.also { it.options = options; it.chipKit = { kit } })
@@ -1186,7 +1220,7 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
     }
     private fun add(title: String, command: String, target: String?) {
         val tile = layout.add(UUID.randomUUID().toString(), COLS, 4) ?: run { Toast.makeText(context, R.string.terminal_home_full, Toast.LENGTH_SHORT).show(); return }
-        layout.settle(); render(TileRuntime(tile, title, command, target)); placeTiles(); save(); connectTiles()
+        layout.settle(); render(TileRuntime(tile, title, command, target)); placeTiles(); save(); connectTiles(); reveal(runtimes[tile.id]?.panel)
     }
     fun refreshAppearance() {
         // One pane: the wallpaper and the Terminal overlay show through; only the sessions draw their own background.

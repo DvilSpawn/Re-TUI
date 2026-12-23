@@ -713,6 +713,15 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
     private fun fits(next: List<List<MonoLayout.Item>>, page: Int): Boolean =
         pager == null || MonoLayout.height(next.getOrNull(page).orEmpty()) <= MonoLayout.PAGE_ROWS
 
+    /** A widget just made in the creator, which you asked to put here: it goes on the page you are on. */
+    fun placePending() {
+        val placement = ohi.andre.consolelauncher.managers.lua.WidgetPlacement
+        val id = placement.take(placement.MONO) ?: return
+        val page = (pager?.page ?: 0).coerceIn(0, (pages.size - 1).coerceAtLeast(0))
+        val size = LuaPanel.sizes(ohi.andre.consolelauncher.managers.lua.LuaWidgetManager.readScript(id))[0]
+        MonoLayout.add(pages, page, MonoLayout.Item(MonoLayout.Kind.LUA, size.first, size.second, widget = id)).takeIf { fits(it, page) }?.let(::save) ?: noRoom()
+    }
+
     private fun noRoom() = android.widget.Toast.makeText(context, R.string.mono_no_room, android.widget.Toast.LENGTH_SHORT).show()
 
     private fun save(next: List<List<MonoLayout.Item>>, rebuild: Boolean = true) {
@@ -1239,7 +1248,6 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
         val bundled = ohi.andre.consolelauncher.managers.lua.BundledWidgets.entries(context)
         val shipped = bundled.map { it.id }.toSet()
         val own = manager.listIds().filterNotNull().filter { it !in shipped && manager.getScriptType(it) != "app" }
-        if (bundled.isEmpty() && own.isEmpty()) return emptyList()
         /** The widget at its smallest size; null when the page has no room left for it. */
         fun placed(id: String, script: String?): List<List<MonoLayout.Item>>? {
             val sizes = LuaPanel.sizes(script)
@@ -1248,7 +1256,11 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
         }
         fun add(id: String, script: String?) { placed(id, script)?.let(::save) ?: noRoom() }
         val full = context.getString(R.string.mono_no_room_note)
-        val rows = arrayListOf(heading(context.getString(R.string.mono_add_widgets)))
+        val rows = arrayListOf(heading(context.getString(R.string.mono_add_widgets)),
+            // Making one starts here too; after saving, the creator offers to put it on this page.
+            choice(context.getString(R.string.widget_creator_new_widget), context.getString(R.string.widget_pane_create_hint)) {
+                ohi.andre.consolelauncher.commands.tuixt.WidgetCreatorActivity.open(context, null, ohi.andre.consolelauncher.managers.lua.WidgetPlacement.MONO)
+            })
         // Your own first: after making one, it is what you came for.
         own.forEach { id ->
             val script = manager.readScript(id)

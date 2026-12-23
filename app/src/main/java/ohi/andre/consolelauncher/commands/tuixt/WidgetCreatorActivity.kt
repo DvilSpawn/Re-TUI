@@ -128,7 +128,9 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
 
         val bar = LinearLayout(this)
         undoButton = box(getString(R.string.widget_creator_undo)) { undoLast() }
-        saveButton = box(getString(R.string.widget_creator_save), true) { if (saved()) finish() else save() }
+        saveButton = box(getString(R.string.widget_creator_save), true) {
+            if (saved()) finish() else { val fresh = widgetId == null; if (save() && fresh) offerPlace() }
+        }
         listOf(box(getString(R.string.widget_creator_add)) { addLayer() }, box(getString(R.string.widget_creator_delete)) { deleteLayer() },
             undoButton, box(getString(R.string.widget_creator_more)) { more() }, saveButton)
             .forEachIndexed { i, b -> bar.addView(b, cell(i)) }
@@ -211,6 +213,17 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
 
     private fun changed() {
         handler.removeCallbacks(rebuild); handler.postDelayed(rebuild, 120L)
+        liveProps()
+    }
+
+    /** Where the chosen layer is and how big, and what will go wrong with it: kept current while it is nudged or resized. */
+    private var placeView: TextView? = null
+    private var warnView: TextView? = null
+    private fun placeText(l: JSONObject) = bounds(l).let { b -> "${l.optInt("x")},${l.optInt("y")}\n${b[2]}×${b[3]}" }
+    private fun liveProps() {
+        val l = layer ?: return
+        placeView?.text = placeText(l)
+        warnView?.text = warnings(l).orEmpty()
     }
 
     /** Remembers the design before a change, for undo. A change is coming, so save is on offer again. */
@@ -288,7 +301,7 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding(dp(this@WidgetCreatorActivity, 6f), 0, 0, 0)
                 if (on) setBackgroundColor(tint)
-                setOnClickListener { selected = i; refresh() }
+                setOnClickListener { if (on) editWords(l) else { selected = i; refresh() } }
             }
             row.addView(text(if (on) ">" else "", accent), LinearLayout.LayoutParams(dp(this, 14f), -2))
             row.addView(text(glyph(l.optString("type")), if (on) accent else dim), LinearLayout.LayoutParams(dp(this, 20f), -2))
@@ -340,6 +353,7 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
             setPadding(0, dp(this@WidgetCreatorActivity, 4f), 0, dp(this@WidgetCreatorActivity, 4f))
             setOnClickListener { typePlace(l) }
         }
+        placeView = at
         top.addView(crossPad(l, at))
         top.addView(at, LinearLayout.LayoutParams(dp(this, 56f), -2).apply { marginStart = dp(this@WidgetCreatorActivity, 6f) })
         keys.forEach { key -> top.addView(stepper(l, key), LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(this@WidgetCreatorActivity, 6f) }) }
@@ -366,7 +380,9 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
             if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f).apply { marginStart = dp(this@WidgetCreatorActivity, 6f) })
             props.addView(row, LinearLayout.LayoutParams(-1, dp(this, 36f)).apply { topMargin = dp(this@WidgetCreatorActivity, 8f) })
         }
-        warnings(l)?.let { props.addView(text(it, accent, 11f).apply { isSingleLine = false }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(this@WidgetCreatorActivity, 6f) }) }
+        // The warning's lines are always there, so one coming or going never moves the controls under a finger.
+        warnView = text(warnings(l).orEmpty(), accent, 11f).apply { isSingleLine = false; minLines = 2 }
+        props.addView(warnView, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(this@WidgetCreatorActivity, 6f) })
     }
 
     /** What will go wrong with [l] as it stands: letters the dot font lacks, edges it runs past, inks Mono flattens. */
@@ -477,7 +493,7 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
 
     /** Over the preview: a tap picks the layer under the finger, a drag moves the chosen one cell by cell. */
     private fun dragLayer() = object : View(this) {
-        var downX = 0f; var downY = 0f; var startX = 0; var startY = 0; var moving = false
+        var downX = 0f; var downY = 0f; var startX = 0; var startY = 0; var moving = false; var touched = -1
         val one = dp(this@WidgetCreatorActivity, 1f).toFloat()
         val edge = Paint().apply { style = Paint.Style.STROKE; strokeWidth = one; color = line; pathEffect = DashPathEffect(floatArrayOf(4 * one, 3 * one), 0f) }
         val chosen = Paint(edge).apply { color = accent }
@@ -498,7 +514,8 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     val cx = ((e.x - left) / cell).toInt(); val cy = ((e.y - top) / cell).toInt()
-                    hit(cx, cy).takeIf { it >= 0 }?.let { if (it != selected) { selected = it; drawLayers(); drawProps(); invalidate() } }
+                    touched = hit(cx, cy)
+                    touched.takeIf { it >= 0 }?.let { if (it != selected) { selected = it; drawLayers(); drawProps(); invalidate() } }
                     val l = layer ?: return false
                     downX = e.x; downY = e.y; startX = l.optInt("x"); startY = l.optInt("y"); moving = false
                     parent?.requestDisallowInterceptTouchEvent(true)
@@ -511,7 +528,12 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
                     if (moving) { l.put("x", startX + dx).put("y", startY + dy); changed() }
                     return true
                 }
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { if (moving) drawProps(); return true }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    if (moving) drawProps()
+                    // A tap, not a drag, on a text layer opens its words.
+                    else if (e.actionMasked == MotionEvent.ACTION_UP && touched >= 0) layers.optJSONObject(touched)?.let { editWords(it) }
+                    return true
+                }
             }
             return true
         }
@@ -770,6 +792,14 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
     }
 
     /** The value picker: a screen of its own over the creator, grouped, each value with what it reads now. */
+    /** A text layer's own words, to type: what a tap on it in the preview, or on its chosen row, opens. */
+    private fun editWords(l: JSONObject) {
+        if (l.optString("type") != "text") return
+        ask(getString(R.string.widget_creator_text_title), l.optString("text"), glyphs = true) { words ->
+            remember(); l.put("value", "text"); if (words.isNotBlank()) l.put("text", words.trim()); refresh()
+        }
+    }
+
     private fun pickValue() {
         val l = layer ?: return
         val text = l.optString("type") == "text"
@@ -796,10 +826,7 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
         }))
         if (text) body.addView(frame(legend(getString(R.string.widget_creator_value_text)), valueRow(getString(R.string.widget_creator_own_words),
             if (l.optString("value") == "text") "\"${l.optString("text")}\"" else "abc", l.optString("value") == "text") {
-            closeOverlay()
-            ask(getString(R.string.widget_creator_text_title), l.optString("text"), glyphs = true) { words ->
-                remember(); l.put("value", "text"); if (words.isNotBlank()) l.put("text", words.trim()); refresh()
-            }
+            closeOverlay(); editWords(l)
         }, rows = true))
         body.addView(groups)
         body.addView(text(getString(R.string.widget_creator_value_note), dim, 11f).apply {
@@ -864,6 +891,26 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
         }.getOrNull()
         if (url == null) { say(getString(R.string.widget_creator_picture_failed)); return }
         remember(); l.put("picture", url); refresh()
+    }
+
+    /** Where a widget saved for the first time may go: the home the creator was opened from, or the mode's own. */
+    private val place: String? by lazy {
+        intent.getStringExtra(EXTRA_PLACE) ?: ohi.andre.consolelauncher.managers.lua.WidgetPlacement.forMode(
+            ohi.andre.consolelauncher.managers.settings.LauncherMode.current())
+    }
+
+    /** After a new widget's first save: asks, and only then puts it on that home, as the next thing it shows. */
+    private fun offerPlace() {
+        val where = place ?: return
+        val id = widgetId ?: return
+        confirm(getString(R.string.widget_creator_place_title), getString(R.string.widget_creator_place_ask, design.optString("name"),
+            getString(when (where) {
+                ohi.andre.consolelauncher.managers.lua.WidgetPlacement.TERMINAL -> R.string.widget_creator_place_terminal
+                ohi.andre.consolelauncher.managers.lua.WidgetPlacement.MONO -> R.string.widget_creator_place_mono
+                else -> R.string.widget_creator_place_pane
+            })), getString(R.string.widget_creator_place_yes), getString(R.string.widget_creator_place_no)) {
+            ohi.andre.consolelauncher.managers.lua.WidgetPlacement.request(id, where); finish()
+        }
     }
 
     /** Writes the widget; true when it was saved. A new widget takes an id from its name that no other widget has. */
@@ -1103,7 +1150,7 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
 
     /** Arrows in a cross that move the layer a cell per tap, and keep moving while held; [at] shows where it is and its size. */
     private fun crossPad(l: JSONObject, at: TextView): View {
-        fun show() { val b = bounds(l); at.text = "${l.optInt("x")},${l.optInt("y")}\n${b[2]}×${b[3]}" }
+        fun show() { at.text = placeText(l) }
         show()
         val size = dp(this, 30f)
         val pad = column()
@@ -1218,6 +1265,7 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
         private const val LIVE = 1
         private const val EMPTY = 2
         private const val EXTRA_NAME = "name"
+        private const val EXTRA_PLACE = "place"
 
         /** Whether [id] is your own widget, so it can be edited: not one that ships with Re:TUI, and not an app. */
         @JvmStatic
@@ -1233,9 +1281,10 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
 
         /** Opens the creator: on the widget called [name] when there is one, else on a new widget (named [name]). */
         @JvmStatic
-        fun open(context: Context, name: String?) {
+        fun open(context: Context, name: String?, place: String? = null) {
             context.startActivity(Intent(context, WidgetCreatorActivity::class.java).apply {
                 if (!name.isNullOrBlank()) putExtra(EXTRA_NAME, name)
+                place?.let { putExtra(EXTRA_PLACE, it) }
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             })
         }

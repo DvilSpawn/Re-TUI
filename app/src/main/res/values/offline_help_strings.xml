@@ -20,7 +20,9 @@
     <string name="offline_help_commands_title">Commands</string>
     <string name="offline_help_commands_body">Choose a numbered topic. Use 0 to return to the launcher.</string>
     <string name="offline_help_appearance_title">Appearance</string>
-    <string name="offline_help_appearance_body">The settings page, wallpapers, widgets, fonts, colors, the Mono home, floating tools and optional idle fade. Choose a numbered topic. Use 0 to return to the launcher.</string>
+    <string name="offline_help_appearance_body">The settings page, wallpapers, fonts, colors, the Mono home, floating tools and optional idle fade. Choose a numbered topic. Use 0 to return to the launcher.</string>
+    <string name="offline_help_widgets_title">Widgets</string>
+    <string name="offline_help_widgets_body">Add widgets to home, make your own, edit or delete them. Choose a numbered topic. Use 0 to return to the launcher.</string>
     <string name="offline_help_presets_title">Presets</string>
     <string name="offline_help_presets_body">Choose a numbered topic. Use 0 to return to the launcher.</string>
     <string name="offline_help_tools_title">Tools</string>

@@ -174,6 +174,8 @@ class AndroidWidgetDrawerManager(
         styleChrome()
         drawerRoot.visibility = View.VISIBLE
         if (paneDialog == null) openPaneWindow()
+        // A widget just made in the creator, which you asked to put here.
+        ohi.andre.consolelauncher.managers.lua.WidgetPlacement.take(ohi.andre.consolelauncher.managers.lua.WidgetPlacement.PANE)?.let(::addLuaWidget)
         scheduleRender()
         luaTiles().forEach { it.resume() }
         drawerRoot.removeCallbacks(luaTick)
@@ -2187,7 +2189,7 @@ class AndroidWidgetDrawerManager(
         if (query.isEmpty()) content.addView(luaRow(context.getString(R.string.widget_pane_create), context.getString(R.string.widget_pane_create_hint), create = true) {
             hideWidgetPicker()
             hide()
-            ohi.andre.consolelauncher.commands.tuixt.WidgetCreatorActivity.open(context, null)
+            ohi.andre.consolelauncher.commands.tuixt.WidgetCreatorActivity.open(context, null, ohi.andre.consolelauncher.managers.lua.WidgetPlacement.PANE)
         })
         own.filter { matches(it, LuaWidgetManager.getName(it).orEmpty()) }.forEach { id ->
             content.addView(luaRow(LuaWidgetManager.getName(id) ?: id, context.getString(R.string.widget_pane_yours), edit = {

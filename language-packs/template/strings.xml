@@ -2521,7 +2521,7 @@ Unable to read Android Calendar.</string>
     <string name="notes_storage_error_4">Missing note file</string>
     <string name="notification_reader">Re:TUI notification reader</string>
     <string name="notification_settings">Notification settings</string>
-    <string name="offline_help_appearance_body">The settings page, wallpapers, widgets, fonts, colors, the Mono home, floating tools and optional idle fade. Choose a numbered topic. Use 0 to return to the launcher.</string>
+    <string name="offline_help_appearance_body">The settings page, wallpapers, fonts, colors, the Mono home, floating tools and optional idle fade. Choose a numbered topic. Use 0 to return to the launcher.</string>
     <string name="offline_help_appearance_title">Appearance</string>
     <string name="offline_help_apps_body">Choose a numbered topic. Use 0 to return to the launcher.</string>
     <string name="offline_help_apps_title">Apps</string>
@@ -3743,6 +3743,18 @@ mode terminal
 
 Switch to Terminal, then tap + on the input bar.</string>
     <string name="offline_help_article_lua_widgets_title">Add widgets to Terminal and Mono</string>
+    <string name="offline_help_article_make_a_widget_body">## Add a widget
+
+Terminal: tap + on the input bar, then the widget tab for built-in panels or the library tab for Lua widgets, and tap add on a card. Mono: tap an empty slot on a page. The widget pane: open it from the toolbar and type add. A new widget lands at the bottom of Terminal home; home scrolls to it and flashes it.
+
+## Make your own
+
+Type widget creator, or tap + new widget at the top of the library tab (Mono and the widget pane have the same row). Pick a size, then + layer for text, shapes, bars, rings, pictures and lines. Tap a text layer in the preview to type its words; shows picks a live value instead, such as the time or the battery. Drag a layer, or use the arrows: hold one to move faster. Save keeps the widget and offers to add it to home.
+
+## Edit or delete yours
+
+Hold your widget on home and choose edit, or use edit on its card in the library. Delete is on the card too, and in the creator under ⋯. A widget you changed as code opens in the code editor instead.</string>
+    <string name="offline_help_article_make_a_widget_title">Add, make, edit and delete widgets</string>
     <string name="offline_help_article_manual_security_contract_body">## Read-only help
 
 The bundled manual contains topic text and command reference. Choose a numbered entry or topic link to read it; examples do not execute from the article. Reading instructions is different from typing an example into the launcher prompt, where permission requests, settings changes, sending data or running scripts may occur.
@@ -4738,6 +4750,8 @@ private -lock
     <string name="offline_help_troubleshooting_body">Choose a numbered topic. Use 0 to return to the launcher.</string>
     <string name="offline_help_troubleshooting_title">Troubleshooting</string>
     <string name="offline_help_tutorial_description">tutorial → open offline Getting started</string>
+    <string name="offline_help_widgets_body">Add widgets to home, make your own, edit or delete them. Choose a numbered topic. Use 0 to return to the launcher.</string>
+    <string name="offline_help_widgets_title">Widgets</string>
     <string name="offline_help_windowed">Windowed help</string>
     <string name="optional_calculator_cancel">Cancel</string>
     <string name="optional_calculator_close">Close</string>
@@ -7119,6 +7133,7 @@ TASKER       </string>
     <string name="widget_creator_name_needed">Give the widget a name with letters or numbers.</string>
     <string name="widget_creator_name_taken">%1$s is already a widget made another way. Pick another name.</string>
     <string name="widget_creator_new_name">My widget</string>
+    <string name="widget_creator_new_widget">+ new widget</string>
     <string name="widget_creator_no_layers">No layers yet. Tap + layer.</string>
     <string name="widget_creator_not_creator">%1$s was not made in the creator. Open it in the code editor instead.</string>
     <string name="widget_creator_off">off</string>
@@ -7128,6 +7143,13 @@ TASKER       </string>
     <string name="widget_creator_picture_failed">That picture could not be read.</string>
     <string name="widget_creator_pill">pill</string>
     <string name="widget_creator_place">place x,y</string>
+    <string name="widget_creator_place_ask">Add %1$s to %2$s now?</string>
+    <string name="widget_creator_place_mono">this Mono page</string>
+    <string name="widget_creator_place_no">not now</string>
+    <string name="widget_creator_place_pane">the widget pane</string>
+    <string name="widget_creator_place_terminal">Terminal home</string>
+    <string name="widget_creator_place_title">saved</string>
+    <string name="widget_creator_place_yes">add to home</string>
     <string name="widget_creator_preview_legend">preview · %1$s · %2$s</string>
     <string name="widget_creator_radius">round</string>
     <string name="widget_creator_reading_empty">empty</string>
@@ -7189,7 +7211,7 @@ TASKER       </string>
     <string name="widget_creator_v_time_hms">time with seconds</string>
     <string name="widget_creator_v_weather_sky">sky</string>
     <string name="widget_creator_v_weather_temp">temperature</string>
-    <string name="widget_creator_value">value</string>
+    <string name="widget_creator_value">shows</string>
     <string name="widget_creator_value_for">value for · %1$s</string>
     <string name="widget_creator_value_note">Right column = what it reads now. Bars and rings list only values that are a share (%). Weather is fetched by the widget itself.</string>
     <string name="widget_creator_value_search">search values</string>
