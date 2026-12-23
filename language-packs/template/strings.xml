@@ -73,6 +73,7 @@
     <string name="changelog_release_heading">Re:TUI V.%1$s · Build %2$d</string>
     <string name="changelog_release_highlights">## Widgets
 
+- Widgets in the widget pane can now be removed with a ✕ while editing.
 - The built-in Picture, Daily and Feed widgets open their links again when you tap them.
 - Built-in widgets you have not edited now update themselves when a new version brings a newer copy.
 
@@ -7093,7 +7094,7 @@ TASKER       </string>
     <string name="widget_pane_close">Close widgets</string>
     <string name="widget_pane_done">Done</string>
     <string name="widget_pane_edit">Edit</string>
-    <string name="widget_pane_edit_hint">Drag to move. Drag a corner to resize. Hold ✓ to remove. Tap ✓ to finish.</string>
+    <string name="widget_pane_edit_hint">Drag to move. Drag a corner to resize. Tap ✕ to remove. Tap ✓ to finish.</string>
     <string name="widget_pane_empty">Your widgets live here.</string>
     <string name="widget_pane_fab_description">Add widget. Hold for edit and settings.</string>
     <string name="widget_pane_fab_done">Done editing</string>
