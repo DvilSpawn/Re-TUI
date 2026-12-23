@@ -201,7 +201,7 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
         visibility = GONE
     }
     private var keyboardShown = false
-    private val statusStrip = LinearLayout(context)
+    private val statusStrip = NotchRow()
     private val answers = LinearLayout(context)
     private val commandLine = LinearLayout(context)
     private var layoutNow: DualScreen.Layout = DualScreen.Layout.Phone
@@ -337,6 +337,10 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
             // The top keeps no room for the status bar or the camera cutout: the page squares sit near the edge,
             // with only the home's own margin above them.
             windowInsets = intArrayOf(bars.left, 0, bars.right, maxOf(bars.bottom, ime.bottom))
+            // The status row sits up in the top band, beside the camera cutout on the screen's top edge.
+            val cutout = if (android.os.Build.VERSION.SDK_INT >= 29) insets.toWindowInsets()?.displayCutout?.boundingRectTop
+                else insets.displayCutout?.boundingRects?.firstOrNull { it.top <= 0 }
+            statusStrip.cutout = cutout?.takeIf { !it.isEmpty }
             applyInsetPadding()
             // Putting the keyboard away with nothing typed means done searching: close the suggestions too.
             val imeShown = ime.bottom > 0
@@ -347,14 +351,14 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
 
         // Status strip: the page numbers (the current one bold and underlined), then the signal, the time and the
         // battery, dim.
-        statusStrip.apply {
+        statusStrip.addView(dots, LayoutParams(-2, dp(28)))
+        statusStrip.addView(LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            addView(dots, LinearLayout.LayoutParams(0, -1, 1f))
             addView(statusSignal, LinearLayout.LayoutParams(dp(14), dp(14)).apply { marginEnd = dp(10) })
             addView(statusTime, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(10) })
             addView(statusBattery, LinearLayout.LayoutParams(dp(22), dp(11)))
-        }
+        }, LayoutParams(-2, dp(28)))
 
         // Answers and suggestions open over the panels' bottom edge, or fill the input screen when split.
         answers.apply {
@@ -468,6 +472,9 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
         val pieces = listOf(statusStrip, statusRule, panelsFrame, panelArea, answers, commandLine, bottomBar,
             leftSlot, rightSlot, rightTop)
         pieces.forEach { (it.parent as? ViewGroup)?.removeView(it) }
+        // A column's top margin; the one column of a phone held upright starts at the screen's top edge.
+        fun top(bezel: FrameLayout, flush: Boolean) = (bezel.getChildAt(0) as View).setPadding(dp(16), if (flush) 0 else dp(16), dp(16), dp(8))
+        listOf(mainBezel, pagesBezel, inputBezel).forEach { top(it, false) }
         sidewaysHost?.let { (it.parent as? ViewGroup)?.removeView(it); it.row.removeAllViews() }
         sidewaysHost = null
         showDots()
@@ -481,7 +488,8 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
             addView(bezel, 0, LayoutParams(maxOf(0, to - from), -1).apply { setMargins(from, margin, 0, margin) })
         }
         fun phoneColumn(column: LinearLayout) {
-            column.addView(statusStrip, LinearLayout.LayoutParams(-1, dp(28)))
+            // Up in the top band: the row lays itself out around the cutout (see NotchRow).
+            column.addView(statusStrip, LinearLayout.LayoutParams(-1, -2))
             column.addView(statusRule, LinearLayout.LayoutParams(-1, kit.line))
             panelsFrame.addView(panelArea, LayoutParams(-1, -1))
             panelsFrame.addView(answers, LayoutParams(-1, -1))
@@ -520,13 +528,15 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
                 if (sideways) sidewaysSections()
                 else {
                     phoneColumn(columnOf(mainBezel))
-                    addView(mainBezel, 0, LayoutParams(-1, -1).apply { setMargins(margin, margin, margin, margin) })
+                    top(mainBezel, true)
+                    addView(mainBezel, 0, LayoutParams(-1, -1).apply { setMargins(margin, 0, margin, margin) })
                 }
             }
             is DualScreen.Layout.OneSide -> {
                 swapKey.visibility = VISIBLE
                 swapKey.text = if (layout.side == DualScreen.LEFT) ">>" else "<<"
                 phoneColumn(columnOf(mainBezel))
+                top(mainBezel, true)
                 if (layout.side == DualScreen.LEFT) pane(0, layout.split.start, mainBezel) else pane(layout.split.end, width, mainBezel)
             }
             is DualScreen.Layout.Both -> {
@@ -563,6 +573,89 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
         }.getOrDefault(false)
         statusSignal.colors = android.content.res.ColorStateList.valueOf(if (online) kit.dim else kit.faint)
         statusSignal.invalidate()
+    }
+
+    /**
+     * The status row: the page numbers on the left, the signal, time and battery on the right. Held upright, it sits in
+     * the screen's top band and keeps both groups clear of a camera cutout on the top edge: a notch in the middle
+     * leaves them at the sides, one to a side moves the group on that side past it, and when they cannot both fit
+     * beside it the row drops below it. With no cutout it keeps a small margin from the top.
+     */
+    private inner class NotchRow : ViewGroup(context) {
+        /** The cutout on the screen's top edge, in window pixels, as last handed to the home; null when there is none. */
+        var cutout: android.graphics.Rect? = null
+            set(value) { if (field != value) { field = value; requestLayout() } }
+            // Read from the window as it is now: a handed-down copy can lag a change of cutout.
+            get() {
+                val now = if (android.os.Build.VERSION.SDK_INT >= 29) rootWindowInsets else null
+                return if (now == null) field else now.displayCutout?.boundingRectTop?.takeIf { !it.isEmpty }
+            }
+        private val clear get() = dp(6)
+        private val spot = IntArray(2)
+        /** The cutout in this row's own coordinates, from where it was last laid out. */
+        private fun local(): android.graphics.Rect? {
+            val c = cutout ?: return null
+            getLocationInWindow(spot)
+            return android.graphics.Rect(c).apply { offset(-spot[0], -spot[1]) }
+        }
+        /** Where the two groups go across the row: left group's start, right group's end; null when they don't fit. */
+        private fun across(w: Int, left: Int, right: Int, notch: android.graphics.Rect?): Pair<Int, Int>? {
+            var start = 0
+            var end = w
+            if (notch != null && notch.right > 0 && notch.left < w) {
+                if (left > notch.left - clear) start = notch.right + clear
+                if (w - right < notch.right + clear) end = notch.left - clear
+                // Pushed into each other (a notch in the way of both), or off the row.
+                if (start + left + dp(16) > end - right || end - right < 0 || start + left > w) return null
+            }
+            return start to end
+        }
+        private var below = false
+
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            val w = MeasureSpec.getSize(widthMeasureSpec)
+            for (i in 0 until childCount) measureChild(getChildAt(i), widthMeasureSpec, heightMeasureSpec)
+            val line = dp(28)
+            val h = when {
+                MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.EXACTLY -> MeasureSpec.getSize(heightMeasureSpec)
+                // Upright with no cutout: a small margin above the row.
+                cutout == null -> dp(8) + line
+                else -> {
+                    val notch = local()
+                    val bottom = (notch?.bottom ?: 0).coerceAtLeast(0)
+                    below = notch != null && across(w, getChildAt(0).measuredWidth, getChildAt(1).measuredWidth, notch) == null
+                    if (below) bottom + line else maxOf(bottom, line)
+                }
+            }
+            setMeasuredDimension(w, h)
+        }
+
+        override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+            val w = r - l
+            val h = b - t
+            val left = getChildAt(0)
+            val right = getChildAt(1)
+            // Only the upright phone column lets the row size itself; other layouts give it a fixed strip.
+            val upright = layoutParams?.height == LayoutParams.WRAP_CONTENT
+            val notch = if (upright) local() else null
+            val fits = across(w, left.measuredWidth, right.measuredWidth, notch)
+            // Measured before it was placed: once it knows where it is, measure again.
+            if ((notch != null && (fits == null) != below) || (notch != null && h != expected(w, notch))) { post { requestLayout() } }
+            val (start, end) = if (fits == null || below) 0 to w else fits
+            val centre = when {
+                !upright -> h / 2
+                notch == null -> dp(8) + dp(28) / 2
+                below -> notch.bottom.coerceAtLeast(0) + dp(28) / 2
+                else -> maxOf(notch.centerY(), dp(14))
+            }
+            left.layout(start, centre - left.measuredHeight / 2, start + left.measuredWidth, centre + left.measuredHeight / 2 + left.measuredHeight % 2)
+            right.layout(end - right.measuredWidth, centre - right.measuredHeight / 2, end, centre + right.measuredHeight / 2 + right.measuredHeight % 2)
+        }
+
+        private fun expected(w: Int, notch: android.graphics.Rect): Int {
+            val bottom = notch.bottom.coerceAtLeast(0)
+            return if (below) bottom + dp(28) else maxOf(bottom, dp(28))
+        }
     }
 
     /** The battery as a hairline cell filled to the level, with a nub, in the dim ink. */
