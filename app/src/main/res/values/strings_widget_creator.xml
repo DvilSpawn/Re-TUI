@@ -135,10 +135,10 @@
     <string name="widget_creator_warn_mono">Mono draws own colours in its one ink</string>
     <string name="widget_creator_warn_weather">weather needs a place: set one in the weather settings</string>
     <string name="widget_creator_snap_widget">widget</string>
-    <string name="widget_creator_snap_to">to %1$s</string>
+    <string name="widget_creator_snap_with">line up</string>
     <string name="widget_creator_snap_in">in %1$s</string>
     <string name="widget_creator_snap_beside">beside %1$s</string>
-    <string name="widget_creator_chips_caption">term / mono: the home it is drawn for, in its colours · sample / live / empty: what values show · pill: the name tab on Terminal home</string>
+    <string name="widget_creator_chips_caption">term / mono: which home, in its colours · sample / live / empty: values · pill: name tab</string>
     <string name="widget_creator_hint_hold">hold an arrow or + / − to go faster</string>
     <string name="widget_creator_hint_caps">the dot font draws capitals only</string>
     <string name="widget_creator_snap_left">left</string>

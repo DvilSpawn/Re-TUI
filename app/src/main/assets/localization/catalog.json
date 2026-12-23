@@ -13148,7 +13148,7 @@
   "offline_help_article_make_a_widget_body": {
     "formatted": false,
     "forms": {
-      "other": "## Add a widget\n\nTerminal: tap + on the input bar, then the widget tab for built-in panels or the library tab for ready-made widgets and your own, and tap add on a card. Mono: tap an empty slot on a page. The widget pane: open it from the toolbar and type add. A new widget lands at the bottom of Terminal home; home scrolls to it and flashes it.\n\n## Make your own\n\nType widget creator, or tap + make your own at the top of the widget or library tab (Mono and the widget pane have the same row). Pick a size, then + layer for text, shapes, bars, rings, pictures and lines. Under the sizes, term or mono picks the home the preview is drawn for, in that home's colours; sample, live or empty picks what the values show; pill puts the name tab above it on Terminal home. Tap a text layer in the preview to type its words; the dot font draws capitals only. shows picks a live value instead, such as the time or the battery. Ink is the colour: text, soft, accent and paper are the home theme's own. Drag a layer, or use the arrows: hold an arrow or + or − to go faster. The first button of the align row says what the others line up with: to widget, in the layer next to it in the list, or beside it, which puts a caption left, right, above or below that layer. A layer that changes size keeps its centre. Save keeps the widget and offers to add it to home.\n\n## Edit or delete yours\n\nHold your widget on home and choose edit, or use edit on its card in the library. Delete is on the card too, and in the creator under ⋯. A widget you changed as code opens in the code editor instead."
+      "other": "## Add a widget\n\nTerminal: tap + on the input bar, then the widget tab for built-in panels or the library tab for ready-made widgets and your own, and tap add on a card. Mono: tap an empty slot on a page. The widget pane: open it from the toolbar and type add. A new widget lands at the bottom of Terminal home; home scrolls to it and flashes it.\n\n## Make your own\n\nType widget creator, or tap + make your own at the top of the widget or library tab (Mono and the widget pane have the same row). Pick a size, then + layer for text, shapes, bars, rings, pictures and lines. Under the sizes, term or mono picks the home the preview is drawn for, in that home's colours; sample, live or empty picks what the values show; pill puts the name tab above it on Terminal home. Tap a text layer in the preview to type its words; the dot font draws capitals only. shows picks a live value instead, such as the time or the battery. Ink is the colour: text, soft, accent and paper are the home theme's own. Drag a layer, or use the arrows: hold an arrow or + or − to go faster. line up says what left, centre, right, top, middle and bottom line up with: the widget, in the layer next to it in the list, or beside it, which puts a caption left, right, above or below that layer. A layer that changes size keeps its centre. Save keeps the widget and offers to add it to home.\n\n## Edit or delete yours\n\nHold your widget on home and choose edit, or use edit on its card in the library. Delete is on the card too, and in the creator under ⋯. A widget you changed as code opens in the code editor instead."
     },
     "type": "string"
   },
@@ -29454,7 +29454,7 @@
   "widget_creator_chips_caption": {
     "formatted": true,
     "forms": {
-      "other": "term / mono: the home it is drawn for, in its colours · sample / live / empty: what values show · pill: the name tab on Terminal home"
+      "other": "term / mono: which home, in its colours · sample / live / empty: values · pill: name tab"
     },
     "type": "string"
   },
@@ -30060,13 +30060,6 @@
     },
     "type": "string"
   },
-  "widget_creator_snap_to": {
-    "formatted": true,
-    "forms": {
-      "other": "to %1$s"
-    },
-    "type": "string"
-  },
   "widget_creator_snap_top": {
     "formatted": true,
     "forms": {
@@ -30078,6 +30071,13 @@
     "formatted": true,
     "forms": {
       "other": "widget"
+    },
+    "type": "string"
+  },
+  "widget_creator_snap_with": {
+    "formatted": true,
+    "forms": {
+      "other": "line up"
     },
     "type": "string"
   },

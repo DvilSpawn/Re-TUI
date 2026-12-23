@@ -385,6 +385,7 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
             remember(); l.put("corners", when (l.optString("corners", "all")) { "all" -> "top"; "top" -> "bottom"; else -> "all" }); refresh()
         }
         if (type == "picture") drops += drop(getString(R.string.widget_creator_type_picture), "${getString(R.string.widget_creator_gallery_open)} ▾", accent) { pickPicture() }
+        drops += snapDrop()
         drops.chunked(2).forEach { pair ->
             val row = LinearLayout(this)
             pair.forEachIndexed { i, v -> row.addView(v, LinearLayout.LayoutParams(0, -1, 1f).apply { if (i > 0) marginStart = dp(this@WidgetCreatorActivity, 6f) }) }
@@ -427,27 +428,33 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
     private fun snapRow(l: JSONObject): View {
         val row = LinearLayout(this)
         val index = selected
-        if (index <= 0) snapTo = 0
-        val under = if (snapTo > 0) layers.optJSONObject(index - 1) else null
-        // Says what the row lines up with, and cycles: the widget, inside the layer next in the list, beside it.
-        val name = under?.optString("name").orEmpty()
-        row.addView(box(when (snapTo) {
-            1 -> getString(R.string.widget_creator_snap_in, name)
-            2 -> getString(R.string.widget_creator_snap_beside, name)
-            else -> getString(R.string.widget_creator_snap_to, getString(R.string.widget_creator_snap_widget))
-        }, under != null) {
-            snapTo = if (index > 0) (snapTo + 1) % 3 else 0; drawProps()
-        }.apply { isSingleLine = true; ellipsize = android.text.TextUtils.TruncateAt.END }, LinearLayout.LayoutParams(0, -1, 1.6f))
+        val under = snapTarget()
         listOf(R.string.widget_creator_snap_left to "l", R.string.widget_creator_snap_centre to "c", R.string.widget_creator_snap_right to "r",
             R.string.widget_creator_snap_top to "t", R.string.widget_creator_snap_middle to "m", R.string.widget_creator_snap_bottom to "b").forEach { (label, how) ->
             row.addView(box(getString(label)) { snap(l, under, how, beside = snapTo == 2) }.apply { textSize = 11f; setPadding(0, 0, 0, 0) },
-                LinearLayout.LayoutParams(0, -1, 1f).apply { marginStart = dp(this@WidgetCreatorActivity, 4f) })
+                LinearLayout.LayoutParams(0, -1, 1f).apply { if (row.childCount > 0) marginStart = dp(this@WidgetCreatorActivity, 4f) })
         }
         return row
     }
 
     /** What the align row lines up with: 0 the widget, 1 inside the layer next in the list, 2 beside that layer. */
     private var snapTo = 0
+
+    /** The layer the align row lines up with, or null for the widget; the first layer has only the widget. */
+    private fun snapTarget(): JSONObject? { if (selected <= 0) snapTo = 0; return if (snapTo > 0) layers.optJSONObject(selected - 1) else null }
+
+    /** "line up  widget ▾": says what the align row lines up with, and cycles widget, in the layer, beside it. */
+    private fun snapDrop(): View {
+        val name = snapTarget()?.optString("name").orEmpty()
+        val value = when (snapTo) {
+            1 -> getString(R.string.widget_creator_snap_in, name)
+            2 -> getString(R.string.widget_creator_snap_beside, name)
+            else -> getString(R.string.widget_creator_snap_widget)
+        }
+        return drop(getString(R.string.widget_creator_snap_with), "$value ▾", if (snapTo > 0) accent else ink) {
+            snapTo = if (selected > 0) (snapTo + 1) % 3 else 0; drawProps()
+        }.apply { (getChildAt(1) as TextView).apply { isSingleLine = true; ellipsize = android.text.TextUtils.TruncateAt.END } }
+    }
 
     private fun snap(l: JSONObject, to: JSONObject?, how: String, beside: Boolean = false) {
         val (x0, y0, w, h) = bounds(l)
