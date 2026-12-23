@@ -334,7 +334,9 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
             // The keyboard lifts the command line; the panels give up the room under the suggestions.
-            windowInsets = intArrayOf(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom))
+            // The top keeps no room for the status bar or the camera cutout: the page squares sit near the edge,
+            // with only the home's own margin above them.
+            windowInsets = intArrayOf(bars.left, 0, bars.right, maxOf(bars.bottom, ime.bottom))
             applyInsetPadding()
             // Putting the keyboard away with nothing typed means done searching: close the suggestions too.
             val imeShown = ime.bottom > 0
