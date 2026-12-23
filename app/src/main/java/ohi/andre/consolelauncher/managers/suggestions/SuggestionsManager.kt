@@ -728,6 +728,15 @@ class SuggestionsManager(
         SearchResult(name, pack.context.getString(R.string.search_module), SearchResult.TYPE_MODULE, id, "$name $id")
     }
 
+    /** The suggestions for an empty line, for a home that shows them on its own (Mono's row under the command line). */
+    fun noInputResults(): List<SearchResult> = getEmptySearchModeResults()
+
+    /** Does what a tap on [result] does in the results. */
+    fun open(result: SearchResult) = openSearchResult(result)
+
+    /** Whether hide_suggestions_when_empty asks to hide the suggestions when there are none. */
+    val hidesWhenEmpty: Boolean get() = hideViewValue != HideSuggestionViewValues.FALSE
+
     private fun getEmptySearchModeResults(): List<SearchResult> {
         val counts = noInputCounts ?: return emptyList()
         val results = ArrayList<SearchResult>()

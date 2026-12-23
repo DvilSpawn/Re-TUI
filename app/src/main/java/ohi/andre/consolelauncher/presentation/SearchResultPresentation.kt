@@ -71,14 +71,14 @@ internal object SearchResultPresentation {
         val categories=(strip.getTag(R.id.home_search_binding) as? Binding)?.role==Role.CATEGORY_STRIP
         fun dp(value: Int)=Tuils.dpToPx(strip.context,value)
         val row=strip.getChildAt(0) as LinearLayout
-        // Mono: plain words spaced apart; the first result, the one Enter runs, bold and underlined.
+        // Mono: plain words spaced apart; the first result, the one Enter runs, bold behind a "> ", the rest dim.
         if(MonoMode.active()) {
             if(!categories) {
                 chip.setPadding(0,dp(3),0,dp(3))
                 if(row.childCount==0) {
                     chip.setTypeface(chip.typeface,Typeface.BOLD)
-                    chip.background=ohi.andre.consolelauncher.mono.MonoKit.underline(MonoMode.ink(),Tuils.dpToPx(strip.context,1))
-                }
+                    chip.text=android.text.TextUtils.concat("> ",chip.text)
+                } else chip.setTextColor(androidx.core.graphics.ColorUtils.blendARGB(MonoMode.paper(),MonoMode.ink(),.72f))
             }
             row.addView(chip,LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                 setMargins(0,if(categories) dp(12) else 0,if(categories) dp(16) else dp(22),0)
@@ -135,7 +135,7 @@ internal object SearchResultPresentation {
                 view.minHeight=dp(48);view.maxHeight=dp(240)
             }
             Role.CATEGORY_CHIP -> if(view is TextView && MonoMode.active()) {
-                // Mono's tabs: small spaced-out names, the chosen one in ink, bold and underlined, the rest dim.
+                // Mono's tabs: small spaced-out names, the chosen one in ink, bold and in brackets ([APPS]), the rest dim.
                 view.setTypeface(appearance.font(view.context),if(binding.selected) Typeface.BOLD else Typeface.NORMAL)
                 LauncherFontScale.setBaseSize(view,(appearance.number(Suggestions.suggestions_size)*.8f).coerceAtLeast(8f),appearance.number(Ui.font_size_offset).toInt())
                 view.letterSpacing=.12f
@@ -143,7 +143,9 @@ internal object SearchResultPresentation {
                 view.minWidth=0
                 view.setPadding(0,dp(2),0,dp(3))
                 view.setTextColor(if(binding.selected) MonoMode.ink() else androidx.core.graphics.ColorUtils.blendARGB(MonoMode.paper(),MonoMode.ink(),.72f))
-                view.background=if(binding.selected) ohi.andre.consolelauncher.mono.MonoKit.underline(MonoMode.ink(),dp(1)) else null
+                view.background=null
+                val bare=view.text.toString().removePrefix("[").removeSuffix("]")
+                view.text=if(binding.selected) "[$bare]" else bare
             } else if(view is TextView) {
                 view.setTypeface(appearance.font(view.context),if(binding.selected) Typeface.BOLD else Typeface.NORMAL)
                 view.alpha=if(binding.selected) 1f else .62f
