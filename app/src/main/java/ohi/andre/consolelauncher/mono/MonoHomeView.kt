@@ -671,12 +671,17 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
             }
         private val clear get() = dp(6)
         private val spot = IntArray(2)
-        /** The cutout in this row's own coordinates, from where it was last laid out. */
+        /**
+         * The cutout in this row's coordinates as if the user's room above (mono_padding_top) were 0: the row lays
+         * itself out in the top band as usual, and the room above then moves all of it down.
+         */
         private fun local(): android.graphics.Rect? {
             val c = cutout ?: return null
             getLocationInWindow(spot)
-            return android.graphics.Rect(c).apply { offset(-spot[0], -spot[1]) }
+            return android.graphics.Rect(c).apply { offset(-spot[0], -spot[1] + dp(padTop())) }
         }
+        /** The room above has moved the groups below the cutout's bottom, so they no longer step around it. */
+        private fun past(notch: android.graphics.Rect) = maxOf(notch.centerY(), dp(14)) - dp(14) + dp(padTop()) >= notch.bottom
         /** Where the two groups go across the row: left group's start, right group's end; null when they don't fit. */
         private fun across(w: Int, left: Int, right: Int, notch: android.graphics.Rect?): Pair<Int, Int>? {
             var start = 0
@@ -702,7 +707,7 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
                 else -> {
                     val notch = local()
                     val bottom = (notch?.bottom ?: 0).coerceAtLeast(0)
-                    below = notch != null && across(w, getChildAt(0).measuredWidth, getChildAt(1).measuredWidth, notch) == null
+                    below = notch != null && !past(notch) && across(w, getChildAt(0).measuredWidth, getChildAt(1).measuredWidth, notch) == null
                     if (below) bottom + line else maxOf(bottom, line)
                 }
             }
@@ -717,7 +722,7 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
             // Only the upright phone column lets the row size itself; other layouts give it a fixed strip.
             val upright = layoutParams?.height == LayoutParams.WRAP_CONTENT
             val notch = if (upright) local() else null
-            val fits = across(w, left.measuredWidth, right.measuredWidth, notch)
+            val fits = across(w, left.measuredWidth, right.measuredWidth, notch?.takeIf { !past(it) })
             // Measured before it was placed: once it knows where it is, measure again.
             if ((notch != null && (fits == null) != below) || (notch != null && h != expected(w, notch))) { post { requestLayout() } }
             val (start, end) = if (fits == null || below) 0 to w else fits
