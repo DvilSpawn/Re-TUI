@@ -116,6 +116,9 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
         root.addView(frame(previewLegend, column().apply {
             addView(previewHost, LinearLayout.LayoutParams(-1, dp(this@WidgetCreatorActivity, 150f)))
             addView(chips, LinearLayout.LayoutParams(-1, dp(this@WidgetCreatorActivity, 32f)).apply { topMargin = dp(this@WidgetCreatorActivity, 8f) })
+            // What the last three chips do, said once: their words alone read like sizes.
+            addView(text(getString(R.string.widget_creator_chips_caption), dim, 10f).apply { isSingleLine = false; maxLines = 2 },
+                LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(this@WidgetCreatorActivity, 4f) })
         }))
         layerTitle = legend("")
         layerList = column()
@@ -223,7 +226,15 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
     private fun liveProps() {
         val l = layer ?: return
         placeView?.text = placeText(l)
-        warnView?.text = warnings(l).orEmpty()
+        paintNote(l)
+    }
+
+    /** The props' last lines: what will go wrong in the accent, else quiet hints (holding speeds up; capitals only). */
+    private fun paintNote(l: JSONObject) {
+        val warn = warnings(l)
+        warnView?.setTextColor(if (warn != null) accent else dim)
+        warnView?.text = warn ?: listOfNotNull(getString(R.string.widget_creator_hint_hold),
+            getString(R.string.widget_creator_hint_caps).takeIf { l.optString("type") == "text" }).joinToString("\n")
     }
 
     /** Remembers the design before a change, for undo. A change is coming, so save is on offer again. */
@@ -381,7 +392,8 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
             props.addView(row, LinearLayout.LayoutParams(-1, dp(this, 36f)).apply { topMargin = dp(this@WidgetCreatorActivity, 8f) })
         }
         // The warning's lines are always there, so one coming or going never moves the controls under a finger.
-        warnView = text(warnings(l).orEmpty(), accent, 11f).apply { isSingleLine = false; minLines = 2 }
+        warnView = text("", accent, 11f).apply { isSingleLine = false; minLines = 2 }
+        paintNote(l)
         props.addView(warnView, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(this@WidgetCreatorActivity, 6f) })
     }
 
@@ -415,26 +427,38 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
     private fun snapRow(l: JSONObject): View {
         val row = LinearLayout(this)
         val index = selected
-        val under = if (snapToLayer && index > 0) layers.optJSONObject(index - 1) else null
-        row.addView(box("${under?.optString("name") ?: getString(R.string.widget_creator_snap_widget)} ▾", under != null) {
-            snapToLayer = !snapToLayer && index > 0; drawProps()
-        }, LinearLayout.LayoutParams(0, -1, 1.6f))
+        if (index <= 0) snapTo = 0
+        val under = if (snapTo > 0) layers.optJSONObject(index - 1) else null
+        // Says what the row lines up with, and cycles: the widget, inside the layer next in the list, beside it.
+        val name = under?.optString("name").orEmpty()
+        row.addView(box(when (snapTo) {
+            1 -> getString(R.string.widget_creator_snap_in, name)
+            2 -> getString(R.string.widget_creator_snap_beside, name)
+            else -> getString(R.string.widget_creator_snap_to, getString(R.string.widget_creator_snap_widget))
+        }, under != null) {
+            snapTo = if (index > 0) (snapTo + 1) % 3 else 0; drawProps()
+        }.apply { isSingleLine = true; ellipsize = android.text.TextUtils.TruncateAt.END }, LinearLayout.LayoutParams(0, -1, 1.6f))
         listOf(R.string.widget_creator_snap_left to "l", R.string.widget_creator_snap_centre to "c", R.string.widget_creator_snap_right to "r",
             R.string.widget_creator_snap_top to "t", R.string.widget_creator_snap_middle to "m", R.string.widget_creator_snap_bottom to "b").forEach { (label, how) ->
-            row.addView(box(getString(label)) { snap(l, under, how) }.apply { textSize = 11f; setPadding(0, 0, 0, 0) },
+            row.addView(box(getString(label)) { snap(l, under, how, beside = snapTo == 2) }.apply { textSize = 11f; setPadding(0, 0, 0, 0) },
                 LinearLayout.LayoutParams(0, -1, 1f).apply { marginStart = dp(this@WidgetCreatorActivity, 4f) })
         }
         return row
     }
 
-    private var snapToLayer = false
+    /** What the align row lines up with: 0 the widget, 1 inside the layer next in the list, 2 beside that layer. */
+    private var snapTo = 0
 
-    private fun snap(l: JSONObject, to: JSONObject?, how: String) {
+    private fun snap(l: JSONObject, to: JSONObject?, how: String, beside: Boolean = false) {
         val (x0, y0, w, h) = bounds(l)
         val m = if (to == null) 8 else 0
         val (tx, ty, tw, th) = to?.let { bounds(it) } ?: listOf(0, 0, WidgetCreator.width(design), WidgetCreator.height(design))
         remember()
-        when (how) {
+        // Beside: left, right, top and bottom go just outside the layer, a small gap away; centre and middle stay on it.
+        if (beside && to != null && how in listOf("l", "r", "t", "b")) when (how) {
+            "l", "r" -> l.put("x", l.optInt("x") + WidgetCreator.beside(tx, tw, w, after = how == "r") - x0)
+            else -> l.put("y", l.optInt("y") + WidgetCreator.beside(ty, th, h, after = how == "b") - y0)
+        } else when (how) {
             "l" -> l.put("x", l.optInt("x") + tx + m - x0)
             "c" -> l.put("x", l.optInt("x") + tx + (tw - w) / 2 - x0)
             "r" -> l.put("x", l.optInt("x") + tx + tw - m - w - x0)
@@ -459,17 +483,19 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
 
     /** "■ text ▾", the square in the ink itself. */
     private fun inkLine(ink: String, arrow: Boolean = true): CharSequence {
-        val colour = when (ink) { "fg" -> this.ink; "dim" -> dim; "accent" -> accent; "bg" -> page
-            else -> runCatching { android.graphics.Color.parseColor(ink) }.getOrDefault(this.ink) }
+        // The square shows the colour the widget gets on home, as the preview does; the creator's own grey is not it.
+        val t = theme()
+        val colour = when (ink) { "fg" -> t.fg; "dim" -> androidx.core.graphics.ColorUtils.blendARGB(t.bg, t.fg, 0.4f); "accent" -> t.accent; "bg" -> t.bg
+            else -> runCatching { android.graphics.Color.parseColor(ink) }.getOrDefault(t.fg) }
         return android.text.SpannableString("■ ${inkName(ink)}${if (arrow) " ▾" else ""}").apply { setSpan(android.text.style.ForegroundColorSpan(colour), 0, 1, 0) }
     }
 
     // ---- the preview ----
 
-    /** Mono's preview is drawn as Mono draws it: in Mono's own ink on its paper, not in the creator's colours. */
+    /** The preview is drawn as its home draws it: Terminal home's theme colours, or Mono's own ink on its paper; not in the creator's colours. */
     private fun theme(): LuaCanvasView.Theme =
         if (mono) ohi.andre.consolelauncher.managers.settings.MonoMode.let { LuaCanvasView.Theme(it.ink(), it.paper(), it.ink(), mono = true) }
-        else LuaCanvasView.Theme(ink, panel, accent)
+        else ohi.andre.consolelauncher.managers.termux.TerminalHomeView.homeTheme()
 
     private fun showPreview() {
         tile?.release()
@@ -733,6 +759,9 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
         body.addView(input, LinearLayout.LayoutParams(-1, dp(this, 40f)))
         val warn = text("", accent, 11f).apply { isSingleLine = false; visibility = View.GONE }
         if (glyphs) {
+            // Typed as the dot font will draw it: capitals.
+            input.filters = input.filters + android.text.InputFilter.AllCaps()
+            input.setText(input.text.toString().uppercase())
             fun check(words: String) { val m = missing(words.uppercase()); warn.visibility = if (m.isEmpty()) View.GONE else View.VISIBLE; warn.text = "! " + getString(R.string.widget_creator_warn_glyphs, m) }
             input.addTextChangedListener(watcher { check(it) }); check(now)
         }
@@ -1171,6 +1200,19 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
         return pad
     }
 
+    /**
+     * Runs [change] to a size of [l] and moves the layer so its centre stays where it was, kept on the canvas when it
+     * fits: growing text no longer runs off to the right. Radius and thickness change no size, so they move nothing.
+     */
+    private fun keepCentre(l: JSONObject, key: String, change: () -> Unit) {
+        if (key !in listOf("size", "w", "h")) { change(); return }
+        val (x0, y0, w0, h0) = bounds(l)
+        change()
+        val (x1, y1, w1, h1) = bounds(l)
+        l.put("x", l.optInt("x") + WidgetCreator.recentre(x0, w0, w1, WidgetCreator.width(design)) - x1)
+        l.put("y", l.optInt("y") + WidgetCreator.recentre(y0, h0, h1, WidgetCreator.height(design)) - y1)
+    }
+
     /** One of the layer's sizes: its name, + above the number, − below it. */
     private fun stepper(l: JSONObject, key: String): View {
         val box = column().apply { gravity = Gravity.CENTER_HORIZONTAL }
@@ -1185,10 +1227,10 @@ class WidgetCreatorActivity : ohi.andre.consolelauncher.localization.LocalizedAc
         value.setOnClickListener {
             ask("${(box.getChildAt(0) as TextView).text} · ${range.first}–${range.last}", l.optInt(key).toString(), number = true) { words ->
                 val n = words.trim().toIntOrNull() ?: return@ask
-                remember(); l.put(key, n.coerceIn(range)); refresh()
+                remember(); keepCentre(l, key) { l.put(key, n.coerceIn(range)) }; refresh()
             }
         }
-        fun step(by: Int) = { n: Int -> l.put(key, (l.optInt(key) + by * n).coerceIn(range)); value.text = l.optInt(key).toString() }
+        fun step(by: Int) = { n: Int -> keepCentre(l, key) { l.put(key, (l.optInt(key) + by * n).coerceIn(range)) }; value.text = l.optInt(key).toString() }
         box.addView(box("+") {}.also { it.textSize = 14f; held(it, step(1)) }, LinearLayout.LayoutParams(-1, dp(this, 26f)))
         box.addView(value, LinearLayout.LayoutParams(-1, dp(this, 22f)))
         box.addView(box("−") {}.also { it.textSize = 14f; held(it, step(-1)) }, LinearLayout.LayoutParams(-1, dp(this, 26f)))

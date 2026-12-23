@@ -14,9 +14,9 @@
     <string name="terminal_home_tab_session">session</string>
     <string name="terminal_home_tab_widget">widget</string>
     <string name="terminal_home_tab_library">library</string>
-    <string name="terminal_home_library_empty">No Lua widgets yet. Write one in the Lua editor and it shows up here.</string>
+    <string name="terminal_home_library_empty">No widgets of your own yet. Tap + make your own above.</string>
     <string name="terminal_home_add_retui">Re:TUI · %1$d</string>
-    <string name="terminal_home_add_yours">Your Lua · %1$d</string>
+    <string name="terminal_home_add_yours">Your widgets · %1$d</string>
     <string name="terminal_home_action_add">add</string>
     <string name="terminal_home_action_edit">edit</string>
     <string name="terminal_home_action_delete">delete</string>

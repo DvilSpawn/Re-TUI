@@ -115,7 +115,7 @@
     <string name="widget_creator_place_pane">the widget pane</string>
     <string name="widget_creator_place_yes">add to home</string>
     <string name="widget_creator_place_no">not now</string>
-    <string name="widget_creator_new_widget">+ new widget</string>
+    <string name="widget_creator_new_widget">+ make your own</string>
     <string name="widget_pane_create_hint">opens creator</string>
     <string name="widget_creator_more">⋯</string>
     <string name="widget_creator_more_title">more</string>
@@ -135,6 +135,12 @@
     <string name="widget_creator_warn_mono">Mono draws own colours in its one ink</string>
     <string name="widget_creator_warn_weather">weather needs a place: set one in the weather settings</string>
     <string name="widget_creator_snap_widget">widget</string>
+    <string name="widget_creator_snap_to">to %1$s</string>
+    <string name="widget_creator_snap_in">in %1$s</string>
+    <string name="widget_creator_snap_beside">beside %1$s</string>
+    <string name="widget_creator_chips_caption">term / mono: the home it is drawn for, in its colours · sample / live / empty: what values show · pill: the name tab on Terminal home</string>
+    <string name="widget_creator_hint_hold">hold an arrow or + / − to go faster</string>
+    <string name="widget_creator_hint_caps">the dot font draws capitals only</string>
     <string name="widget_creator_snap_left">left</string>
     <string name="widget_creator_snap_centre">centre</string>
     <string name="widget_creator_snap_right">right</string>
