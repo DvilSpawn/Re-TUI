@@ -118,7 +118,6 @@ class AndroidWidgetDrawerManager(
     private var pickerOverlay: View? = null
     private var pickerLoadGeneration = 0
     private var editingWidgetId = INVALID_WIDGET_ID
-    private var removeButton: View? = null
     private var resizePreviewFrame: WidgetFrame? = null
     private var providerResizePosted = false
     private val providerResizeRunnable = Runnable {
@@ -231,6 +230,7 @@ class AndroidWidgetDrawerManager(
         finishResizePreview(false)
         hideWidgetPicker()
         hideFabMenu()
+        hideRemoveBar()
         editingWidgetId = INVALID_WIDGET_ID
         editMode = false
         commandsVisible = false
@@ -1338,7 +1338,7 @@ class AndroidWidgetDrawerManager(
             if (commandsVisible) {
                 frame.addView(widgetIdBadge(record), FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START))
             }
-            if (editingWidgetId == record.appWidgetId) addEditControls(frame, record, widgetWidth, widgetHeight)
+            if (editingWidgetId == record.appWidgetId) addEditControls(frame, record)
 
             val params = WidgetGridLayout.LayoutParams(record.row, record.rowSpan, record.col, record.colSpan)
             params.width = widgetWidth
@@ -1347,7 +1347,6 @@ class AndroidWidgetDrawerManager(
             if (frame.parent == null) grid.addView(frame, params)
         }
 
-        placeRemoveButton()
         updateLabels(supportedRecords.size)
         emptyView?.visibility = if (supportedRecords.isEmpty()) View.VISIBLE else View.GONE
         // In edit mode the button finishes editing; otherwise it adds a widget.
@@ -1387,11 +1386,9 @@ class AndroidWidgetDrawerManager(
         }
     }
 
-    private fun addEditControls(frame: FrameLayout, record: WidgetRecord, frameWidth: Int, frameHeight: Int) {
-        val bounds = appWidgetManager.getAppWidgetInfo(record.appWidgetId)?.let(::widgetSpanBounds)
-        val resizable = bounds != null && (bounds.minColumns != bounds.maxColumns || bounds.minRows != bounds.maxRows)
-        val grip = Tuils.dpToPx(context, 48).coerceAtMost(min(frameWidth, frameHeight) / 2)
-        if (bounds == null || !resizable) return
+    private fun addEditControls(frame: FrameLayout, record: WidgetRecord) {
+        val bounds = appWidgetManager.getAppWidgetInfo(record.appWidgetId)?.let(::widgetSpanBounds) ?: return
+        if (bounds.minColumns == bounds.maxColumns && bounds.minRows == bounds.maxRows) return
         for (top in listOf(true, false)) for (left in listOf(true, false)) {
             val corner = (if (top) "top" else "bottom") + "-" + (if (left) "left" else "right")
             val handle = object : View(context) {
@@ -1467,56 +1464,11 @@ class AndroidWidgetDrawerManager(
                 }
             }
             // Keep the grip visually small while retaining an accessible touch target.
-            frame.addView(handle, FrameLayout.LayoutParams(grip, grip,
+            val size = Tuils.dpToPx(context, 48).coerceAtMost(min(frame.width.takeIf { it > 0 } ?: Int.MAX_VALUE, frame.height.takeIf { it > 0 } ?: Int.MAX_VALUE) / 2)
+            frame.addView(handle, FrameLayout.LayoutParams(size, size,
                 (if (top) Gravity.TOP else Gravity.BOTTOM) or (if (left) Gravity.LEFT else Gravity.RIGHT)).apply {
                 setMargins(-frame.paddingLeft, -frame.paddingTop, -frame.paddingRight, -frame.paddingBottom)
             })
-        }
-    }
-
-    /**
-     * The ✕ on the selected widget, styled as the ✓ button. It sits outside the widget so it never covers it: above its
-     * top-right corner, else to its right, below or to its left, whichever side has room in the pane.
-     */
-    private fun placeRemoveButton() {
-        removeButton?.let { (it.parent as? ViewGroup)?.removeView(it) }
-        removeButton = null
-        val grid = widgetGrid ?: return
-        val host = grid.parent as? FrameLayout ?: return
-        val record = loadRecords().firstOrNull { it.appWidgetId == editingWidgetId } ?: return
-        grid.post {
-            val frame = findEditingWidgetFrame()
-            if (!isOpen || removeButton != null || frame == null || editingWidgetId != record.appWidgetId) return@post
-            val size = Tuils.dpToPx(context, FAB_DP)
-            val gap = Tuils.dpToPx(context, 4)
-            val left = grid.left + frame.left
-            val top = grid.top + frame.top
-            val right = grid.left + frame.right
-            val bottom = grid.top + frame.bottom
-            val height = max(host.height, grid.top + grid.height)
-            val others = (0 until grid.childCount).map(grid::getChildAt).filter { it !== frame }
-                .map { android.graphics.Rect(grid.left + it.left, grid.top + it.top, grid.left + it.right, grid.top + it.bottom) }
-            val sides = listOf(right - size to top - gap - size, right + gap to top, right - size to bottom + gap, left - gap - size to top)
-                .filter { (x, y) -> x >= 0 && y >= 0 && x + size <= host.width && y + size <= height }
-            // A side over another widget is used only when no side is clear; with no room at all, the widget's own corner.
-            val (x, y) = sides.firstOrNull { (x, y) -> others.none { it.intersects(x, y, x + size, y + size) } }
-                ?: sides.firstOrNull() ?: (right - size to top)
-            val button = android.widget.ImageView(context).apply {
-                contentDescription = context.getString(R.string.widget_pane_remove)
-                setImageDrawable(fabGlyph("✕", FAB_GLYPH_DP, ThemeColorResolver.color(Theme.widget_control_text_color)))
-                scaleType = android.widget.ImageView.ScaleType.FIT_XY
-                background = TerminalBorderRuntime.panelDrawable(context,
-                    ThemeColorResolver.color(Theme.widget_control_background_color),
-                    ThemeColorResolver.color(Theme.widget_panel_border_color),
-                    1f, moduleCornerRadius(), dashedBorders(), target = FrameTarget.WIDGET_DRAWER)
-                elevation = Tuils.dpToPx(context, 6).toFloat()
-                setOnClickListener {
-                    editingWidgetId = INVALID_WIDGET_ID
-                    removeWidget(record)
-                }
-            }
-            host.addView(button, FrameLayout.LayoutParams(size, size).apply { leftMargin = x; topMargin = y })
-            removeButton = button
         }
     }
 
@@ -1601,6 +1553,51 @@ class AndroidWidgetDrawerManager(
             ResizeEdge.BOTTOM -> deltaY
         }
         return (edgeDelta / cellSize.toFloat()).roundToInt()
+    }
+
+    /** While a widget is dragged, the hint line becomes a "drop to remove" bar; it lights up with the finger over it. */
+    private var removeBarHot = false
+
+    private fun showRemoveBar(rawX: Float, rawY: Float) {
+        val bar = footer ?: return
+        if (bar.tag != REMOVE_BAR_TAG) {
+            bar.tag = REMOVE_BAR_TAG
+            bar.text = context.getString(R.string.widget_pane_drop_to_remove)
+            bar.gravity = Gravity.CENTER
+            bar.visibility = View.VISIBLE
+            removeBarHot = false
+            styleRemoveBar(false)
+        }
+        val hot = isPointInsideView(bar, rawX, rawY)
+        if (hot != removeBarHot) {
+            removeBarHot = hot
+            styleRemoveBar(hot)
+            if (hot) bar.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        }
+    }
+
+    private fun styleRemoveBar(hot: Boolean) {
+        val bar = footer ?: return
+        val ink = ThemeColorResolver.color(Theme.widget_control_text_color) or 0xff000000.toInt()
+        val paper = ThemeColorResolver.color(Theme.widget_panel_background_color) or 0xff000000.toInt()
+        bar.setTextColor(if (hot) paper else ink)
+        bar.background = TerminalBorderRuntime.panelDrawable(context,
+            if (hot) ink else ThemeColorResolver.color(Theme.widget_control_background_color),
+            ThemeColorResolver.color(Theme.widget_panel_border_color),
+            1f, moduleCornerRadius(), dashedBorders(), target = FrameTarget.WIDGET_DRAWER)
+    }
+
+    private fun hideRemoveBar() {
+        val bar = footer ?: return
+        if (bar.tag != REMOVE_BAR_TAG) return
+        bar.tag = null
+        removeBarHot = false
+        bar.gravity = Gravity.START or Gravity.CENTER_VERTICAL
+        bar.text = context.getString(R.string.widget_pane_edit_hint)
+        bar.setTextColor(ThemeColorResolver.color(Theme.widget_header_text_color))
+        bar.background = TerminalBorderRuntime.tabDrawable(context,
+            ThemeColorResolver.color(Theme.widget_header_background_color), FrameTarget.WIDGET_DRAWER)
+        bar.visibility = if (editMode) View.VISIBLE else View.GONE
     }
 
     private fun moveWidgetByDrag(appWidgetId: Int, deltaX: Float, deltaY: Float) {
@@ -2348,14 +2345,15 @@ class AndroidWidgetDrawerManager(
             val deltaY = lastRawY - downRawY + scrollShift()
             if (!dragMoved && abs(deltaX) <= touchSlop && abs(deltaY) <= touchSlop) return
             dragMoved = true
-            removeButton?.visibility = View.INVISIBLE
             translationX = deltaX
             translationY = deltaY
             previewMove(appWidgetId, deltaX, deltaY)
+            showRemoveBar(lastRawX, lastRawY)
         }
         private val edgeScroll = object : Runnable {
             override fun run() {
                 val scroll = drawerScroll ?: return
+                if (removeBarHot) return
                 val origin = IntArray(2).also(scroll::getLocationOnScreen)
                 val zone = Tuils.dpToPx(context, 48)
                 val step = when {
@@ -2459,7 +2457,12 @@ class AndroidWidgetDrawerManager(
                         translationX = 0f
                         translationY = 0f
                         parent?.requestDisallowInterceptTouchEvent(false)
-                        if (event.actionMasked == MotionEvent.ACTION_UP && dragMoved) {
+                        val dropToRemove = event.actionMasked == MotionEvent.ACTION_UP && dragMoved && removeBarHot
+                        hideRemoveBar()
+                        if (dropToRemove) {
+                            editingWidgetId = INVALID_WIDGET_ID
+                            removeWidgetById(appWidgetId)
+                        } else if (event.actionMasked == MotionEvent.ACTION_UP && dragMoved) {
                             moveWidgetByDrag(appWidgetId, deltaX, deltaY)
                         } else if (event.actionMasked == MotionEvent.ACTION_UP) {
                             editingWidgetId = appWidgetId
@@ -2500,6 +2503,7 @@ class AndroidWidgetDrawerManager(
     companion object {
         // One size for the + and every option: a 44dp square, its mark ~20dp, in dp so system font scale can't split them apart.
         private const val FAB_DP = 44
+        private const val REMOVE_BAR_TAG = "widget-remove-bar"
         private const val FAB_ICON_DP = 20
         private const val FAB_GLYPH_DP = 22f
         private const val FAB_PLUS_DP = 32f
