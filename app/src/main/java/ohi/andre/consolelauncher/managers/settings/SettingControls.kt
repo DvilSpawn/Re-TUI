@@ -65,6 +65,7 @@ object SettingControls {
             name.endsWith("_size") || name.endsWith("_text_size") -> 4..60
             name.endsWith("_index") -> 0..20
             name.endsWith("_radius") -> 0..40
+            name.startsWith("mono_padding_") -> 0..64
             name.endsWith("_columns") || name.endsWith("_rows") -> 1..12
             else -> 0..Int.MAX_VALUE
         }

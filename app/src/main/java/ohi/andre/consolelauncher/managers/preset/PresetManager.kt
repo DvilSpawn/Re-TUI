@@ -83,6 +83,8 @@ object PresetManager {
         Behavior.mono_paper_color,
         Behavior.mono_layout,
         Behavior.mono_layout_style,
+        Behavior.mono_padding_top,
+        Behavior.mono_padding_bottom,
         Behavior.search_only_mode,
         Behavior.auto_scroll,
         Behavior.show_alias_content,
@@ -351,7 +353,7 @@ object PresetManager {
     private val MODE_SETTINGS: Set<XMLPrefsSave> = setOf(Behavior.launcher_mode, Behavior.search_only_mode, Behavior.orientation,
         Behavior.duo_mode, Behavior.duo_swap_top_panes)
     private val MONO_SETTINGS: Set<XMLPrefsSave> = setOf(Behavior.mono_preset, Behavior.mono_ink_color, Behavior.mono_paper_color,
-        Behavior.mono_layout, Behavior.mono_layout_style)
+        Behavior.mono_layout, Behavior.mono_layout_style, Behavior.mono_padding_top, Behavior.mono_padding_bottom)
     private val LOOK_BEHAVIOR: Set<XMLPrefsSave> = setOf(Behavior.enable_cyberdeck_mode, Behavior.enable_crt_filter,
         Behavior.ascii_animation, Behavior.ascii_animation_frame_delay_ms, Behavior.ascii_animation_max_file_kb,
         Behavior.ascii_effect, Behavior.ascii_effect_speed, Behavior.ascii_effect_loop_seconds)

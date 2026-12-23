@@ -17833,6 +17833,20 @@
     },
     "type": "string"
   },
+  "setting_behavior_mono_padding_bottom_description": {
+    "formatted": true,
+    "forms": {
+      "other": "In Mono mode, extra room in dp under the soft keys, from 0 to 64, for anything else that takes the bottom of the screen."
+    },
+    "type": "string"
+  },
+  "setting_behavior_mono_padding_top_description": {
+    "formatted": true,
+    "forms": {
+      "other": "In Mono mode, extra room in dp above the home, from 0 to 64. At 0 the status row sits up beside the camera cutout."
+    },
+    "type": "string"
+  },
   "setting_behavior_mono_paper_color_description": {
     "formatted": true,
     "forms": {

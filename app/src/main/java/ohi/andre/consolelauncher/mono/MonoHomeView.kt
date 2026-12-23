@@ -457,6 +457,10 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
      * screen and the command line with its answers and suggestions the other; with `duo left`/`duo right` the
      * whole phone layout moves to that screen. The swap key flips either.
      */
+    /** The extra room the user set above and below the home, in dp. */
+    private fun padTop() = LauncherSettings.get(Behavior.mono_padding_top)?.trim()?.toIntOrNull()?.coerceIn(0, 64) ?: 0
+    private fun padBottom() = LauncherSettings.get(Behavior.mono_padding_bottom)?.trim()?.toIntOrNull()?.coerceIn(0, 64) ?: 0
+
     /** Whether the pages were built in halves, for a phone held sideways. */
     private var builtSplitPages = false
 
@@ -465,7 +469,7 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
         val layout = DualScreen.layout(this)
         val sideways = builtSplitPages
         val inputLeft = ohi.andre.consolelauncher.UIManager.savedInputSide(context) == DualScreen.LEFT
-        val key = listOf(layout, width, paddingLeft, paddingRight, sideways, inputLeft)
+        val key = listOf(layout, width, paddingLeft, paddingRight, sideways, inputLeft, padTop(), padBottom())
         if (key == arrangedAs) return
         arrangedAs = key
         layoutNow = layout
@@ -473,7 +477,9 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
             leftSlot, rightSlot, rightTop)
         pieces.forEach { (it.parent as? ViewGroup)?.removeView(it) }
         // A column's top margin; the one column of a phone held upright starts at the screen's top edge.
-        fun top(bezel: FrameLayout, flush: Boolean) = (bezel.getChildAt(0) as View).setPadding(dp(16), if (flush) 0 else dp(16), dp(16), dp(8))
+        // The user's own room above and below comes on top of either.
+        fun top(bezel: FrameLayout, flush: Boolean) =
+            (bezel.getChildAt(0) as View).setPadding(dp(16), (if (flush) 0 else dp(16)) + dp(padTop()), dp(16), dp(8) + dp(padBottom()))
         listOf(mainBezel, pagesBezel, inputBezel).forEach { top(it, false) }
         sidewaysHost?.let { (it.parent as? ViewGroup)?.removeView(it); it.row.removeAllViews() }
         sidewaysHost = null
@@ -681,6 +687,8 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
 
     /** Builds the panels from the layout settings and starts them; the home is being shown. */
     fun start() {
+        // The room above and below may have changed in the settings meanwhile.
+        post { arrange() }
         if (started) { refresh(); return }
         started = true
         pages = MonoLayout.parse(LauncherSettings.get(Behavior.mono_layout))

@@ -33,7 +33,7 @@ object SettingModes {
     private val byName: Map<XMLPrefsSave, Set<String>> = buildMap {
         // Mono's own.
         listOf(Behavior.mono_preset, Behavior.mono_ink_color, Behavior.mono_paper_color, Behavior.mono_layout,
-            Behavior.mono_layout_style).forEach { put(it, setOf(LauncherMode.MONO)) }
+            Behavior.mono_layout_style, Behavior.mono_padding_top, Behavior.mono_padding_bottom).forEach { put(it, setOf(LauncherMode.MONO)) }
         put(Behavior.dot_apps, setOf(LauncherMode.DOT))
         listOf(Behavior.dot_blink, Behavior.dot_ripples, Behavior.dot_dial, Behavior.dot_rings, Behavior.dot_notifications, Behavior.dot_hint,
             Theme.dot_ink_color).forEach { put(it, setOf(LauncherMode.DOT)) }
