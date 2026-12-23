@@ -68,8 +68,14 @@ internal object SettingsPane {
     /** Groups opened or closed by hand, by "path#group"; the rest start as [startsOpen] says. */
     private val folded = HashMap<String, Boolean>()
 
-    /** Keeps the pane's scroll across a rebuild, unless the section changed. */
-    fun keepScroll(y: Int?) { if (fresh) fresh = false else if (y != null) scroll = y }
+    /** True from a build until its scroll is put back; until then the new list reads as scrolled to the top. */
+    private var restoring = false
+
+    /**
+     * Keeps the pane's scroll across a rebuild, unless the section changed. A rebuild that comes before the last
+     * one was laid out (a change that reloads the home rebuilds the page more than once) keeps the saved scroll.
+     */
+    fun keepScroll(y: Int?) { if (fresh) fresh = false else if (y != null && !restoring) scroll = y }
 
     private val byName: Map<String, XMLPrefsSave> by lazy { SettingsMap.all.associateBy { it.label().orEmpty() } }
 
@@ -154,8 +160,11 @@ internal object SettingsPane {
         val scroller = ScrollView(act).apply {
             tag = "body"; isVerticalScrollBarEnabled = false
             addView(body, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            // Noted as it moves: a change that reloads the home takes this page off with it, before it can be read.
+            setOnScrollChangeListener { _, _, y, _, _ -> if (!restoring) scroll = y }
         }
         // Restore the scroll once the new rows are laid out; before that the scroll view has nothing to scroll.
+        restoring = true
         body.addOnLayoutChangeListener(object : View.OnLayoutChangeListener {
             override fun onLayoutChange(v: View, l: Int, t: Int, r: Int, b: Int, ol: Int, ot: Int, or: Int, ob: Int) {
                 if (b - t <= 0) return
@@ -164,6 +173,7 @@ internal object SettingsPane {
                 jump = null
                 if (target != null) { scroll = target.top; fresh = false }
                 scroller.scrollTo(0, scroll)
+                restoring = false
             }
         })
         pane.addView(scroller, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
