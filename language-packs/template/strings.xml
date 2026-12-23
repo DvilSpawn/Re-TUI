@@ -3783,7 +3783,7 @@ Terminal: tap + on the input bar, then the widget tab for built-in panels or the
 
 ## Make your own
 
-Type widget creator, or tap + make your own at the top of the widget or library tab (Mono and the widget pane have the same row). Pick a size, then + layer for text, shapes, bars, rings, pictures and lines. Under the sizes, term or mono picks the home the preview is drawn for, in that home's colours; sample, live or empty picks what the values show; pill puts the name tab above it on Terminal home. Tap a text layer in the preview to type its words; the dot font draws capitals only. shows picks a live value instead, such as the time or the battery. Ink is the colour: text, soft, accent and paper are the home theme's own. Drag a layer, or use the arrows: hold an arrow or + or − to go faster. The first button of the align row says what the others line up with: to widget, in the layer next to it in the list, or beside it, which puts a caption left, right, above or below that layer. A layer that changes size keeps its centre. Save keeps the widget and offers to add it to home.
+Type widget creator, or tap + make your own at the top of the widget or library tab (Mono and the widget pane have the same row). Pick a size, then + layer for text, shapes, bars, rings, pictures and lines. Under the sizes, term or mono picks the home the preview is drawn for, in that home's colours; sample, live or empty picks what the values show; pill puts the name tab above it on Terminal home. Tap a text layer in the preview to type its words; the dot font draws capitals only. shows picks a live value instead, such as the time or the battery. Ink is the colour: text, soft, accent and paper are the home theme's own. Drag a layer, or use the arrows: hold an arrow or + or − to go faster. line up says what left, centre, right, top, middle and bottom line up with: the widget, in the layer next to it in the list, or beside it, which puts a caption left, right, above or below that layer. A layer that changes size keeps its centre. Save keeps the widget and offers to add it to home.
 
 ## Edit or delete yours
 
@@ -7119,7 +7119,7 @@ TASKER       </string>
     <string name="widget_creator_align_right">right</string>
     <string name="widget_creator_back">back</string>
     <string name="widget_creator_cancel">cancel</string>
-    <string name="widget_creator_chips_caption">term / mono: the home it is drawn for, in its colours · sample / live / empty: what values show · pill: the name tab on Terminal home</string>
+    <string name="widget_creator_chips_caption">term / mono: which home, in its colours · sample / live / empty: values · pill: name tab</string>
     <string name="widget_creator_choose">choose</string>
     <string name="widget_creator_close">close</string>
     <string name="widget_creator_code">code</string>
@@ -7206,9 +7206,9 @@ TASKER       </string>
     <string name="widget_creator_snap_left">left</string>
     <string name="widget_creator_snap_middle">middle</string>
     <string name="widget_creator_snap_right">right</string>
-    <string name="widget_creator_snap_to">to %1$s</string>
     <string name="widget_creator_snap_top">top</string>
     <string name="widget_creator_snap_widget">widget</string>
+    <string name="widget_creator_snap_with">line up</string>
     <string name="widget_creator_stay">stay</string>
     <string name="widget_creator_term">term</string>
     <string name="widget_creator_terminal">terminal</string>
