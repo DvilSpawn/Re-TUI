@@ -14,6 +14,7 @@
     <string name="widget_pane_no_matches">No matching widgets.</string>
     <string name="widget_pane_retry">Retry</string>
     <string name="widget_pane_remove">Remove</string>
-    <string name="widget_pane_edit_hint">Drag to move. Drag a corner to resize. Tap ✓ to finish.</string>
+    <string name="widget_pane_edit_hint">Drag to move, or onto ✕ to remove. Drag a corner to resize. Tap ✓ to finish.</string>
+    <string name="widget_pane_drop_to_remove">✕  drop to remove</string>
     <string name="widget_pane_resize_corner">Resize widget from %1$s corner</string>
 </resources>

@@ -86,6 +86,7 @@ Make your own widgets without writing code. Type `widget creator` (or `widget cr
 - Your own widgets are listed first in Terminal and Mono, with edit beside add, and delete in the Terminal library.
 - Hold a placed widget of yours on Terminal home, a Mono page or the widget pane and pick edit. It updates in place when you save.
 - The dot font draws brackets, @, ~, $ and other marks, and shows a box for any letter it lacks.
+- Remove a widget by dragging it onto the ✕ bar at the bottom of the pane.
 
 ## Terminal
 
@@ -7238,8 +7239,9 @@ TASKER       </string>
     <string name="widget_pane_create">create a widget</string>
     <string name="widget_pane_create_hint">opens creator</string>
     <string name="widget_pane_done">Done</string>
+    <string name="widget_pane_drop_to_remove">✕ drop to remove</string>
     <string name="widget_pane_edit">Edit</string>
-    <string name="widget_pane_edit_hint">Drag to move. Drag a corner to resize. Tap ✓ to finish.</string>
+    <string name="widget_pane_edit_hint">Drag to move, or onto ✕ to remove. Drag a corner to resize. Tap ✓ to finish.</string>
     <string name="widget_pane_edit_widget">Edit this widget</string>
     <string name="widget_pane_empty">Your widgets live here.</string>
     <string name="widget_pane_fab_description">Add widget. Hold for edit and settings.</string>

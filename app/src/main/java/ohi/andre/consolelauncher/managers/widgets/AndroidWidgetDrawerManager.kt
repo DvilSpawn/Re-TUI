@@ -250,6 +250,7 @@ class AndroidWidgetDrawerManager(
         finishResizePreview(false)
         hideWidgetPicker()
         hideFabMenu()
+        hideRemoveBar()
         editingWidgetId = INVALID_WIDGET_ID
         editMode = false
         commandsVisible = false
@@ -1580,6 +1581,51 @@ class AndroidWidgetDrawerManager(
         return (edgeDelta / cellSize.toFloat()).roundToInt()
     }
 
+    /** While a widget is dragged, the hint line becomes a "drop to remove" bar; it lights up with the finger over it. */
+    private var removeBarHot = false
+
+    private fun showRemoveBar(rawX: Float, rawY: Float) {
+        val bar = footer ?: return
+        if (bar.tag != REMOVE_BAR_TAG) {
+            bar.tag = REMOVE_BAR_TAG
+            bar.text = context.getString(R.string.widget_pane_drop_to_remove)
+            bar.gravity = Gravity.CENTER
+            bar.visibility = View.VISIBLE
+            removeBarHot = false
+            styleRemoveBar(false)
+        }
+        val hot = isPointInsideView(bar, rawX, rawY)
+        if (hot != removeBarHot) {
+            removeBarHot = hot
+            styleRemoveBar(hot)
+            if (hot) bar.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        }
+    }
+
+    private fun styleRemoveBar(hot: Boolean) {
+        val bar = footer ?: return
+        val ink = ThemeColorResolver.color(Theme.widget_control_text_color) or 0xff000000.toInt()
+        val paper = ThemeColorResolver.color(Theme.widget_panel_background_color) or 0xff000000.toInt()
+        bar.setTextColor(if (hot) paper else ink)
+        bar.background = TerminalBorderRuntime.panelDrawable(context,
+            if (hot) ink else ThemeColorResolver.color(Theme.widget_control_background_color),
+            ThemeColorResolver.color(Theme.widget_panel_border_color),
+            1f, moduleCornerRadius(), dashedBorders(), target = FrameTarget.WIDGET_DRAWER)
+    }
+
+    private fun hideRemoveBar() {
+        val bar = footer ?: return
+        if (bar.tag != REMOVE_BAR_TAG) return
+        bar.tag = null
+        removeBarHot = false
+        bar.gravity = Gravity.START or Gravity.CENTER_VERTICAL
+        bar.text = context.getString(R.string.widget_pane_edit_hint)
+        bar.setTextColor(ThemeColorResolver.color(Theme.widget_header_text_color))
+        bar.background = TerminalBorderRuntime.tabDrawable(context,
+            ThemeColorResolver.color(Theme.widget_header_background_color), FrameTarget.WIDGET_DRAWER)
+        bar.visibility = if (editMode) View.VISIBLE else View.GONE
+    }
+
     private fun moveWidgetByDrag(appWidgetId: Int, deltaX: Float, deltaY: Float) {
         val cellSize = max(1, lastRenderedCellSize)
         val deltaColumns = (deltaX / cellSize.toFloat()).roundToInt()
@@ -2428,10 +2474,12 @@ class AndroidWidgetDrawerManager(
             translationX = deltaX
             translationY = deltaY
             previewMove(appWidgetId, deltaX, deltaY)
+            showRemoveBar(lastRawX, lastRawY)
         }
         private val edgeScroll = object : Runnable {
             override fun run() {
                 val scroll = drawerScroll ?: return
+                if (removeBarHot) return
                 val origin = IntArray(2).also(scroll::getLocationOnScreen)
                 val zone = Tuils.dpToPx(context, 48)
                 val step = when {
@@ -2535,7 +2583,12 @@ class AndroidWidgetDrawerManager(
                         translationX = 0f
                         translationY = 0f
                         parent?.requestDisallowInterceptTouchEvent(false)
-                        if (event.actionMasked == MotionEvent.ACTION_UP && dragMoved) {
+                        val dropToRemove = event.actionMasked == MotionEvent.ACTION_UP && dragMoved && removeBarHot
+                        hideRemoveBar()
+                        if (dropToRemove) {
+                            editingWidgetId = INVALID_WIDGET_ID
+                            removeWidgetById(appWidgetId)
+                        } else if (event.actionMasked == MotionEvent.ACTION_UP && dragMoved) {
                             moveWidgetByDrag(appWidgetId, deltaX, deltaY)
                         } else if (event.actionMasked == MotionEvent.ACTION_UP) {
                             editingWidgetId = appWidgetId
@@ -2576,6 +2629,7 @@ class AndroidWidgetDrawerManager(
     companion object {
         // One size for the + and every option: a 44dp square, its mark ~20dp, in dp so system font scale can't split them apart.
         private const val FAB_DP = 44
+        private const val REMOVE_BAR_TAG = "widget-remove-bar"
         private const val FAB_ICON_DP = 20
         private const val FAB_GLYPH_DP = 22f
         private const val FAB_PLUS_DP = 32f
