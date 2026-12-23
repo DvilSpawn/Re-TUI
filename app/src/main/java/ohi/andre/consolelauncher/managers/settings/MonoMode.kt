@@ -15,8 +15,11 @@ import ohi.andre.consolelauncher.commands.tuixt.SettingsColorSafety
  * user's settings, so switching to another mode restores their own setup exactly.
  */
 object MonoMode {
+    /** The pixel face the dot wallpapers draw their words in. */
     const val FONT_ASSET = "VT323-Regular.ttf"
-    private const val FONT_BOOST = 3
+    /** Mono's own face, for its home and everything else while the mode is on. */
+    const val FACE_ASSET = ohi.andre.consolelauncher.tuils.Tuils.BUNDLED_FONT_ASSET
+    private const val FONT_BOOST = 2
 
     /** Guards the mode check against reading settings that are themselves overridden. */
     private val checking = ThreadLocal<Boolean>()
@@ -70,11 +73,10 @@ object MonoMode {
 
     // The CRT filter, vignette and cyberdeck frames are left to the user: they still read as mono in one ink.
     private val fixedFalse: Set<XMLPrefsSave> = setOf(Ui.system_wallpaper, Ui.system_font,
-        Ui.auto_color_pick,
-        // Chips are inverted; a transparent chip would leave paper labels on paper.
-        Suggestions.transparent_suggestions)
+        Ui.auto_color_pick)
     // Borders: the "dashed" style with no gap draws one solid square line around every surface.
-    private val fixedTrue: Set<XMLPrefsSave> = setOf(Ui.enable_dashed_border)
+    // Suggestions are plain words in ink, with no chip behind them.
+    private val fixedTrue: Set<XMLPrefsSave> = setOf(Ui.enable_dashed_border, Suggestions.transparent_suggestions)
     private val fixedZero: Set<XMLPrefsSave> = setOf(Ui.dashed_border_corner_radius, Ui.module_corner_radius,
         Ui.output_corner_radius, Ui.header_corner_radius)
 
@@ -101,7 +103,7 @@ object MonoMode {
             Ui.dashed_border_stroke_width -> "1"
             in fixedZero -> "0"
             Ui.font_file -> ""
-            // VT323 is a smaller face than the default at the same size; the user's own offset still counts.
+            // Mono's sizes sit a little above the defaults; the user's own offset still counts.
             Ui.font_size_offset -> ((LauncherSettings.raw(Ui.font_size_offset)?.toIntOrNull() ?: 0) + FONT_BOOST).toString()
             Ui.shadow_params -> "0,0,0"
             Ui.text_redraw_times -> "1"
@@ -113,10 +115,9 @@ object MonoMode {
         }
     }
 
-    /** Suggestion chips are inverted: ink chips with paper labels. */
+    /** Suggestions are ink words on the paper. */
     private fun suggestionColor(setting: Suggestions): Int = when {
-        setting.name.endsWith("background_color") -> ink()
-        setting.name.endsWith("text_color") -> paper()
+        setting.name.endsWith("background_color") -> paper()
         else -> ink()
     }
 

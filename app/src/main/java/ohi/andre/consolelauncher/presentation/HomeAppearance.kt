@@ -27,9 +27,9 @@ internal class HomeAppearance(private val values: Map<XMLPrefsSave, String?>) {
     fun radius(key: Ui): Int = (if (raw(key) != key.defaultValue()) number(key) else number(Ui.dashed_border_corner_radius)).toInt().coerceIn(0,48)
     fun font(context: Context): Typeface {
         typeface?.let { return it }
-        // Mono draws in its own pixel font, whatever font the user set for the other modes.
+        // Mono draws in its own font, whatever font the user set for the other modes.
         val mono = if (ohi.andre.consolelauncher.managers.settings.MonoMode.active())
-            runCatching { Typeface.createFromAsset(context.assets, ohi.andre.consolelauncher.managers.settings.MonoMode.FONT_ASSET) }.getOrNull()
+            runCatching { Typeface.createFromAsset(context.assets, ohi.andre.consolelauncher.managers.settings.MonoMode.FACE_ASSET) }.getOrNull()
         else null
         return (mono ?: LauncherTypeface.load(context,Tuils.getFolder(),bool(Ui.system_font),raw(Ui.font_file)).typeface).also { typeface=it }
     }

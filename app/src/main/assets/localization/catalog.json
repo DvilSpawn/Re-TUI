@@ -11171,6 +11171,13 @@
     },
     "type": "string"
   },
+  "mono_output_title": {
+    "formatted": true,
+    "forms": {
+      "other": "output"
+    },
+    "type": "string"
+  },
   "mono_page_add": {
     "formatted": true,
     "forms": {

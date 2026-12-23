@@ -139,7 +139,10 @@ class SearchModeResultRenderer(
             setOnClickListener { onClick(result) }
         }
 
-    private fun resultCard() = SearchResultPresentation.card(context,appearance).also { ohi.andre.consolelauncher.presentation.HomeLayoutPresentation.roomForTabs(it) }
+    // Mono's results sit on its own command line, with no floating tabs to leave room for.
+    private fun resultCard() = SearchResultPresentation.card(context,appearance).also {
+        if(!ohi.andre.consolelauncher.managers.settings.MonoMode.active()) ohi.andre.consolelauncher.presentation.HomeLayoutPresentation.roomForTabs(it)
+    }
     private fun cardLayoutParams() = SearchResultPresentation.cardLayoutParams(context)
     private fun categoryHeader(label: String,type: Int) = SearchResultPresentation.header(context,label,suggestionType(type),appearance)
 

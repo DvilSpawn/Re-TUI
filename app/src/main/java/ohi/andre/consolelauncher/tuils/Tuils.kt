@@ -135,9 +135,9 @@ object Tuils {
                 Log.e("TUI-FONT", "Unable to load font prefs, trying filesystem fallback", e)
             }
 
-            // Mono mode always draws in its own pixel font.
+            // Mono mode always draws in its own font.
             if (prefsLoaded && ohi.andre.consolelauncher.managers.settings.MonoMode.active()) {
-                runCatching { Typeface.createFromAsset(context.assets, ohi.andre.consolelauncher.managers.settings.MonoMode.FONT_ASSET) }
+                runCatching { Typeface.createFromAsset(context.assets, ohi.andre.consolelauncher.managers.settings.MonoMode.FACE_ASSET) }
                     .getOrNull()?.let { globalTypeface = it; return it }
             }
             val loaded=LauncherTypeface.load(context,folder,prefsLoaded && systemFont,configuredFont)

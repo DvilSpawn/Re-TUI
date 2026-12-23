@@ -10,6 +10,7 @@ import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
 import ohi.andre.consolelauncher.R
+import ohi.andre.consolelauncher.managers.settings.MonoMode
 import ohi.andre.consolelauncher.managers.settings.TextShadows
 import ohi.andre.consolelauncher.managers.suggestions.SuggestionChipStyler
 import ohi.andre.consolelauncher.managers.xml.options.Suggestions
@@ -35,7 +36,8 @@ internal object SearchResultPresentation {
 
     fun cardLayoutParams(context: Context) = LinearLayout.LayoutParams(
         ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-        val margin=Tuils.dpToPx(context,8);setMargins(margin,margin,margin,margin)
+        val margin=Tuils.dpToPx(context,8)
+        if(MonoMode.active()) setMargins(0,0,0,0) else setMargins(margin,margin,margin,margin)
     }
 
     fun header(context: Context,text: CharSequence,type: Int,appearance: HomeAppearance) = TextView(context).apply {
@@ -68,7 +70,22 @@ internal object SearchResultPresentation {
     fun addChip(strip: HorizontalScrollView,chip: TextView) {
         val categories=(strip.getTag(R.id.home_search_binding) as? Binding)?.role==Role.CATEGORY_STRIP
         fun dp(value: Int)=Tuils.dpToPx(strip.context,value)
-        (strip.getChildAt(0) as LinearLayout).addView(chip,LinearLayout.LayoutParams(
+        val row=strip.getChildAt(0) as LinearLayout
+        // Mono: plain words spaced apart; the first result, the one Enter runs, bold and underlined.
+        if(MonoMode.active()) {
+            if(!categories) {
+                chip.setPadding(0,dp(3),0,dp(3))
+                if(row.childCount==0) {
+                    chip.setTypeface(chip.typeface,Typeface.BOLD)
+                    chip.background=ohi.andre.consolelauncher.mono.MonoKit.underline(MonoMode.ink(),Tuils.dpToPx(strip.context,1))
+                }
+            }
+            row.addView(chip,LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                setMargins(0,if(categories) dp(12) else 0,if(categories) dp(16) else dp(22),0)
+            })
+            return
+        }
+        row.addView(chip,LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT,ViewGroup.LayoutParams.WRAP_CONTENT).apply {
             setMargins(dp(3),if(categories) dp(6) else 0,dp(3),if(categories) 0 else dp(4))
         })
@@ -83,7 +100,11 @@ internal object SearchResultPresentation {
         view.setTag(R.id.home_search_binding,binding)
         fun dp(value: Int)=Tuils.dpToPx(view.context,value)
         when(binding.role) {
-            Role.CARD -> {
+            Role.CARD -> if(MonoMode.active()) {
+                // Mono: the results sit on the paper with no card around them.
+                view.setPadding(0,dp(6),0,0)
+                view.setBackgroundColor(MonoMode.paper())
+            } else {
                 view.setPadding(dp(7),dp(5),dp(7),dp(7))
                 view.background=TerminalBorderRuntime.panelDrawablePx(view.context,
                     appearance.color(Theme.suggestions_background_color),
@@ -94,8 +115,8 @@ internal object SearchResultPresentation {
             Role.HEADER -> if(view is TextView) {
                 view.setTypeface(appearance.font(view.context),Typeface.BOLD)
                 LauncherFontScale.setBaseSize(view,(appearance.number(Suggestions.suggestions_size)*.72f).coerceAtLeast(9f),appearance.number(Ui.font_size_offset).toInt())
-                // Mono inverts the chips, so a header coloured like a chip label would vanish on the paper.
-                view.setTextColor(if(ohi.andre.consolelauncher.managers.settings.MonoMode.active()) ohi.andre.consolelauncher.managers.settings.MonoMode.ink()
+                // Mono draws its headers in the ink, whatever the suggestion type.
+                view.setTextColor(if(MonoMode.active()) MonoMode.ink()
                     else SuggestionChipStyler.textColor(binding.suggestionType,appearance))
                 view.setPadding(dp(3),dp(4),dp(3),dp(2))
                 val color=appearance.color(Theme.suggestions_text_shadow_color)
@@ -113,7 +134,17 @@ internal object SearchResultPresentation {
                 view.setPadding(dp(12),dp(10),dp(12),dp(10))
                 view.minHeight=dp(48);view.maxHeight=dp(240)
             }
-            Role.CATEGORY_CHIP -> if(view is TextView) {
+            Role.CATEGORY_CHIP -> if(view is TextView && MonoMode.active()) {
+                // Mono's tabs: small spaced-out names, the chosen one in ink, bold and underlined, the rest dim.
+                view.setTypeface(appearance.font(view.context),if(binding.selected) Typeface.BOLD else Typeface.NORMAL)
+                LauncherFontScale.setBaseSize(view,(appearance.number(Suggestions.suggestions_size)*.8f).coerceAtLeast(8f),appearance.number(Ui.font_size_offset).toInt())
+                view.letterSpacing=.12f
+                view.alpha=1f
+                view.minWidth=0
+                view.setPadding(0,dp(2),0,dp(3))
+                view.setTextColor(if(binding.selected) MonoMode.ink() else androidx.core.graphics.ColorUtils.blendARGB(MonoMode.paper(),MonoMode.ink(),.72f))
+                view.background=if(binding.selected) ohi.andre.consolelauncher.mono.MonoKit.underline(MonoMode.ink(),dp(1)) else null
+            } else if(view is TextView) {
                 view.setTypeface(appearance.font(view.context),if(binding.selected) Typeface.BOLD else Typeface.NORMAL)
                 view.alpha=if(binding.selected) 1f else .62f
                 view.minWidth=dp(52)

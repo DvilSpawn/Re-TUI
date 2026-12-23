@@ -74,7 +74,7 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
 
     private val ink = MonoMode.ink()
     private val paper = MonoMode.paper()
-    private val face: Typeface = runCatching { Typeface.createFromAsset(context.assets, MonoMode.FONT_ASSET) }
+    private val face: Typeface = runCatching { Typeface.createFromAsset(context.assets, MonoMode.FACE_ASSET) }
         .getOrDefault(Typeface.MONOSPACE)
     private val kit = MonoKit(context, ink, paper, face)
     private val handler = Handler(Looper.getMainLooper())
@@ -117,34 +117,37 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
     }
     private val outputCommand = kit.text("").apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
     private val outputLines = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    /** A command's answer, on the paper over the panels' foot: its name and a close, the command, then the answer dim. */
     private val outputPanel = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
-        background = kit.box()
-        setPadding(dp(10), dp(8), dp(10), dp(8))
+        setBackgroundColor(paper)
+        setPadding(0, dp(12), 0, dp(16))
         visibility = GONE
         isClickable = true
         addView(LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            addView(outputCommand, LinearLayout.LayoutParams(0, -2, 1f))
-            addView(kit.text("[x]").apply {
-                setPadding(dp(6), dp(2), dp(6), dp(2))
+            addView(kit.label(context.getString(R.string.mono_output_title)), LinearLayout.LayoutParams(0, -2, 1f))
+            addView(kit.text("×", color = kit.dim).apply {
+                gravity = Gravity.END or Gravity.CENTER_VERTICAL
                 contentDescription = context.getString(R.string.mono_output_close)
-                kit.pressable(this, framed = true)
+                kit.pressable(this, framed = false)
                 setOnClickListener { closeOutput() }
-            })
+            }, LinearLayout.LayoutParams(dp(32), dp(28)))
         })
+        addView(outputCommand, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(2) })
         addView(ScrollView(context).apply { isVerticalScrollBarEnabled = false; addView(outputLines) },
-            LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+            LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
     }
-    private val bottomBar = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; kit.boxOver(this); setPadding(kit.line, kit.line, kit.line, kit.line) }
-    private val statusTime = kit.text("")
-    private val statusSignal = kit.icon(MonoKit.Icons.SIGNAL, android.content.res.ColorStateList.valueOf(ink)).apply { isDuplicateParentStateEnabled = false }
+    private val bottomBar = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+    private val statusTime = kit.text("", MonoKit.SMALL_SP, kit.dim)
+    private val statusSignal = kit.icon(MonoKit.Icons.SIGNAL, android.content.res.ColorStateList.valueOf(kit.dim)).apply { isDuplicateParentStateEnabled = false }
     private val statusBattery = BatteryGlyph()
     private val chooser = FrameLayout(context).apply {
         visibility = GONE
         isClickable = true
-        setBackgroundColor(paper and 0x00FFFFFF or 0xCC000000.toInt())
+        // The home stays in sight behind a menu, faded to a quarter.
+        setBackgroundColor(paper and 0x00FFFFFF or 0xBF000000.toInt())
         setOnClickListener { visibility = GONE }
     }
 
@@ -170,11 +173,12 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
         RetuiThemeBridge.applyToKeyboardInput(input, source.directory(), "launcher")
         prefix.typeface = face
         LauncherFontScale.setBaseSize(prefix, MonoKit.BASE_SP, LauncherFontScale.offsetSp())
-        // The prompt is an inverted block at the start of the line.
-        prefix.setTextColor(paper)
-        prefix.setBackgroundColor(ink)
-        prefix.gravity = Gravity.CENTER
-        prefix.minWidth = dp(30)
+        // The prompt is a bold ink sign at the start of the line.
+        prefix.setTypeface(face, Typeface.BOLD)
+        prefix.setTextColor(ink)
+        prefix.background = null
+        prefix.gravity = Gravity.CENTER_VERTICAL
+        prefix.minWidth = 0
         prefix.maxLines = 1
         prefix.setShadowLayer(0f, 0f, 0f, 0)
     }
@@ -187,7 +191,13 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
     private val resultsScroll = CappedScroll().apply {
         isVerticalScrollBarEnabled = false
         isFillViewport = true
+        setBackgroundColor(paper)
         addView(results)
+        visibility = GONE
+    }
+    /** The panels fade into the paper above the suggestions. */
+    private val resultsFade = View(context).apply {
+        background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(paper and 0x00FFFFFF, paper))
         visibility = GONE
     }
     private var keyboardShown = false
@@ -201,9 +211,9 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
         setPadding(dp(10), 0, dp(10), 0)
         // Part of the command line's frame: flush with its right edge, set off by a rule on its left.
         kit.pressable(this, framed = false)
-        foreground = android.graphics.drawable.LayerDrawable(arrayOf(android.graphics.drawable.ColorDrawable(ink))).apply {
+        foreground = android.graphics.drawable.LayerDrawable(arrayOf(android.graphics.drawable.ColorDrawable(kit.hair))).apply {
             setLayerGravity(0, Gravity.START or Gravity.FILL_VERTICAL)
-            setLayerWidth(0, kit.line)
+            setLayerWidth(0, kit.thin)
         }
         setOnClickListener {
             // A phone held sideways swaps the command line and the soft keys; split screens swap screens.
@@ -283,7 +293,8 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
     private val inputBezel = bezel()
     private var arrangedAs: Any? = null
     private val onScreensChanged: () -> Unit = { post { arrange() } }
-    private val statusRule = View(context).apply { setBackgroundColor(ink) }
+    /** No rule under the status strip on Mono's open page; kept so every layout places the same pieces. */
+    private val statusRule = View(context).apply { visibility = GONE }
     private val panelsFrame = FrameLayout(context)
 
     private val tickRect = android.graphics.Rect()
@@ -332,15 +343,15 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
             insets
         }
 
-        // Status strip, like a handheld's: the page numbers (the current one in an inverted block), then the signal,
-        // the time and the battery.
+        // Status strip: the page numbers (the current one bold and underlined), then the signal, the time and the
+        // battery, dim.
         statusStrip.apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             addView(dots, LinearLayout.LayoutParams(0, -1, 1f))
             addView(statusSignal, LinearLayout.LayoutParams(dp(14), dp(14)).apply { marginEnd = dp(10) })
             addView(statusTime, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(10) })
-            addView(statusBattery, LinearLayout.LayoutParams(dp(26), dp(12)))
+            addView(statusBattery, LinearLayout.LayoutParams(dp(22), dp(11)))
         }
 
         // Answers and suggestions open over the panels' bottom edge, or fill the input screen when split.
@@ -348,6 +359,7 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.BOTTOM
             addView(outputPanel, LinearLayout.LayoutParams(-1, -2))
+            addView(resultsFade, LinearLayout.LayoutParams(-1, dp(24)))
             addView(resultsScroll, LinearLayout.LayoutParams(-1, -2))
         }
 
@@ -355,8 +367,9 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
         commandLine.apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            kit.boxOver(this)
-            setPadding(kit.line, kit.line, kit.line, kit.line)
+            // One hairline above it, nothing else.
+            background = MonoKit.overline(kit.hair, kit.thin)
+            setPadding(0, kit.thin, 0, 0)
             addView(prefix, LinearLayout.LayoutParams(-2, -1))
             addView(input, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(10); marginEnd = dp(10) })
             addView(submit)
@@ -364,20 +377,19 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
             setOnClickListener { input.requestFocus(); showKeyboard() }
         }
 
-        // Soft keys: one framed strip, an icon over each name, like the printed buttons under a handheld's screen.
+        // Soft keys: an icon over each name, dim, with no boxes.
         listOf(
             Triple(R.string.mono_bar_apps, MonoKit.Icons.APPS) { source.openApps() },
             Triple(R.string.mono_bar_search, MonoKit.Icons.SEARCH) { input.requestFocus(); showKeyboard() },
             Triple(R.string.mono_bar_widgets, MonoKit.Icons.WIDGETS) { source.openWidgets() },
             Triple(R.string.mono_bar_settings, MonoKit.Icons.SETTINGS) { source.openSettings() }
         ).forEachIndexed { index, (label, icon, run) ->
-            if (index > 0) bottomBar.addView(View(context).apply { setBackgroundColor(ink) }, LinearLayout.LayoutParams(kit.line, -1))
             bottomBar.addView(LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                addView(kit.icon(icon), LinearLayout.LayoutParams(dp(16), dp(16)))
-                addView(kit.text(context.getString(label), MonoKit.SMALL_SP).apply { maxLines = 1 },
-                    LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(3) })
+                addView(kit.icon(icon, android.content.res.ColorStateList.valueOf(kit.dim)), LinearLayout.LayoutParams(dp(13), dp(13)))
+                addView(kit.text(context.getString(label), MonoKit.LABEL_SP, kit.dim).apply { maxLines = 1 },
+                    LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(4) })
                 kit.pressable(this, framed = false)
                 setOnClickListener { run() }
             }, LinearLayout.LayoutParams(0, -1, 1f))
@@ -392,16 +404,15 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
     }
 
 
-    /** The screen sits in a bezel: a heavy ink frame, a gap, then a fine dim one, holding a column. */
+    /** A screen's column, on the open paper with a wide margin: no bezel around it. */
     private fun bezel() = FrameLayout(context).apply {
-        kit.frame(this)
-        setPadding(dp(3) + kit.line, dp(3) + kit.line, dp(3) + kit.line, dp(3) + kit.line)
         addView(FrameLayout(context).apply {
-            background = GradientDrawable().apply { setColor(paper); setStroke(maxOf(1, dp(1)), kit.dim) }
-            setPadding(dp(8), dp(6), dp(8), dp(8))
+            setPadding(dp(16), dp(16), dp(16), dp(8))
             addView(LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }, LayoutParams(-1, -1))
         }, LayoutParams(-1, -1))
     }
+    /** The space between the status strip and the panels, as between panels. */
+    private val panelsTop get() = dp(18)
     private fun columnOf(bezel: FrameLayout) = (bezel.getChildAt(0) as FrameLayout).getChildAt(0) as LinearLayout
 
     override fun onAttachedToWindow() {
@@ -472,9 +483,9 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
             column.addView(statusRule, LinearLayout.LayoutParams(-1, kit.line))
             panelsFrame.addView(panelArea, LayoutParams(-1, -1))
             panelsFrame.addView(answers, LayoutParams(-1, -1))
-            column.addView(panelsFrame, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(8) })
-            column.addView(commandLine, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(8) })
-            column.addView(bottomBar, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(8) })
+            column.addView(panelsFrame, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = panelsTop })
+            column.addView(commandLine, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = panelsTop })
+            column.addView(bottomBar, LinearLayout.LayoutParams(-1, dp(44)).apply { topMargin = dp(6) })
         }
         /**
          * A phone held sideways: one frame, as in portrait, holding two sections side by side (see [SidewaysHost]).
@@ -486,15 +497,15 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
             frame.addView(statusStrip, LinearLayout.LayoutParams(-1, dp(28)))
             frame.addView(statusRule, LinearLayout.LayoutParams(-1, kit.line))
             val keys = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-            keys.addView(leftSlot, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(8) })
+            keys.addView(leftSlot, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = panelsTop })
             // The soft keys match the command line's height.
-            keys.addView(bottomBar, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(8) })
+            keys.addView(bottomBar, LinearLayout.LayoutParams(-1, dp(44)).apply { topMargin = dp(6) })
             val line = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-            line.addView(rightSlot, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(8) })
-            line.addView(commandLine, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(8) })
+            line.addView(rightSlot, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = panelsTop })
+            line.addView(commandLine, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = panelsTop })
             val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
             row.addView(if (inputLeft) line else keys, LinearLayout.LayoutParams(0, -1, 1f))
-            row.addView(if (inputLeft) keys else line, LinearLayout.LayoutParams(0, -1, 1f).apply { marginStart = dp(8) })
+            row.addView(if (inputLeft) keys else line, LinearLayout.LayoutParams(0, -1, 1f).apply { marginStart = dp(20) })
             val host = SidewaysHost(row)
             sidewaysHost = host
             frame.addView(host, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -524,11 +535,11 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
                 pages.addView(statusStrip, LinearLayout.LayoutParams(-1, dp(28)))
                 pages.addView(statusRule, LinearLayout.LayoutParams(-1, kit.line))
                 panelsFrame.addView(panelArea, LayoutParams(-1, -1))
-                pages.addView(panelsFrame, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(8) })
-                pages.addView(bottomBar, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(8) })
+                pages.addView(panelsFrame, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = panelsTop })
+                pages.addView(bottomBar, LinearLayout.LayoutParams(-1, dp(44)).apply { topMargin = dp(6) })
                 val inputs = columnOf(inputBezel)
                 inputs.addView(answers, LinearLayout.LayoutParams(-1, 0, 1f))
-                inputs.addView(commandLine, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(8) })
+                inputs.addView(commandLine, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = panelsTop })
                 if (inputLeft) { pane(0, layout.split.start, inputBezel); pane(layout.split.end, width, pagesBezel) }
                 else { pane(0, layout.split.start, pagesBezel); pane(layout.split.end, width, inputBezel) }
             }
@@ -544,30 +555,30 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
             val scale = status?.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, 100) ?: 100
             if (level < 0 || scale <= 0) -1 else level * 100 / scale
         }.getOrDefault(-1)
-        // The bars are dim with no network.
+        // The bars are dim, and fainter still with no network.
         val online = runCatching {
             (context.getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager).activeNetwork != null
         }.getOrDefault(false)
-        statusSignal.colors = android.content.res.ColorStateList.valueOf(if (online) ink else kit.dim)
+        statusSignal.colors = android.content.res.ColorStateList.valueOf(if (online) kit.dim else kit.faint)
         statusSignal.invalidate()
     }
 
-    /** The battery as an outlined cell filled to the level, with a nub. */
+    /** The battery as a hairline cell filled to the level, with a nub, in the dim ink. */
     private inner class BatteryGlyph : View(context) {
         var level = -1
             set(value) { field = value; invalidate() }
         private val paint = android.graphics.Paint()
 
         override fun onDraw(canvas: android.graphics.Canvas) {
-            val l = kit.line.toFloat()
-            val nub = l
-            val w = width - nub
-            paint.color = ink
+            val l = kit.thin.toFloat()
+            val nub = dp(2).toFloat()
+            val w = width - nub - l
+            paint.color = kit.dim
             canvas.drawRect(0f, 0f, w, height.toFloat(), paint)
-            canvas.drawRect(w, height * 0.3f, width.toFloat(), height * 0.7f, paint)
+            canvas.drawRect(w + l, height * 0.3f, width.toFloat(), height * 0.7f, paint)
             paint.color = paper
             canvas.drawRect(l, l, w - l, height - l, paint)
-            paint.color = ink
+            paint.color = kit.dim
             val fill = if (level < 0) 0f else (w - l * 4) * level / 100f
             canvas.drawRect(l * 2, l * 2, l * 2 + fill, height - l * 2, paint)
         }
@@ -618,7 +629,7 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
                         grid.rows = MonoLayout.height(part)
                         // The add slot goes in the right half, where a page has room left.
                         if (n == 1) slot(grid, page, part, 0, grid.rows < MonoLayout.HALF_ROWS)
-                        halves.addView(grid, LinearLayout.LayoutParams(0, -1, 1f).apply { if (n == 1) marginStart = dp(8) })
+                        halves.addView(grid, LinearLayout.LayoutParams(0, -1, 1f).apply { if (n == 1) marginStart = dp(20) })
                     }
                     pagerView.addView(halves)
                 } else {
@@ -775,43 +786,41 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
             { fnKeys = it; bindKeys() }, { }, { lifted?.key(it) })
     }
 
-    /** The page numbers in the status strip, the current one in an inverted block; a tap goes to that page. */
+    /** The page numbers in the status strip, the current one bold and underlined; a tap goes to that page. */
     private fun showDots() {
         dots.removeAllViews()
         val pagerView = pager ?: return
         pages.indices.forEach { page ->
-            val current = page == pagerView.page
-            dots.addView(kit.text((page + 1).toString(), MonoKit.BASE_SP, if (current) paper else kit.dim).apply {
+            dots.addView(kit.text((page + 1).toString(), MonoKit.BASE_SP).apply {
                 gravity = Gravity.CENTER
                 includeFontPadding = false
-                if (current) setBackgroundColor(ink)
+                setPadding(0, 0, 0, dp(2))
+                kit.chosen(this, page == pagerView.page)
                 setOnClickListener { pagerView.go(page) }
                 setOnLongClickListener { dots.performLongClick() }
-            }, LinearLayout.LayoutParams(dp(22), -1).apply { marginEnd = dp(2) })
+            }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(16) })
         }
         // A new page at the end, and straight to it.
-        dots.addView(FrameLayout(context).apply {
-            addView(kit.icon(MonoKit.Icons.PLUS, android.content.res.ColorStateList.valueOf(kit.dim)), FrameLayout.LayoutParams(dp(12), dp(12), Gravity.CENTER))
+        dots.addView(kit.text("+", MonoKit.BASE_SP, kit.dim).apply {
+            gravity = Gravity.CENTER
+            includeFontPadding = false
+            setPadding(0, 0, 0, dp(2))
             contentDescription = context.getString(R.string.mono_page_add)
             setOnClickListener {
                 panelState["page"] = pages.size.toString()
                 save(MonoLayout.addPage(pages, pages.lastIndex))
             }
             setOnLongClickListener { dots.performLongClick() }
-        }, LinearLayout.LayoutParams(dp(22), -1))
+        }, LinearLayout.LayoutParams(-2, -2))
     }
 
-    /** The dashed slot at the end of a page that adds a panel to it. */
+    /** The slot at the end of a page that adds a panel to it: a faint wash of ink. */
     private fun addSlot(page: Int, gap: Boolean = false): View = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER
         tag = 0
-        background = GradientDrawable().apply {
-            setColor(paper)
-            setStroke(kit.line, kit.dim, dp(6).toFloat(), dp(4).toFloat())
-        }
-        addView(kit.icon(MonoKit.Icons.PLUS, android.content.res.ColorStateList.valueOf(kit.dim)), LinearLayout.LayoutParams(dp(14), dp(14)))
-        addView(kit.text(context.getString(R.string.mono_add_panel), color = kit.dim), LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(10) })
+        setBackgroundColor(kit.tint)
+        addView(kit.text("+ " + context.getString(R.string.mono_add_panel), color = kit.dim), LinearLayout.LayoutParams(-2, -2))
         setOnClickListener { chooseNew(page, gap) }
     }
 
@@ -826,7 +835,9 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
         var rows = 0
         private var unit = 0f
         private var cell = 0f
-        private val gap get() = dp(8)
+        /** Whitespace sets the panels apart: a little more across than down. */
+        private val gap get() = dp(18)
+        private val across get() = dp(20)
 
         fun put(view: View, column: Int, row: Int, columns: Int, rows: Int) {
             view.tag = intArrayOf(column, row, columns, rows)
@@ -845,13 +856,13 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
             val width = MeasureSpec.getSize(widthMeasureSpec)
             val height = if (fill) MeasureSpec.getSize(heightMeasureSpec) else viewport.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels / 2
             unit = (height + gap).toFloat() / (if (fill) maxOf(pageRows, rows) else pageRows)
-            cell = (width + gap).toFloat() / MonoLayout.COLUMNS
+            cell = (width + across).toFloat() / MonoLayout.COLUMNS
             var bottom = if (rows > 0) slotTop() - gap else 0
             for (i in 0 until childCount) {
                 val child = getChildAt(i)
                 val spot = child.tag as? IntArray
                 if (spot != null) {
-                    child.measure(exactly(cell * spot[2] - gap), exactly(unit * spot[3] - gap))
+                    child.measure(exactly(cell * spot[2] - across), exactly(unit * spot[3] - gap))
                 } else {
                     val slot = if (fill) maxOf(dp(44), height - slotTop()) else maxOf(dp(44), (unit - gap).roundToInt())
                     child.measure(exactly(width.toFloat()), exactly(slot.toFloat()))
@@ -1090,33 +1101,54 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
 
     /** One line of a menu: a choice, or with no [run] a section heading. A [current] choice is marked and inert. */
     /** With [edit], the row offers add (its [run]) and edit as two equal buttons, in place of a tap on the row. */
-    private class Choice(val label: String, val note: String? = null, val current: Boolean = false, val run: (() -> Unit)? = null, val edit: (() -> Unit)? = null)
+    /** [inline] choices that follow each other share one line (the sizes). */
+    private class Choice(val label: String, val note: String? = null, val current: Boolean = false, val run: (() -> Unit)? = null,
+                         val edit: (() -> Unit)? = null, val inline: Boolean = false)
 
     private fun heading(label: String) = Choice(label)
     private fun choice(label: String, note: String? = null, run: () -> Unit) = Choice(label, note, run = run)
 
-    /** A menu over the home: a title, then sections of choices under dim headings with a rule above each. */
+    /**
+     * A menu over the home: a card on the paper with a soft shadow and a hairline edge, its title in bold, then
+     * sections of choices under small dim names. A section with no name is a hairline, setting remove apart.
+     */
     private fun menu(title: String, choices: List<Choice>) {
         chooser.removeAllViews()
         val list = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            background = kit.box()
-            setPadding(dp(10), dp(8), dp(10), dp(8))
+            background = GradientDrawable().apply { setColor(paper); setStroke(kit.thin, kit.hair) }
+            elevation = dp(10).toFloat()
+            setPadding(dp(22), dp(20), dp(22), dp(10))
             isClickable = true
-            addView(kit.text(title), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(4) })
+            addView(kit.text(title, MonoKit.BASE_SP + 2).apply { setTypeface(face, Typeface.BOLD) }, LinearLayout.LayoutParams(-1, -2))
         }
+        var row: LinearLayout? = null
         choices.forEach { choice ->
+            if (!choice.inline) row = null
             if (choice.run == null && !choice.current) {
-                list.addView(View(context).apply { setBackgroundColor(kit.dim) }, LinearLayout.LayoutParams(-1, maxOf(1, dp(1))).apply { topMargin = dp(8) })
-                // A heading with no words is just the rule, setting remove apart.
-                if (choice.label.isNotEmpty()) list.addView(kit.text(choice.label, MonoKit.SMALL_SP, kit.dim).apply { setPadding(dp(6), dp(4), dp(6), dp(2)) }, LinearLayout.LayoutParams(-1, -2))
+                if (choice.label.isEmpty()) list.addView(View(context).apply { setBackgroundColor(kit.hair) },
+                    LinearLayout.LayoutParams(-1, kit.thin).apply { topMargin = dp(8) })
+                else list.addView(kit.label(choice.label, kit.dim), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(18) })
+                return@forEach
+            }
+            if (choice.inline) {
+                val line = row ?: LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+                    .also { row = it; list.addView(it, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) }) }
+                line.addView(kit.text(choice.label, MonoKit.BASE_SP + 1).apply {
+                    setPadding(0, dp(4), 0, dp(4))
+                    kit.chosen(this, choice.current)
+                    if (!choice.current) {
+                        isClickable = true
+                        setOnClickListener { chooser.visibility = GONE; choice.run?.invoke() }
+                    }
+                }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(24) })
                 return@forEach
             }
             list.addView(LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(6), dp(5), dp(6), dp(5))
-                addView(kit.text((if (choice.current) "> " else "  ") + choice.label, color = if (choice.current) kit.dim else ink), LinearLayout.LayoutParams(0, -2, 1f))
+                minimumHeight = dp(40)
+                addView(kit.text(choice.label, MonoKit.BASE_SP + 1).apply { if (choice.current) setTypeface(face, Typeface.BOLD) }, LinearLayout.LayoutParams(0, -2, 1f))
                 choice.note?.let { addView(kit.text(it, MonoKit.SMALL_SP, kit.dim)) }
                 if (choice.edit != null) {
                     listOf(context.getString(R.string.terminal_home_action_add) to choice.run, context.getString(R.string.terminal_home_action_edit) to choice.edit).forEach { (label, run) ->
@@ -1132,8 +1164,13 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
                 }
             }, LinearLayout.LayoutParams(-1, -2))
         }
-        chooser.addView(ScrollView(context).apply { isVerticalScrollBarEnabled = false; addView(list) },
-            LayoutParams(-1, -2, Gravity.CENTER).apply { setMargins(dp(32), dp(32), dp(32), dp(32)) })
+        chooser.addView(ScrollView(context).apply {
+            isVerticalScrollBarEnabled = false
+            // Room around the card for its shadow.
+            clipToPadding = false
+            setPadding(0, dp(16), 0, dp(16))
+            addView(list)
+        }, LayoutParams(-1, -2, Gravity.CENTER).apply { setMargins(dp(36), dp(16), dp(36), dp(16)) })
         chooser.visibility = VISIBLE
     }
 
@@ -1155,7 +1192,7 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
                 val next = MonoLayout.replace(pages, page, slot, MonoLayout.Item(item.kind, columns, rows, window, item.widget, item.options))
                 // A size the page has no room for is left out, so a 4×2 is always a true 4×2.
                 if (!current && !fits(next, page)) return@forEach
-                choices += Choice("$columns×$rows", current = current, run = { save(next) })
+                choices += Choice("$columns×$rows", current = current, run = { save(next) }, inline = true)
             }
         }
         // Up or down only when it would land somewhere else on screen.
@@ -1307,6 +1344,7 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
 
     private fun showResults(show: Boolean) {
         resultsScroll.visibility = if (show) VISIBLE else GONE
+        resultsFade.visibility = resultsScroll.visibility
         bottomBar.visibility = if (show) GONE else VISIBLE
         if (show) outputPanel.visibility = GONE
         if (show) lifted?.let { termEvents.drop(it) }
@@ -1334,7 +1372,9 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
     /** A command run from the command line: the output panel opens for its answer. */
     fun echo(command: String) {
         echoedAt = android.os.SystemClock.uptimeMillis()
-        outputCommand.text = "$ $command"
+        outputCommand.text = android.text.SpannableString("$ $command").apply {
+            setSpan(android.text.style.StyleSpan(Typeface.BOLD), 0, 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
         outputLines.removeAllViews()
         // Opens once the input has closed, which hides it.
         post { outputPanel.visibility = VISIBLE }
@@ -1349,7 +1389,7 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
         val value = text?.toString()?.trim().orEmpty()
         if (value.isEmpty() || android.os.SystemClock.uptimeMillis() - echoedAt > ANSWER_WINDOW_MS) return
         value.lines().forEach { lineText ->
-            outputLines.addView(kit.text(lineText, color = if (outputLines.childCount == 0) kit.dim else ink))
+            outputLines.addView(kit.text(lineText, color = kit.dim))
         }
         while (outputLines.childCount > OUTPUT_LINES) outputLines.removeViewAt(0)
         outputPanel.visibility = VISIBLE

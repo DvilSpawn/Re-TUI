@@ -133,6 +133,7 @@
     <string name="mono_library_music">music</string>
     <string name="mono_library_open_music">open the music library</string>
     <string name="mono_output_close">Close the output</string>
+    <string name="mono_output_title">output</string>
     <string name="mono_remove_panel">remove</string>
     <string name="mono_move_up">up</string>
     <string name="mono_move_down">down</string>

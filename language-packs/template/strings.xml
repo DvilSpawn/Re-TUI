@@ -2349,6 +2349,7 @@ Unable to read Android Calendar.</string>
     <string name="mono_no_room">No room on this page. Make a panel smaller or add a page.</string>
     <string name="mono_no_room_note">no room</string>
     <string name="mono_output_close">Close the output</string>
+    <string name="mono_output_title">output</string>
     <string name="mono_page_add">add a page</string>
     <string name="mono_page_remove">remove this page and its panels</string>
     <string name="mono_pages_title">pages</string>
