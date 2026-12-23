@@ -1098,7 +1098,9 @@ class TerminalHomeView(context: Context) : LinearLayout(context) {
             val child = scroll.getChildAt(0) ?: return@add
             val rect = android.graphics.Rect(0, 0, view.width, view.height)
             runCatching { (child as ViewGroup).offsetDescendantRectToMyCoords(view, rect) }.onFailure { return@add }
-            val y = (rect.top - (scroll.height - rect.height()) / 2).coerceIn(0, (child.height - scroll.height).coerceAtLeast(0))
+            // The bar's clearance is the scroll view's bottom padding: centre in what is left above it.
+            val seen = scroll.height - scroll.paddingBottom
+            val y = (rect.top - (seen - rect.height()) / 2).coerceIn(0, (child.height + scroll.paddingBottom - scroll.height).coerceAtLeast(0))
             val still = android.provider.Settings.Global.getFloat(context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
             if (still) { scroll.scrollTo(0, y); return@add }
             scroll.smoothScrollTo(0, y)
