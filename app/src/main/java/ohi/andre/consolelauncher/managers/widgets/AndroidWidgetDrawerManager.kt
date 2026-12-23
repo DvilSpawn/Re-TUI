@@ -1385,11 +1385,11 @@ class AndroidWidgetDrawerManager(
         }
     }
 
-    private fun addEditControls(frame: FrameLayout, record: WidgetRecord, width: Int, height: Int) {
+    private fun addEditControls(frame: FrameLayout, record: WidgetRecord, frameWidth: Int, frameHeight: Int) {
         val bounds = appWidgetManager.getAppWidgetInfo(record.appWidgetId)?.let(::widgetSpanBounds)
         val resizable = bounds != null && (bounds.minColumns != bounds.maxColumns || bounds.minRows != bounds.maxRows)
-        val grip = Tuils.dpToPx(context, 48).coerceAtMost(min(width, height) / 2)
-        addRemoveButton(frame, record, width, if (resizable) grip else 0)
+        val grip = Tuils.dpToPx(context, 48).coerceAtMost(min(frameWidth, frameHeight) / 2)
+        addRemoveButton(frame, record, frameWidth, if (resizable) grip else 0)
         if (bounds == null || !resizable) return
         for (top in listOf(true, false)) for (left in listOf(true, false)) {
             val corner = (if (top) "top" else "bottom") + "-" + (if (left) "left" else "right")
@@ -1474,9 +1474,9 @@ class AndroidWidgetDrawerManager(
     }
 
     /** The ✕ on the selected widget, styled as the ✓ button, beside the top-right grip; too narrow, it centres. */
-    private fun addRemoveButton(frame: FrameLayout, record: WidgetRecord, width: Int, grip: Int) {
-        val size = Tuils.dpToPx(context, FAB_DP).coerceAtMost(width / 2)
-        val beside = width >= size + 2 * grip
+    private fun addRemoveButton(frame: FrameLayout, record: WidgetRecord, frameWidth: Int, grip: Int) {
+        val size = Tuils.dpToPx(context, FAB_DP).coerceAtMost(frameWidth / 2)
+        val beside = frameWidth >= size + 2 * grip
         val button = android.widget.ImageView(context).apply {
             tag = REMOVE_BUTTON_TAG
             contentDescription = context.getString(R.string.widget_pane_remove)
@@ -1493,6 +1493,8 @@ class AndroidWidgetDrawerManager(
         }
         frame.addView(button, FrameLayout.LayoutParams(size, size,
             Gravity.TOP or if (beside) Gravity.RIGHT else Gravity.CENTER_HORIZONTAL).apply {
+            // Just inside the selection outline, so the outline stays whole.
+            topMargin = Tuils.dpToPx(context, 4)
             if (beside) rightMargin = grip
         })
     }
