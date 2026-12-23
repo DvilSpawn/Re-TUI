@@ -43,7 +43,7 @@ public class OfflineHelpCatalogTest {
             if (entries.group(4) == null) roots.add(id);
             else articleCategories.put(id, entries.group(4));
         }
-        assertEquals(Arrays.asList("getting-started", "apps", "commands", "appearance", "presets",
+        assertEquals(Arrays.asList("getting-started", "apps", "commands", "appearance", "widgets", "presets",
                 "tools", "automation", "troubleshooting", "reference"), roots);
         assertEquals("getting-started", articleCategories.get("terminal-basics"));
         assertEquals("automation", articleCategories.get("termux-workspace"));

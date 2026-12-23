@@ -28,7 +28,7 @@
     <string name="widget_creator_thick">thick</string>
     <string name="widget_creator_ink">ink</string>
     <string name="widget_creator_back">back</string>
-    <string name="widget_creator_value">value</string>
+    <string name="widget_creator_value">shows</string>
     <string name="widget_creator_align">align</string>
     <string name="widget_creator_align_left">left</string>
     <string name="widget_creator_align_center">center</string>
@@ -108,6 +108,14 @@
     <string name="widget_creator_cancel">cancel</string>
     <string name="widget_creator_use">use</string>
     <string name="widget_pane_create">create a widget</string>
+    <string name="widget_creator_place_title">saved</string>
+    <string name="widget_creator_place_ask">Add %1$s to %2$s now?</string>
+    <string name="widget_creator_place_terminal">Terminal home</string>
+    <string name="widget_creator_place_mono">this Mono page</string>
+    <string name="widget_creator_place_pane">the widget pane</string>
+    <string name="widget_creator_place_yes">add to home</string>
+    <string name="widget_creator_place_no">not now</string>
+    <string name="widget_creator_new_widget">+ new widget</string>
     <string name="widget_pane_create_hint">opens creator</string>
     <string name="widget_creator_more">⋯</string>
     <string name="widget_creator_more_title">more</string>

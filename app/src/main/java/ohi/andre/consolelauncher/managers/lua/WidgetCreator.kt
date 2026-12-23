@@ -213,3 +213,34 @@ internal object WidgetCreator {
 
     """.trimIndent() + "\n"
 }
+
+/**
+ * A widget the creator was asked to put on home after saving it: held until the home it goes to ([TERMINAL], [MONO] or
+ * the widget [PANE]) shows again and takes it. Only one waits; a newer request replaces it.
+ */
+object WidgetPlacement {
+    const val TERMINAL = "terminal"
+    const val MONO = "mono"
+    const val PANE = "pane"
+    @Volatile private var pending: Pair<String, String>? = null
+
+    fun request(widgetId: String, place: String) { pending = widgetId to place }
+
+    /** The widget waiting for [place], once: null when none waits there. */
+    @Synchronized fun take(place: String): String? = pending?.takeIf { it.second == place }?.first?.also { pending = null }
+
+    /** Whether a widget waits for [place], without taking it. */
+    fun waiting(place: String): Boolean = pending?.second == place
+
+    /** Where a creator opened by the command puts a new widget: the home of the mode in use. */
+    fun forMode(mode: String?): String? = when (mode?.trim()?.lowercase(java.util.Locale.ROOT)) {
+        "terminal" -> TERMINAL
+        "mono" -> MONO
+        "classic" -> PANE
+        else -> null
+    }
+
+    /** The cells a creator widget asks for, from its "-- size" header; 2×2 when it names none. */
+    fun size(script: String?): Pair<Int, Int> =
+        Regex("""^-- size = "(\d)x(\d)"""", RegexOption.MULTILINE).find(script.orEmpty())?.destructured?.let { (c, r) -> c.toInt() to r.toInt() } ?: (2 to 2)
+}
