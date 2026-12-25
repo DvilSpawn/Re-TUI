@@ -70,7 +70,7 @@ open class cntcts : ParamCommand() {
             }
 
             override fun onArgNotFound(pack: ExecutePack, index: Int): String? {
-                return pack.context.getString(R.string.output_numbernotfound)
+                return askForContacts(pack) ?: pack.context.getString(R.string.output_numbernotfound)
             }
         },
         edit {
@@ -90,7 +90,7 @@ open class cntcts : ParamCommand() {
             }
 
             override fun onArgNotFound(pack: ExecutePack, index: Int): String? {
-                return pack.context.getString(R.string.output_numbernotfound)
+                return askForContacts(pack) ?: pack.context.getString(R.string.output_numbernotfound)
             }
         },
         l {
@@ -120,7 +120,7 @@ open class cntcts : ParamCommand() {
             }
 
             override fun onArgNotFound(pack: ExecutePack, index: Int): String? {
-                return pack.context.getString(R.string.output_numbernotfound)
+                return askForContacts(pack) ?: pack.context.getString(R.string.output_numbernotfound)
             }
         };
 
@@ -169,21 +169,7 @@ open class cntcts : ParamCommand() {
         return Param.Companion.labels()
     }
 
-    override fun doThings(pack: ExecutePack): String? {
-        if (ContextCompat.checkSelfPermission(
-                pack.context,
-                Manifest.permission.READ_CONTACTS
-            ) != PackageManager.PERMISSION_GRANTED
-        ) {
-            ActivityCompat.requestPermissions(
-                pack.context as Activity,
-                arrayOf<String>(Manifest.permission.READ_CONTACTS),
-                LauncherActivity.COMMAND_REQUEST_PERMISSION
-            )
-            return pack.context.getString(R.string.output_waitingpermission)
-        }
-        return null
-    }
+    override fun doThings(pack: ExecutePack): String? = askForContacts(pack)
 
     override fun priority(): Int {
         return 3
@@ -192,4 +178,21 @@ open class cntcts : ParamCommand() {
     override fun helpRes(): Int {
         return R.string.help_cntcts
     }
+}
+
+/** Asks for contacts access when it is missing. Null when it is already granted. */
+private fun askForContacts(pack: ExecutePack): String? {
+    if (ContextCompat.checkSelfPermission(
+            pack.context,
+            Manifest.permission.READ_CONTACTS
+        ) != PackageManager.PERMISSION_GRANTED
+    ) {
+        ActivityCompat.requestPermissions(
+            pack.context as Activity,
+            arrayOf<String>(Manifest.permission.READ_CONTACTS),
+            LauncherActivity.COMMAND_REQUEST_PERMISSION
+        )
+        return pack.context.getString(R.string.output_waitingpermission)
+    }
+    return null
 }
