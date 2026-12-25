@@ -62,6 +62,10 @@ class call : CommandAbstraction {
 
     override fun onArgNotFound(pack: ExecutePack, indexNotFound: Int): String {
         val info = pack as MainPack
+        // Without contacts access no name can be found, and exec is what asks for it.
+        if (ContextCompat.checkSelfPermission(info.context, Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) {
+            return exec(pack)
+        }
         return info.res.getString(R.string.output_numbernotfound)
     }
 }
