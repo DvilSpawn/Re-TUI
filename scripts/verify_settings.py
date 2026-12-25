@@ -261,9 +261,17 @@ def main():
                 skipped=case.find('skipped');failure=case.find('failure');error=case.find('error')
                 host['junit'].append(dict(variant=variant,className=suite.get('name'),test=case.get('name'),
                     status='failed' if failure is not None or error is not None else 'skipped' if skipped is not None else 'passed',
-                    reason=skipped.get('message','') if skipped is not None else ''))
+                    reason=next((node.get('message','') for node in (failure,error,skipped) if node is not None),'')))
     host['counts']=dict(Counter(test['status'] for test in host['junit']))
     (args.output/'host-report.json').write_text(json.dumps(host,indent=2))
+    # The logs only reach CI as an artifact, so say here what failed and why.
+    for entry in host['commands']:
+        if entry['exitCode']:
+            print('\nFAILED (exit', str(entry['exitCode']) + '):', ' '.join(entry['command']))
+            print('\n'.join(Path(entry['log']).read_text(errors='replace').splitlines()[-120:]), flush=True)
+    for test in host['junit']:
+        if test['status'] == 'failed':
+            print('FAILED', test['variant'], test['className'], test['test'], '-', test['reason'], flush=True)
     return int(any(results))
 
 
