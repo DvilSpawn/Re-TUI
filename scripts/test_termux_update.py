@@ -6,6 +6,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import time
 import unittest
 import uuid
 
@@ -106,9 +107,15 @@ class HelperUpdateTest(unittest.TestCase):
         def run(*args):
             return subprocess.check_output([tmux, '-L', server, *args], text=True).strip()
         try:
-            run('new-session', '-d', '-s', 'retui-update', 'sleep 120')
-            run('new-window', '-d', '-t', 'retui-update', 'sleep 120')
-            before = run('list-panes', '-a', '-F', '#{window_id}:#{pane_pid}:#{pane_current_command}')
+            run('new-session', '-d', '-s', 'retui-update', 'exec sleep 120')
+            run('new-window', '-d', '-t', 'retui-update', 'exec sleep 120')
+            # tmux returns before the panes have started sleep, so wait for both to settle.
+            deadline = time.monotonic() + 5
+            while True:
+                before = run('list-panes', '-a', '-F', '#{window_id}:#{pane_pid}:#{pane_current_command}')
+                if all(line.endswith(':sleep') for line in before.splitlines()): break
+                self.assertLess(time.monotonic(), deadline, 'Panes did not start: ' + before)
+                time.sleep(.02)
             pids = [int(line.split(':')[1]) for line in before.splitlines()]
             self.assertEqual(0, self.update().returncode)
             self.assertNotEqual(0, self.update(checksum='0' * 64).returncode)
