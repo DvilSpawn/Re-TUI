@@ -616,7 +616,8 @@ bridge_socket_client() {
     output_driven=0
     cleanup_socket_client() {
         if [ -n "$stream_pid" ]; then
-            kill "$stream_pid" 2>/dev/null || true
+            # A signal that lands before the new stream sets its trap is lost, so repeat it until the stream is gone.
+            while kill "$stream_pid" 2>/dev/null; do sleep 0.02; done
             wait "$stream_pid" 2>/dev/null || true
             stream_pid=""
         fi
