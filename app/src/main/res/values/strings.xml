@@ -76,6 +76,21 @@
     <!-- various errors -->
     <string name="output_nopermissions">You didn\'t grant the permission</string>
     <string name="output_waitingpermission">Waiting permission</string>
+    <!-- After a command's permission question. %1$s is one of the three "access" names below. -->
+    <string name="permission_allowed">Access allowed. Run the command again.</string>
+    <string name="permission_refused">%1$s was refused. Run the command again to be asked again.</string>
+    <string name="permission_refused_for_good">%1$s was refused, and Android won\'t ask again. You can allow it in the app\'s settings.</string>
+    <string name="permission_not_allowed">%1$s wasn\'t allowed. Run the command again, or allow it in the app\'s settings.</string>
+    <string name="permission_contacts">Contacts access</string>
+    <string name="permission_phone">Phone access</string>
+    <string name="permission_camera">Camera access</string>
+    <string name="permission_needed_title">Permission needed</string>
+    <!-- %1$s is the command, such as call; %2$s is "your contacts", "your phone" or "your camera". -->
+    <string name="permission_needed_message">%1$s needs access to %2$s. Android won\'t ask again, but you can allow it in the app\'s settings.</string>
+    <string name="permission_your_contacts">your contacts</string>
+    <string name="permission_your_phone">your phone</string>
+    <string name="permission_your_camera">your camera</string>
+    <string name="permission_not_now">Not now</string>
     <string name="output_invalidarg">Invalid argument</string>
     <string name="output_lessarg">Less arguments than expected</string>
     <string name="invalid_integer">Invalid integer</string>

@@ -35,6 +35,9 @@ internal interface HomeMode {
     fun beforeSearchCommand(command: String) = Unit
     fun afterSearchCommand() = Unit
 
+    /** [command]'s answer is about to be shown long after it ran, as when a permission question came in between. */
+    fun beforeLateAnswer(command: String) = beforeSearchCommand(command)
+
     /** Rebuilding the search layout hands focus back to the search bar. */
     val focusesSearchInput: Boolean get() = false
 

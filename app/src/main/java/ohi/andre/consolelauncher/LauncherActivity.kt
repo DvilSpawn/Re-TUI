@@ -29,7 +29,9 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
+import ohi.andre.consolelauncher.commands.CommandPermissions
 import ohi.andre.consolelauncher.commands.tuixt.TuixtActivity
+import ohi.andre.consolelauncher.commands.tuixt.TuixtDialog
 import ohi.andre.consolelauncher.calculator.CalculatorEngine
 import ohi.andre.consolelauncher.managers.terminal.RegexManager
 import ohi.andre.consolelauncher.managers.preset.SpaceManager
@@ -858,6 +860,7 @@ class LauncherActivity : ohi.andre.consolelauncher.localization.LocalizedAppComp
             applyFullscreen(this)
         }
         if (hasFocus) requestStartupHomeAfterDraw()
+        if (hasFocus) showPermissionAnswer()
         // Rotating briefly takes the window's focus; getting it back is not the user arriving at the launcher.
         val rotated = hasFocus && rotatedSinceWindowFocus
         if (hasFocus) rotatedSinceWindowFocus = false
@@ -920,10 +923,24 @@ class LauncherActivity : ohi.andre.consolelauncher.localization.LocalizedAppComp
             canApplyTheme = true
             finishOnCreate()
         } else if (requestCode == COMMAND_REQUEST_PERMISSION || requestCode == COMMAND_SUGGESTION_REQUEST_PERMISSION || requestCode == LOCATION_REQUEST_PERMISSION) {
-            if (grantResults.size > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            val allowed = if (requestCode == COMMAND_REQUEST_PERMISSION) CommandPermissions.settle(this, permissions, grantResults) else null
+            if (allowed ?: (grantResults.size > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED)) {
                 reload()
-            }
+            } else showPermissionAnswer()
         }
+    }
+
+    /** Waits until the launcher is back in front and settled: coming back to Home clears the answers it shows. */
+    private fun showPermissionAnswer() {
+        if (!CommandPermissions.hasAnswer) return
+        window.decorView.postDelayed({
+            val ui = uiManager
+            if (ui == null || isFinishing || !launcherResumed || !hasWindowFocus()) return@postDelayed
+            val answer = CommandPermissions.takeAnswer() ?: return@postDelayed
+            ui.answerLate(answer.input, answer.text)
+            if (answer.dialog != null) TuixtDialog.showConfirm(this, getString(R.string.permission_needed_title), answer.dialog,
+                getString(R.string.lock_service_open), getString(R.string.permission_not_now)) { Tuils.openSettingsPage(this, packageName) }
+        }, 300L)
     }
 
     override fun onNewIntent(intent: Intent) {

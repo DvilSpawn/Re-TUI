@@ -71,7 +71,12 @@
     <string name="changelog_continue">Continue to Launcher</string>
     <string name="changelog_pane_title">CHANGELOG</string>
     <string name="changelog_release_heading">Re:TUI V.%1$s · Build %2$d</string>
-    <string name="changelog_release_highlights">## Widgets
+    <string name="changelog_release_highlights">## Calls and contacts
+
+- `call` and `contacts` ask for access to your contacts again when they need it, instead of saying the contact was not found.
+- After a refusal, Re:TUI says how to allow access, and offers the app's settings if Android no longer asks.
+
+## Widgets
 
 - Remove a widget by dragging it onto the ✕ bar at the bottom of the pane.
 - The built-in Picture, Daily and Feed widgets open their links again when you tap them.
@@ -4854,6 +4859,19 @@ Try to use "$ help" or "$ tutorial"</string>
     <string name="output_xmlproblem1">There was an XML problem with your file</string>
     <string name="output_xmlproblem2">, Re:TUI will use default values.
 Fix or delete the file to recover your options</string>
+    <string name="permission_allowed">Access allowed. Run the command again.</string>
+    <string name="permission_camera">Camera access</string>
+    <string name="permission_contacts">Contacts access</string>
+    <string name="permission_needed_message">%1$s needs access to %2$s. Android won't ask again, but you can allow it in the app's settings.</string>
+    <string name="permission_needed_title">Permission needed</string>
+    <string name="permission_not_allowed">%1$s wasn't allowed. Run the command again, or allow it in the app's settings.</string>
+    <string name="permission_not_now">Not now</string>
+    <string name="permission_phone">Phone access</string>
+    <string name="permission_refused">%1$s was refused. Run the command again to be asked again.</string>
+    <string name="permission_refused_for_good">%1$s was refused, and Android won't ask again. You can allow it in the app's settings.</string>
+    <string name="permission_your_camera">your camera</string>
+    <string name="permission_your_contacts">your contacts</string>
+    <string name="permission_your_phone">your phone</string>
     <string name="picker_hour">HOUR</string>
     <string name="picker_minute">MINUTE</string>
     <string name="picker_period">AM / PM</string>

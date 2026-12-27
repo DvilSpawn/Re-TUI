@@ -280,6 +280,9 @@ class SuggestionsManager(
         }
     }
 
+    /** Kept on the empty search line until something is typed: the app list redraws the results once it has loaded. */
+    @Volatile var lateAnswer: CharSequence? = null
+
     var hideRunnable: Runnable = object : Runnable {
         override fun run() {
             suggestionsView.setVisibility(View.GONE)
@@ -695,6 +698,7 @@ class SuggestionsManager(
         }
         searchPrompt = null
         if (query.trim().isEmpty()) {
+            lateAnswer?.let { showInlineOutput(it); return }
             inlineOutput = null
             val results = getEmptySearchModeResults()
             (pack.context as Activity).runOnUiThread {
@@ -706,6 +710,7 @@ class SuggestionsManager(
             return
         }
         inlineOutput = null
+        lateAnswer = null
         lastSuggestionThread = object : StoppableThread() {
             override fun run() {
                 super.run()

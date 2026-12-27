@@ -121,6 +121,11 @@ internal class TerminalHomeMode(private val host: HomeModeHost) : HomeMode {
     // The module opens in the results layer, so the search overlay has to be up for it.
     override fun beforeModuleOpens() = onInputEngaged()
 
+    // Answers show in the results too, and coming back to Home has closed the search.
+    override fun beforeLateAnswer(command: String) {
+        if (!searchOpen) { setSearchOpen(true); host.dropKeyboard() }
+    }
+
     override fun onKeyboardChanged(visible: Boolean) {
         home?.updateKeyboardVisibility(visible)
     }

@@ -156,12 +156,13 @@ object BackupManager {
     )
 
     /**
-     * Stores a personal backup leaves out on purpose: Android widget ids and running timers belong to this phone and
-     * this moment, and the rest are caches or one-off states that are fetched or made again.
+     * Stores a personal backup leaves out on purpose: Android widget ids, running timers and refused
+     * permissions belong to this phone and this moment, and the rest are caches or one-off states that are fetched or
+     * made again.
      */
     internal val excludedSharedPreferenceNames = setOf(
         "android_widget_drawer", "clock_timer", "preset_marketplace", "retui_module_library",
-        "retui_startup_preview", "busybox_prefs", "retui_wallpaper_pending"
+        "retui_startup_preview", "busybox_prefs", "retui_wallpaper_pending", "command_permissions"
     )
 
     // A store listed twice would be written to the zip twice, which fails the whole backup.

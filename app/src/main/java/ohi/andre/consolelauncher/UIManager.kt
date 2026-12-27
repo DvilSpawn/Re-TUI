@@ -7580,6 +7580,13 @@ class UIManager(
         }
     }
 
+    /** Prints [answer] for a [command] that ran before the launcher was left, or rebuilt, to answer its question. */
+    fun answerLate(command: String, answer: CharSequence) {
+        homeModes.active.beforeLateAnswer(command)
+        setOutput(answer, TerminalManager.CATEGORY_OUTPUT)
+        suggestionsManager?.lateAnswer = answer
+    }
+
     fun setOutput(color: Int, output: CharSequence?) {
         homeModes.active.onOutput(output)
         if (mTerminalAdapter != null) {
@@ -7716,6 +7723,7 @@ class UIManager(
     }
 
     fun pause() {
+        suggestionsManager?.lateAnswer = null
         homeModes.active.onPause()
         launcherWindowFocused = false
 
