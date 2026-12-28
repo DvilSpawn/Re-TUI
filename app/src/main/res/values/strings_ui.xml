@@ -248,7 +248,7 @@
     <!-- First launch setup. Keep command examples unchanged. -->
     <string name="startup_quick_access_row_for_launcher_modules" formatted="false">"Quick-access row for launcher modules."</string>
     <!-- First launch setup. Keep command examples unchanged. -->
-    <string name="startup_android_widgets" formatted="false">"Android widgets"</string>
+    <string name="startup_android_widgets" formatted="false">"Widget button"</string>
     <!-- First launch setup. Keep command examples unchanged. -->
     <string name="startup_toolbar_shortcut_for_the_android_widget_drawer" formatted="false">"Toolbar shortcut for the Android widget drawer."</string>
     <!-- First launch setup. Keep command examples unchanged. -->
@@ -256,26 +256,22 @@
     <!-- First launch setup. Keep command examples unchanged. -->
     <string name="startup_read_notifications_and_external_media_sessions" formatted="false">"Read notifications and external media sessions."</string>
     <!-- First launch setup. Keep command examples unchanged. -->
-    <string name="startup_status_extras" formatted="false">"Status extras"</string>
+    <string name="startup_status_extras" formatted="false">"Weather and unlock count"</string>
     <!-- First launch setup. Keep command examples unchanged. -->
     <string name="startup_weather_and_unlock_count_labels" formatted="false">"Weather and unlock-count labels."</string>
     <!-- First launch setup. Keep command examples unchanged. -->
-    <string name="startup_double_tap_lock" formatted="false">"Double-tap lock"</string>
+    <string name="startup_double_tap_lock" formatted="false">"Double-tap to lock"</string>
     <!-- First launch setup. Keep command examples unchanged. -->
     <!-- First launch setup. Keep command examples unchanged. -->
-    <string name="startup_termux_and_tmux" formatted="false">"Termux and tmux"</string>
+    <string name="startup_termux_and_tmux" formatted="false">"Termux shortcut"</string>
     <!-- First launch setup. Keep command examples unchanged. -->
     <string name="startup_termux_detected_show_the_tmux_workspace_shortcut" formatted="false">"Termux detected; show the tmux workspace shortcut."</string>
-    <!-- First launch setup. Keep command examples unchanged. -->
-    <string name="startup_termux_not_detected_keep_the_tmux_shortcut_available_for_later" formatted="false">"Termux not detected; keep the tmux shortcut available for later."</string>
     <!-- First launch setup. Keep command examples unchanged. -->
     <string name="startup_tasker" formatted="false">"Tasker"</string>
     <!-- First launch setup. Keep command examples unchanged. -->
     <string name="startup_tasker_detected_allow_re_t_ui_actions_and_tasks" formatted="false">"Tasker detected; allow Re:TUI actions and tasks."</string>
     <!-- First launch setup. Keep command examples unchanged. -->
-    <string name="startup_tasker_not_detected_enable_the_integration_for_later" formatted="false">"Tasker not detected; enable the integration for later."</string>
-    <!-- First launch setup. Keep command examples unchanged. -->
-    <string name="startup_launcher_sounds" formatted="false">"Launcher sounds"</string>
+    <string name="startup_launcher_sounds" formatted="false">"Sounds"</string>
     <!-- First launch setup. Keep command examples unchanged. -->
     <string name="startup_boot_action_timer_and_reminder_sounds" formatted="false">"Boot, action, timer, and reminder sounds."</string>
     <!-- First launch setup. Keep command examples unchanged. -->
@@ -290,23 +286,19 @@
     <string name="startup_startup_preview_closed_no_settings_were_changed" formatted="false">"Startup preview closed. No settings were changed."</string>
     <!-- First launch setup. Keep command examples unchanged. -->
     <!-- First launch setup. Keep command examples unchanged. -->
-    <string name="startup_startup_dry_run" formatted="false">"STARTUP · DRY RUN"</string>
-    <!-- First launch setup. Keep command examples unchanged. -->
-    <string name="startup_startup" formatted="false">"STARTUP"</string>
-    <!-- First launch setup. Keep command examples unchanged. -->
     <string name="startup_set_up_your_launcher" formatted="false">"Set up your launcher"</string>
     <!-- First launch setup. Keep command examples unchanged. -->
     <string name="startup_preview_only_changing_switches_here_will_not_alter_your_launcher" formatted="false">"Preview only — changing switches here will not alter your launcher."</string>
     <!-- First launch setup. Keep command examples unchanged. -->
     <!-- First launch setup. Keep command examples unchanged. -->
-    <string name="startup_auto_theme" formatted="false">"Auto-theme"</string>
+    <string name="startup_auto_theme" formatted="false">"Use my wallpaper's colours"</string>
     <!-- First launch setup. Keep command examples unchanged. -->
     <!-- First launch setup. Keep command examples unchanged. -->
-    <string name="startup_border" formatted="false">"BORDER"</string>
+    <string name="startup_border" formatted="false">"Border"</string>
     <!-- First launch setup. Keep command examples unchanged. -->
-    <string name="startup_features" formatted="false">"FEATURES"</string>
+    <string name="startup_features" formatted="false">"Features"</string>
     <!-- First launch setup. Keep command examples unchanged. -->
-    <string name="startup_visual_effects" formatted="false">"VISUAL EFFECTS"</string>
+    <string name="startup_visual_effects" formatted="false">"Effects"</string>
     <!-- First launch setup. Keep command examples unchanged. -->
     <!-- First launch setup. Keep command examples unchanged. -->
     <string name="startup_end_preview" formatted="false">"END PREVIEW"</string>
@@ -320,13 +312,11 @@
     <string name="startup_off" formatted="false">"Off"</string>
     <!-- First launch setup. Keep command examples unchanged. -->
     <!-- First launch setup. Keep command examples unchanged. -->
-    <string name="startup_the_standard_launcher_renderer_is_always_active" formatted="false">"The standard launcher renderer is always active."</string>
-    <!-- First launch setup. Keep command examples unchanged. -->
     <string name="startup_cyberdeck" formatted="false">"Cyberdeck"</string>
     <!-- First launch setup. Keep command examples unchanged. -->
     <string name="startup_layer_cyberdeck_chrome_over_the_classic_base" formatted="false">"Layer cyberdeck chrome over the classic base."</string>
     <!-- First launch setup. Keep command examples unchanged. -->
-    <string name="startup_crt" formatted="false">"CRT"</string>
+    <string name="startup_crt" formatted="false">"CRT scanlines"</string>
     <!-- First launch setup. Keep command examples unchanged. -->
     <string name="startup_layer_scanline_and_crt_effects_over_the_classic_base" formatted="false">"Layer scanline and CRT effects over the classic base."</string>
     <!-- Setup choice label; stored values do not change. -->

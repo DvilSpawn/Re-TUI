@@ -196,6 +196,8 @@ object CommandTuils {
         } else if (type == CommandAbstraction.CONTACTNUMBER && info is MainPack) {
             val pack = info
             return contactNumber(input, pack.contacts)
+        } else if (type == CommandAbstraction.CONTACT && info is MainPack) {
+            return ArgInfo(input, null, contactNumber(input, info.contacts).found, 1)
         } else if (type == CommandAbstraction.PLAIN_TEXT || type == CommandAbstraction.PRESET_NAME || type == CommandAbstraction.SAVED_PRESET_NAME || type == CommandAbstraction.SPACE_TARGET || type == CommandAbstraction.SPACE_RENAME_NAME) {
             return plainText(input)
         } else if (type == CommandAbstraction.VISIBLE_PACKAGE && info is MainPack) {

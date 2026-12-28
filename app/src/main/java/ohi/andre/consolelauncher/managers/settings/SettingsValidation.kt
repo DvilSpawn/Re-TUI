@@ -35,6 +35,8 @@ object SettingsValidation {
                 number > java.math.BigDecimal(Int.MAX_VALUE - StatusRowResolver.settings.size))
                 R.string.settings_editor_invalid_status_index else null
         }
+        if ((item === Ui.terminal_pill_left || item === Ui.terminal_pill_right) && raw.codePointCount(0, raw.length) > 3)
+            return R.string.settings_editor_invalid_value
         if (item === Behavior.launcher_mode && raw.isNotEmpty() && LauncherMode.normalize(raw) == null)
             return R.string.settings_editor_invalid_value
         when (item.type()) {

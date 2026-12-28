@@ -292,7 +292,7 @@
         \n$ lua -disable habit
         \n$ lua -enable habit
         \n\nLua apps run inside Re:TUI, not Termux. They use the same sandbox, prefs, files, permissions, editor, and ui:render layout objects as Lua modules, but open in a focused terminal-styled surface. Inside a Lua app, plain input is sent to on_input(text), and renderer buttons with action/value are sent to on_action(value). Local commands use a colon prefix: :help, :refresh, :restart, :config, :edit, :clear, and :close.</string>
-    <string name="help_widget">Home widgets are Lua widgets. 25 come with Re:TUI, and they work in Terminal and Mono.\n\nTerminal: tap + on the input bar, then the library tab.\nMono: tap the add panel slot at the end of a page.\n\nWrite your own as a Lua module; it shows up with them:\n$ module -new lua counter\n$ module -edit counter\n\nAndroid AppWidgets use the widgets pane (toolbar button).\nMore: help -topic lua-widgets</string>
+    <string name="help_widget">Home widgets are Lua widgets. 25 come with Re:TUI, and they work in Terminal and Mono.\n\nTerminal: tap + on the input bar, then the library tab.\nMono: tap + on the command line, or the add panel slot at the end of a page.\n\nMake one without code in the widget creator:\n$ widget creator\n$ widget creator my widget\n\nWrite your own as a Lua module; it shows up with them:\n$ module -new lua counter\n$ module -edit counter\n\nThe widgets pane (toolbar button) holds Android AppWidgets and Re:TUI widgets.\nMore: help -topic lua-widgets</string>
     <!-- status -->
     <string name="battery_label">Battery:</string>
     <string name="mobile_data_label">Mobile data:</string>
@@ -303,6 +303,8 @@
 
     <!-- contacts -->
     <string name="output_numbernotfound">Contact not found</string>
+    <!-- contacts -rm and -edit; %2$s is what was typed, and the matching contacts follow on the next lines. -->
+    <string name="contacts_several_match">%1$d contacts match %2$s, so nothing was changed. Type a name or number that only one of them has:</string>
 
 
     <string name="help_debug">-settings -> inspect runtime settings snapshot, notifications, music, fonts, and colors
@@ -672,7 +674,8 @@ Turn on qalculate in settings (more › calculator) for units and symbolic maths
         \n-l [contactName] -> show details about a contact
         \n-add -> create a new contact
         \n-edit [contactName] -> edit an existing contact
-        \n-rm [contactName] -> remove a contact</string>
+        \n-rm [contactName] -> remove a contact
+        \nIf several contacts match, -edit and -rm list them and change nothing.</string>
     <string name="help_exit">Close Re:TUI and reset the default launcher</string>
     <string name="help_rss">-add -> open the RSS setup form
         \n-add [ID] [update_time_in_seconds] [url] -> add a new RSS feed. Re:TUI will try to get new contents every [update_time_in_seconds] seconds

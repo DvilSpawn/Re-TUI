@@ -145,6 +145,8 @@ internal class MusicModule(
             // Internal only wins if it's playing and external is not.
             if (source != null) {
                 if (MusicService.SOURCE_EXTERNAL == source) {
+                    // On a home built mid-playback, another app that is only paused must not hide our own player.
+                    if (!isPlaying && lastMusicSong == null && playingNow() != null) return
                     // Strictly filter external source if a preferred app is set
                     if (!isPreferred) {
                         isPlaying = false

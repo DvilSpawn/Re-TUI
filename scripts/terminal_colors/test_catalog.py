@@ -24,8 +24,8 @@ class CatalogTest(unittest.TestCase):
             self.assertEqual(len([key for key in theme if key.startswith('ansi_')]), 16)
             self.assertEqual(record['palette']['background'].lower(), theme['background_color'])
             count += 1
-        self.assertEqual(count, 21)
-        self.assertEqual(set(featured_ids()), set('catppuccin-frappe catppuccin-latte catppuccin-macchiato catppuccin-mocha claude-dark claude-light cobalt2 dracula dracula-plus github-dark gruvbox-dark gruvbox-light material-dark night-owl nord rose-pine rose-pine-dawn tokyonight tokyonight-day tokyonight-storm tomorrow'.split()))
+        self.assertEqual(count, 22)
+        self.assertEqual(set(featured_ids()), set('catppuccin-frappe catppuccin-latte catppuccin-macchiato catppuccin-mocha claude-dark claude-light cobalt2 dracula dracula-plus github-dark gruvbox-dark gruvbox-light material-dark night-owl nord rose-pine rose-pine-dawn tokyonight tokyonight-day tokyonight-storm tomorrow mfd'.split()))
 
     def test_missing_or_new_roles_fail_closed(self):
         registry = json.loads((HERE / 'coverage.json').read_text())

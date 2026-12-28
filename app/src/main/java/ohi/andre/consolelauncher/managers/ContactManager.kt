@@ -155,16 +155,7 @@ class ContactManager(private val context: Context) {
         val c: MutableList<String?> = ArrayList<String?>()
 
         for (cnt in contacts.orEmpty()) {
-            val b = StringBuilder()
-            b.append(cnt.string)
-
-            for (n in cnt.numbers) {
-                b.append(Tuils.NEWLINE)
-                b.append("\t")
-                b.append(n)
-            }
-
-            c.add(b.toString())
+            c.add(listed(cnt.string, cnt.numbers))
         }
 
         return c
@@ -300,53 +291,48 @@ class ContactManager(private val context: Context) {
         return null
     }
 
-    fun delete(phone: kotlin.String?): Boolean {
-        return context.getContentResolver().delete(fromPhone(phone)!!, null, null) > 0
+    /** Everyone [typed] could mean, read from the phone's contacts: the list kept here can hold one person twice. */
+    fun find(typed: kotlin.String): List<Person> {
+        val numbers = HashMap<Long, MutableList<kotlin.String>>()
+        context.contentResolver.query(
+            ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+            arrayOf(ContactsContract.CommonDataKinds.Phone.CONTACT_ID, ContactsContract.CommonDataKinds.Phone.NUMBER),
+            null, null, null
+        )?.use { phones ->
+            while (phones.moveToNext()) phones.getString(1)?.let { numbers.getOrPut(phones.getLong(0)) { ArrayList() }.add(it) }
+        }
+        val people = ArrayList<Person>()
+        context.contentResolver.query(
+            ContactsContract.Contacts.CONTENT_URI,
+            arrayOf(ContactsContract.Contacts._ID, ContactsContract.Contacts.LOOKUP_KEY, ContactsContract.Contacts.DISPLAY_NAME),
+            null, null, ContactsContract.Contacts.DISPLAY_NAME + " ASC"
+        )?.use { rows ->
+            while (rows.moveToNext()) people.add(
+                Person(rows.getLong(0), rows.getString(1), rows.getString(2).orEmpty(),
+                    numbers[rows.getLong(0)].orEmpty().distinctBy { it.replace(Tuils.SPACE, Tuils.EMPTYSTRING) })
+            )
+        }
+        return matching(typed, people)
     }
 
-    fun fromPhone(phone: kotlin.String?): Uri? {
-        var mCursor = context.getContentResolver().query(
-            ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
-            arrayOf<kotlin.String>(
-                ContactsContract.CommonDataKinds.Phone.NUMBER,
-                ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME
-            ),
-            ContactsContract.CommonDataKinds.Phone.NUMBER + " = ?", arrayOf<kotlin.String?>(phone),
-            null
-        )
+    /** False when Android removed nothing. */
+    fun delete(person: Person): Boolean {
+        val uri = person.uri() ?: return false
+        if (context.contentResolver.delete(uri, null, null) <= 0) return false
+        refreshContacts(context)
+        return true
+    }
 
-        if (mCursor == null || mCursor.getCount() == 0) return null
-        mCursor.moveToNext()
+    /** The contact that has [phone]; the first one when several share it. */
+    fun fromPhone(phone: kotlin.String?): Uri? = context.contentResolver.query(
+        ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+        arrayOf(ContactsContract.CommonDataKinds.Phone.CONTACT_ID, ContactsContract.CommonDataKinds.Phone.LOOKUP_KEY),
+        ContactsContract.CommonDataKinds.Phone.NUMBER + " = ?", arrayOf(phone), null
+    )?.use { if (it.moveToFirst()) ContactsContract.Contacts.getLookupUri(it.getLong(0), it.getString(1)) else null }
 
-        val displayNameIndex =
-            mCursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME)
-        val name = if (displayNameIndex != -1) mCursor.getString(displayNameIndex) else null
-        mCursor.close()
-
-        mCursor = context.getContentResolver().query(
-            ContactsContract.Contacts.CONTENT_URI,
-            arrayOf<kotlin.String>(
-                ContactsContract.Contacts.LOOKUP_KEY,
-                ContactsContract.Contacts._ID,
-                ContactsContract.Contacts.DISPLAY_NAME
-            ),
-            ContactsContract.Contacts.DISPLAY_NAME + " = ?", arrayOf<kotlin.String?>(name),
-            null
-        )
-
-        if (mCursor == null || mCursor.getCount() == 0) return null
-        mCursor.moveToNext()
-
-        val lookupKeyIndex = mCursor.getColumnIndex(ContactsContract.Contacts.LOOKUP_KEY)
-        val idIndex = mCursor.getColumnIndex(ContactsContract.Contacts._ID)
-
-        val mCurrentLookupKey =
-            if (lookupKeyIndex != -1) mCursor.getString(lookupKeyIndex) else null
-        val mCurrentId = if (idIndex != -1) mCursor.getLong(idIndex) else -1
-
-        mCursor.close()
-
-        return ContactsContract.Contacts.getLookupUri(mCurrentId, mCurrentLookupKey)
+    /** One contact of the phone, whatever its name and numbers have in common with others. */
+    class Person(val id: Long, private val lookupKey: kotlin.String?, val name: kotlin.String, val numbers: List<kotlin.String>) {
+        fun uri(): Uri? = ContactsContract.Contacts.getLookupUri(id, lookupKey)
     }
 
     class Contact(
@@ -392,5 +378,25 @@ class ContactManager(private val context: Context) {
         const val LAST_CONTACTED: Int = 3
         const val CONTACT_ID: Int = 4
         val SIZE: Int = CONTACT_ID + 1
+
+        /** A name with its numbers under it, as contacts -ls prints them. */
+        internal fun listed(name: kotlin.String, numbers: List<kotlin.String?>): kotlin.String =
+            (listOf(name) + numbers.map { "\t" + it }).joinToString(Tuils.NEWLINE)
+
+        /**
+         * The [people] whose whole name is [typed], in any capitals, or who have it as a number, however it is spaced.
+         * All of them count: with more than one, only the user knows who was meant.
+         */
+        internal fun matching(typed: kotlin.String, people: List<Person>): List<Person> {
+            val name = typed.trim()
+            if (name.isEmpty()) return emptyList()
+            val number = if (Tuils.isPhoneNumber(name)) dialled(name) else ""
+            return people.filter { person ->
+                person.name.trim().equals(name, ignoreCase = true) ||
+                    (number.isNotEmpty() && person.numbers.any { dialled(it) == number })
+            }
+        }
+
+        private fun dialled(number: kotlin.String) = number.filter { it.isDigit() || it in "+*#" }
     }
 }

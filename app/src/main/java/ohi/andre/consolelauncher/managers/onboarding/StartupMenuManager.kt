@@ -11,18 +11,22 @@ import android.os.Looper
 import android.os.SystemClock
 import ohi.andre.consolelauncher.managers.xml.AutoColorManager
 import android.content.Intent
-import android.content.res.ColorStateList
+import android.content.res.Configuration
+import android.graphics.Canvas
+import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.drawable.StateListDrawable
 import android.os.Bundle
 import android.os.Build
 import android.provider.Settings
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ReplacementSpan
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.FrameLayout
-import android.widget.CheckBox
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.SeekBar
@@ -32,10 +36,10 @@ import androidx.activity.OnBackPressedCallback
 import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.LauncherActivity
 import ohi.andre.consolelauncher.commands.tuixt.TuixtLayout.addFoldAwareHost
+import ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.buttonCase
 import ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.dp
 import ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.styleButton
 import ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.styleChoice
-import ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.styleHeader
 import ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.stylePanel
 import ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.styleScreen
 import ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.styleToggle
@@ -54,7 +58,6 @@ import ohi.andre.consolelauncher.tuils.LauncherSystemUi.applyFullscreen
 import ohi.andre.consolelauncher.tuils.LauncherSystemUi.requestNoTitleIfFullscreen
 import ohi.andre.consolelauncher.tuils.Tuils
 import ohi.andre.consolelauncher.tuils.frame.TerminalBorderDrawable
-import ohi.andre.consolelauncher.tuils.frame.TerminalBorderRuntime
 
 object StartupMenuManager {
     const val PREFS = "retui_startup"
@@ -212,22 +215,17 @@ object StartupMenuManager {
         toggle(context, NOTIFICATIONS, context.getString(R.string.startup_notifications_and_media), context.getString(R.string.startup_read_notifications_and_external_media_sessions)),
         toggle(context, STATUS, context.getString(R.string.startup_status_extras), context.getString(R.string.startup_weather_and_unlock_count_labels)),
         toggle(context, LOCK, context.getString(R.string.startup_double_tap_lock), context.getString(R.string.startup_lock_requires_access)),
-        toggle(
-            context,
-            TERMUX,
-            context.getString(R.string.startup_termux_and_tmux),
-            if (TermuxBridgeManager.isTermuxInstalled(context)) context.getString(R.string.startup_termux_detected_show_the_tmux_workspace_shortcut)
-            else context.getString(R.string.startup_termux_not_detected_keep_the_tmux_shortcut_available_for_later)
-        ),
-        toggle(
-            context,
-            TASKER,
-            context.getString(R.string.startup_tasker),
-            if (TaskerIntegrationManager.isTaskerInstalled(context)) context.getString(R.string.startup_tasker_detected_allow_re_t_ui_actions_and_tasks)
-            else context.getString(R.string.startup_tasker_not_detected_enable_the_integration_for_later)
-        ),
+        toggle(context, TERMUX, context.getString(R.string.startup_termux_and_tmux), context.getString(R.string.startup_termux_detected_show_the_tmux_workspace_shortcut)),
+        toggle(context, TASKER, context.getString(R.string.startup_tasker), context.getString(R.string.startup_tasker_detected_allow_re_t_ui_actions_and_tasks)),
         toggle(context, SOUNDS, context.getString(R.string.startup_launcher_sounds), context.getString(R.string.startup_boot_action_timer_and_reminder_sounds))
     )
+
+    /** Setup offers an integration only while its app is installed. */
+    internal fun offered(context: Context, id: String): Boolean = when (id) {
+        TERMUX -> TermuxBridgeManager.isTermuxInstalled(context)
+        TASKER -> TaskerIntegrationManager.isTaskerInstalled(context)
+        else -> true
+    }
 
     fun toggle(context: Context, id: String) {
         if (id !in ids) return
@@ -395,7 +393,6 @@ class StartupMenuActivity : ohi.andre.consolelauncher.localization.LocalizedComp
     private var buildResult: StartupMenuManager.ActionResult? = null
     private val buildTick = Runnable { advanceBuild() }
     private var previewPanel: View? = null
-    private var previewHeader: View? = null
     private var dashControls: View? = null
     private data class BorderSurface(val fill: Theme, val outline: Theme, val pressed: Boolean = false)
     private val borderSurfaces = linkedMapOf<View, BorderSurface>()
@@ -492,30 +489,19 @@ class StartupMenuActivity : ohi.andre.consolelauncher.localization.LocalizedComp
         val host = addFoldAwareHost(this, screen, ViewGroup.LayoutParams.MATCH_PARENT)
         val shell = FrameLayout(this).apply { clipChildren = false; clipToPadding = false }
         host.addView(shell, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT).apply {
-            setMargins(dp(this@StartupMenuActivity, 14f), dp(this@StartupMenuActivity, 22f), dp(this@StartupMenuActivity, 14f), dp(this@StartupMenuActivity, 14f))
+            dp(this@StartupMenuActivity, 14f).let { setMargins(it, it, it, it) }
         })
 
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(this@StartupMenuActivity, 14f), dp(this@StartupMenuActivity, 44f), dp(this@StartupMenuActivity, 14f), dp(this@StartupMenuActivity, 12f))
+            setPadding(dp(this@StartupMenuActivity, 14f), dp(this@StartupMenuActivity, 14f), dp(this@StartupMenuActivity, 14f), dp(this@StartupMenuActivity, 12f))
+            clipToPadding = false // the scrollbar sits in the side padding
         }
         stylePanel(this, panel)
         panel.id = R.id.startup_preview_panel
         previewPanel = panel
         previewBorder(panel, Theme.settings_panel_background_color, Theme.settings_panel_border_color)
-        shell.addView(panel, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT).apply {
-            topMargin = dp(this@StartupMenuActivity, 11f)
-        })
-
-        val header = TextView(this).apply {
-            text = if (StartupMenuManager.isDryRun(this@StartupMenuActivity)) getString(R.string.startup_startup_dry_run) else getString(R.string.startup_startup)
-        }
-        styleHeader(this, header)
-        previewHeader = header
-        previewBorder(header, Theme.settings_header_background_color, Theme.settings_header_border_color)
-        shell.addView(header, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.START).apply {
-            leftMargin = dp(this@StartupMenuActivity, 30f)
-        })
+        shell.addView(panel, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
 
         val page = StartupMenuManager.page(this)
         val building = StartupMenuManager.isBuilding(this) || buildResult != null
@@ -525,7 +511,7 @@ class StartupMenuActivity : ohi.andre.consolelauncher.localization.LocalizedComp
                 typeface = Tuils.getTypeface(this@StartupMenuActivity) ?: Typeface.MONOSPACE
                 text = textColor()
                 accent = ohi.andre.consolelauncher.commands.tuixt.TuixtTheme.accentColor()
-                dim = androidx.core.graphics.ColorUtils.setAlphaComponent(textColor(), 0x8c)
+                dim = dimColor()
                 title = "RE:TUI"
                 subtitle = getString(R.string.startup_build_title)
                 onlineText = getString(R.string.startup_build_online).uppercase(java.util.Locale.getDefault())
@@ -535,17 +521,19 @@ class StartupMenuActivity : ohi.andre.consolelauncher.localization.LocalizedComp
             panel.addView(buildView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
             return screen
         }
-        panel.addView(terminalText(getString(R.string.startup_page_progress, page + 1), 12f), blockParams(10f))
         val title = when {
             page == StartupMenuManager.WELCOME -> R.string.startup_welcome_title
             page == StartupMenuManager.CONFIGURE -> R.string.startup_set_up_your_launcher
             else -> R.string.startup_thanks_title
         }
-        panel.addView(terminalText(getString(title), 21f).apply {
-            id = R.id.startup_page_title
-            setTypeface(typeface, Typeface.BOLD)
-            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-        }, blockParams(8f))
+        panel.addView(LinearLayout(this).apply {
+            addView(terminalText(getString(title), 21f).apply {
+                id = R.id.startup_page_title
+                setTypeface(typeface, Typeface.BOLD)
+                accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            addView(dimText(getString(R.string.startup_page_progress, page + 1), 12f))
+        }, blockParams(14f))
         if (StartupMenuManager.isDryRun(this)) {
             panel.addView(terminalText(getString(R.string.startup_preview_only_changing_switches_here_will_not_alter_your_launcher), 12f), blockParams(8f))
         }
@@ -553,18 +541,19 @@ class StartupMenuActivity : ohi.andre.consolelauncher.localization.LocalizedComp
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         when {
             page == StartupMenuManager.WELCOME -> {
-                list.addView(terminalText(getString(R.string.startup_welcome_body), 14f), blockParams(16f))
-                list.addView(guideCard(R.string.startup_intro_launch_title, R.string.startup_intro_launch_body), blockParams(10f))
-                list.addView(guideCard(R.string.startup_intro_chips_title, R.string.startup_intro_chips_body), blockParams(10f))
-                list.addView(guideCard(R.string.startup_intro_tools_title, R.string.startup_intro_tools_body), blockParams(10f))
-                list.addView(terminalText(getString(R.string.startup_intro_next), 12f), blockParams(8f))
+                list.addView(dimText(getString(R.string.startup_welcome_body)), blockParams(32f))
+                list.addView(columns(listOf(
+                    getString(R.string.startup_intro_open) to getString(R.string.startup_intro_open_how),
+                    getString(R.string.startup_intro_faster) to getString(R.string.startup_intro_faster_how),
+                    getString(R.string.startup_intro_help) to getString(R.string.startup_intro_help_how),
+                    getString(R.string.startup_intro_change) to getString(R.string.startup_intro_change_how))))
             }
             page == StartupMenuManager.CONFIGURE -> buildConfiguration(list)
             else -> {
-                list.addView(terminalText(getString(R.string.startup_thanks_body), 15f), blockParams(18f))
-                list.addView(guideCard(R.string.startup_your_setup, R.string.startup_choices_reversible), blockParams(12f))
-                list.addView(terminalText(selectionSummary(), 14f), blockParams(14f))
-                list.addView(terminalText(getString(R.string.startup_thanks_feedback), 14f), blockParams(14f))
+                list.addView(dimText(getString(R.string.startup_thanks_body)), blockParams(18f))
+                list.addView(columns(selectionSummary()), blockParams(10f))
+                list.addView(dimText(getString(if (StartupMenuManager.defaultLauncher(this)) R.string.startup_home_app_next
+                    else R.string.startup_choices_reversible)))
             }
         }
         pageScroll = ScrollView(this).apply {
@@ -574,8 +563,15 @@ class StartupMenuActivity : ohi.andre.consolelauncher.localization.LocalizedComp
             isScrollbarFadingEnabled = false
             isVerticalFadingEdgeEnabled = true
             setFadingEdgeLength(dp(this@StartupMenuActivity, 28f))
+            // the bar runs in the pane's side padding, clear of text and buttons
+            scrollBarStyle = View.SCROLLBARS_OUTSIDE_OVERLAY
+            scrollBarSize = dp(this@StartupMenuActivity, 3f)
+            setPadding(dp(this@StartupMenuActivity, 6f), 0, dp(this@StartupMenuActivity, 6f), 0)
         }
-        panel.addView(pageScroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        panel.addView(pageScroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f).apply {
+            leftMargin = -dp(this@StartupMenuActivity, 6f)
+            rightMargin = leftMargin
+        })
         if (page == StartupMenuManager.CONFIGURE) {
             pageScroll?.post { pageScroll?.scrollTo(0, StartupMenuManager.configScroll(this)) }
         }
@@ -605,25 +601,24 @@ class StartupMenuActivity : ohi.andre.consolelauncher.localization.LocalizedComp
                 prepareBuild()
             }
         }
-        controls.addView(next, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        // "Build my launcher" needs more than half the row to stay on one line.
+        controls.addView(next, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, if (page == StartupMenuManager.THANKS) 1.5f else 1f))
         panel.addView(controls)
         return screen
     }
 
     private fun buildConfiguration(list: LinearLayout) {
-        list.addView(terminalText(getString(R.string.startup_configuration_description), 13f), blockParams(12f))
         list.addView(levelRow(), blockParams(10f))
         if (StartupMenuManager.level(this) == StartupMenuManager.BASIC) {
-            list.addView(terminalText(getString(R.string.startup_basic_description), 12f), blockParams(12f))
+            list.addView(dimText(getString(R.string.startup_basic_description)), blockParams(12f))
         }
         list.addView(choiceToggleRow(getString(R.string.startup_auto_theme), getString(R.string.startup_theme_snapshot_description),
             StartupMenuManager.autoTheme(this)) {
             StartupMenuManager.toggleAutoTheme(this)
             StartupMenuManager.autoTheme(this)
         }, blockParams(8f))
-        list.addView(terminalText(getString(R.string.startup_border), 13f), blockParams(6f))
+        list.addView(terminalText(getString(R.string.startup_border), 14f), blockParams(6f))
         list.addView(borderRow(), blockParams(10f))
-        list.addView(terminalText(getString(R.string.startup_border_preview), 12f), blockParams(8f))
         dashControls = LinearLayout(this).apply {
             id = R.id.startup_dash_controls
             orientation = LinearLayout.VERTICAL
@@ -640,27 +635,22 @@ class StartupMenuActivity : ohi.andre.consolelauncher.localization.LocalizedComp
             visibility = if (StartupMenuManager.border(this@StartupMenuActivity) == StartupMenuManager.BORDER_DASHED) View.VISIBLE else View.GONE
         }
         list.addView(dashControls, blockParams(8f))
-        list.addView(CheckBox(this).apply {
-            id = R.id.startup_default_launcher
-            text = getString(R.string.startup_default_launcher)
-            typeface = Tuils.getTypeface(this@StartupMenuActivity)
-            textSize = 14f
-            setTextColor(textColor())
-            buttonTintList = ColorStateList.valueOf(textColor())
-            minHeight = dp(this@StartupMenuActivity, 48f)
-            isChecked = StartupMenuManager.defaultLauncher(this@StartupMenuActivity)
-            setOnCheckedChangeListener { _, checked -> StartupMenuManager.setDefaultLauncher(this@StartupMenuActivity, checked) }
-        }, blockParams(4f))
-        list.addView(terminalText(getString(R.string.startup_default_launcher_description), 12f), blockParams(12f))
+        list.addView(choiceToggleRow(getString(R.string.startup_default_launcher), getString(R.string.startup_default_launcher_description),
+            StartupMenuManager.defaultLauncher(this)) {
+            StartupMenuManager.setDefaultLauncher(this, !StartupMenuManager.defaultLauncher(this))
+            StartupMenuManager.defaultLauncher(this)
+        }.apply { id = R.id.startup_default_launcher })
         if (StartupMenuManager.level(this) == StartupMenuManager.ADVANCED) {
-            list.addView(terminalText(getString(R.string.startup_features), 13f), blockParams(6f))
-            StartupMenuManager.toggles(this).forEach { list.addView(toggleRow(it), blockParams(8f)) }
-            list.addView(button(getString(R.string.optional_calculator_title), false).apply {
-                setOnClickListener { ohi.andre.consolelauncher.calculator.OptionalCalculatorEngine.showManagement(this@StartupMenuActivity) }
-            }, blockParams(8f))
-            list.addView(terminalText(getString(R.string.startup_access_note), 12f), blockParams(10f))
-            list.addView(terminalText(getString(R.string.startup_visual_effects), 13f), blockParams(6f))
-            list.addView(visualEffects(), blockParams(4f))
+            list.addView(terminalText(getString(R.string.startup_features), 14f), blockParams(2f).apply { topMargin = dp(this@StartupMenuActivity, 12f) })
+            StartupMenuManager.toggles(this).filter { StartupMenuManager.offered(this, it.id) }.forEach { list.addView(toggleRow(it)) }
+            list.addView(terminalText(getString(R.string.startup_visual_effects), 14f), blockParams(2f).apply { topMargin = dp(this@StartupMenuActivity, 12f) })
+            list.addView(choiceToggleRow(getString(R.string.startup_cyberdeck), getString(R.string.startup_layer_cyberdeck_chrome_over_the_classic_base), StartupMenuManager.cyberdeck(this)) {
+                StartupMenuManager.toggleCyberdeck(this); StartupMenuManager.cyberdeck(this)
+            })
+            list.addView(choiceToggleRow(getString(R.string.startup_crt), getString(R.string.startup_layer_scanline_and_crt_effects_over_the_classic_base), StartupMenuManager.crt(this)) {
+                StartupMenuManager.toggleCrt(this); StartupMenuManager.crt(this)
+            }, blockParams(10f))
+            list.addView(dimText(getString(R.string.startup_access_note)))
         }
     }
 
@@ -714,41 +704,71 @@ class StartupMenuActivity : ohi.andre.consolelauncher.localization.LocalizedComp
     private fun refreshBorderPreview() {
         val border = StartupMenuManager.border(this)
         borderSurfaces.forEach { (view, surface) -> applyPreviewBorder(view, surface) }
-        val headerPadding = dp(this, 3f + if (border == StartupMenuManager.BORDER_NONE) 0f else StartupMenuManager.borderStroke(this))
-        previewHeader?.setPadding(dp(this, 12f), headerPadding, dp(this, 12f), headerPadding)
-        TerminalBorderRuntime.bind(previewPanel, previewHeader)
         dashControls?.visibility = if (border == StartupMenuManager.BORDER_DASHED) View.VISIBLE else View.GONE
     }
 
-    private fun guideCard(title: Int, body: Int): View = LinearLayout(this).apply {
+    /** Two columns: a dim label and its bright value, read out as one item. A listed name stays on one line where it fits. */
+    private fun columns(rows: List<Pair<String, String>>): View = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
-        setPadding(dp(context, 12f), dp(context, 10f), dp(context, 12f), dp(context, 10f))
-        stylePanel(context, this)
-        previewBorder(this, Theme.settings_panel_background_color, Theme.settings_panel_border_color)
-        addView(terminalText(getString(title), 15f).apply { setTypeface(typeface, Typeface.BOLD) }, blockParams(6f))
-        addView(terminalText(getString(body), 13f))
+        val paint = terminalText("", 14f).paint
+        // Landscape can split the screen around a fold; its panes are never narrower than a third.
+        val split = if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) 3 else 1
+        val width = resources.displayMetrics.widthPixels / split - dp(context, 56f)
+        val labelWidth = (rows.maxOf { paint.measureText(it.first) }.toInt() + dp(context, 40f)).coerceAtMost(width / 2)
+        rows.forEach { (label, value) ->
+            val shown = SpannableString(value)
+            val names = value.split(", ")
+            var start = 0
+            if (names.size > 1) names.forEach {
+                if (paint.measureText("$it,") <= width - labelWidth) shown.setSpan(UnbrokenSpan(), start, start + it.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                start += it.length + 2
+            }
+            addView(LinearLayout(context).apply {
+                contentDescription = "$label, $value"
+                addView(dimText(label), LinearLayout.LayoutParams(labelWidth, ViewGroup.LayoutParams.WRAP_CONTENT))
+                addView(terminalText("", 14f).apply { text = shown }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                for (i in 0 until childCount) getChildAt(i).importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }, blockParams(8f))
+        }
     }
 
-    private fun selectionSummary(): String {
-        var borderName = getString(when (StartupMenuManager.border(this)) {
+    /** Draws its text unchanged, but a line never breaks inside it. */
+    private class UnbrokenSpan : ReplacementSpan() {
+        override fun getSize(paint: Paint, text: CharSequence, start: Int, end: Int, fm: Paint.FontMetricsInt?): Int {
+            fm?.let { paint.getFontMetricsInt(it) }
+            return kotlin.math.ceil(paint.measureText(text, start, end)).toInt()
+        }
+        override fun draw(canvas: Canvas, text: CharSequence, start: Int, end: Int, x: Float, top: Int, y: Int, bottom: Int, paint: Paint) {
+            canvas.drawText(text, start, end, x, y.toFloat(), paint)
+        }
+    }
+
+    private fun selectionSummary(): List<Pair<String, String>> {
+        var borderName = buttonCase(getString(when (StartupMenuManager.border(this)) {
             StartupMenuManager.BORDER_DASHED -> R.string.startup_dashed
             StartupMenuManager.BORDER_NONE -> R.string.startup_none
             else -> R.string.startup_solid
-        })
+        }))
         if (StartupMenuManager.border(this) == StartupMenuManager.BORDER_DASHED) {
             borderName += getString(R.string.startup_border_summary, StartupMenuManager.borderStroke(this).toString(), StartupMenuManager.borderGap(this))
         }
         val features = StartupMenuManager.toggles(this).filter {
             StartupMenuManager.selectedFeature(StartupMenuManager.level(this), it.id, it.enabled)
-        }.joinToString(", ") { it.label }.ifEmpty { getString(R.string.startup_none) }
+        }.joinToString(", ") { it.label }.ifEmpty { buttonCase(getString(R.string.startup_none)) }
         val effects = StartupMenuManager.effectValues(StartupMenuManager.level(this), StartupMenuManager.cyberdeck(this), StartupMenuManager.crt(this))
         val effectNames = listOfNotNull(
             getString(R.string.startup_cyberdeck).takeIf { effects.first },
             getString(R.string.startup_crt).takeIf { effects.second }
-        ).joinToString(" + ").ifEmpty { getString(R.string.startup_none) }
-        return getString(R.string.startup_selection_summary,
-            getString(if (StartupMenuManager.level(this) == StartupMenuManager.BASIC) R.string.startup_basic else R.string.startup_advanced),
-            getString(if (StartupMenuManager.autoTheme(this)) R.string.startup_on else R.string.startup_off), borderName, features, effectNames)
+        ).joinToString(" + ")
+        fun onOff(on: Boolean) = getString(if (on) R.string.startup_on else R.string.startup_off)
+        return listOfNotNull(
+            getString(R.string.startup_summary_setup) to buttonCase(getString(
+                if (StartupMenuManager.level(this) == StartupMenuManager.BASIC) R.string.startup_basic else R.string.startup_advanced)),
+            getString(R.string.startup_summary_wallpaper) to onOff(StartupMenuManager.autoTheme(this)),
+            getString(R.string.startup_summary_border) to borderName,
+            getString(R.string.startup_summary_features) to features,
+            (getString(R.string.startup_summary_effects) to effectNames).takeIf { effectNames.isNotEmpty() },
+            getString(R.string.startup_summary_home_app) to onOff(StartupMenuManager.defaultLauncher(this)))
     }
 
     private fun prepareBuild() {
@@ -873,24 +893,26 @@ class StartupMenuActivity : ohi.andre.consolelauncher.localization.LocalizedComp
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(this@StartupMenuActivity, 12f), dp(this@StartupMenuActivity, 9f), dp(this@StartupMenuActivity, 10f), dp(this@StartupMenuActivity, 9f))
+            minimumHeight = dp(this@StartupMenuActivity, 48f)
             contentDescription = getString(R.string.startup_toggle_description, label, description, getString(if (checked) R.string.startup_on else R.string.startup_off))
             isClickable = true
             isFocusable = true
         }
-        stylePanel(this, row)
-        previewBorder(row, Theme.settings_panel_background_color, Theme.settings_panel_border_color)
-        row.addView(terminalText(label + "\n" + description, 13f), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        row.addView(terminalText(label, 14f), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         val switch = TextView(this)
-        styleStartupToggle(switch, checked)
+        val switchParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            leftMargin = dp(this@StartupMenuActivity, 10f)
+        }
+        // A TextView that has been measured reads its layout params on the next setText, so it needs them first.
+        switch.layoutParams = switchParams
+        // Wide enough for either state, so every control is the same width and none moves when tapped.
+        switchParams.width = listOf(!checked, checked).maxOf { styleStartupToggle(switch, it); switch.measure(0, 0); switch.measuredWidth }
         row.setOnClickListener {
             val enabled = action()
             styleStartupToggle(switch, enabled)
             row.contentDescription = getString(R.string.startup_toggle_description, label, description, getString(if (enabled) R.string.startup_on else R.string.startup_off))
         }
-        row.addView(switch, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-            leftMargin = dp(this@StartupMenuActivity, 10f)
-        })
+        row.addView(switch, switchParams)
         return row
     }
 
@@ -929,18 +951,6 @@ class StartupMenuActivity : ohi.andre.consolelauncher.localization.LocalizedComp
         return row
     }
 
-    private fun visualEffects(): View {
-        val group = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        group.addView(terminalText(getString(R.string.startup_the_standard_launcher_renderer_is_always_active), 12f), blockParams(8f))
-        group.addView(choiceToggleRow(getString(R.string.startup_cyberdeck), getString(R.string.startup_layer_cyberdeck_chrome_over_the_classic_base), StartupMenuManager.cyberdeck(this)) {
-            StartupMenuManager.toggleCyberdeck(this); StartupMenuManager.cyberdeck(this)
-        }, blockParams(8f))
-        group.addView(choiceToggleRow(getString(R.string.startup_crt), getString(R.string.startup_layer_scanline_and_crt_effects_over_the_classic_base), StartupMenuManager.crt(this)) {
-            StartupMenuManager.toggleCrt(this); StartupMenuManager.crt(this)
-        }, blockParams(8f))
-        return group
-    }
-
     private fun close(result: StartupMenuManager.ActionResult) {
         // A finished build already said so on screen, and its message lands in the launcher output.
         if (!result.reload) Toast.makeText(this, result.message, Toast.LENGTH_LONG).show()
@@ -958,6 +968,9 @@ class StartupMenuActivity : ohi.andre.consolelauncher.localization.LocalizedComp
         textSize = size
         gravity = Gravity.CENTER_VERTICAL
     }
+
+    private fun dimColor(): Int = androidx.core.graphics.ColorUtils.setAlphaComponent(textColor(), 0x8c)
+    private fun dimText(value: String, size: Float = 14f): TextView = terminalText(value, size).apply { setTextColor(dimColor()) }
 
     private fun button(label: String, primary: Boolean): TextView = TextView(this).apply {
         text = label

@@ -15,6 +15,9 @@ import ohi.andre.consolelauncher.managers.lua.LuaWorker
 import org.json.JSONArray
 import org.json.JSONObject
 
+/** How long a home may wait before it ticks its widgets again: [most], or less when the minute turns before that. */
+internal fun untilTick(most: Long, now: Long = System.currentTimeMillis()): Long = minOf(most, 60_050L - now % 60_000L)
+
 /**
  * A Lua widget on a Terminal tile: its own engine, told the tile's size, and drawn as the canvas its layout holds
  * (or its text when it has none). Taps on the canvas go to the widget's on_touch.
@@ -44,6 +47,7 @@ internal class TerminalLuaTile(
     var fitCells = false
     private var cellAspect = 1f
     private var lastTickMs = 0L
+    private var lastMinute = 0L
     private var tickMs = -1L
 
     /** Text rows in the terminal font around canvases, for a layout that holds words as well as drawing. */
@@ -56,6 +60,9 @@ internal class TerminalLuaTile(
         addView(text, LayoutParams(-1, -1))
         addView(mixed, LayoutParams(-1, -1))
     }
+
+    /** The words its canvas draws, one for each text op, in order. */
+    val words: List<String> get() = canvas.words
 
     val title: String get() = LuaWidgetManager.getName(widgetId) ?: widgetId
 
@@ -142,7 +149,9 @@ internal class TerminalLuaTile(
     fun tick(): Boolean {
         if (tickMs <= 0L) return false
         val now = SystemClock.uptimeMillis()
-        if (now - lastTickMs >= tickMs - 250L) { lastTickMs = now; call { it.tick() } }
+        // A clock turns with the minute, wherever a widget that ticks every few seconds is in its count.
+        val minute = System.currentTimeMillis() / 60_000L
+        if (now - lastTickMs >= tickMs - 250L || (minute != lastMinute && tickMs <= 15_000L)) { lastTickMs = now; lastMinute = minute; call { it.tick() } }
         return tickMs <= 1500L
     }
 

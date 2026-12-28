@@ -310,6 +310,21 @@ enum class Ui : XMLPrefsSave {
             return R.string.setting_ui_enable_crt_vignette_description
         }
     },
+    terminal_pill_style {
+        override fun defaultValue(): String? = "arrow"
+        override fun type(): String? = XMLPrefsSave.TEXT
+        override fun infoRes(): Int = R.string.setting_ui_terminal_pill_style_description
+    },
+    terminal_pill_left {
+        override fun defaultValue(): String? = "["
+        override fun type(): String? = XMLPrefsSave.TEXT
+        override fun infoRes(): Int = R.string.setting_ui_terminal_pill_left_description
+    },
+    terminal_pill_right {
+        override fun defaultValue(): String? = "]"
+        override fun type(): String? = XMLPrefsSave.TEXT
+        override fun infoRes(): Int = R.string.setting_ui_terminal_pill_right_description
+    },
     font_file {
         override fun defaultValue(): String? {
             return ""

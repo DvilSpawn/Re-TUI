@@ -10,6 +10,7 @@
     <string name="activity_label_846ff3e2eb">Re:TUI Widget Config</string>
     <string name="activity_label_afc97f0f35">Re:TUI Notes</string>
     <string name="activity_label_ce041b1ca7">Re:TUI Startup</string>
+    <string name="activity_label_widget_creator">Re:TUI Widget creator</string>
     <string name="activity_not_found">Activity not found</string>
     <string name="admin_permission">Lock the screen on double tap</string>
     <string name="app_other_profile_label">%1$s (Profile)</string>
@@ -71,64 +72,39 @@
     <string name="changelog_continue">Continue to Launcher</string>
     <string name="changelog_pane_title">CHANGELOG</string>
     <string name="changelog_release_heading">Re:TUI V.%1$s · Build %2$d</string>
-    <string name="changelog_release_highlights">## Calls and contacts
+    <string name="changelog_release_highlights">## Widget creator
 
-- `call` and `contacts` ask for access to your contacts again when they need it, instead of saying the contact was not found.
-- After a refusal, Re:TUI says how to allow access, and offers the app's settings if Android no longer asks.
+Make your own widgets without writing code. Type `widget creator`, tap + make your own where you add widgets in Terminal or Mono, or tap + create a widget in the widget pane. Stack text, shapes, bars, rings and pictures; show the time, date, battery, music, weather, notifications or your own words; and watch the preview update as you go.
 
-## Widgets
-
-- Remove a widget by dragging it onto the ✕ bar at the bottom of the pane.
-- The built-in Picture, Daily and Feed widgets open their links again when you tap them.
-- Built-in widgets you have not edited now update themselves when a new version brings a newer copy.
-
-## Crash fixes
-
-- A notification that arrives just after the notification service stops no longer crashes Re:TUI.
-- Typing on the command line right after opening an app no longer crashes Re:TUI.
-- Without a line limit, the output now keeps the last 300 lines instead of 1000, so long output stays smooth. Your own max_lines setting still applies.
-
-## Settings and sidebar
-
-- The settings page no longer flashes when you change an option.
-- The highlight on the part you are editing no longer switches on while you scroll the preview.
-- The clock section preview no longer goes empty after a change.
-- New setting show_settings_button hides the ⚙ on the home screen. The `settings` command still opens the page.
-- The sidebar drop now lands exactly as the tab, also at the top and bottom of the screen, and the tab no longer shows under the open sidebar.
-- A custom edge_sidebar_pill_color is drawn solid.
-
-## Unified console
-
-When the output is empty, the pane shrinks to its title line. The ⚙ button has its own place on the STATUS line, and the STATUS title matches OUTPUT. The status row says lock in full and marks charging with ϟ. Dock labels use one letter case, and the output has no scrollbar. Turn on unified_pane_top to show the status block at the top of the screen.
-
-## Presets and defaults
-
-New installs and `preset -reset` now use the Classic defaults. After a preset that sets colours only, Re:TUI offers the default layout with those colours; `preset -undo` takes back both. The auto output tray mode is now part of native.
-
-## Fixes
-
-- Suggestion chips are shorter.
-- The setup screen draws edge to edge.
-- An unknown suggestion algorithm no longer crashes Re:TUI; it uses the default one.
-
-## Preset reset
-
-`preset -reset` now restores the default status formats when Behaviour is selected. Selecting Look restores the default ASCII art and font. `preset -undo` brings back the previous setup.
-
-## Dot
-
-Hold the dot, slide to the outermost ring and lift to search. The ⚙ tab above the search bar opens Settings. Double-tapping the dot now does the same thing as double-tapping empty space, including locking the screen if you have that turned on.
+- Drag a layer, use the arrows, type a place and size, or line it up with the widget or with another layer.
+- Preview at 2×2, 4×2 or 4×4, in Terminal or Mono colours, with sample, live or empty values.
+- Warnings for text that runs off the edge, letters the dot font lacks, colours Mono flattens, weather with no place set, a picture layer with no picture, and music or notifications without notification access.
+- Rename, undo, delete, or open the code behind it.
+- Hold a widget of yours on Terminal home or a Mono page and pick edit. In the widget pane, hold the widget, then hold ✓ and pick ✎. It updates in place when you save.
 
 ## Mono
 
-Pick theme as the Mono colour preset to use your output text colour as ink and your background as paper. Mono updates as you change the theme. If the two colours are too close to read, the paper stays the same and the ink changes for contrast.
+Mono has a new look: open space instead of boxes, thin rules for headers, and JetBrains Mono for all text.
 
-## Settings
+- Search opens over the panels, so they no longer shrink while you type.
+- Icons at the end of the command line open your apps, the widgets, the list of panels to add and the settings. They replace the bottom row.
+- The status row sits beside the camera cutout. mono_padding_top and mono_padding_bottom add room above and below.
+- Sideways, the panels stay clear of the command line.
 
-- Tap custom… alongside the colour swatches to pick a colour or enter a hex value. Background colours also have an opacity slider. You can undo the change on the settings page.
-- In a tall dialog, you can scroll the contents while the buttons stay in reach, even in landscape.
-- Links from Home to Android settings now open in a separate task. This includes Accessibility, Wi-Fi, Bluetooth, notification access, app info, brightness permissions and Do Not Disturb access.
-- If you ask to make Re:TUI your default during setup and Android lists it as Home but opens another launcher, setup opens the Home app picker so you can choose again.</string>
+## Terminal
+
+- terminal_pill_style draws the name tabs as arrow, bracket, breadcrumb or your own marks.
+- The art on Terminal home plays ascii.txt frames and the intro effect, with the same settings as Classic. You find them under home › terminal.
+
+## Also new
+
+- First setup is shorter: three calmer screens that also fit sideways.
+- Music that was already playing shows as soon as the home opens. In Mono, play never pauses it, and library › music opens your music app when Re:TUI's own player is off.
+- `contacts -rm` and `contacts -edit` act only when the name or number fits one contact. If several match, nothing changes and you see which ones.
+- On Android 16, Back asks about unsaved changes again in the notes, text and code editors.
+- Lua widgets: clocks turn with the minute, see-through parts of a picture stay clear, and a missing picture no longer keeps the widget redrawing.
+- The settings page keeps its place when a change reloads the home.
+- Two crashes are gone: one when a notification was removed, one in Use on phone for wallpapers on phones without a live wallpaper picker.</string>
     <string name="command_bluetooth_false_4603a">%1$s false</string>
     <string name="command_bluetooth_opening_bluetooth_settings_android_no_long_c4672">Opening Bluetooth settings. Android no longer allows third-party launchers to toggle Bluetooth directly.</string>
     <string name="command_bluetooth_true_630fa">%1$s true</string>
@@ -526,6 +502,7 @@ Android AppWidgets: open the widgets pane from the toolbar.</string>
         <item quantity="one">Contacted %1$d time</item>
         <item quantity="other">Contacted %1$d times</item>
     </plurals>
+    <string name="contacts_several_match">%1$d contacts match %2$s, so nothing was changed. Type a name or number that only one of them has:</string>
     <string name="copied">Copied:</string>
     <plurals name="custom_frame_count">
         <item quantity="one">%1$d custom frame</item>
@@ -975,7 +952,8 @@ $ clear -history -&gt; forget every command you ran</string>
 -l [contactName] -&gt; show details about a contact 
 -add -&gt; create a new contact 
 -edit [contactName] -&gt; edit an existing contact 
--rm [contactName] -&gt; remove a contact</string>
+-rm [contactName] -&gt; remove a contact 
+If several contacts match, -edit and -rm list them and change nothing.</string>
     <string name="help_config">-ls [optional: config file] -&gt; list known files/options; with a file, read its values 
 -info [option] -&gt; read the type, default, and description 
 -get [option] -&gt; read the current value 
@@ -1575,13 +1553,17 @@ $ webhook myhook active</string>
     <string name="help_widget">Home widgets are Lua widgets. 25 come with Re:TUI, and they work in Terminal and Mono.
 
 Terminal: tap + on the input bar, then the library tab.
-Mono: tap the add panel slot at the end of a page.
+Mono: tap + on the command line, or the add panel slot at the end of a page.
+
+Make one without code in the widget creator:
+$ widget creator
+$ widget creator my widget
 
 Write your own as a Lua module; it shows up with them:
 $ module -new lua counter
 $ module -edit counter
 
-Android AppWidgets use the widgets pane (toolbar button).
+The widgets pane (toolbar button) holds Android AppWidgets and Re:TUI widgets.
 More: help -topic lua-widgets</string>
     <string name="help_wifi">Toggle Wi-Fi on older Android versions, or open Wi-Fi settings on modern Android versions where direct toggles are restricted.</string>
     <string name="hint_file_console_input">Enter file command</string>
@@ -1890,6 +1872,7 @@ Leaving this pane disconnects every network. Networks that were connected reconn
     <string name="launcher_grant_storage">Please grant storage permissions to Re:TUI</string>
     <string name="launcher_mode_status">Launcher mode: %1$s</string>
     <string name="launcher_storage_required">Storage permission is required for Re:TUI to function.</string>
+    <string name="live_wallpaper_picker_missing">This phone has no live wallpaper picker.</string>
     <string name="location_label">Location:</string>
     <string name="lock_service_admin">Use device admin</string>
     <string name="lock_service_description">Locks the screen when you double-tap the Re:TUI home screen, like pressing the power button, so fingerprint and face unlock keep working. It does nothing else: it does not read the screen, what you type or any other app, and it collects and shares no data.</string>
@@ -2337,7 +2320,6 @@ Unable to read Android Calendar.</string>
     <string name="mono_apps_top">top</string>
     <string name="mono_banner_description">Weather scene. Tap to step through the scenes.</string>
     <string name="mono_bar_apps">Apps</string>
-    <string name="mono_bar_search">Search</string>
     <string name="mono_bar_settings">Settings</string>
     <string name="mono_bar_widgets">Widgets</string>
     <string name="mono_library_add_channels">add channels</string>
@@ -2384,10 +2366,11 @@ Unable to read Android Calendar.</string>
     <string name="mono_no_room">No room on this page. Make a panel smaller or add a page.</string>
     <string name="mono_no_room_note">no room</string>
     <string name="mono_output_close">Close the output</string>
+    <string name="mono_output_title">output</string>
     <string name="mono_page_add">add a page</string>
     <string name="mono_page_remove">remove this page and its panels</string>
     <string name="mono_pages_title">pages</string>
-    <string name="mono_prompt_hint">search or type a command</string>
+    <string name="mono_prompt_hint">search...</string>
     <string name="mono_quick_calc">calc</string>
     <string name="mono_quick_clipboard">clipboard</string>
     <string name="mono_quick_note">note</string>
@@ -2556,7 +2539,7 @@ Unable to read Android Calendar.</string>
     <string name="notes_storage_error_4">Missing note file</string>
     <string name="notification_reader">Re:TUI notification reader</string>
     <string name="notification_settings">Notification settings</string>
-    <string name="offline_help_appearance_body">The settings page, wallpapers, widgets, fonts, colors, the Mono home, floating tools and optional idle fade. Choose a numbered topic. Use 0 to return to the launcher.</string>
+    <string name="offline_help_appearance_body">The settings page, wallpapers, fonts, colors, the Mono home, floating tools and optional idle fade. Choose a numbered topic. Use 0 to return to the launcher.</string>
     <string name="offline_help_appearance_title">Appearance</string>
     <string name="offline_help_apps_body">Choose a numbered topic. Use 0 to return to the launcher.</string>
     <string name="offline_help_apps_title">Apps</string>
@@ -3169,7 +3152,7 @@ Reload launcher activity when needed; not a phone reboot.</string>
     <string name="offline_help_article_configuration_workflow_title">Inspect settings and understand apply versus restart</string>
     <string name="offline_help_article_contacts_and_calls_body">contacts is the public name for cntcts. Listing/searching needs Android READ_CONTACTS; a permission request can be declined. contacts -ls prints loaded names/numbers, -l displays details, and Search uses the same authorized data. This output is private.
 
--add and -edit delegate to Android contact activities. -rm requests WRITE_CONTACTS and deletes the resolved provider contact directly, without a confirmation dialog in that branch. Select real identifiers through completion and do not test removal on a real contact. call resolves a number/contact and needs contact-reading and phone-call access; it places a real call, not merely a dialer preview.
+-add and -edit delegate to Android contact activities. -rm requests WRITE_CONTACTS and deletes the resolved provider contact directly, without a confirmation dialog in that branch. If several contacts match the name or number, -edit and -rm list them and change nothing. Select real identifiers through completion and do not test removal on a real contact. call resolves a number/contact and needs contact-reading and phone-call access; it places a real call, not merely a dialer preview.
 
 Contacts are Android provider records, not launcher notes or portable-preset backup content. Reading this manual does not enumerate contacts or request access.
 
@@ -3616,7 +3599,7 @@ Messages appear immediately with their confirmation state. Server echo confirms 
 - dot: a black screen with one dot. Hold the dot for a ring of apps, slide to one and lift to open it. The outermost ring is search: lift there and the search bar comes up, as in Search and Terminal, with the ⚙ tab above it. Tap the dot for a clock, battery and temperature. While music plays, a ring around the dot fills with the track, with previous, play and next on it; tap the dot and they move aside.
 - mono: the classic layout in one ink on one paper, with a panel home. The page numbers sit in the status strip, and the + after them adds a page. Read Arrange the Mono home in Appearance.
 
-Every mode opens the same settings page: the ⚙ tab on the input bar in Classic, Search and Terminal, Mono's Settings soft key, or `settings`. It opens at the current mode's section. A double tap on empty space runs double-tap lock and the double-tap command in every mode; read Lock the screen with a double tap in Tools.
+Every mode opens the same settings page: the ⚙ tab on the input bar in Classic, Search and Terminal, the ⚙ on Mono's command line, or `settings`. It opens at the current mode's section. A double tap on empty space runs double-tap lock and the double-tap command in every mode; read Lock the screen with a double tap in Tools.
 
 A mode change refreshes the launcher and keeps your settings; Mono's colours apply only while it is on. An active command guide can take over the suggestion row; use guide -off to get normal suggestions back.
 
@@ -3754,7 +3737,7 @@ Tap + on the input bar. The add pane fills the screen and has three tabs: sessio
 
 ## Mono
 
-Tap the add panel slot at the end of a page. Its list of widgets holds the same Lua widgets and your own. Any can go on the home more than once, each with its own options. Hold a panel to change its size, move it or remove it.
+Tap + on the command line, or the add panel slot at the end of a page. Its list of widgets holds the same Lua widgets and your own. Any can go on the home more than once, each with its own options. Hold a panel to change its size, move it or remove it.
 
 ## My apps
 
@@ -3778,6 +3761,18 @@ mode terminal
 
 Switch to Terminal, then tap + on the input bar.</string>
     <string name="offline_help_article_lua_widgets_title">Add widgets to Terminal and Mono</string>
+    <string name="offline_help_article_make_a_widget_body">## Add a widget
+
+Terminal: tap + on the input bar, then the widget tab for built-in panels or the library tab for ready-made widgets and your own, and tap add on a card. Mono: tap an empty slot on a page. The widget pane: open it from the toolbar and type add. A new widget lands at the bottom of Terminal home; home scrolls to it and flashes it.
+
+## Make your own
+
+Type widget creator, or tap + make your own at the top of the widget or library tab (Mono and the widget pane have the same row). Pick a size, then + layer for text, shapes, bars, rings, pictures and lines. Under the sizes, term or mono picks the home the preview is drawn for, in that home's colours; sample, live or empty picks what the values show; pill puts the name tab above it on Terminal home. Tap a text layer in the preview to type its words; the dot font draws capitals only. shows picks a live value instead, such as the time or the battery. Ink is the colour: text, soft, accent and paper are the home theme's own. Drag a layer, or use the arrows: hold an arrow or + or − to go faster. line up says what left, centre, right, top, middle and bottom line up with: the widget, in the layer next to it in the list, or beside it, which puts a caption left, right, above or below that layer. A layer that changes size keeps its centre. Save keeps the widget and offers to add it to home.
+
+## Edit or delete yours
+
+Hold your widget on home and choose edit, or use edit on its card in the library. Delete is on the card too, and in the creator under ⋯. A widget you changed as code opens in the code editor instead.</string>
+    <string name="offline_help_article_make_a_widget_title">Add, make, edit and delete widgets</string>
     <string name="offline_help_article_manual_security_contract_body">## Read-only help
 
 The bundled manual contains topic text and command reference. Choose a numbered entry or topic link to read it; examples do not execute from the article. Reading instructions is different from typing an example into the launcher prompt, where permission requests, settings changes, sending data or running scripts may occur.
@@ -3816,15 +3811,21 @@ Toggle dock visibility without removing modules.</string>
     <string name="offline_help_article_module_workflow_title">Show a native panel or register a script module</string>
     <string name="offline_help_article_mono_home_body">## Mono
 
-`mode mono` turns Launcher into two colours: one ink on one paper, with a pixel font and square frames. Pick the pair under Preset in Mono's settings: e-ink lite (dark ink on grey paper), e-ink dark (light ink on dark paper), custom, which shows mono_ink_color and mono_paper_color for your own pair, or theme, which takes your output_text_color as ink and your background_color as paper, the paper kept as set and the ink turned black or white only when it would not read on it. Everything else follows them. Your own colours, font and borders come back when you switch to another mode, because Mono changes nothing in your settings. The CRT filter, vignette and cyberdeck frames still apply when you turn them on.
+`mode mono` turns Launcher into two colours: one ink on one paper, set in JetBrains Mono, with open space between the panels instead of boxes. Pick the pair under Preset in Mono's settings: e-ink lite (dark ink on grey paper), e-ink dark (light ink on dark paper), custom, which shows mono_ink_color and mono_paper_color for your own pair, or theme, which takes your output_text_color as ink and your background_color as paper, the paper kept as set and the ink turned black or white only when it would not read on it. Everything else follows them. Your own colours, font and borders come back when you switch to another mode, because Mono changes nothing in your settings. The CRT filter, vignette and cyberdeck frames still apply when you turn them on.
 
 ## The panels
 
-Home is a handheld frame: a status strip with signal, time and battery, panels on a four-column grid, an output panel over the command line, and soft keys for Apps, Search, Widgets and Settings.
+From top to bottom, Home has a status strip with the page numbers, signal, time and battery; panels on a four-column grid; and the command line under a thin rule. Most panels start with a rule that carries their name, with a short note at its right end. A command's output opens over the foot of the panels; tap [x] to close it.
+
+Four icons at the end of the command line open the app drawer, the widget pane, the list of panels to add to the page you are on (+) and the settings (⚙). They stay there while you search.
+
+Tap the command line to search or type a command. The line rises with the keyboard, and the results and their categories open above it, over the panels, which stay where they are. Back, or putting the keyboard away with nothing typed, closes the search.
+
+Held upright, the status strip sits beside the camera cutout. For more room, set mono_padding_top or mono_padding_bottom from 0 to 64 dp in Mono's settings.
 
 - scene: pixel-art weather over a skyline.
 - clock: time, date, week, battery, storage and memory.
-- apps: your apps as name chips, the most used first, then each app group.
+- apps: your apps as names in brackets, such as [Calculator], the most used first, then each app group.
 - media: music, or a video or TV channel drawn in ink.
 - quick: note, timer, clipboard, reminder, calc and read.
 - tasks, next and alerts: notes, what is coming up, and notifications.
@@ -3832,15 +3833,15 @@ Home is a handheld frame: a status strip with signal, time and battery, panels o
 - lua widgets: the widgets that come with Re:TUI, such as My apps, weather or now playing, and the Lua modules you write. Any can go on the home more than once, each with its own options. Read Add widgets to Terminal and Mono.
 - term: one window of the tmux workspace. Tap it and it fills the screen above the keyboard, with the terminal keys under it; hold text there to copy it, or hold empty space to paste. Back puts the keyboard away, Back again or done puts the panel back. Add as many as you like, in three sizes.
 
-Panels sit on pages: swipe left and right between them, away from the screen's edges. The page numbers in the status strip show where you are, the current one in an inverted block; tap a number to go to that page. The + after them adds a page at the end and takes you there. Hold the numbers to add a page after this one or remove this one. The command line stays put on every page. Set mono_layout_style to scroll to put every panel on one page that scrolls down instead.
+Panels sit on pages: swipe left and right between them, away from the screen's edges. The page numbers in the status strip show where you are, the current one in brackets, such as [1]; tap a number to go to that page. The + after them adds a page at the end and takes you there. Hold the numbers to add a page after this one or remove this one. The command line stays put on every page. Set mono_layout_style to scroll to put every panel on one page that scrolls down instead.
 
-Hold a panel to change its size, move it up or down the page, swap it for another or remove it; hold a terminal to change its size or window. Each panel takes the first free spot its size fits, so a tall read:2x4 can have two small panels stacked beside it. The add panel slot at the end of a page adds one: a built-in panel, another terminal or a Lua widget. The order is kept in mono_layout, comma separated, with a | between pages; panels fill rows left to right.
+Hold a panel to change its size, move it up or down the page, swap it for another or remove it; hold a terminal to change its size or window. Each panel takes the first free spot its size fits, so a tall read:2x4 can have two small panels stacked beside it. The add panel slot at the end of a page, or the + on the command line, adds one: a built-in panel, another terminal or a Lua widget. The order is kept in mono_layout, comma separated, with a | between pages; panels fill rows left to right.
 
 ```
 config -set mono_layout scene,clock,apps,media,quick,tasks|term:4x4,read,term:2x2
 ```
 
-Panels only run while Home is in front. The Settings soft key opens the settings page at Mono's section, with everything that shapes this home: mode, colour preset, layout, CRT filter, vignette and weather. The other tabs and sections are a tap away. Read Use the settings page.</string>
+Panels only run while Home is in front. The ⚙ on the command line opens the settings page at Mono's section, with everything that shapes this home: mode, colour preset, layout, CRT filter, vignette and weather. The other tabs and sections are a tap away. Read Use the settings page.</string>
     <string name="offline_help_article_mono_home_title">Arrange the Mono home</string>
     <string name="offline_help_article_music_and_podcasts_body">Local music needs enable_music and readable MediaStore tracks or configured folders, potentially with Android media/storage access. music -ls lists known tracks. Without a local player, next/previous/play/stop fall back to Android media key events, but listing/selection/info/seek require the local player. Notification Access provides external media sessions; preferred_music_app can filter their package. Local music enablement does not grant that access.
 
@@ -3883,7 +3884,7 @@ This manual is bundled with Launcher and can be read offline. IRC and network se
 
 ## New in Re:TUI 7 (Build 900)
 
-- Settings page: one page with your home live at the top. Tap a part of the preview to change it; [u]ndo takes it back. settings, the ⚙ tab on the input bar or Mono's Settings soft key opens it, and / searches every setting. The old Settings hub is gone. Read Use the settings page in Appearance.
+- Settings page: one page with your home live at the top. Tap a part of the preview to change it; [u]ndo takes it back. settings, the ⚙ tab on the input bar or the ⚙ on Mono's command line opens it, and / searches every setting. The old Settings hub is gone. Read Use the settings page in Appearance.
 - edit: outlines every part of the home you can change; tap a name to change that part where it is.
 - Terminal: the home is a grid. Tap + on the input bar to add Termux sessions, panels and widgets; hold a tile to resize, move or set it up.
 - Widgets: 25 Lua widgets come with Re:TUI, on Terminal's grid and as Mono panels, including My apps. Widgets run on Lua 5.4 and can draw on a canvas. Read Add widgets to Terminal and Mono in Appearance.
@@ -4236,7 +4237,7 @@ Open a DuckDuckGo query if the default dd provider exists.</string>
     <string name="offline_help_article_search_providers_title">Search the web with a named provider</string>
     <string name="offline_help_article_settings_page_body">## One page for every setting
 
-`settings` opens the settings page: your home screen live at the top, every setting under it. It works in every mode. The ⚙ tab on the input bar in Classic, Search and Terminal, and Mono's Settings soft key, open it at the current mode's section. Held sideways, the preview takes the left half and the settings the right.
+`settings` opens the settings page: your home screen live at the top, every setting under it. It works in every mode. The ⚙ tab on the input bar in Classic, Search and Terminal, and the ⚙ on Mono's command line, open it at the current mode's section. Held sideways, the preview takes the left half and the settings the right.
 
 Tap a part of the preview, such as the clock, a status line or the input, to open its settings. Changes show at once. The bar at the bottom holds [u]ndo, which takes the last change back, and [d]one, which closes the page. Leaving the page keeps what you typed in an open box.
 
@@ -4342,15 +4343,15 @@ List local Spaces.</string>
     <string name="offline_help_article_space_workflow_title">Separate personal setups with Spaces</string>
     <string name="offline_help_article_startup_setup_body">## A required first-launch introduction
 
-New installs start with three pages: a quick guide to apps, suggestion chips and commands; Basic or Advanced configuration; then a thank-you page for this independent project. Complete startup before using the launcher. Back revisits earlier pages, but there is no Later or Skip. Closing or restarting preserves your page and choices. Existing completed installations are not asked to configure again.
+New installs start with three pages: a quick guide to apps, suggestion chips and commands; Basic or Advanced configuration; then a last page that sums up your choices. Complete startup before using the launcher. Back revisits earlier pages, but there is no Later or Skip. Closing or restarting preserves your page and choices. Existing completed installations are not asked to configure again.
 
 ## Stage, review, build
 
-Configuration choices stay staged until Build my launcher on the final page. Display-only pseudo-code prints your chosen configuration line by line as a visible progress bar advances. The sequence prepares the theme, applies your selections and reveals the launcher. Basic enables weather/unlock-count labels and double-tap lock; optional drawers, module dock, integrations, notification display, sounds and effects stay off. Advanced exposes those switches separately. Double-tap lock requests Android device-admin access on first use. Integration switches do not install Termux/Tasker or grant permissions. All choices can be changed later in Settings.
+Configuration choices stay staged until Build my launcher on the final page. A log lists each step as it finishes, next to a progress bar. The sequence prepares the theme, applies your selections and reveals the launcher. Basic turns on the app drawer (swipe up), module dock, widget button and double-tap to lock; weather, unlock count, notifications, integrations, sounds and effects stay off. Advanced exposes those switches separately. Double-tap to lock asks for Android access on first use: accessibility or device admin on Android 9 and later, device admin on older versions. The Termux and Tasker switches are offered only when those apps are installed, and do not grant permissions. All choices can be changed later in Settings.
 
 ## Appearance defaults
 
-Auto-theme applies the current wallpaper palette once, with system fallback, not a permanent link to future wallpapers. The startup pane itself previews the selected border. Dashed exposes live stroke-width and gap sliders; these stay staged until Build. Solid sets the gap to zero, and None disables generated borders. Classic remains the renderer beneath independent Cyberdeck/CRT effects. Basic and Advanced are startup defaults, not Classic versus Search launcher mode.
+Use my wallpaper's colours applies the current wallpaper palette once, with system fallback, not a permanent link to future wallpapers. The startup pane itself previews the selected border. Dashed exposes live stroke-width and gap sliders; these stay staged until Build. Solid sets the gap to zero, and None disables generated borders. Classic remains the renderer beneath independent Cyberdeck/CRT effects. Basic and Advanced are startup defaults, not Classic versus Search launcher mode.
 
 ## Rehearse without applying
 
@@ -4773,6 +4774,8 @@ private -lock
     <string name="offline_help_troubleshooting_body">Choose a numbered topic. Use 0 to return to the launcher.</string>
     <string name="offline_help_troubleshooting_title">Troubleshooting</string>
     <string name="offline_help_tutorial_description">tutorial → open offline Getting started</string>
+    <string name="offline_help_widgets_body">Add widgets to home, make your own, edit or delete them. Choose a numbered topic. Use 0 to return to the launcher.</string>
+    <string name="offline_help_widgets_title">Widgets</string>
     <string name="offline_help_windowed">Windowed help</string>
     <string name="optional_calculator_cancel">Cancel</string>
     <string name="optional_calculator_close">Close</string>
@@ -5384,6 +5387,8 @@ Disabling this option hides Re:TUI access; it does not lock Private Space. Save 
     <string name="setting_behavior_mono_ink_color_description">In Mono mode, the colour everything is drawn in: text, lines and selections.</string>
     <string name="setting_behavior_mono_layout_description">In Mono mode, the home panels in order on a four-column grid, separated by commas: scene, clock, apps, media, quick, tasks, next, alerts, read, term. A | starts a new page. A size can follow a name, such as read:2x4 or term:4x2; each panel takes the first free spot its size fits. Hold a panel on the home to resize, move, swap or remove it, and use the add panel slot to add one.</string>
     <string name="setting_behavior_mono_layout_style_description">In Mono mode, how the home holds more panels than fit: pages, swiped left and right, or scroll, everything on one page that scrolls down.</string>
+    <string name="setting_behavior_mono_padding_bottom_description">In Mono mode, extra room in dp under the command line, from 0 to 64, for anything else that takes the bottom of the screen.</string>
+    <string name="setting_behavior_mono_padding_top_description">In Mono mode, extra room in dp above the home, from 0 to 64. At 0 the status row sits up beside the camera cutout.</string>
     <string name="setting_behavior_mono_paper_color_description">In Mono mode, the background colour.</string>
     <string name="setting_behavior_mono_preset_description">In Mono mode, the pair of colours: e-ink lite (dark ink on grey paper), e-ink dark (light ink on dark paper), custom, your own ink and paper, or theme, your output text colour on your background colour.</string>
     <string name="setting_behavior_multiple_cmd_separator_description">The separator between two or more commands in a single input</string>
@@ -5858,6 +5863,9 @@ Disabling this option hides Re:TUI access; it does not lock Private Space. Save 
     <string name="setting_ui_suggestions_area_margin_description">Suggestion pane spacing in pixels: [outer horizontal margin],[outer vertical margin],[inner horizontal padding],[inner vertical padding]. Also applies to contextual module suggestions; it does not control spacing between chips or module-dock buttons.</string>
     <string name="setting_ui_system_font_description">Use the Android system font instead of a custom font or the bundled JetBrains Mono Nerd Font Regular.</string>
     <string name="setting_ui_system_wallpaper_description">If true, your system wallpaper will be used as background</string>
+    <string name="setting_ui_terminal_pill_left_description">With terminal_pill_style custom: up to 3 characters before each pill's name, e.g. &gt;&gt; (may be empty)</string>
+    <string name="setting_ui_terminal_pill_right_description">With terminal_pill_style custom: up to 3 characters after each pill's name (may be empty)</string>
+    <string name="setting_ui_terminal_pill_style_description">How Terminal home draws its pills (session names, windows, widget names, the prompt): arrow, bracket, breadcrumb (a folder as one arrow per folder) or custom (your own marks, terminal_pill_left and terminal_pill_right)</string>
     <string name="setting_ui_text_redraw_times_description">A greater value will produce a bigger outline. Limited to 1–8 drawing passes.</string>
     <string name="setting_ui_time_index_description">Changing to a whole-number position inserts a row and shifts that row and later rows down when saved. Decimal positions join a row in left-to-right order: 4.1 and 4.2 share row 4. Existing decimal groups stay together when shifted. ASCII always uses its own row.</string>
     <string name="setting_ui_time_size_description">The time label font size</string>
@@ -5949,6 +5957,7 @@ Disabling this option hides Re:TUI access; it does not lock Private Space. Save 
     <string name="settings_page_output_sample">$ ls
 Download Music Pictures
 --&gt; Camera</string>
+    <string name="settings_page_pill_glyphs">your font has no letter for %1$s</string>
     <string name="settings_page_presets_apply">Tap a preset to choose which parts of it to take. ◇ built in, ◆ yours.</string>
     <string name="settings_page_presets_none_saved">No saved presets to remove.</string>
     <string name="settings_page_presets_undo">undo the last preset</string>
@@ -6014,18 +6023,17 @@ Download Music Pictures
     <string name="shortcut_index_greater">The index is greater than the shortcuts count</string>
     <string name="sms_hint">Enter SMS message</string>
     <string name="start_notification">Re:TUI started</string>
-    <string name="startup_access_note">These switches choose features, not permissions. Notifications need Android access; Termux and Tasker need their own setup. You can grant access when you use them.</string>
+    <string name="startup_access_note">Some of these ask for Android access when you first use them.</string>
     <string name="startup_advanced">ADVANCED</string>
-    <string name="startup_android_widgets">Android widgets</string>
+    <string name="startup_android_widgets">Widget button</string>
     <string name="startup_app_drawer">App drawer</string>
-    <string name="startup_auto_theme">Auto-theme</string>
+    <string name="startup_auto_theme">Use my wallpaper's colours</string>
     <string name="startup_back">Back</string>
     <string name="startup_basic">BASIC</string>
-    <string name="startup_basic_description">Basic shows the module dock and widget button. Swipe up for the app drawer. Double-tap lock asks for Android access on first use. Weather, unlock history, integrations, notifications, sounds, and visual effects start off.</string>
+    <string name="startup_basic_description">The essentials. You can change everything later in Settings.</string>
     <string name="startup_boot_action_timer_and_reminder_sounds">Boot, action, timer, and reminder sounds.</string>
-    <string name="startup_border">BORDER</string>
+    <string name="startup_border">Border</string>
     <string name="startup_border_gap">Gap between dashes: %1$s dp</string>
-    <string name="startup_border_preview">This pane previews your border. Choose Dashed to adjust its width and gap.</string>
     <string name="startup_border_stroke">Stroke width: %1$s dp</string>
     <string name="startup_border_summary"> (stroke %1$s dp, gap %2$d dp)</string>
     <string name="startup_build_button">Build my launcher</string>
@@ -6042,30 +6050,28 @@ Download Music Pictures
     <string name="startup_build_stage_wallpaper">Sampling wallpaper</string>
     <string name="startup_build_title">Building your launcher</string>
     <string name="startup_build_welcome">Welcome home</string>
-    <string name="startup_choices_reversible">Every choice can be changed later in Settings. Go back now if you want to adjust anything.</string>
-    <string name="startup_configuration_description">Start with Basic, or choose Advanced for individual feature controls.</string>
+    <string name="startup_choices_reversible">You can change everything later in Settings.</string>
     <string name="startup_continue">Continue</string>
-    <string name="startup_crt">CRT</string>
+    <string name="startup_crt">CRT scanlines</string>
     <string name="startup_cyberdeck">Cyberdeck</string>
     <string name="startup_dashed">DASHED</string>
-    <string name="startup_default_launcher">Set Re:TUI as my default launcher</string>
+    <string name="startup_default_launcher">Make Re:TUI my Home app</string>
     <string name="startup_default_launcher_description">Open Re:TUI when you press Home. Android will ask you to confirm after setup. You can skip this and decide later.</string>
     <string name="startup_default_launcher_unavailable">Open Android Settings → Default apps → Home app to choose Re:TUI.</string>
-    <string name="startup_double_tap_lock">Double-tap lock</string>
+    <string name="startup_double_tap_lock">Double-tap to lock</string>
     <string name="startup_end_preview">END PREVIEW</string>
-    <string name="startup_features">FEATURES</string>
+    <string name="startup_features">Features</string>
     <string name="startup_finish_preview">FINISH PREVIEW</string>
-    <string name="startup_intro_chips_body">The chips above the input help you find apps, commands, and their options. Tap a chip to select it instead of typing every character.</string>
-    <string name="startup_intro_chips_title">02 / Let suggestions help</string>
-    <string name="startup_intro_launch_body">Tap the input line and start typing an app name. Choose the matching app from the suggestions to open it.</string>
-    <string name="startup_intro_launch_title">01 / Type to launch</string>
-    <string name="startup_intro_next">Next, choose your setup. Your choices are saved as you go and applied only at the end.</string>
-    <string name="startup_intro_tools_body">Type a command, then press Enter:
-calc → open the calculator
-help → read the offline manual
-settings → customize your launcher</string>
-    <string name="startup_intro_tools_title">03 / More than an app launcher</string>
-    <string name="startup_launcher_sounds">Launcher sounds</string>
+    <string name="startup_home_app_next">Android will ask about the Home app next. Change the rest any time in Settings.</string>
+    <string name="startup_intro_change">change it</string>
+    <string name="startup_intro_change_how">type settings</string>
+    <string name="startup_intro_faster">go faster</string>
+    <string name="startup_intro_faster_how">tap a suggestion</string>
+    <string name="startup_intro_help">get help</string>
+    <string name="startup_intro_help_how">type help</string>
+    <string name="startup_intro_open">open an app</string>
+    <string name="startup_intro_open_how">type its name</string>
+    <string name="startup_launcher_sounds">Sounds</string>
     <string name="startup_layer_cyberdeck_chrome_over_the_classic_base">Layer cyberdeck chrome over the classic base.</string>
     <string name="startup_layer_scanline_and_crt_effects_over_the_classic_base">Layer scanline and CRT effects over the classic base.</string>
     <string name="startup_lock_requires_access">Lock with a double tap. Android access is asked for on first use; on Android 9 and later fingerprint unlock keeps working.</string>
@@ -6075,45 +6081,40 @@ settings → customize your launcher</string>
     <string name="startup_off">Off</string>
     <string name="startup_on">On</string>
     <string name="startup_opening_startup_menu_in_dry_run_mode">Opening startup menu in dry-run mode.</string>
-    <string name="startup_page_progress">SETUP %1$d / 3</string>
+    <string name="startup_page_progress">%1$d / 3</string>
     <string name="startup_preview_only_changing_switches_here_will_not_alter_your_launcher">Preview only — changing switches here will not alter your launcher.</string>
     <string name="startup_quick_access_row_for_launcher_modules">Quick-access row for launcher modules.</string>
     <string name="startup_read_notifications_and_external_media_sessions">Read notifications and external media sessions.</string>
     <string name="startup_required">Complete this quick setup to start using Re:TUI. Your progress is saved.</string>
-    <string name="startup_selection_summary">Setup: %1$s
-Wallpaper colors: %2$s
-Borders: %3$s
-Features: %4$s
-Effects: %5$s</string>
     <string name="startup_set_up_your_launcher">Set up your launcher</string>
     <string name="startup_solid">SOLID</string>
-    <string name="startup_startup">STARTUP</string>
-    <string name="startup_startup_dry_run">STARTUP · DRY RUN</string>
     <string name="startup_startup_preview_closed_no_settings_were_changed">Startup preview closed. No settings were changed.</string>
     <string name="startup_startup_preview_complete_no_settings_were_changed">Startup preview complete. No settings were changed.</string>
     <string name="startup_startup_setup_applied">Startup setup applied.</string>
-    <string name="startup_status_extras">Status extras</string>
+    <string name="startup_status_extras">Weather and unlock count</string>
+    <string name="startup_summary_border">border</string>
+    <string name="startup_summary_effects">effects</string>
+    <string name="startup_summary_features">features</string>
+    <string name="startup_summary_home_app">home app</string>
+    <string name="startup_summary_setup">setup</string>
+    <string name="startup_summary_wallpaper">wallpaper</string>
     <string name="startup_tasker">Tasker</string>
     <string name="startup_tasker_allow_external_access_in_tasker_if_prompted">Tasker: allow external access in Tasker if prompted.</string>
     <string name="startup_tasker_detected_allow_re_t_ui_actions_and_tasks">Tasker detected; allow Re:TUI actions and tasks.</string>
-    <string name="startup_tasker_not_detected_enable_the_integration_for_later">Tasker not detected; enable the integration for later.</string>
-    <string name="startup_termux_and_tmux">Termux and tmux</string>
+    <string name="startup_termux_and_tmux">Termux shortcut</string>
     <string name="startup_termux_detected_show_the_tmux_workspace_shortcut">Termux detected; show the tmux workspace shortcut.</string>
-    <string name="startup_termux_not_detected_keep_the_tmux_shortcut_available_for_later">Termux not detected; keep the tmux shortcut available for later.</string>
     <string name="startup_termux_run_tbridge_setup_then_tbridge_status">Termux: run tbridge -setup, then tbridge -status.</string>
-    <string name="startup_thanks_body">Re:TUI is an independent project, built with care and a love for doing things differently. Thank you for giving this little terminal a place on your phone.</string>
-    <string name="startup_thanks_feedback">Your feedback, bug reports, ideas, and support help shape what comes next. Welcome aboard. Let’s build your launcher.</string>
-    <string name="startup_thanks_title">Thanks for trying Re:TUI</string>
-    <string name="startup_the_standard_launcher_renderer_is_always_active">The standard launcher renderer is always active.</string>
+    <string name="startup_thanks_body">Thanks for trying Re:TUI. It's an independent project, built with care.</string>
+    <string name="startup_thanks_title">Ready to build</string>
     <string name="startup_theme_snapshot_description">Use colors from your current wallpaper. This applies the palette once; future wallpaper changes do not automatically replace it.</string>
     <string name="startup_toggle_description">%1$s. %2$s. %3$s</string>
     <string name="startup_toolbar_shortcut_for_browsing_installed_apps">Toolbar shortcut for browsing installed apps.</string>
     <string name="startup_toolbar_shortcut_for_the_android_widget_drawer">Toolbar shortcut for the Android widget drawer.</string>
-    <string name="startup_visual_effects">VISUAL EFFECTS</string>
+    <string name="startup_visual_effects">Effects</string>
     <string name="startup_weather_and_unlock_count_labels">Weather and unlock-count labels.</string>
-    <string name="startup_welcome_body">Your home screen, reimagined as a terminal. Launch apps, use everyday tools, and make a workspace that feels like yours. No terminal experience needed.</string>
+    <string name="startup_welcome_body">Your home screen as a terminal.
+No terminal experience needed.</string>
     <string name="startup_welcome_title">Welcome to Re:TUI</string>
-    <string name="startup_your_setup">Your setup, your way</string>
     <string name="style_applied">%1$s -&gt; %2$s</string>
     <string name="style_list_part">%1$s styles: %2$s</string>
     <string name="style_parts">Parts with styles: %1$s. Try: style clock</string>
@@ -6596,6 +6597,8 @@ Updated: </string>
     <string name="term_now_alarm">Alarm</string>
     <string name="term_now_time">Date/Time</string>
     <string name="terminal_home_action_add">add</string>
+    <string name="terminal_home_action_delete">delete</string>
+    <string name="terminal_home_action_edit">edit</string>
     <string name="terminal_home_add">Add terminal</string>
     <string name="terminal_home_add_built_in">Built in · %1$d</string>
     <string name="terminal_home_add_go">add</string>
@@ -6608,7 +6611,7 @@ Updated: </string>
     <string name="terminal_home_add_session_hint">tap: adds under the last tile · weather, dashboard and command open a field in place</string>
     <string name="terminal_home_add_title">Add to home</string>
     <string name="terminal_home_add_widget_hint">add drops it into the first free gap · a built-in goes on home once</string>
-    <string name="terminal_home_add_yours">Your Lua · %1$d</string>
+    <string name="terminal_home_add_yours">Your widgets · %1$d</string>
     <string name="terminal_home_background_help">Termux is not responding. Open Termux once and allow background activity in Android settings, then tap here to reconnect.</string>
     <string name="terminal_home_bundled_permissions">uses %1$s</string>
     <string name="terminal_home_bundled_update">newer copy in this version</string>
@@ -6620,7 +6623,7 @@ Updated: </string>
     <string name="terminal_home_face_pick">face: %1$s, tap to change</string>
     <string name="terminal_home_full">No room for another terminal. Resize or remove a tile.</string>
     <string name="terminal_home_hint">Tap a terminal to type. Hold anywhere in a pane for options. Scroll for more terminals.</string>
-    <string name="terminal_home_library_empty">No Lua widgets yet. Write one in the Lua editor and it shows up here.</string>
+    <string name="terminal_home_library_empty">No widgets of your own yet. Tap + make your own above.</string>
     <string name="terminal_home_location">Weather location (city)</string>
     <string name="terminal_home_lua_missing">Lua widget %1$s is gone</string>
     <string name="terminal_home_lua_settings_desc">Lua widget %1$s · edit it in the Lua editor</string>
@@ -7108,12 +7111,165 @@ TASKER       </string>
     <string name="weather_location_required">Weather location is not set. Type: tuiweather -set_location London (or latitude,longitude)</string>
     <string name="weather_response_invalid">The weather service returned an invalid response.</string>
     <string name="weather_updated">Weather updated at</string>
+    <string name="widget_creator_add">+ layer</string>
+    <string name="widget_creator_add_note">A new layer lands under the last one. Drag it, use the arrows, snap it, or tap its x,y to type a place. Tap actions come in v2.</string>
+    <string name="widget_creator_add_title">add layer</string>
+    <string name="widget_creator_align">align</string>
+    <string name="widget_creator_align_center">center</string>
+    <string name="widget_creator_align_left">left</string>
+    <string name="widget_creator_align_right">right</string>
+    <string name="widget_creator_back">back</string>
+    <string name="widget_creator_cancel">cancel</string>
+    <string name="widget_creator_chips_caption">term / mono: which home, in its colours · sample / live / empty: values · pill: name tab</string>
+    <string name="widget_creator_choose">choose</string>
+    <string name="widget_creator_close">close</string>
+    <string name="widget_creator_code">code</string>
+    <string name="widget_creator_code_editor">code editor</string>
+    <string name="widget_creator_code_hint">saves, then opens the code editor</string>
+    <string name="widget_creator_code_widget">%1$s was changed as code, so the creator no longer opens it. Start a new copy from its last creator design?</string>
+    <string name="widget_creator_code_widget_title">code widget</string>
+    <string name="widget_creator_copy">new copy</string>
+    <string name="widget_creator_corners">corners</string>
+    <string name="widget_creator_corners_all">all</string>
+    <string name="widget_creator_corners_bottom">bottom</string>
+    <string name="widget_creator_corners_top">top</string>
+    <string name="widget_creator_delete">delete</string>
+    <string name="widget_creator_delete_widget">delete widget</string>
+    <string name="widget_creator_delete_widget_ask">Delete %1$s for good? Where it is on a home, its place stays and says it is gone until you remove it there.</string>
+    <string name="widget_creator_delete_widget_hint">removes it for good</string>
+    <string name="widget_creator_discard">Leave without saving?</string>
+    <string name="widget_creator_discard_title">unsaved changes</string>
+    <string name="widget_creator_done">done</string>
+    <string name="widget_creator_fill">fill</string>
+    <string name="widget_creator_gallery">gallery</string>
+    <string name="widget_creator_gallery_open">gallery</string>
+    <string name="widget_creator_group_media">music + weather</string>
+    <string name="widget_creator_group_phone">phone</string>
+    <string name="widget_creator_group_time">time + date</string>
+    <string name="widget_creator_h">h</string>
+    <string name="widget_creator_hint_caps">the dot font draws capitals only</string>
+    <string name="widget_creator_hint_hold">hold an arrow or + / − to go faster</string>
+    <string name="widget_creator_ink">ink</string>
+    <string name="widget_creator_ink_accent">accent</string>
+    <string name="widget_creator_ink_bg">paper</string>
+    <string name="widget_creator_ink_custom">own colour</string>
+    <string name="widget_creator_ink_dim">soft</string>
+    <string name="widget_creator_ink_fg">text</string>
+    <string name="widget_creator_ink_for">%1$s colour</string>
+    <string name="widget_creator_ink_title">ink</string>
+    <string name="widget_creator_layer_name">layer name</string>
+    <string name="widget_creator_layers">layers · %1$d</string>
+    <string name="widget_creator_leave">leave</string>
+    <string name="widget_creator_mono">mono</string>
+    <string name="widget_creator_more">⋯</string>
+    <string name="widget_creator_more_title">more</string>
+    <string name="widget_creator_name_hint">Widget name</string>
+    <string name="widget_creator_new_name">My widget</string>
+    <string name="widget_creator_new_widget">+ make your own</string>
+    <string name="widget_creator_no_layers">No layers yet. Tap + layer.</string>
+    <string name="widget_creator_not_creator">%1$s was not made in the creator. Open it in the code editor instead.</string>
+    <string name="widget_creator_off">off</string>
+    <string name="widget_creator_on">on</string>
+    <string name="widget_creator_opening">Opening the widget creator.</string>
+    <string name="widget_creator_own_words">type your own words</string>
+    <string name="widget_creator_picture_failed">That picture could not be read.</string>
+    <string name="widget_creator_pill">pill</string>
+    <string name="widget_creator_place">place x,y</string>
+    <string name="widget_creator_place_ask">Add %1$s to %2$s now?</string>
+    <string name="widget_creator_place_mono">this Mono page</string>
+    <string name="widget_creator_place_no">not now</string>
+    <string name="widget_creator_place_pane">the widget pane</string>
+    <string name="widget_creator_place_terminal">Terminal home</string>
+    <string name="widget_creator_place_title">saved</string>
+    <string name="widget_creator_place_yes">add to home</string>
+    <string name="widget_creator_preview_legend">preview · %1$s · %2$s</string>
+    <string name="widget_creator_radius">round</string>
+    <string name="widget_creator_reading_empty">empty</string>
+    <string name="widget_creator_reading_live">live</string>
+    <string name="widget_creator_reading_sample">sample</string>
+    <string name="widget_creator_rename">rename</string>
+    <string name="widget_creator_rename_hint">the widget's name</string>
+    <string name="widget_creator_s_battery_pct">battery level</string>
+    <string name="widget_creator_s_date_year">year passed</string>
+    <string name="widget_creator_s_music_line">music progress</string>
+    <string name="widget_creator_s_time_hm">day passed</string>
+    <string name="widget_creator_s_time_hms">minute passed</string>
+    <string name="widget_creator_save">save</string>
+    <string name="widget_creator_save_failed">Could not save: %1$s</string>
+    <string name="widget_creator_saved">saved · %1$s</string>
+    <string name="widget_creator_size">size</string>
+    <string name="widget_creator_snap_beside">beside %1$s</string>
+    <string name="widget_creator_snap_bottom">bottom</string>
+    <string name="widget_creator_snap_centre">centre</string>
+    <string name="widget_creator_snap_in">in %1$s</string>
+    <string name="widget_creator_snap_left">left</string>
+    <string name="widget_creator_snap_middle">middle</string>
+    <string name="widget_creator_snap_right">right</string>
+    <string name="widget_creator_snap_top">top</string>
+    <string name="widget_creator_snap_widget">widget</string>
+    <string name="widget_creator_snap_with">line up</string>
+    <string name="widget_creator_stay">stay</string>
+    <string name="widget_creator_term">term</string>
+    <string name="widget_creator_terminal">terminal</string>
+    <string name="widget_creator_text_title">words</string>
+    <string name="widget_creator_thick">thick</string>
+    <string name="widget_creator_title">widget creator</string>
+    <string name="widget_creator_type_bar">bar</string>
+    <string name="widget_creator_type_bar_hint">a value, 0–100%</string>
+    <string name="widget_creator_type_circle">circle</string>
+    <string name="widget_creator_type_circle_hint">fill or outline</string>
+    <string name="widget_creator_type_line">line</string>
+    <string name="widget_creator_type_line_hint">divider</string>
+    <string name="widget_creator_type_picture">picture</string>
+    <string name="widget_creator_type_picture_hint">opens your gallery</string>
+    <string name="widget_creator_type_rect">rectangle</string>
+    <string name="widget_creator_type_rect_hint">fill, outline, rounded</string>
+    <string name="widget_creator_type_ring">ring</string>
+    <string name="widget_creator_type_ring_hint">a value as an arc</string>
+    <string name="widget_creator_type_text">text</string>
+    <string name="widget_creator_type_text_hint">dot font, size 1–16</string>
+    <string name="widget_creator_undo">undo</string>
+    <string name="widget_creator_use">use</string>
+    <string name="widget_creator_v_battery_pct">battery</string>
+    <string name="widget_creator_v_battery_state">battery charging</string>
+    <string name="widget_creator_v_date_day">weekday</string>
+    <string name="widget_creator_v_date_dm">day and month</string>
+    <string name="widget_creator_v_date_short">date</string>
+    <string name="widget_creator_v_date_year">year</string>
+    <string name="widget_creator_v_music_artist">music artist</string>
+    <string name="widget_creator_v_music_line">music title - artist</string>
+    <string name="widget_creator_v_music_title">music title</string>
+    <string name="widget_creator_v_notifications_count">notifications</string>
+    <string name="widget_creator_v_notifications_last">latest notification</string>
+    <string name="widget_creator_v_time_hm">time</string>
+    <string name="widget_creator_v_time_hm12">time 12-hour</string>
+    <string name="widget_creator_v_time_hms">time with seconds</string>
+    <string name="widget_creator_v_weather_sky">sky</string>
+    <string name="widget_creator_v_weather_temp">temperature</string>
+    <string name="widget_creator_value">shows</string>
+    <string name="widget_creator_value_for">value for · %1$s</string>
+    <string name="widget_creator_value_note">Right column = what it reads now. Bars and rings list only values that are a share (%). Weather is fetched by the widget itself.</string>
+    <string name="widget_creator_value_search">search values</string>
+    <string name="widget_creator_value_text">fixed text</string>
+    <string name="widget_creator_value_title">pick a value</string>
+    <string name="widget_creator_w">w</string>
+    <string name="widget_creator_warn_access">notifications and music need notification access for Re:TUI: allow it in Android settings</string>
+    <string name="widget_creator_warn_edge">runs past the edge and is cut off</string>
+    <string name="widget_creator_warn_glyphs">the dot font has no letter for %1$s; it shows as a box</string>
+    <string name="widget_creator_warn_mono">Mono draws own colours in its one ink</string>
+    <string name="widget_creator_warn_picture">no picture chosen: nothing shows until you pick one</string>
+    <string name="widget_creator_warn_weather">weather needs a place: set one in the weather settings</string>
     <string name="widget_pane_add">+ Add widget</string>
+    <string name="widget_pane_android_section">Android widgets</string>
+    <string name="widget_pane_builtin">built-in</string>
     <string name="widget_pane_close">Close widgets</string>
+    <string name="widget_pane_create">create a widget</string>
+    <string name="widget_pane_create_hint">opens creator</string>
     <string name="widget_pane_done">Done</string>
     <string name="widget_pane_drop_to_remove">✕ drop to remove</string>
     <string name="widget_pane_edit">Edit</string>
     <string name="widget_pane_edit_hint">Drag to move, or onto ✕ to remove. Drag a corner to resize. Tap ✓ to finish.</string>
+    <string name="widget_pane_edit_widget">Edit this widget</string>
     <string name="widget_pane_empty">Your widgets live here.</string>
     <string name="widget_pane_fab_description">Add widget. Hold for edit and settings.</string>
     <string name="widget_pane_fab_done">Done editing</string>
@@ -7121,9 +7277,11 @@ TASKER       </string>
     <string name="widget_pane_remove">Remove</string>
     <string name="widget_pane_resize_corner">Resize widget from %1$s corner</string>
     <string name="widget_pane_retry">Retry</string>
+    <string name="widget_pane_retui_section">Re:TUI widgets</string>
     <string name="widget_pane_search">Search widgets or apps</string>
     <string name="widget_pane_settings">Settings</string>
     <string name="widget_pane_title">Widgets</string>
+    <string name="widget_pane_yours">yours</string>
     <string name="wifi_label">WiFi:</string>
     <string name="workspace_bridge_connecting">Connecting</string>
     <string name="workspace_bridge_disconnected">Disconnected · refresh to reconnect</string>

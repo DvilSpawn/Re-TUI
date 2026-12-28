@@ -105,10 +105,13 @@
 
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <uses-permission android:name="android.permission.USE_FINGERPRINT" />
+    <!-- Back stays with onBackPressed and the key listeners, as on every Android before 16; several screens ask there
+         before they drop unsaved work. Screens with an OnBackPressedDispatcher work either way. -->
     <application
         android:name=".localization.LauncherApplication"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
+        android:enableOnBackInvokedCallback="false"
         android:fullBackupContent="@xml/full_backup_content"
         android:icon="@mipmap/ic_launcher"
         android:label="${applicationLabel}"
@@ -402,6 +405,19 @@
             android:taskAffinity="${applicationId}.editor"
             android:theme="@style/Custom.Popup"
             android:windowSoftInputMode="stateAlwaysVisible|adjustResize"
+            android:exported="false">
+            <meta-data
+                android:name="androidx.core.app.PARENT_ACTIVITY"
+                android:value=".LauncherActivity" />
+        </activity>
+
+        <activity
+            android:name=".commands.tuixt.WidgetCreatorActivity"
+            android:label="@string/activity_label_widget_creator"
+            android:launchMode="singleTask"
+            android:taskAffinity="${applicationId}.creator"
+            android:theme="@style/Custom.Popup"
+            android:windowSoftInputMode="stateHidden|adjustResize"
             android:exported="false">
             <meta-data
                 android:name="androidx.core.app.PARENT_ACTIVITY"

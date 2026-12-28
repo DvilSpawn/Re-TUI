@@ -42,7 +42,7 @@ internal class MonoHomeMode(private val host: HomeModeHost) : HomeMode {
 
     // The home owns its panels' lives: they run only while it is in front.
     // Covering again too: closing the focus overlay shows the classic content it had hidden.
-    override fun onResume() { host.root?.let { coverClassic(it, true) }; mono?.start() }
+    override fun onResume() { host.root?.let { coverClassic(it, true) }; mono?.start(); mono?.placePending() }
     override fun onPause() { mono?.stop() }
     override fun dispose() { mono?.stop(); host.root?.let { coverClassic(it, false) } }
 
@@ -114,7 +114,9 @@ internal class MonoHomeMode(private val host: HomeModeHost) : HomeMode {
             manager.setSearchInputActive(true)
             manager.requestSuggestion("")
         }
-        mono.prefix.text = "$ "
+        // The prompt follows input_prefix; left at its default, Mono shows it as a shell's: ~ $.
+        val prompt = ohi.andre.consolelauncher.managers.xml.XMLPrefsManager.get(ohi.andre.consolelauncher.managers.xml.options.Ui.input_prefix)
+        mono.prefix.text = if (prompt == ohi.andre.consolelauncher.managers.xml.options.Ui.input_prefix.defaultValue()) "~ $" else prompt
         mono.styleInput()
     }
 }

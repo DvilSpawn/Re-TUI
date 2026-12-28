@@ -585,3 +585,5 @@ The Noctis theme family (Noctis, Noctis Azureus, Noctis Bordo, Noctis Hibernus, 
 The datum (dark) and datum (light) themes were created by [w0zro](https://github.com/w0zro) as [datum](https://github.com/w0zro/datum), a colorscheme derived in OKLCH from the colorblind-safe Okabe-Ito hues and verified against WCAG 2.2 and APCA contrast.
 
 The Nachtschicht theme was created by [notgabriels-sys](https://github.com/notgabriels-sys) as part of [50 dark themes for Claude Code](https://github.com/notgabriels-sys/claude-code-50-dark-themes), a set of terminal themes each built around a single accent, with WCAG contrast floors enforced at build time.
+
+The MFD theme was created by [NickmDrummer](https://github.com/NickmDrummer/omarchy-mfd-paper) as the Omarchy theme MFD Paper; its colours are used as published there.

@@ -18,7 +18,8 @@ import kotlin.math.min
 /**
  * The "Building your launcher" screen: a boot log of the build stages with each choice written under
  * its stage, a segmented progress bar, and a small sketch of the home screen that assembles as the
- * stages finish. [position] runs from 0 to [stages].size; the activity gates it on the real work.
+ * stages finish. A pane too low for all that puts the log in a column of its own and leaves the sketch
+ * out. [position] runs from 0 to [stages].size; the activity gates it on the real work.
  */
 internal class StartupBuildView(context: Context) : View(context) {
     sealed class Detail {
@@ -33,7 +34,7 @@ internal class StartupBuildView(context: Context) : View(context) {
                       val statusRows: Int, val dock: Boolean, val cyberdeck: Boolean, val crt: Boolean)
 
     var stages: List<Stage> = emptyList()
-        set(value) { field = value; refreshDescription() }
+        set(value) { field = value; arranged = false; refreshDescription() }
     var sketch: Sketch? = null
     var title = ""
     var subtitle = ""
@@ -65,6 +66,14 @@ internal class StartupBuildView(context: Context) : View(context) {
     private val rect = RectF()
     private val path = Path()
     private val measure = PathMeasure()
+
+    // the layout, worked out once per size; leftWidth is 0 while everything is stacked in one column
+    private var arranged = false
+    private var logHeight = 0f
+    private var leftWidth = 0f
+    private var leftTop = 0f
+    private var stageGap = 0f
+    private var stageHeights = FloatArray(0)
 
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
@@ -120,10 +129,59 @@ internal class StartupBuildView(context: Context) : View(context) {
 
     private fun blink() = ((SystemClock.uptimeMillis() - started) / 450) % 2 == 0L
 
+    private val rowH get() = label.descent() - label.ascent()
+    private val detailH get() = small.descent() - small.ascent()
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) { arranged = false }
+
+    private fun arrange() {
+        arranged = true
+        // the log's full height is kept from the start so the bar and sketch below it stay put
+        logHeight = stages.sumOf { (rowH + dp(1f) + if (it.detail == null) dp(5f) else detailH + dp(6f)).toDouble() }.toFloat()
+        val header = dp(54f) + big.descent() - big.ascent() + dp(2f) + rowH + dp(18f)
+        val footer = dp(6f) + dp(20f) + rowH
+        val leftNeed = listOf(big.measureText(title), label.measureText(subtitle), label.measureText(onlineText),
+            label.measureText(welcomeText + "_")).max()
+        val state = maxOf(label.measureText("OK"), label.measureText("..."))
+        val rightNeed = stages.maxOfOrNull { label.measureText("> " + it.label) + dp(12f) + state } ?: 0f
+        leftWidth = leftColumnWidth(width.toFloat(), height.toFloat(), dp(6f) + header + logHeight + footer,
+            leftNeed, rightNeed, dp(COLUMN_GAP))
+        // the icon starts 6 dp into the header, so that much is not part of what is centred
+        leftTop = ((height - header - footer - dp(6f)) / 2).coerceAtLeast(0f)
+        stageHeights = FloatArray(stages.size) { rowH + dp(1f) + if (stages[it].detail == null) 0f else detailH }
+        stageGap = if (leftWidth > 0f) fittingGap(stageHeights, height.toFloat(), dp(1f), dp(6f)) else dp(6f)
+    }
+
     override fun onDraw(canvas: Canvas) {
+        if (!arranged) arrange()
         val w = width.toFloat()
+        if (leftWidth > 0f) {
+            val bar = drawHeader(canvas, leftWidth, leftTop) + dp(6f)
+            drawBar(canvas, leftWidth, bar)
+            drawFinale(canvas, leftWidth, bar + dp(20f))
+            val left = leftWidth + dp(COLUMN_GAP)
+            canvas.save()
+            canvas.translate(left, 0f)
+            drawLog(canvas, w - left, 0f, firstVisibleStage(stageHeights, position.toInt(), stageGap, height.toFloat()))
+            canvas.restore()
+        } else {
+            var y = drawHeader(canvas, w, dp(6f))
+            drawLog(canvas, w, y, 0)
+            y = y + logHeight + dp(6f)
+            drawBar(canvas, w, y)
+            y += dp(20f)
+            drawFinale(canvas, w, y)
+            y += rowH + dp(14f)
+            val room = height - y - dp(4f)
+            if (room > dp(90f)) drawSketch(canvas, w / 2, y, room)
+        }
+        postInvalidateOnAnimation()
+    }
+
+    /** Icon, title and subtitle, centred in [w]; returns where the next piece starts. */
+    private fun drawHeader(canvas: Canvas, w: Float, top: Float): Float {
         val cx = w / 2
-        var y = dp(6f)
+        var y = top
         drawIcon(canvas, cx, y + dp(22f))
         y += dp(54f)
         big.color = accent
@@ -132,13 +190,16 @@ internal class StartupBuildView(context: Context) : View(context) {
         label.color = dim
         canvas.drawText(subtitle, cx - label.measureText(subtitle) / 2, y - label.ascent(), label)
         y += label.descent() - label.ascent() + dp(18f)
+        return y
+    }
 
-        val rowH = label.descent() - label.ascent()
-        val detailH = small.descent() - small.ascent()
-        // the log's full height is kept from the start so the bar and sketch below it stay put
-        val logEnd = y + stages.sumOf { (rowH + dp(1f) + if (it.detail == null) dp(5f) else detailH + dp(6f)).toDouble() }.toFloat()
+    /** The stages reached so far, from [first] on, each with its choice underneath. */
+    private fun drawLog(canvas: Canvas, w: Float, top: Float, first: Int) {
+        var y = top
+        val rowH = rowH
+        val detailH = detailH
         stages.forEachIndexed { i, stage ->
-            if (i > position.toInt()) return@forEachIndexed
+            if (i < first || i > position.toInt()) return@forEachIndexed
             val state = status(i)
             label.color = if (i == position.toInt() && position < stages.size) text else dim
             val name = "> " + stage.label
@@ -152,7 +213,7 @@ internal class StartupBuildView(context: Context) : View(context) {
             y += rowH + dp(1f)
             val p = if (i < position.toInt()) 1f else (position - i).coerceIn(0f, 1f)
             when (val d = stage.detail) {
-                is Detail.Text -> { small.color = dim; canvas.drawText(clip(d.value, w - dp(16f)), dp(16f), y - small.ascent(), small); y += detailH + dp(6f) }
+                is Detail.Text -> { small.color = dim; canvas.drawText(clip(d.value, w - dp(16f)), dp(16f), y - small.ascent(), small); y += detailH + stageGap }
                 is Detail.Swatches -> {
                     if (d.colors.isEmpty()) { small.color = dim; canvas.drawText(d.fallback, dp(16f), y - small.ascent(), small) }
                     else d.colors.forEachIndexed { k, c ->
@@ -161,21 +222,22 @@ internal class StartupBuildView(context: Context) : View(context) {
                         canvas.drawRect(dp(16f) + k * dp(22f), y + dp(2f), dp(16f) + k * dp(22f) + dp(18f), y + detailH - dp(1f), fill)
                         fill.alpha = 255
                     }
-                    y += detailH + dp(6f)
+                    y += detailH + stageGap
                 }
                 is Detail.Border -> {
                     rect.set(dp(16f), y + dp(2f), dp(48f), y + detailH)
                     trace(canvas, rect, d.style, d.strokeDp, d.gapDp, p, text)
                     small.color = dim
                     canvas.drawText(d.label, dp(58f), y - small.ascent(), small)
-                    y += detailH + dp(6f)
+                    y += detailH + stageGap
                 }
-                null -> y += dp(5f)
+                null -> y += min(dp(5f), stageGap)
             }
         }
+    }
 
-        // segmented progress bar and percentage
-        y = logEnd + dp(6f)
+    /** The segmented progress bar and percentage. */
+    private fun drawBar(canvas: Canvas, w: Float, y: Float) {
         val pct = "$percent%"
         label.color = text
         val pw = label.measureText("100%") + dp(8f)
@@ -191,17 +253,14 @@ internal class StartupBuildView(context: Context) : View(context) {
         }
         fill.alpha = 255
         canvas.drawText(pct, w - label.measureText(pct), y + dp(4f) - (label.ascent() + label.descent()) / 2, label)
-        y += dp(20f)
-        if (finale >= 1) {
-            val s = if (finale >= 2) welcomeText + if (blink()) "_" else " " else onlineText
-            label.color = accent
-            canvas.drawText(s, cx - label.measureText(s) / 2, y - label.ascent(), label)
-        }
-        y += rowH + dp(14f)
+    }
 
-        val room = height - y - dp(4f)
-        if (room > dp(90f)) drawSketch(canvas, cx, y, room)
-        postInvalidateOnAnimation()
+    /** "System online", then "welcome home", once the build is done. */
+    private fun drawFinale(canvas: Canvas, w: Float, y: Float) {
+        if (finale == 0) return
+        val s = if (finale >= 2) welcomeText + if (blink()) "_" else " " else onlineText
+        label.color = accent
+        canvas.drawText(s, w / 2 - label.measureText(s) / 2, y - label.ascent(), label)
     }
 
     private fun clip(s: String, max: Float): String {
@@ -343,4 +402,25 @@ internal class StartupBuildView(context: Context) : View(context) {
             small.alpha = 255
         }
     }
+}
+
+private const val COLUMN_GAP = 24f
+
+/** Width of the left column when a pane is too low to stack everything, or 0 to stack it anyway. */
+internal fun leftColumnWidth(width: Float, height: Float, stackedHeight: Float, leftNeed: Float, rightNeed: Float, gap: Float): Float =
+    if (height >= stackedHeight || width < leftNeed + gap + rightNeed) 0f
+    else ((width - gap) * 0.4f).coerceAtMost(width - gap - rightNeed).coerceAtLeast(leftNeed)
+
+/** The gap between stages that lets the whole log fit in [room], from [least] to the usual [full]. */
+internal fun fittingGap(heights: FloatArray, room: Float, least: Float, full: Float): Float =
+    ((room - heights.sum()) / (heights.size - 1).coerceAtLeast(1)).coerceIn(least, full)
+
+/** The first stage to draw so that [current] is always visible, with as many before it as [room] allows. */
+internal fun firstVisibleStage(heights: FloatArray, current: Int, gap: Float, room: Float): Int {
+    var first = current.coerceAtMost(heights.lastIndex)
+    if (first < 0) return 0
+    var used = heights[first]
+    // half a pixel of slack: a gap worked out to fit exactly must not lose a stage to rounding
+    while (first > 0 && used + gap + heights[first - 1] <= room + 0.5f) used += gap + heights[--first]
+    return first
 }

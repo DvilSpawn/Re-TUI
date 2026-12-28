@@ -75,6 +75,15 @@ class LauncherInteractionRegressionTest {
     }
 
     @Test
+    fun backStillReachesTheScreensThatAskBeforeClosing() {
+        // Android 16 stops calling onBackPressed for an app that targets it, unless the app opts out.
+        val asksOnBack = SourceFiles.repo("app/src/main/java").walkTopDown()
+            .any { it.extension == "kt" && it.readText().contains("override fun onBackPressed()") }
+        val manifest = SourceFiles.repo("app/src/main/AndroidManifest.xml").readText()
+        assertTrue(!asksOnBack || manifest.contains("android:enableOnBackInvokedCallback=\"false\""))
+    }
+
+    @Test
     fun modeCommandWritesChoiceSettingAndKeepsLegacyBooleanReadOnly() {
         val mode = SourceFiles.kotlin("mode.kt").readText()
         assertTrue(mode.contains("LauncherMode.set(pack.context, mode)"))

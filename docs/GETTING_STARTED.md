@@ -1,69 +1,81 @@
 # Getting Started with Re:TUI
 
-New installations use a required, three-page startup (menu version 4). Choices
-stay staged until the final **Build my launcher** action. Existing completed
-installations are not asked to configure again.
+New installations start with a required, three-page setup. Nothing is applied
+until you tap **Build my launcher** on the last page. Existing completed
+installations are not asked to set up again.
 
 ## 1. Welcome and quick guide
 
-The first page explains Re:TUI as a terminal-style home screen, without assuming
-terminal experience:
+**Welcome to Re:TUI** shows four things to know first:
 
-- Type an app name and choose its suggestion to launch it.
-- Use suggestion chips to discover apps, commands, and options.
-- Enter `calc`, `help`, or `settings` to open everyday tools.
+- **open an app:** type its name
+- **go faster:** tap a suggestion
+- **get help:** type `help`
+- **change it:** type `settings`
 
-Select **Continue** to configure the launcher. There is no Later or Skip action
-for a new installation. Back on this page keeps startup open. Android Home and
-task switching remain available; returning to the launcher resumes setup.
+New installations cannot skip setup or leave it for later; Android's Back only
+shows a reminder here. You can still press Home or switch apps, and setup
+carries on when you return.
 
 ## 2. Configuration
 
-Choose **Basic** or **Advanced**, wallpaper colors, and border style. Controls
-save the draft without applying it. Back returns to the introduction. Closing
-or restarting the app preserves the page, choices, and configuration scroll.
+**Set up your launcher** saves your choices as you go, without applying them.
+**Back** returns to the first page. Closing or restarting the app keeps your
+page, choices and scroll position.
 
-Basic enables weather/unlock-count labels and double-tap lock. Optional drawers,
-module dock, integrations, notification display, sounds, and effects stay off.
-Advanced exposes independent switches for those features. Android device-admin
-access for locking is requested on first use. Integration switches do not
-install Termux/Tasker or grant Android permissions.
+**Basic** turns on the app drawer (swipe up), module dock, widget button and
+double-tap to lock. Notifications, weather, unlock count, Termux, Tasker, sounds
+and effects stay off.
 
-Auto-theme applies the current wallpaper palette once, with a system fallback.
-It does not continually change the theme with future wallpapers. The startup pane
-and every card, button, switch and pressed state preview Dashed, Solid, or None
-without writing launcher settings. None keeps selection fills/checkmarks but
-removes all setup outlines. Dashed
-reveals live sliders for stroke width (0.5–8 dp) and gap (1–24 dp), initially
-1.5 dp and 4 dp. Switching away and back retains those values. Solid uses no gap,
-and None disables generated borders. Classic
-remains the renderer beneath independent Cyberdeck and CRT effects.
+**Advanced** adds a switch for each of these under **Features** and **Effects**.
+Its **App drawer** switch also adds a toolbar button. **Termux shortcut** and
+**Tasker** appear only when those apps are installed, and do not grant Android
+permissions.
 
-Select **Continue** to review the final page. Nothing has been applied yet.
+Double-tap to lock asks for Android access on first use: accessibility or device
+admin on Android 9 and later, device admin on older versions.
+
+**Use my wallpaper's colours** applies your current wallpaper's colours once; it
+does not follow later wallpaper changes. If the wallpaper cannot be read,
+Android 12 and later use the system colours instead.
+
+**Border** can be **Dashed**, **Solid** or **None**, previewed on the setup pane,
+buttons and switches. Dashed shows sliders for stroke width (0.5–8 dp) and gap
+(1–24 dp), starting at 1.5 dp and 4 dp; switching away and back keeps your
+values. Solid has no gap. None removes the outlines, but selected buttons keep
+their fill and check mark.
+
+**Make Re:TUI my Home app** is on by default in both Basic and Advanced. Android
+asks you to confirm after the build, or opens its Home app settings, but only if
+Re:TUI is not your Home app yet.
 
 ## 3. Thank you and build
 
-The last page thanks users for trying this independent project, welcomes
-feedback and support, and summarizes the selected appearance, features, and
-effects. Back lets users revise their choices.
+**Ready to build** thanks you, then sums up your setup, wallpaper, border,
+features and Home app choices, plus effects when one is on. **Back** lets you
+change them.
 
-**Build my launcher** prints display-only pseudo-code line by line alongside a
-progress bar, using the chosen palette, border geometry, features, and effects.
-The bar stays visible while the log scrolls. While the wallpaper palette is
-prepared, the choices remain staged. The selected settings are applied before startup
-is marked complete and the launcher is revealed. Build failures retain the
-draft and allow retry. Recreating or restarting during the build resumes it.
-System-disabled animations remove the decorative delay.
+**Build my launcher** shows a log of seven stages, each marked `OK` when done,
+and a progress bar with a percentage, then `SYSTEM ONLINE` and `WELCOME HOME`.
+When there is room, a small drawing of the home screen builds up below. On a low
+screen, such as a phone held sideways, the log sits beside the title and bar,
+without the drawing.
 
-All startup choices remain editable through Settings afterward. Startup does
-not select between Classic and Search launcher modes.
+Your settings are applied before the launcher opens. If the build fails, your
+choices are kept and you can try again. If the app restarts during the build,
+the build starts again. Turning off animations in Android removes the added
+delay.
+
+You can change everything later in Settings. Setup does not change the launcher
+mode.
 
 ## Preview without changing your launcher
 
-Run `guide -startup-test` to rehearse all three pages and the build animation.
-The header says **STARTUP · DRY RUN**. Preview uses a separate draft: it cannot
-replace real onboarding progress or apply launcher settings. **End Preview**
-is available on the welcome page; **Finish Preview** rehearses the final build.
+Run `guide -startup-test` to try all three pages and the build animation. Each
+page says **Preview only — changing switches here will not alter your
+launcher.** The preview does not touch your real setup progress or launcher
+settings, and Android does not ask about the Home app. **End preview** on the
+first page closes it; **Finish preview** on the last page plays the build.
 
 ## Installation and recovery
 

@@ -20,7 +20,7 @@ class ContactPermissionTest {
 
     @Test fun contactsOptionsAskBeforeSayingTheContactIsNotFound() {
         val handlers = SourceFiles.kotlin("cntcts.kt").readText().split("override fun onArgNotFound").drop(1)
-            .map { it.substringBefore("}") }.filter { "R.string.output_numbernotfound" in it }
+            .map { it.substringBefore("}") }.filterNot { "return null" in it }
         assertEquals(3, handlers.size)
         assertTrue(handlers.all { "askForContacts(pack) ?:" in it })
     }

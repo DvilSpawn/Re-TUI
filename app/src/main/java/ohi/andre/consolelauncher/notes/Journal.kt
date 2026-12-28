@@ -170,13 +170,7 @@ object JournalImages {
             val scale = MAX_SIDE.toFloat() / maxOf(bitmap.width, bitmap.height)
             val matrix = android.graphics.Matrix()
             if (scale < 1f) matrix.postScale(scale, scale)
-            val degrees = when (android.media.ExifInterface(temp.path).getAttributeInt(
-                android.media.ExifInterface.TAG_ORIENTATION, android.media.ExifInterface.ORIENTATION_NORMAL)) {
-                android.media.ExifInterface.ORIENTATION_ROTATE_90 -> 90f
-                android.media.ExifInterface.ORIENTATION_ROTATE_180 -> 180f
-                android.media.ExifInterface.ORIENTATION_ROTATE_270 -> 270f
-                else -> 0f
-            }
+            val degrees = turn(android.media.ExifInterface(temp.path))
             if (degrees != 0f) matrix.postRotate(degrees)
             if (!matrix.isIdentity) bitmap = android.graphics.Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
             File(dir, name).outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 85, it) }
@@ -187,6 +181,15 @@ object JournalImages {
         } finally {
             temp.delete()
         }
+    }
+
+    /** How far, in degrees, a photo has to be turned to stand upright. */
+    internal fun turn(exif: android.media.ExifInterface): Float = when (exif.getAttributeInt(
+        android.media.ExifInterface.TAG_ORIENTATION, android.media.ExifInterface.ORIENTATION_NORMAL)) {
+        android.media.ExifInterface.ORIENTATION_ROTATE_90 -> 90f
+        android.media.ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+        android.media.ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+        else -> 0f
     }
 
     /** The size a [width] x [height] picture is drawn at inside [maxWidth] x [maxHeight]; never enlarged. */

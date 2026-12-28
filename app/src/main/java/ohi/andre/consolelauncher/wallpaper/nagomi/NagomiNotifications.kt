@@ -32,8 +32,8 @@ internal object NagomiNotifications {
     var engines = 0
 
     fun posted(context: Context, sbn: StatusBarNotification) {
+        val n: Notification = sbn.notification ?: return
         if (!keys.posted(sbn.key)) return
-        val n = sbn.notification
         if (n.flags and (Notification.FLAG_GROUP_SUMMARY or Notification.FLAG_ONGOING_EVENT) != 0) return
         if (previews == 0 && engines == 0 && RetuiWallpaperSettings.scene(context) != NagomiView.SCENE) return
         val palette = palettes.get(sbn.packageName) ?: palette(context, sbn.packageName, n.color).also { palettes.put(sbn.packageName, it) }

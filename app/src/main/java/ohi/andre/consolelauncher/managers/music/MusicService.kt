@@ -589,6 +589,8 @@ class MusicService : MediaSessionService() {
         const val CONTROL_NEXT_INT: Int = 1
         const val CONTROL_PREV_INT: Int = 2
         const val CONTROL_PLAY_PAUSE_INT: Int = 3
+        /** Asks the notification service to report what another app is playing; for a home that was just built. */
+        const val CONTROL_REPORT_INT: Int = 4
 
         const val NOTIFY_ID: Int = 100001
         private const val PLACE_SAVE_SECONDS = 10

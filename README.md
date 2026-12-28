@@ -10,9 +10,9 @@ The goal is not to turn T-UI into a conventional launcher with a terminal theme 
 
 Re:TUI supports Android 6.0 and newer and targets current Android APIs.
 
-Wallpaper colors are applied once during setup. Run `wallpaper -auto` and confirm `yes` to refresh them after changing wallpapers.
+Setup can apply your wallpaper's colors once, if you turn that on. Run `wallpaper -auto` and confirm `yes` to refresh them after changing wallpapers.
 
-New users can follow the illustrated [Getting Started guide](docs/GETTING_STARTED.md)
+New users can follow the [Getting Started guide](docs/GETTING_STARTED.md)
 for the Basic and Advanced startup choices.
 
 ### ⌨️ Commands and Launcher Tools

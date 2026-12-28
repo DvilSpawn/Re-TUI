@@ -68,8 +68,14 @@ internal object SettingsPane {
     /** Groups opened or closed by hand, by "path#group"; the rest start as [startsOpen] says. */
     private val folded = HashMap<String, Boolean>()
 
-    /** Keeps the pane's scroll across a rebuild, unless the section changed. */
-    fun keepScroll(y: Int?) { if (fresh) fresh = false else if (y != null) scroll = y }
+    /** True from a build until its scroll is put back; until then the new list reads as scrolled to the top. */
+    private var restoring = false
+
+    /**
+     * Keeps the pane's scroll across a rebuild, unless the section changed. A rebuild that comes before the last
+     * one was laid out (a change that reloads the home rebuilds the page more than once) keeps the saved scroll.
+     */
+    fun keepScroll(y: Int?) { if (fresh) fresh = false else if (y != null && !restoring) scroll = y }
 
     private val byName: Map<String, XMLPrefsSave> by lazy { SettingsMap.all.associateBy { it.label().orEmpty() } }
 
@@ -154,8 +160,11 @@ internal object SettingsPane {
         val scroller = ScrollView(act).apply {
             tag = "body"; isVerticalScrollBarEnabled = false
             addView(body, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            // Noted as it moves: a change that reloads the home takes this page off with it, before it can be read.
+            setOnScrollChangeListener { _, _, y, _, _ -> if (!restoring) scroll = y }
         }
         // Restore the scroll once the new rows are laid out; before that the scroll view has nothing to scroll.
+        restoring = true
         body.addOnLayoutChangeListener(object : View.OnLayoutChangeListener {
             override fun onLayoutChange(v: View, l: Int, t: Int, r: Int, b: Int, ol: Int, ot: Int, or: Int, ob: Int) {
                 if (b - t <= 0) return
@@ -164,6 +173,7 @@ internal object SettingsPane {
                 jump = null
                 if (target != null) { scroll = target.top; fresh = false }
                 scroller.scrollTo(0, scroll)
+                restoring = false
             }
         })
         pane.addView(scroller, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
@@ -501,6 +511,12 @@ internal object SettingsPane {
         })
         if (kind == SettingControls.Kind.NUMBER) raw.inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_SIGNED
         col.addView(k.line(k.text("raw", k.dim), raw.apply { minWidth = dp(act, 180) }))
+        // Pill marks the font cannot draw show as boxes: say which, as the widget creator does.
+        if (s === Ui.terminal_pill_left || s === Ui.terminal_pill_right) {
+            val paint = android.graphics.Paint().apply { typeface = Tuils.getTypeface(act) }
+            val lacking = value.codePoints().toArray().map { String(Character.toChars(it)) }.filter { !paint.hasGlyph(it) }.distinct()
+            if (lacking.isNotEmpty()) col.addView(k.text("! " + act.getString(R.string.settings_page_pill_glyphs, lacking.joinToString(" ")), k.accent))
+        }
         col.addView(k.line(k.button("↺ " + act.getString(R.string.settings_page_default, s.defaultValue().orEmpty().ifEmpty { "—" })) {
             change(act, mapOf(s to s.defaultValue()), "set $name ${quote(s.defaultValue().orEmpty())}")
         }.apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END; maxWidth = dp(act, 300) }))

@@ -40,6 +40,7 @@ import java.util.HashMap
 import java.util.Comparator
 import ohi.andre.consolelauncher.managers.terminal.TerminalManager
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
+import ohi.andre.consolelauncher.managers.music.ExternalMusicControl
 import ohi.andre.consolelauncher.managers.music.MusicService
 import ohi.andre.consolelauncher.managers.notifications.reply.ReplyManager
 import ohi.andre.consolelauncher.managers.settings.LauncherSettings
@@ -151,6 +152,10 @@ class NotificationService : NotificationListenerService() {
 
     private fun handleControlCommand(cmd: Int) {
         if (activeControllers.isEmpty()) return
+        if (cmd == MusicService.CONTROL_REPORT_INT) {
+            broadcastMediaMetadata()
+            return
+        }
 
         var activeController: MediaController? = null
         for (controller in activeControllers) {
@@ -254,7 +259,7 @@ class NotificationService : NotificationListenerService() {
         val metadata: MediaMetadata? = activeController.getMetadata()
         val state: PlaybackState? = activeController.getPlaybackState()
         val isPlaying = state != null && state.getState() == PlaybackState.STATE_PLAYING
-        val position = if (state != null) state.getPosition().toInt() else lastMediaPosition
+        val position = if (state != null) ExternalMusicControl.position(state).toInt() else lastMediaPosition
 
         if (metadata != null) {
             val title: String? = metadata.getString(MediaMetadata.METADATA_KEY_TITLE)
@@ -970,7 +975,10 @@ class NotificationService : NotificationListenerService() {
         }
 
         serviceHandler.post { ohi.andre.consolelauncher.wallpaper.nagomi.NagomiNotifications.keys.removed(sbn.key) }
-        removeOverlayNotification(sbn.getKey(), sbn.getPackageName(), sbn.getNotification())
+        val removed: android.app.Notification? = sbn.getNotification()
+        // Without its content only the key tells which one went: an empty preview would match all of the app's.
+        if (removed == null) removeOverlayNotificationByKey(sbn.getKey())
+        else removeOverlayNotification(sbn.getKey(), sbn.getPackageName(), removed)
     }
 
     private fun seedActiveNotifications(printToTerminal: Boolean = true) {

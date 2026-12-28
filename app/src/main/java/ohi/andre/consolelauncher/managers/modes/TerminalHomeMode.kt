@@ -57,7 +57,7 @@ internal class TerminalHomeMode(private val host: HomeModeHost) : HomeMode {
             setSearchOpen(false); home.showAdd()
         }
         host.root?.findViewById<View>(R.id.terminal_home_settings_tab)?.setOnClickListener {
-            // Like mono's soft key: the settings page, opened on this mode's section.
+            // Like the gear on Mono's command line: the settings page, opened on this mode's section.
             setSearchOpen(false)
             ohi.andre.consolelauncher.presentation.HomeEditMode.openSettingsFrom(host.context, "home/terminal")
         }
@@ -153,7 +153,7 @@ internal class TerminalHomeMode(private val host: HomeModeHost) : HomeMode {
     /** The search bar's prompt as a powerline pill, matching the session titles; Terminal mode only. */
     private fun stylePrompt() {
         val prefix = host.root?.findViewById<android.widget.TextView>(R.id.prefix_view) ?: return
-        ohi.andre.consolelauncher.managers.termux.PowerlinePill.style(prefix,
+        ohi.andre.consolelauncher.managers.termux.PowerlinePill.terminal(prefix,
             ohi.andre.consolelauncher.managers.settings.ThemeColorResolver.color(ohi.andre.consolelauncher.managers.xml.options.Theme.terminal_pill_color),
             notched = false)
         prefix.gravity = android.view.Gravity.CENTER_VERTICAL

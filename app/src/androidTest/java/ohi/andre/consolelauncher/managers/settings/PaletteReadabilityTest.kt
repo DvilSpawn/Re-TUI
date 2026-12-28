@@ -115,6 +115,7 @@ class PaletteReadabilityTest {
 
     private fun expected(slug: String, filename: String = "theme.xml"): Map<String, Int> {
         val values = linkedMapOf<String, Int>()
+        val names = mutableSetOf<String>()
         assets.open("terminal-colors/downloads/$slug.retui").use { stream ->
             java.util.zip.ZipInputStream(stream).use { zip ->
                 var entry = zip.nextEntry
@@ -124,19 +125,22 @@ class PaletteReadabilityTest {
                             .parse(zip.readBytes().inputStream()).documentElement
                         for (i in 0 until root.childNodes.length) {
                             val node = root.childNodes.item(i)
-                            node.attributes?.getNamedItem("value")?.nodeValue?.let { values[node.nodeName] = Color.parseColor(it) }
+                            // "auto" (MFD keeps its preset's derived roles) is left to the resolver.
+                            node.attributes?.getNamedItem("value")?.nodeValue?.let {
+                                names.add(node.nodeName); if (it != "auto") values[node.nodeName] = Color.parseColor(it)
+                            }
                         }
                     }
                     entry = zip.nextEntry
                 }
             }
         }
-        if (filename == "theme.xml") assertEquals(Theme.entries.map { it.name }.toSet(), values.keys)
+        if (filename == "theme.xml") assertEquals(Theme.entries.map { it.name }.toSet(), names)
         return values
     }
 
     private fun readback(values: Map<String, Int>) {
-        Theme.entries.forEach { role -> assertEquals(role.name, values[role.name], ThemeColorResolver.color(role)) }
+        Theme.entries.filter { it.name in values }.forEach { role -> assertEquals(role.name, values[role.name], ThemeColorResolver.color(role)) }
         assertFalse("Applying a preset disables wallpaper-derived colors", LauncherSettings.getBoolean(ohi.andre.consolelauncher.managers.xml.options.Ui.auto_color_pick))
     }
 

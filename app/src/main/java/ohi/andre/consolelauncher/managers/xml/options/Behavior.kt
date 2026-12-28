@@ -222,6 +222,16 @@ enum class Behavior : XMLPrefsSave {
         override fun infoRes(): Int = R.string.setting_behavior_mono_layout_style_description
         override fun type(): String = XMLPrefsSave.TEXT
     },
+    mono_padding_top {
+        override fun defaultValue(): String = "0"
+        override fun infoRes(): Int = R.string.setting_behavior_mono_padding_top_description
+        override fun type(): String = XMLPrefsSave.INTEGER
+    },
+    mono_padding_bottom {
+        override fun defaultValue(): String = "0"
+        override fun infoRes(): Int = R.string.setting_behavior_mono_padding_bottom_description
+        override fun type(): String = XMLPrefsSave.INTEGER
+    },
     dot_apps {
         override fun defaultValue(): String = ""
         override fun infoRes(): Int = R.string.setting_behavior_dot_apps_description

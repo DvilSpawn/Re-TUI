@@ -1,34 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- First-install walkthrough. Keep executable words and command examples unchanged. -->
-    <string name="startup_page_progress">"SETUP %1$d / 3"</string>
+    <string name="startup_page_progress">"%1$d / 3"</string>
     <string name="startup_welcome_title" formatted="false">"Welcome to Re:TUI"</string>
-    <string name="startup_welcome_body" formatted="false">"Your home screen, reimagined as a terminal. Launch apps, use everyday tools, and make a workspace that feels like yours. No terminal experience needed."</string>
-    <string name="startup_intro_launch_title" formatted="false">"01 / Type to launch"</string>
-    <string name="startup_intro_launch_body" formatted="false">"Tap the input line and start typing an app name. Choose the matching app from the suggestions to open it."</string>
-    <string name="startup_intro_chips_title" formatted="false">"02 / Let suggestions help"</string>
-    <string name="startup_intro_chips_body" formatted="false">"The chips above the input help you find apps, commands, and their options. Tap a chip to select it instead of typing every character."</string>
-    <string name="startup_intro_tools_title" formatted="false">"03 / More than an app launcher"</string>
-    <string name="startup_intro_tools_body" formatted="false">"Type a command, then press Enter:\ncalc → open the calculator\nhelp → read the offline manual\nsettings → customize your launcher"</string>
-    <string name="startup_intro_next" formatted="false">"Next, choose your setup. Your choices are saved as you go and applied only at the end."</string>
-    <string name="startup_configuration_description" formatted="false">"Start with Basic, or choose Advanced for individual feature controls."</string>
-    <string name="startup_border_preview" formatted="false">"This pane previews your border. Choose Dashed to adjust its width and gap."</string>
-    <string name="startup_default_launcher">Set Re:TUI as my default launcher</string>
+    <string name="startup_welcome_body" formatted="false">"Your home screen as a terminal.\nNo terminal experience needed."</string>
+    <string name="startup_intro_open" formatted="false">"open an app"</string>
+    <string name="startup_intro_open_how" formatted="false">"type its name"</string>
+    <string name="startup_intro_faster" formatted="false">"go faster"</string>
+    <string name="startup_intro_faster_how" formatted="false">"tap a suggestion"</string>
+    <string name="startup_intro_help" formatted="false">"get help"</string>
+    <string name="startup_intro_help_how" formatted="false">"type help"</string>
+    <string name="startup_intro_change" formatted="false">"change it"</string>
+    <string name="startup_intro_change_how" formatted="false">"type settings"</string>
+    <string name="startup_default_launcher">Make Re:TUI my Home app</string>
     <string name="startup_default_launcher_description">Open Re:TUI when you press Home. Android will ask you to confirm after setup. You can skip this and decide later.</string>
     <string name="startup_default_launcher_unavailable">Open Android Settings → Default apps → Home app to choose Re:TUI.</string>
     <string name="startup_border_stroke">"Stroke width: %1$s dp"</string>
     <string name="startup_border_gap">"Gap between dashes: %1$s dp"</string>
     <string name="startup_border_summary">" (stroke %1$s dp, gap %2$d dp)"</string>
     <string name="startup_theme_snapshot_description" formatted="false">"Use colors from your current wallpaper. This applies the palette once; future wallpaper changes do not automatically replace it."</string>
-    <string name="startup_basic_description" formatted="false">"Basic shows the module dock and widget button. Swipe up for the app drawer. Double-tap lock asks for Android access on first use. Weather, unlock history, integrations, notifications, sounds, and visual effects start off."</string>
+    <string name="startup_basic_description" formatted="false">"The essentials. You can change everything later in Settings."</string>
     <string name="startup_lock_requires_access" formatted="false">"Lock with a double tap. Android access is asked for on first use; on Android 9 and later fingerprint unlock keeps working."</string>
-    <string name="startup_access_note" formatted="false">"These switches choose features, not permissions. Notifications need Android access; Termux and Tasker need their own setup. You can grant access when you use them."</string>
-    <string name="startup_thanks_title" formatted="false">"Thanks for trying Re:TUI"</string>
-    <string name="startup_thanks_body" formatted="false">"Re:TUI is an independent project, built with care and a love for doing things differently. Thank you for giving this little terminal a place on your phone."</string>
-    <string name="startup_thanks_feedback" formatted="false">"Your feedback, bug reports, ideas, and support help shape what comes next. Welcome aboard. Let’s build your launcher."</string>
-    <string name="startup_your_setup" formatted="false">"Your setup, your way"</string>
-    <string name="startup_choices_reversible" formatted="false">"Every choice can be changed later in Settings. Go back now if you want to adjust anything."</string>
-    <string name="startup_selection_summary">"Setup: %1$s\nWallpaper colors: %2$s\nBorders: %3$s\nFeatures: %4$s\nEffects: %5$s"</string>
+    <string name="startup_access_note" formatted="false">"Some of these ask for Android access when you first use them."</string>
+    <string name="startup_thanks_title" formatted="false">"Ready to build"</string>
+    <string name="startup_thanks_body" formatted="false">"Thanks for trying Re:TUI. It's an independent project, built with care."</string>
+    <string name="startup_choices_reversible" formatted="false">"You can change everything later in Settings."</string>
+    <string name="startup_home_app_next" formatted="false">"Android will ask about the Home app next. Change the rest any time in Settings."</string>
+    <string name="startup_summary_setup" formatted="false">"setup"</string>
+    <string name="startup_summary_wallpaper" formatted="false">"wallpaper"</string>
+    <string name="startup_summary_border" formatted="false">"border"</string>
+    <string name="startup_summary_features" formatted="false">"features"</string>
+    <string name="startup_summary_effects" formatted="false">"effects"</string>
+    <string name="startup_summary_home_app" formatted="false">"home app"</string>
     <string name="startup_continue" formatted="false">"Continue"</string>
     <string name="startup_back" formatted="false">"Back"</string>
     <string name="startup_required" formatted="false">"Complete this quick setup to start using Re:TUI. Your progress is saved."</string>

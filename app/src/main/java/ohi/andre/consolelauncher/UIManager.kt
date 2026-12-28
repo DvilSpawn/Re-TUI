@@ -82,6 +82,7 @@ import ohi.andre.consolelauncher.managers.modules.home.TimerModule
 import ohi.andre.consolelauncher.managers.modules.home.WeatherModule
 import ohi.andre.consolelauncher.managers.modules.UpcomingEventsManager
 import ohi.andre.consolelauncher.managers.mediaplayer.MediaPlayerActivity
+import ohi.andre.consolelauncher.managers.music.MusicService
 import ohi.andre.consolelauncher.managers.notifications.NotificationService
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings.dashedBorders
@@ -4460,6 +4461,9 @@ class UIManager(
 
         LocalBroadcastManager.getInstance(context.getApplicationContext())
             .registerReceiver(receiver, filter)
+        // The music line starts out empty, and the service only speaks up on a change: ask what is playing now.
+        LocalBroadcastManager.getInstance(context.getApplicationContext()).sendBroadcast(
+            Intent(MusicService.ACTION_MUSIC_CONTROL).putExtra(MusicService.EXTRA_CONTROL_CMD, MusicService.CONTROL_REPORT_INT))
         if (showTerminal()) {
             val lbm = LocalBroadcastManager.getInstance(context.getApplicationContext())
             lbm.sendBroadcast(Intent(ACTION_REQUEST_NOTIFICATION_FEED))
@@ -7777,6 +7781,10 @@ class UIManager(
         tuiNotesManager?.start()
         resumeAsciiAnimation()
         playAsciiEffect()
+        // Back from the creator with a new widget to put on the pane: the pane opens and takes it.
+        if (ohi.andre.consolelauncher.managers.lua.WidgetPlacement.waiting(ohi.andre.consolelauncher.managers.lua.WidgetPlacement.PANE)) {
+            showAndroidWidgetDrawer()
+        }
         if (androidWidgetDrawerManager?.isOpen == true) {
             androidWidgetDrawerManager?.startListening()
         } else {

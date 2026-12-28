@@ -37,5 +37,7 @@ interface CommandAbstraction {
         const val SPACE_TARGET = 35
         const val SPACE_RENAME_NAME = 36
         const val SAVED_PRESET_NAME = 37
+        /** A contact as it was typed, for commands that must know whose it is; CONTACTNUMBER turns it into a number. */
+        const val CONTACT = 38
     }
 }

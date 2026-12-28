@@ -10,7 +10,6 @@ import android.view.ViewGroup
 import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.TextView
-import android.widget.CheckBox
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
@@ -108,6 +107,13 @@ class StartupFlowIntegrationTest {
         }
         return borders + if (view is ViewGroup) (0 until view.childCount).flatMap { previewBorders(view.getChildAt(it)) } else emptyList()
     }
+    /** A choice row holds one label and its On/Off control; the row itself takes the tap. */
+    private fun choiceRow(root: View, label: String): ViewGroup = texts(root).first { it.text.toString() == label }.parent as ViewGroup
+    private fun control(row: View): TextView = (row as ViewGroup).getChildAt(1) as TextView
+    /** What a screen reader hears for each two-column row, top to bottom. */
+    private fun columnRows(view: View): List<String> = if (view !is ViewGroup) emptyList() else
+        if (view.contentDescription != null && !view.isClickable) listOf(view.contentDescription.toString())
+        else (0 until view.childCount).flatMap { columnRows(view.getChildAt(it)) }
     private fun await(message: String, condition: () -> Boolean) {
         val until = SystemClock.uptimeMillis() + 8000
         while (!condition() && SystemClock.uptimeMillis() < until) { idle() }
@@ -185,11 +191,10 @@ class StartupFlowIntegrationTest {
                 val scroll = it.findViewById<ScrollView>(R.id.startup_scroll)
                 scroll.scrollTo(0, 330); offset = scroll.scrollY
                 assertTrue("Use a real scrolled configuration", offset > 0)
-                val toggle = texts(scroll).first { text -> text.text.toString().startsWith(it.getString(R.string.startup_tasker) + "\n") }
-                (toggle.parent as View).performClick()
+                choiceRow(scroll, it.getString(R.string.startup_launcher_sounds)).performClick()
                 assertSame("Toggling does not rebuild the scroll view", scroll, it.findViewById<ScrollView>(R.id.startup_scroll))
                 assertEquals(offset, scroll.scrollY)
-                toggledLabel = it.getString(R.string.startup_tasker)
+                toggledLabel = it.getString(R.string.startup_launcher_sounds)
             }
             scenario.recreate(); idle()
             scenario.onActivity {
@@ -228,26 +233,32 @@ class StartupFlowIntegrationTest {
         }
     }
 
-    @Test fun defaultLauncherCheckboxPersistsInPreviewWithoutRequestingHomeRole() {
+    @Test fun homeAppRowPersistsInPreviewWithoutRequestingHomeRole() {
         open(dryRun = true).use { scenario ->
             next(scenario)
             scenario.onActivity {
-                val checkbox = it.findViewById<CheckBox>(R.id.startup_default_launcher)
-                assertTrue("On unless unticked", checkbox.isChecked)
-                checkbox.performClick()
+                val row = it.findViewById<View>(R.id.startup_default_launcher)
+                assertEquals("On unless turned off", "✓ " + shown(it, R.string.common_on), control(row).text.toString())
+                val width = control(row).width
+                row.performClick()
+                assertEquals(shown(it, R.string.common_off), control(row).text.toString())
+                assertEquals("Every control is the same width", width, control(choiceRow(it.window.decorView, it.getString(R.string.startup_auto_theme))).width)
                 assertFalse(StartupMenuManager.defaultLauncher(it))
                 assertNull("Preview never changes the default Home app", StartupMenuManager.defaultLauncherRequest(it))
                 assertTrue("Preview choice stays separate from real setup", StartupMenuManager.defaultLauncher(context))
             }
             scenario.recreate(); idle()
             scenario.onActivity {
-                val checkbox = it.findViewById<CheckBox>(R.id.startup_default_launcher)
-                assertFalse(checkbox.isChecked)
+                val row = it.findViewById<View>(R.id.startup_default_launcher)
+                assertEquals(shown(it, R.string.common_off), control(row).text.toString())
+                assertEquals("The full explanation stays in what a screen reader says", it.getString(R.string.startup_toggle_description,
+                    it.getString(R.string.startup_default_launcher), it.getString(R.string.startup_default_launcher_description),
+                    it.getString(R.string.startup_off)), row.contentDescription)
                 val scroll = it.findViewById<ScrollView>(R.id.startup_scroll)
                 scroll.scrollTo(0, 0)
             }
             idle()
-            screenshot("startup-default-launcher-checkbox.png")
+            screenshot("startup-home-app-row.png")
         }
     }
 
@@ -361,8 +372,8 @@ class StartupFlowIntegrationTest {
                 select(R.string.startup_dashed)
                 assertEquals(View.VISIBLE, controls.visibility)
                 screen.findViewById<SeekBar>(R.id.startup_border_stroke).progress = 15
-                val header = texts(screen.window.decorView).first { it.text.toString() == screen.getString(R.string.startup_startup) }
-                assertTrue("Maximum stroke must leave room for the header text", header.paddingTop > (header.background as TerminalBorderDrawable).strokeWidthPx)
+                assertTrue("Maximum stroke must leave room for the title and text",
+                    minOf(pane.paddingTop, pane.paddingLeft, pane.paddingRight, pane.paddingBottom) > (pane.background as TerminalBorderDrawable).strokeWidthPx)
                 screen.findViewById<SeekBar>(R.id.startup_border_stroke).progress = 6
                 screen.findViewById<SeekBar>(R.id.startup_border_gap).progress = 8
                 assertSame(scroll, screen.findViewById<ScrollView>(R.id.startup_scroll))
@@ -462,14 +473,18 @@ class StartupFlowIntegrationTest {
                 texts(screen.window.decorView).first { it.text.toString() == shown(screen, R.string.startup_advanced) }.performClick()
                 val scroll = screen.findViewById<ScrollView>(R.id.startup_scroll)
                 fun choose(label: Int) = texts(scroll).first { it.text.toString().removePrefix("✓ ") == shown(screen, label) }.performClick()
+                val order = listOf(R.string.startup_border, R.string.startup_default_launcher, R.string.startup_features, R.string.startup_app_drawer,
+                    R.string.startup_launcher_sounds, R.string.startup_visual_effects, R.string.startup_cyberdeck, R.string.startup_crt,
+                    R.string.startup_access_note).map { screen.getString(it) }
+                assertEquals("Advanced lists its headings and rows in order", order, texts(scroll).map { it.text.toString() }.filter { it in order })
                 choose(R.string.startup_none)
                 val borders = previewBorders(screen.window.decorView)
-                assertTrue("Include pane, header, all cards, buttons, switches and pressed states", borders.size >= 30)
+                val controls = 4 + StartupMenuManager.toggles(screen).count { StartupMenuManager.offered(screen, it.id) }
+                assertEquals("Include the pane, seven buttons with their pressed states, and every On/Off control", 1 + 7 * 2 + controls, borders.size)
                 assertTrue("None cannot leave borders on child surfaces", borders.all { it.strokeWidthPx == 0 })
                 val none = texts(scroll).first { it.text.toString() == "✓ " + shown(screen, R.string.startup_none) }
                 assertTrue("Keep the selected state and checkmark without an outline", none.isSelected)
-                val toggle = texts(scroll).first { it.text.toString().startsWith(screen.getString(R.string.startup_app_drawer) + "\n") }
-                (toggle.parent as View).performClick()
+                choiceRow(scroll, screen.getString(R.string.startup_app_drawer)).performClick()
                 assertTrue("Toggling must not restore a saved-theme border", previewBorders(screen.window.decorView).all { it.strokeWidthPx == 0 })
                 assertSame("Border choices must not rebuild the form", scroll, screen.findViewById<ScrollView>(R.id.startup_scroll))
             }
@@ -501,9 +516,62 @@ class StartupFlowIntegrationTest {
             scenario.recreate(); idle()
             scenario.onActivity { assertTrue(previewBorders(it.window.decorView).all { border -> border.strokeWidthPx == 0 }) }
             scenario.onActivity { it.findViewById<View>(R.id.startup_back).performClick() }
-            scenario.onActivity { assertTrue("Welcome cards follow the retained draft too", previewBorders(it.window.decorView).all { border -> border.strokeWidthPx == 0 }) }
+            scenario.onActivity { assertTrue("The welcome page follows the retained draft too", previewBorders(it.window.decorView).all { border -> border.strokeWidthPx == 0 }) }
         }
         files.forEach { (file, bytes) -> assertEquals("Preview cannot write ${file.name}", bytes, if (file.exists()) file.readBytes().toList() else null) }
+    }
+
+    @Test fun eachPageShowsItsTitleStepAndRowsWithoutScrollingInBasic() {
+        open(dryRun = true).use { scenario ->
+            fun page(step: Int, title: Int) = scenario.onActivity { screen ->
+                val shownTitle = screen.findViewById<TextView>(R.id.startup_page_title)
+                assertEquals(screen.getString(title), shownTitle.text.toString())
+                val count = texts(shownTitle.parent as View)[1]
+                assertEquals("$step / 3", count.text.toString())
+                assertTrue("The step sits right of the title", count.left >= shownTitle.right)
+                val scroll = screen.findViewById<ScrollView>(R.id.startup_scroll)
+                assertTrue("The scrollbar must fit beside the content", scroll.paddingRight > scroll.scrollBarSize)
+                val metrics = screen.resources.displayMetrics
+                if (metrics.heightPixels > metrics.widthPixels * 2 && screen.resources.configuration.fontScale <= 1f) {
+                    assertFalse("Page $step fits a tall phone", scroll.canScrollVertically(1) || scroll.canScrollVertically(-1))
+                }
+            }
+            idle()
+            page(1, R.string.startup_welcome_title)
+            scenario.onActivity {
+                assertEquals(listOf("open an app, type its name", "go faster, tap a suggestion", "get help, type help", "change it, type settings"),
+                    columnRows(it.findViewById(R.id.startup_scroll)))
+            }
+            next(scenario)
+            page(2, R.string.startup_set_up_your_launcher)
+            next(scenario)
+            page(3, R.string.startup_thanks_title)
+            scenario.onActivity {
+                assertEquals(listOf("setup, Basic", "wallpaper, Off", "border, None",
+                    "features, App drawer, Module dock, Widget button, Double-tap to lock", "home app, On"), columnRows(it.findViewById(R.id.startup_scroll)))
+                val features = texts(it.findViewById(R.id.startup_scroll)).first { text -> text.text.contains(it.getString(R.string.startup_module_dock)) }
+                assertEquals("Names keep their ordinary spaces and hyphens", "App drawer, Module dock, Widget button, Double-tap to lock", features.text.toString())
+                if (it.resources.configuration.fontScale <= 1f) features.text.split(", ").forEach { name ->
+                    val start = features.text.indexOf(name)
+                    assertEquals("$name stays on one line", features.layout.getLineForOffset(start), features.layout.getLineForOffset(start + name.length - 1))
+                }
+                assertTrue(texts(it.window.decorView).any { text -> text.text.toString() == it.getString(R.string.startup_home_app_next) })
+                StartupMenuManager.setDefaultLauncher(it, false)
+                StartupMenuManager.setLevel(it, StartupMenuManager.ADVANCED)
+                StartupMenuManager.toggleCrt(it)
+                StartupMenuManager.setBorder(it, StartupMenuManager.BORDER_DASHED)
+            }
+            scenario.recreate(); idle()
+            scenario.onActivity {
+                val rows = columnRows(it.findViewById(R.id.startup_scroll))
+                assertEquals("setup, Advanced", rows.first())
+                assertEquals("border, Dashed (stroke 1.5 dp, gap 4 dp)", rows[2])
+                assertEquals(listOf("effects, CRT scanlines", "home app, Off"), rows.takeLast(2))
+                val shownTexts = texts(it.window.decorView).map { text -> text.text.toString() }
+                assertFalse("Android only asks when the Home app choice is on", it.getString(R.string.startup_home_app_next) in shownTexts)
+                assertTrue(it.getString(R.string.startup_choices_reversible) in shownTexts)
+            }
+        }
     }
 
     @Test fun requiredFlowStagesThenAppliesChoicesBeforeRevealingLauncher() {

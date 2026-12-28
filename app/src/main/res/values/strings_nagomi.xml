@@ -12,4 +12,5 @@
     <string name="nagomi_image_loading">Preparing pond background…</string>
     <string name="nagomi_image_failed">Could not use that image. Try a JPEG or PNG under 32 MB.</string>
     <string name="nagomi_link_failed">No browser is available to open this link.</string>
+    <string name="live_wallpaper_picker_missing">This phone has no live wallpaper picker.</string>
 </resources>

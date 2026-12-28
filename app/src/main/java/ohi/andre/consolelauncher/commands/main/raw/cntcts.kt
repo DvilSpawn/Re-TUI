@@ -46,44 +46,41 @@ open class cntcts : ParamCommand() {
         },
         rm {
             override fun exec(pack: ExecutePack): String? {
-                if (ContextCompat.checkSelfPermission(
-                        pack.context,
-                        Manifest.permission.WRITE_CONTACTS
-                    ) != PackageManager.PERMISSION_GRANTED
-                ) {
-                    return CommandPermissions.ask(pack, "contacts", Manifest.permission.WRITE_CONTACTS)
+                return withTypedContact(pack) { contact ->
+                    if (ContextCompat.checkSelfPermission(
+                            pack.context,
+                            Manifest.permission.WRITE_CONTACTS
+                        ) != PackageManager.PERMISSION_GRANTED
+                    ) CommandPermissions.ask(pack, "contacts", Manifest.permission.WRITE_CONTACTS)
+                    else if ((pack as MainPack).contacts.delete(contact)) null
+                    else pack.context.getString(R.string.output_error)
                 }
-
-                (pack as MainPack).contacts.delete(pack.getString())
-                return null
             }
 
             override fun args(): IntArray? {
-                return intArrayOf(CommandAbstraction.CONTACTNUMBER)
+                return intArrayOf(CommandAbstraction.CONTACT)
             }
 
             override fun onArgNotFound(pack: ExecutePack, index: Int): String? {
-                return askForContacts(pack) ?: pack.context.getString(R.string.output_numbernotfound)
+                return askForContacts(pack) ?: exec(pack)
             }
         },
         edit {
             override fun exec(pack: ExecutePack): String? {
-                val editIntent = Intent(Intent.ACTION_EDIT)
-                editIntent.setDataAndType(
-                    (pack as MainPack).contacts.fromPhone(pack.getString()),
-                    ContactsContract.Contacts.CONTENT_ITEM_TYPE
-                )
-                pack.context.startActivity(editIntent)
-
-                return null
+                return withTypedContact(pack) { contact ->
+                    val editIntent = Intent(Intent.ACTION_EDIT)
+                    editIntent.setDataAndType(contact.uri(), ContactsContract.Contacts.CONTENT_ITEM_TYPE)
+                    pack.context.startActivity(editIntent)
+                    null
+                }
             }
 
             override fun args(): IntArray? {
-                return intArrayOf(CommandAbstraction.CONTACTNUMBER)
+                return intArrayOf(CommandAbstraction.CONTACT)
             }
 
             override fun onArgNotFound(pack: ExecutePack, index: Int): String? {
-                return askForContacts(pack) ?: pack.context.getString(R.string.output_numbernotfound)
+                return askForContacts(pack) ?: exec(pack)
             }
         },
         l {
@@ -171,6 +168,17 @@ open class cntcts : ParamCommand() {
     override fun helpRes(): Int {
         return R.string.help_cntcts
     }
+}
+
+/** Runs [act] on the contact that was typed. When several fit it touches none of them and lists them instead. */
+private fun withTypedContact(pack: ExecutePack, act: (ContactManager.Person) -> String?): String? {
+    val typed = pack.get(String::class.java, 1).orEmpty()
+    val found = (pack as MainPack).contacts.find(typed)
+    if (found.isEmpty()) return pack.context.getString(R.string.output_numbernotfound)
+    if (found.size == 1) return act(found[0])
+    val list = found.mapTo(ArrayList<String?>()) { ContactManager.listed(it.name, it.numbers) }
+    Tuils.insertHeaders(list, false)
+    return pack.context.getString(R.string.contacts_several_match, found.size, typed) + Tuils.NEWLINE + Tuils.toPlanString(list)
 }
 
 /** Asks for contacts access when it is missing. Null when it is already granted. */

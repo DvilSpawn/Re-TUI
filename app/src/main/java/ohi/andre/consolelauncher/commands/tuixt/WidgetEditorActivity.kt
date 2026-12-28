@@ -498,7 +498,8 @@ class WidgetEditorActivity : ohi.andre.consolelauncher.localization.LocalizedAct
                 }
             }
 
-            LuaWidgetManager.save(widgetId, name, code)
+            // The name field stands, unless the script's own name is what was changed.
+            LuaWidgetManager.save(widgetId, name, code, named = LuaWidgetManager.metadata(code)["name"] == LuaWidgetManager.metadata(originalCode)["name"])
             val dockable = LuaWidgetManager.isDockableScript(code)
             if (dockable) {
                 ModuleManager.setScriptModule(

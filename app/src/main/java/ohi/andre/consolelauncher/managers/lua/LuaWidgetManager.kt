@@ -233,8 +233,9 @@ object LuaWidgetManager {
         return if (file.isFile()) file.lastModified() else 0L
     }
 
+    /** The script's own name stands in for a [name] that only reads as the id, unless the user gave it: [named]. */
     @Throws(Exception::class)
-    fun save(id: kotlin.String?, name: kotlin.String?, script: kotlin.String?) {
+    fun save(id: kotlin.String?, name: kotlin.String?, script: kotlin.String?, named: kotlin.Boolean = false) {
         val normalized = normalizeId(id)
         require(!TextUtils.isEmpty(normalized)) { "Lua module id is required" }
         val code = if (script == null) "" else script
@@ -244,8 +245,8 @@ object LuaWidgetManager {
         var effectiveName: kotlin.String? = if (name == null) "" else name.trim { it <= ' ' }
         if (!TextUtils.isEmpty(scriptName)
             && (TextUtils.isEmpty(effectiveName)
-                    || TextUtils.equals(effectiveName, normalized)
-                    || TextUtils.equals(effectiveName, displayName(normalized)))
+                    || !named && (TextUtils.equals(effectiveName, normalized)
+                    || TextUtils.equals(effectiveName, displayName(normalized))))
         ) {
             effectiveName = scriptName
         }

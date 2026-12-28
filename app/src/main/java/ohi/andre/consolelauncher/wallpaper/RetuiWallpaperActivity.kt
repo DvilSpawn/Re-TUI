@@ -813,7 +813,11 @@ class RetuiWallpaperActivity : ohi.andre.consolelauncher.localization.LocalizedA
                 )
             }, request)
         } catch (_: Exception) {
-            startActivityForResult(Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER), request)
+            try { startActivityForResult(Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER), request) }
+            catch (_: android.content.ActivityNotFoundException) {
+                finishApply(RESULT_CANCELED, component.className)
+                Toast.makeText(this, R.string.live_wallpaper_picker_missing, Toast.LENGTH_SHORT).show()
+            }
         }
     }
 

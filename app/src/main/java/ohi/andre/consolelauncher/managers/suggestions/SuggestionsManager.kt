@@ -1915,7 +1915,7 @@ class SuggestionsManager(
                 beforeLastSpace
             )
 
-            CommandAbstraction.CONTACTNUMBER -> suggestContact(
+            CommandAbstraction.CONTACTNUMBER, CommandAbstraction.CONTACT -> suggestContact(
                 info,
                 suggestions,
                 afterLastSpace,
@@ -2430,6 +2430,8 @@ class SuggestionsManager(
                     Suggestion.Companion.TYPE_COMMAND
                 )
             )
+        } else if ("widget" == normalized) {
+            suggestions.add(Suggestion(beforeLastSpace, "creator", true, Suggestion.Companion.TYPE_COMMAND))
         } else if ("module" == normalized) {
             suggestModuleRootOptions(suggestions, afterLastSpace, beforeLastSpace)
         } else if ("module -show" == normalized

@@ -62,6 +62,13 @@
     },
     "type": "string"
   },
+  "activity_label_widget_creator": {
+    "formatted": true,
+    "forms": {
+      "other": "Re:TUI Widget creator"
+    },
+    "type": "string"
+  },
   "activity_not_found": {
     "formatted": true,
     "forms": {
@@ -472,7 +479,7 @@
   "changelog_release_highlights": {
     "formatted": false,
     "forms": {
-      "other": "## Calls and contacts\n\n- `call` and `contacts` ask for access to your contacts again when they need it, instead of saying the contact was not found.\n- After a refusal, Re:TUI says how to allow access, and offers the app's settings if Android no longer asks.\n\n## Widgets\n\n- Remove a widget by dragging it onto the ✕ bar at the bottom of the pane.\n- The built-in Picture, Daily and Feed widgets open their links again when you tap them.\n- Built-in widgets you have not edited now update themselves when a new version brings a newer copy.\n\n## Crash fixes\n\n- A notification that arrives just after the notification service stops no longer crashes Re:TUI.\n- Typing on the command line right after opening an app no longer crashes Re:TUI.\n- Without a line limit, the output now keeps the last 300 lines instead of 1000, so long output stays smooth. Your own max_lines setting still applies.\n\n## Settings and sidebar\n\n- The settings page no longer flashes when you change an option.\n- The highlight on the part you are editing no longer switches on while you scroll the preview.\n- The clock section preview no longer goes empty after a change.\n- New setting show_settings_button hides the ⚙ on the home screen. The `settings` command still opens the page.\n- The sidebar drop now lands exactly as the tab, also at the top and bottom of the screen, and the tab no longer shows under the open sidebar.\n- A custom edge_sidebar_pill_color is drawn solid.\n\n## Unified console\n\nWhen the output is empty, the pane shrinks to its title line. The ⚙ button has its own place on the STATUS line, and the STATUS title matches OUTPUT. The status row says lock in full and marks charging with ϟ. Dock labels use one letter case, and the output has no scrollbar. Turn on unified_pane_top to show the status block at the top of the screen.\n\n## Presets and defaults\n\nNew installs and `preset -reset` now use the Classic defaults. After a preset that sets colours only, Re:TUI offers the default layout with those colours; `preset -undo` takes back both. The auto output tray mode is now part of native.\n\n## Fixes\n\n- Suggestion chips are shorter.\n- The setup screen draws edge to edge.\n- An unknown suggestion algorithm no longer crashes Re:TUI; it uses the default one.\n\n## Preset reset\n\n`preset -reset` now restores the default status formats when Behaviour is selected. Selecting Look restores the default ASCII art and font. `preset -undo` brings back the previous setup.\n\n## Dot\n\nHold the dot, slide to the outermost ring and lift to search. The ⚙ tab above the search bar opens Settings. Double-tapping the dot now does the same thing as double-tapping empty space, including locking the screen if you have that turned on.\n\n## Mono\n\nPick theme as the Mono colour preset to use your output text colour as ink and your background as paper. Mono updates as you change the theme. If the two colours are too close to read, the paper stays the same and the ink changes for contrast.\n\n## Settings\n\n- Tap custom… alongside the colour swatches to pick a colour or enter a hex value. Background colours also have an opacity slider. You can undo the change on the settings page.\n- In a tall dialog, you can scroll the contents while the buttons stay in reach, even in landscape.\n- Links from Home to Android settings now open in a separate task. This includes Accessibility, Wi-Fi, Bluetooth, notification access, app info, brightness permissions and Do Not Disturb access.\n- If you ask to make Re:TUI your default during setup and Android lists it as Home but opens another launcher, setup opens the Home app picker so you can choose again."
+      "other": "## Widget creator\n\nMake your own widgets without writing code. Type `widget creator`, tap + make your own where you add widgets in Terminal or Mono, or tap + create a widget in the widget pane. Stack text, shapes, bars, rings and pictures; show the time, date, battery, music, weather, notifications or your own words; and watch the preview update as you go.\n\n- Drag a layer, use the arrows, type a place and size, or line it up with the widget or with another layer.\n- Preview at 2×2, 4×2 or 4×4, in Terminal or Mono colours, with sample, live or empty values.\n- Warnings for text that runs off the edge, letters the dot font lacks, colours Mono flattens, weather with no place set, a picture layer with no picture, and music or notifications without notification access.\n- Rename, undo, delete, or open the code behind it.\n- Hold a widget of yours on Terminal home or a Mono page and pick edit. In the widget pane, hold the widget, then hold ✓ and pick ✎. It updates in place when you save.\n\n## Mono\n\nMono has a new look: open space instead of boxes, thin rules for headers, and JetBrains Mono for all text.\n\n- Search opens over the panels, so they no longer shrink while you type.\n- Icons at the end of the command line open your apps, the widgets, the list of panels to add and the settings. They replace the bottom row.\n- The status row sits beside the camera cutout. mono_padding_top and mono_padding_bottom add room above and below.\n- Sideways, the panels stay clear of the command line.\n\n## Terminal\n\n- terminal_pill_style draws the name tabs as arrow, bracket, breadcrumb or your own marks.\n- The art on Terminal home plays ascii.txt frames and the intro effect, with the same settings as Classic. You find them under home › terminal.\n\n## Also new\n\n- First setup is shorter: three calmer screens that also fit sideways.\n- Music that was already playing shows as soon as the home opens. In Mono, play never pauses it, and library › music opens your music app when Re:TUI's own player is off.\n- `contacts -rm` and `contacts -edit` act only when the name or number fits one contact. If several match, nothing changes and you see which ones.\n- On Android 16, Back asks about unsaved changes again in the notes, text and code editors.\n- Lua widgets: clocks turn with the minute, see-through parts of a picture stay clear, and a missing picture no longer keeps the widget redrawing.\n- The settings page keeps its place when a change reloads the home.\n- Two crashes are gone: one when a notification was removed, one in Use on phone for wallpapers on phones without a live wallpaper picker."
     },
     "type": "string"
   },
@@ -2793,6 +2800,13 @@
       "other": "Contacted %1$d times"
     },
     "type": "plurals"
+  },
+  "contacts_several_match": {
+    "formatted": true,
+    "forms": {
+      "other": "%1$d contacts match %2$s, so nothing was changed. Type a name or number that only one of them has:"
+    },
+    "type": "string"
   },
   "copied": {
     "formatted": true,
@@ -5500,7 +5514,7 @@
   "help_cntcts": {
     "formatted": true,
     "forms": {
-      "other": "-ls -> list your contacts \n-l [contactName] -> show details about a contact \n-add -> create a new contact \n-edit [contactName] -> edit an existing contact \n-rm [contactName] -> remove a contact"
+      "other": "-ls -> list your contacts \n-l [contactName] -> show details about a contact \n-add -> create a new contact \n-edit [contactName] -> edit an existing contact \n-rm [contactName] -> remove a contact \nIf several contacts match, -edit and -rm list them and change nothing."
     },
     "type": "string"
   },
@@ -6053,7 +6067,7 @@
   "help_widget": {
     "formatted": true,
     "forms": {
-      "other": "Home widgets are Lua widgets. 25 come with Re:TUI, and they work in Terminal and Mono.\n\nTerminal: tap + on the input bar, then the library tab.\nMono: tap the add panel slot at the end of a page.\n\nWrite your own as a Lua module; it shows up with them:\n$ module -new lua counter\n$ module -edit counter\n\nAndroid AppWidgets use the widgets pane (toolbar button).\nMore: help -topic lua-widgets"
+      "other": "Home widgets are Lua widgets. 25 come with Re:TUI, and they work in Terminal and Mono.\n\nTerminal: tap + on the input bar, then the library tab.\nMono: tap + on the command line, or the add panel slot at the end of a page.\n\nMake one without code in the widget creator:\n$ widget creator\n$ widget creator my widget\n\nWrite your own as a Lua module; it shows up with them:\n$ module -new lua counter\n$ module -edit counter\n\nThe widgets pane (toolbar button) holds Android AppWidgets and Re:TUI widgets.\nMore: help -topic lua-widgets"
     },
     "type": "string"
   },
@@ -8142,6 +8156,13 @@
     "formatted": true,
     "forms": {
       "other": "Storage permission is required for Re:TUI to function."
+    },
+    "type": "string"
+  },
+  "live_wallpaper_picker_missing": {
+    "formatted": true,
+    "forms": {
+      "other": "This phone has no live wallpaper picker."
     },
     "type": "string"
   },
@@ -10835,13 +10856,6 @@
     },
     "type": "string"
   },
-  "mono_bar_search": {
-    "formatted": true,
-    "forms": {
-      "other": "Search"
-    },
-    "type": "string"
-  },
   "mono_bar_settings": {
     "formatted": true,
     "forms": {
@@ -11164,6 +11178,13 @@
     },
     "type": "string"
   },
+  "mono_output_title": {
+    "formatted": true,
+    "forms": {
+      "other": "output"
+    },
+    "type": "string"
+  },
   "mono_page_add": {
     "formatted": true,
     "forms": {
@@ -11188,7 +11209,7 @@
   "mono_prompt_hint": {
     "formatted": true,
     "forms": {
-      "other": "search or type a command"
+      "other": "search..."
     },
     "type": "string"
   },
@@ -12371,7 +12392,7 @@
   "offline_help_appearance_body": {
     "formatted": true,
     "forms": {
-      "other": "The settings page, wallpapers, widgets, fonts, colors, the Mono home, floating tools and optional idle fade. Choose a numbered topic. Use 0 to return to the launcher."
+      "other": "The settings page, wallpapers, fonts, colors, the Mono home, floating tools and optional idle fade. Choose a numbered topic. Use 0 to return to the launcher."
     },
     "type": "string"
   },
@@ -12735,7 +12756,7 @@
   "offline_help_article_contacts_and_calls_body": {
     "formatted": false,
     "forms": {
-      "other": "contacts is the public name for cntcts. Listing/searching needs Android READ_CONTACTS; a permission request can be declined. contacts -ls prints loaded names/numbers, -l displays details, and Search uses the same authorized data. This output is private.\n\n-add and -edit delegate to Android contact activities. -rm requests WRITE_CONTACTS and deletes the resolved provider contact directly, without a confirmation dialog in that branch. Select real identifiers through completion and do not test removal on a real contact. call resolves a number/contact and needs contact-reading and phone-call access; it places a real call, not merely a dialer preview.\n\nContacts are Android provider records, not launcher notes or portable-preset backup content. Reading this manual does not enumerate contacts or request access.\n\n## Examples\n\n```\ncontacts -ls\n```\n\nInspect contact names/numbers; output is private."
+      "other": "contacts is the public name for cntcts. Listing/searching needs Android READ_CONTACTS; a permission request can be declined. contacts -ls prints loaded names/numbers, -l displays details, and Search uses the same authorized data. This output is private.\n\n-add and -edit delegate to Android contact activities. -rm requests WRITE_CONTACTS and deletes the resolved provider contact directly, without a confirmation dialog in that branch. If several contacts match the name or number, -edit and -rm list them and change nothing. Select real identifiers through completion and do not test removal on a real contact. call resolves a number/contact and needs contact-reading and phone-call access; it places a real call, not merely a dialer preview.\n\nContacts are Android provider records, not launcher notes or portable-preset backup content. Reading this manual does not enumerate contacts or request access.\n\n## Examples\n\n```\ncontacts -ls\n```\n\nInspect contact names/numbers; output is private."
     },
     "type": "string"
   },
@@ -13043,7 +13064,7 @@
   "offline_help_article_launcher_modes_body": {
     "formatted": false,
     "forms": {
-      "other": "Launcher has five modes. `mode` on its own shows the current one and suggests the others.\n\n- classic: the command terminal.\n- search: categorized results and inline output around the search field. It still runs commands; it is a layout, not a sandbox.\n- terminal: one pane. A fetch with your ASCII art and device details sits at the top, and a grid of tiles below it. Tap + on the input bar to add Termux sessions, panels and Lua widgets; hold a tile to resize, move, set up or remove it. Sessions need the Termux setup. Read Add widgets to Terminal and Mono in Appearance.\n- dot: a black screen with one dot. Hold the dot for a ring of apps, slide to one and lift to open it. The outermost ring is search: lift there and the search bar comes up, as in Search and Terminal, with the ⚙ tab above it. Tap the dot for a clock, battery and temperature. While music plays, a ring around the dot fills with the track, with previous, play and next on it; tap the dot and they move aside.\n- mono: the classic layout in one ink on one paper, with a panel home. The page numbers sit in the status strip, and the + after them adds a page. Read Arrange the Mono home in Appearance.\n\nEvery mode opens the same settings page: the ⚙ tab on the input bar in Classic, Search and Terminal, Mono's Settings soft key, or `settings`. It opens at the current mode's section. A double tap on empty space runs double-tap lock and the double-tap command in every mode; read Lock the screen with a double tap in Tools.\n\nA mode change refreshes the launcher and keeps your settings; Mono's colours apply only while it is on. An active command guide can take over the suggestion row; use guide -off to get normal suggestions back.\n\n## Examples\n\n```\nmode\n```\n\nShow the current mode and suggest the others.\n\n```\nmode terminal\n```\n\nSwitch to Terminal and its tile grid.\n\n```\nmode mono\n```\n\nSwitch to Mono.\n\n```\nmode classic\n```\n\nBack to Classic."
+      "other": "Launcher has five modes. `mode` on its own shows the current one and suggests the others.\n\n- classic: the command terminal.\n- search: categorized results and inline output around the search field. It still runs commands; it is a layout, not a sandbox.\n- terminal: one pane. A fetch with your ASCII art and device details sits at the top, and a grid of tiles below it. Tap + on the input bar to add Termux sessions, panels and Lua widgets; hold a tile to resize, move, set up or remove it. Sessions need the Termux setup. Read Add widgets to Terminal and Mono in Appearance.\n- dot: a black screen with one dot. Hold the dot for a ring of apps, slide to one and lift to open it. The outermost ring is search: lift there and the search bar comes up, as in Search and Terminal, with the ⚙ tab above it. Tap the dot for a clock, battery and temperature. While music plays, a ring around the dot fills with the track, with previous, play and next on it; tap the dot and they move aside.\n- mono: the classic layout in one ink on one paper, with a panel home. The page numbers sit in the status strip, and the + after them adds a page. Read Arrange the Mono home in Appearance.\n\nEvery mode opens the same settings page: the ⚙ tab on the input bar in Classic, Search and Terminal, the ⚙ on Mono's command line, or `settings`. It opens at the current mode's section. A double tap on empty space runs double-tap lock and the double-tap command in every mode; read Lock the screen with a double tap in Tools.\n\nA mode change refreshes the launcher and keeps your settings; Mono's colours apply only while it is on. An active command guide can take over the suggestion row; use guide -off to get normal suggestions back.\n\n## Examples\n\n```\nmode\n```\n\nShow the current mode and suggest the others.\n\n```\nmode terminal\n```\n\nSwitch to Terminal and its tile grid.\n\n```\nmode mono\n```\n\nSwitch to Mono.\n\n```\nmode classic\n```\n\nBack to Classic."
     },
     "type": "string"
   },
@@ -13127,7 +13148,7 @@
   "offline_help_article_lua_widgets_body": {
     "formatted": false,
     "forms": {
-      "other": "## Widgets that come with Re:TUI\n\n25 Lua widgets ship inside the app. They work as tiles on Terminal's grid and as panels on the Mono home. Some have several faces.\n\n- On the phone: clock, system, calendar, now playing, notifications, year, habits, focus, koi and My apps.\n- Online: weather, scores, feed, markets, daily (a quote or word of the day), picture of the day and departures.\n- With Termux: agents, Tailscale, SSH server, server status, scripts, notes, an offline wiki and downloads with yt-dlp.\n\nBefore you add one, its card lists what it uses, such as apps, the network or Termux.\n\n## Terminal\n\nTap + on the input bar. The add pane fills the screen and has three tabs: session for Termux sessions, widget for the built-in panels, and library for Lua widgets, Re:TUI's first and then your own. Each card shows a live preview; pick a face from its dropdown, then add drops it into the first free gap. Hold a tile to resize or move it, open its settings or remove it.\n\n## Mono\n\nTap the add panel slot at the end of a page. Its list of widgets holds the same Lua widgets and your own. Any can go on the home more than once, each with its own options. Hold a panel to change its size, move it or remove it.\n\n## My apps\n\nMy apps shows only the apps you pick, as chips, in your order. Tap a chip to open the app, use + add to pick apps by letter, and hold a chip to move or remove it. The apps are kept in an app group, home unless you set another in the widget's options, so group -add home <app> fills it too.\n\n## Write your own\n\nWidgets run on Lua 5.4. A Lua module you write appears in Terminal's library and in Mono's add slot. Lua can draw on a canvas and read system.memory, system.storage and system.snapshot. termux.run and termux.status need the Termux permission you allow. Read Create a local Lua app or a dock panel in Apps.\n\n## Examples\n\n```\nmodule -new lua counter\n```\n\nWrite a Lua module; it shows up with the widgets.\n\n```\nmode terminal\n```\n\nSwitch to Terminal, then tap + on the input bar."
+      "other": "## Widgets that come with Re:TUI\n\n25 Lua widgets ship inside the app. They work as tiles on Terminal's grid and as panels on the Mono home. Some have several faces.\n\n- On the phone: clock, system, calendar, now playing, notifications, year, habits, focus, koi and My apps.\n- Online: weather, scores, feed, markets, daily (a quote or word of the day), picture of the day and departures.\n- With Termux: agents, Tailscale, SSH server, server status, scripts, notes, an offline wiki and downloads with yt-dlp.\n\nBefore you add one, its card lists what it uses, such as apps, the network or Termux.\n\n## Terminal\n\nTap + on the input bar. The add pane fills the screen and has three tabs: session for Termux sessions, widget for the built-in panels, and library for Lua widgets, Re:TUI's first and then your own. Each card shows a live preview; pick a face from its dropdown, then add drops it into the first free gap. Hold a tile to resize or move it, open its settings or remove it.\n\n## Mono\n\nTap + on the command line, or the add panel slot at the end of a page. Its list of widgets holds the same Lua widgets and your own. Any can go on the home more than once, each with its own options. Hold a panel to change its size, move it or remove it.\n\n## My apps\n\nMy apps shows only the apps you pick, as chips, in your order. Tap a chip to open the app, use + add to pick apps by letter, and hold a chip to move or remove it. The apps are kept in an app group, home unless you set another in the widget's options, so group -add home <app> fills it too.\n\n## Write your own\n\nWidgets run on Lua 5.4. A Lua module you write appears in Terminal's library and in Mono's add slot. Lua can draw on a canvas and read system.memory, system.storage and system.snapshot. termux.run and termux.status need the Termux permission you allow. Read Create a local Lua app or a dock panel in Apps.\n\n## Examples\n\n```\nmodule -new lua counter\n```\n\nWrite a Lua module; it shows up with the widgets.\n\n```\nmode terminal\n```\n\nSwitch to Terminal, then tap + on the input bar."
     },
     "type": "string"
   },
@@ -13135,6 +13156,20 @@
     "formatted": false,
     "forms": {
       "other": "Add widgets to Terminal and Mono"
+    },
+    "type": "string"
+  },
+  "offline_help_article_make_a_widget_body": {
+    "formatted": false,
+    "forms": {
+      "other": "## Add a widget\n\nTerminal: tap + on the input bar, then the widget tab for built-in panels or the library tab for ready-made widgets and your own, and tap add on a card. Mono: tap an empty slot on a page. The widget pane: open it from the toolbar and type add. A new widget lands at the bottom of Terminal home; home scrolls to it and flashes it.\n\n## Make your own\n\nType widget creator, or tap + make your own at the top of the widget or library tab (Mono and the widget pane have the same row). Pick a size, then + layer for text, shapes, bars, rings, pictures and lines. Under the sizes, term or mono picks the home the preview is drawn for, in that home's colours; sample, live or empty picks what the values show; pill puts the name tab above it on Terminal home. Tap a text layer in the preview to type its words; the dot font draws capitals only. shows picks a live value instead, such as the time or the battery. Ink is the colour: text, soft, accent and paper are the home theme's own. Drag a layer, or use the arrows: hold an arrow or + or − to go faster. line up says what left, centre, right, top, middle and bottom line up with: the widget, in the layer next to it in the list, or beside it, which puts a caption left, right, above or below that layer. A layer that changes size keeps its centre. Save keeps the widget and offers to add it to home.\n\n## Edit or delete yours\n\nHold your widget on home and choose edit, or use edit on its card in the library. Delete is on the card too, and in the creator under ⋯. A widget you changed as code opens in the code editor instead."
+    },
+    "type": "string"
+  },
+  "offline_help_article_make_a_widget_title": {
+    "formatted": false,
+    "forms": {
+      "other": "Add, make, edit and delete widgets"
     },
     "type": "string"
   },
@@ -13169,7 +13204,7 @@
   "offline_help_article_mono_home_body": {
     "formatted": false,
     "forms": {
-      "other": "## Mono\n\n`mode mono` turns Launcher into two colours: one ink on one paper, with a pixel font and square frames. Pick the pair under Preset in Mono's settings: e-ink lite (dark ink on grey paper), e-ink dark (light ink on dark paper), custom, which shows mono_ink_color and mono_paper_color for your own pair, or theme, which takes your output_text_color as ink and your background_color as paper, the paper kept as set and the ink turned black or white only when it would not read on it. Everything else follows them. Your own colours, font and borders come back when you switch to another mode, because Mono changes nothing in your settings. The CRT filter, vignette and cyberdeck frames still apply when you turn them on.\n\n## The panels\n\nHome is a handheld frame: a status strip with signal, time and battery, panels on a four-column grid, an output panel over the command line, and soft keys for Apps, Search, Widgets and Settings.\n\n- scene: pixel-art weather over a skyline.\n- clock: time, date, week, battery, storage and memory.\n- apps: your apps as name chips, the most used first, then each app group.\n- media: music, or a video or TV channel drawn in ink.\n- quick: note, timer, clipboard, reminder, calc and read.\n- tasks, next and alerts: notes, what is coming up, and notifications.\n- read: the book you are reading and the last book of each other kind.\n- lua widgets: the widgets that come with Re:TUI, such as My apps, weather or now playing, and the Lua modules you write. Any can go on the home more than once, each with its own options. Read Add widgets to Terminal and Mono.\n- term: one window of the tmux workspace. Tap it and it fills the screen above the keyboard, with the terminal keys under it; hold text there to copy it, or hold empty space to paste. Back puts the keyboard away, Back again or done puts the panel back. Add as many as you like, in three sizes.\n\nPanels sit on pages: swipe left and right between them, away from the screen's edges. The page numbers in the status strip show where you are, the current one in an inverted block; tap a number to go to that page. The + after them adds a page at the end and takes you there. Hold the numbers to add a page after this one or remove this one. The command line stays put on every page. Set mono_layout_style to scroll to put every panel on one page that scrolls down instead.\n\nHold a panel to change its size, move it up or down the page, swap it for another or remove it; hold a terminal to change its size or window. Each panel takes the first free spot its size fits, so a tall read:2x4 can have two small panels stacked beside it. The add panel slot at the end of a page adds one: a built-in panel, another terminal or a Lua widget. The order is kept in mono_layout, comma separated, with a | between pages; panels fill rows left to right.\n\n```\nconfig -set mono_layout scene,clock,apps,media,quick,tasks|term:4x4,read,term:2x2\n```\n\nPanels only run while Home is in front. The Settings soft key opens the settings page at Mono's section, with everything that shapes this home: mode, colour preset, layout, CRT filter, vignette and weather. The other tabs and sections are a tap away. Read Use the settings page."
+      "other": "## Mono\n\n`mode mono` turns Launcher into two colours: one ink on one paper, set in JetBrains Mono, with open space between the panels instead of boxes. Pick the pair under Preset in Mono's settings: e-ink lite (dark ink on grey paper), e-ink dark (light ink on dark paper), custom, which shows mono_ink_color and mono_paper_color for your own pair, or theme, which takes your output_text_color as ink and your background_color as paper, the paper kept as set and the ink turned black or white only when it would not read on it. Everything else follows them. Your own colours, font and borders come back when you switch to another mode, because Mono changes nothing in your settings. The CRT filter, vignette and cyberdeck frames still apply when you turn them on.\n\n## The panels\n\nFrom top to bottom, Home has a status strip with the page numbers, signal, time and battery; panels on a four-column grid; and the command line under a thin rule. Most panels start with a rule that carries their name, with a short note at its right end. A command's output opens over the foot of the panels; tap [x] to close it.\n\nFour icons at the end of the command line open the app drawer, the widget pane, the list of panels to add to the page you are on (+) and the settings (⚙). They stay there while you search.\n\nTap the command line to search or type a command. The line rises with the keyboard, and the results and their categories open above it, over the panels, which stay where they are. Back, or putting the keyboard away with nothing typed, closes the search.\n\nHeld upright, the status strip sits beside the camera cutout. For more room, set mono_padding_top or mono_padding_bottom from 0 to 64 dp in Mono's settings.\n\n- scene: pixel-art weather over a skyline.\n- clock: time, date, week, battery, storage and memory.\n- apps: your apps as names in brackets, such as [Calculator], the most used first, then each app group.\n- media: music, or a video or TV channel drawn in ink.\n- quick: note, timer, clipboard, reminder, calc and read.\n- tasks, next and alerts: notes, what is coming up, and notifications.\n- read: the book you are reading and the last book of each other kind.\n- lua widgets: the widgets that come with Re:TUI, such as My apps, weather or now playing, and the Lua modules you write. Any can go on the home more than once, each with its own options. Read Add widgets to Terminal and Mono.\n- term: one window of the tmux workspace. Tap it and it fills the screen above the keyboard, with the terminal keys under it; hold text there to copy it, or hold empty space to paste. Back puts the keyboard away, Back again or done puts the panel back. Add as many as you like, in three sizes.\n\nPanels sit on pages: swipe left and right between them, away from the screen's edges. The page numbers in the status strip show where you are, the current one in brackets, such as [1]; tap a number to go to that page. The + after them adds a page at the end and takes you there. Hold the numbers to add a page after this one or remove this one. The command line stays put on every page. Set mono_layout_style to scroll to put every panel on one page that scrolls down instead.\n\nHold a panel to change its size, move it up or down the page, swap it for another or remove it; hold a terminal to change its size or window. Each panel takes the first free spot its size fits, so a tall read:2x4 can have two small panels stacked beside it. The add panel slot at the end of a page, or the + on the command line, adds one: a built-in panel, another terminal or a Lua widget. The order is kept in mono_layout, comma separated, with a | between pages; panels fill rows left to right.\n\n```\nconfig -set mono_layout scene,clock,apps,media,quick,tasks|term:4x4,read,term:2x2\n```\n\nPanels only run while Home is in front. The ⚙ on the command line opens the settings page at Mono's section, with everything that shapes this home: mode, colour preset, layout, CRT filter, vignette and weather. The other tabs and sections are a tap away. Read Use the settings page."
     },
     "type": "string"
   },
@@ -13197,7 +13232,7 @@
   "offline_help_article_new_features_body": {
     "formatted": false,
     "forms": {
-      "other": "## Start here\n\nThis manual is bundled with Launcher and can be read offline. IRC and network services still need a connection. Read examples here; entering them at a live prompt can perform their described actions.\n\n- IRC: open `irc`, connect to Libera.Chat or another network, join a channel, then talk. Several networks can be connected at once. Find IRC guides in Tools.\n- Calculator: use 123, ABC and FUNC, check the interpretation/result hint, and use `to` for conversions. Read Calculator help in Tools.\n- Floating tools: Calculator, Help and IRC start expanded, remember their window choice and retain their floating size. Find Floating tools in Appearance.\n- Termux: the separate workspace has pages and up to two independent tiles. It offers a prompted update for the APK-bundled helper. Read Termux workspace and Helper updates in Automation.\n- Presets: a shared .retui package is inspected and saved first, not immediately applied. Personal .retui-backup archives are separate. Read Portable preset import in Presets.\n- Startup: new installs complete the introduction, configuration and build animation before entering Launcher. Existing completed setups are kept. Read Startup setup in Getting started.\n- Appearance: app-drawer category/alphabet rails have independent normal and selected colors. The default font is JetBrains Mono Nerd Font Regular; custom/system font controls remain available.\n- Idle fade: optionally fade Home and the Termux workspace to the wallpaper. It is off by default. Read Idle fade in Appearance.\n\n## New in Re:TUI 7 (Build 900)\n\n- Settings page: one page with your home live at the top. Tap a part of the preview to change it; [u]ndo takes it back. settings, the ⚙ tab on the input bar or Mono's Settings soft key opens it, and / searches every setting. The old Settings hub is gone. Read Use the settings page in Appearance.\n- edit: outlines every part of the home you can change; tap a name to change that part where it is.\n- Terminal: the home is a grid. Tap + on the input bar to add Termux sessions, panels and widgets; hold a tile to resize, move or set it up.\n- Widgets: 25 Lua widgets come with Re:TUI, on Terminal's grid and as Mono panels, including My apps. Widgets run on Lua 5.4 and can draw on a canvas. Read Add widgets to Terminal and Mono in Appearance.\n- Mono: the page numbers sit in the status strip, and the + after them adds a page.\n- Dot: while music plays, a ring around the dot fills with the track, with previous, play and next on it.\n- Wallpapers: all 23 scenes are built in, with nine new pixel scenes (numeral, iron filings, night sky, circuit, fluid, bz reaction, crown shyness, storm and horizon). Blossoms replaces Sakura. Read Pick a wallpaper on the wall tab in Appearance.\n- Presets: applying one asks which parts to use; preset -undo takes back the last apply or reset; preset -reset sets the parts you tick back to a fresh install's look; a preset you already have asks Replace or Keep both. Read Save a local look, then apply it deliberately in Presets.\n- Command line: the rest of an earlier command shows as you type, the last 200 commands survive a restart, and a slip in an app name still opens it when one app clearly fits. Read Complete commands and open apps with a slip in Commands.\n- Double-tap lock works on empty space in every mode, and keeps fingerprint unlock on Android 9 and later. Read Lock the screen with a double tap in Tools.\n\n## Recent updates\n\n- Build 808: colour tags show in the Settings preview and work in the time format, the edge sidebar drops cleanly, `music -info` reports your other music app, and autofill pop-ups no longer cover the command line. Build 807: Terminal mode is one pane with its own fetch and your sessions below it, Dot mode plays music with ripples and shows notification pips, shared presets can include your ASCII art, the Music widget controls your other music app when the built-in player is off, `battery_size` sizes the battery bar, and the Mono clock no longer jumps on home. Build 806: Mono on a phone held sideways shows each page in one frame, split into a left and right half, and fits beside the camera cutout. Build 805: in Terminal mode the search backdrop reaches under the navigation bar. Build 804: backups work again, Mono and Dot use both screens on foldables and the Duo, and Settings show the current mode's settings first. Build 803: switching to a moving wallpaper no longer closes the launcher, `music` commands control your other music app when the built-in player is off, and Mono panels you remove stay removed. Build 802: status formats take colour tags such as `[#FF0088]`; `home_default_module` keeps a module such as notifications open on the home; the edge sidebar has its own bezel colour, text colour and opacity; and Appearance, Behavior and the other Settings sections each have their own search box.\n- eReader: `books` reads EPUB, PDF, text, Markdown and CBZ comics on e-ink paper. Select text to copy, share, translate in your own app or pin it; turn by tap, swipe or volume keys, left to right, right to left or scrolling. Read Read books with the eReader in Tools.\n- Mono home: a handheld PDA of panels you arrange by holding one, on pages you swipe between or one page that scrolls, with terminal panels for your tmux windows. Read Arrange the Mono home in Appearance.\n- Live TV: import M3U channels in the media player's TV tab, and watch them in Mono's media panel. Read Watch live TV channels in Tools.\n- Modes: `mode` on its own suggests the other modes, and Dot mode shows how to search.\n- Presets and backups: `preset -save` asks what a preset keeps, and personal backups are a full snapshot of the launcher. Read Keep personal backup separate in Presets.\n- Touch Grass: a wallpaper you can part with a finger. Pick it on the settings page's wall tab.\n- Pixel wallpapers: shoreline (time, date or your own words with waves washing over them), dither photo, ripples and doom fire, on the settings page's wall tab.\n- ASCII art: type text as ASCII art in a choice of fonts, and animate any ASCII art with effects such as decrypt, rain or glitch. Read ASCII art and effects in Appearance.\n- Settings search: find any setting by name or description with the / button on the settings page, or with settings <words>. Read Use the settings page in Appearance.\n- App drawer: REC, NEW and TOP tabs under the groups order the drawer by recently opened, newest installed or most used.\n- Astro Chart: choose monochrome in the World list for a black sky and a planet dithered to black and white.\n- Help home: use 10 from any article or topic list to return directly to the main directory.\n- Notes: the library and editor share the terminal pane styling and background blur. Read Notes in Tools.\n- Private Space: turn on enable_private_command (settings, more, then commands) on supported devices, unlock, then use `private -open <app name>`. Read Private Space in Apps.\n- Calculator: basic arithmetic is ready immediately; advanced Qalculate is downloaded and installed after confirmation.\n\n## Find an article directly\n\n```\nhelp -topic irc-community\n```\n\nAt Launcher Home, open the offline IRC guide. `help irc` prints the shorter command reference instead. Use numbered choices or tap a topic in this reader; Android Back closes Help and keeps your place."
+      "other": "## Start here\n\nThis manual is bundled with Launcher and can be read offline. IRC and network services still need a connection. Read examples here; entering them at a live prompt can perform their described actions.\n\n- IRC: open `irc`, connect to Libera.Chat or another network, join a channel, then talk. Several networks can be connected at once. Find IRC guides in Tools.\n- Calculator: use 123, ABC and FUNC, check the interpretation/result hint, and use `to` for conversions. Read Calculator help in Tools.\n- Floating tools: Calculator, Help and IRC start expanded, remember their window choice and retain their floating size. Find Floating tools in Appearance.\n- Termux: the separate workspace has pages and up to two independent tiles. It offers a prompted update for the APK-bundled helper. Read Termux workspace and Helper updates in Automation.\n- Presets: a shared .retui package is inspected and saved first, not immediately applied. Personal .retui-backup archives are separate. Read Portable preset import in Presets.\n- Startup: new installs complete the introduction, configuration and build animation before entering Launcher. Existing completed setups are kept. Read Startup setup in Getting started.\n- Appearance: app-drawer category/alphabet rails have independent normal and selected colors. The default font is JetBrains Mono Nerd Font Regular; custom/system font controls remain available.\n- Idle fade: optionally fade Home and the Termux workspace to the wallpaper. It is off by default. Read Idle fade in Appearance.\n\n## New in Re:TUI 7 (Build 900)\n\n- Settings page: one page with your home live at the top. Tap a part of the preview to change it; [u]ndo takes it back. settings, the ⚙ tab on the input bar or the ⚙ on Mono's command line opens it, and / searches every setting. The old Settings hub is gone. Read Use the settings page in Appearance.\n- edit: outlines every part of the home you can change; tap a name to change that part where it is.\n- Terminal: the home is a grid. Tap + on the input bar to add Termux sessions, panels and widgets; hold a tile to resize, move or set it up.\n- Widgets: 25 Lua widgets come with Re:TUI, on Terminal's grid and as Mono panels, including My apps. Widgets run on Lua 5.4 and can draw on a canvas. Read Add widgets to Terminal and Mono in Appearance.\n- Mono: the page numbers sit in the status strip, and the + after them adds a page.\n- Dot: while music plays, a ring around the dot fills with the track, with previous, play and next on it.\n- Wallpapers: all 23 scenes are built in, with nine new pixel scenes (numeral, iron filings, night sky, circuit, fluid, bz reaction, crown shyness, storm and horizon). Blossoms replaces Sakura. Read Pick a wallpaper on the wall tab in Appearance.\n- Presets: applying one asks which parts to use; preset -undo takes back the last apply or reset; preset -reset sets the parts you tick back to a fresh install's look; a preset you already have asks Replace or Keep both. Read Save a local look, then apply it deliberately in Presets.\n- Command line: the rest of an earlier command shows as you type, the last 200 commands survive a restart, and a slip in an app name still opens it when one app clearly fits. Read Complete commands and open apps with a slip in Commands.\n- Double-tap lock works on empty space in every mode, and keeps fingerprint unlock on Android 9 and later. Read Lock the screen with a double tap in Tools.\n\n## Recent updates\n\n- Build 808: colour tags show in the Settings preview and work in the time format, the edge sidebar drops cleanly, `music -info` reports your other music app, and autofill pop-ups no longer cover the command line. Build 807: Terminal mode is one pane with its own fetch and your sessions below it, Dot mode plays music with ripples and shows notification pips, shared presets can include your ASCII art, the Music widget controls your other music app when the built-in player is off, `battery_size` sizes the battery bar, and the Mono clock no longer jumps on home. Build 806: Mono on a phone held sideways shows each page in one frame, split into a left and right half, and fits beside the camera cutout. Build 805: in Terminal mode the search backdrop reaches under the navigation bar. Build 804: backups work again, Mono and Dot use both screens on foldables and the Duo, and Settings show the current mode's settings first. Build 803: switching to a moving wallpaper no longer closes the launcher, `music` commands control your other music app when the built-in player is off, and Mono panels you remove stay removed. Build 802: status formats take colour tags such as `[#FF0088]`; `home_default_module` keeps a module such as notifications open on the home; the edge sidebar has its own bezel colour, text colour and opacity; and Appearance, Behavior and the other Settings sections each have their own search box.\n- eReader: `books` reads EPUB, PDF, text, Markdown and CBZ comics on e-ink paper. Select text to copy, share, translate in your own app or pin it; turn by tap, swipe or volume keys, left to right, right to left or scrolling. Read Read books with the eReader in Tools.\n- Mono home: a handheld PDA of panels you arrange by holding one, on pages you swipe between or one page that scrolls, with terminal panels for your tmux windows. Read Arrange the Mono home in Appearance.\n- Live TV: import M3U channels in the media player's TV tab, and watch them in Mono's media panel. Read Watch live TV channels in Tools.\n- Modes: `mode` on its own suggests the other modes, and Dot mode shows how to search.\n- Presets and backups: `preset -save` asks what a preset keeps, and personal backups are a full snapshot of the launcher. Read Keep personal backup separate in Presets.\n- Touch Grass: a wallpaper you can part with a finger. Pick it on the settings page's wall tab.\n- Pixel wallpapers: shoreline (time, date or your own words with waves washing over them), dither photo, ripples and doom fire, on the settings page's wall tab.\n- ASCII art: type text as ASCII art in a choice of fonts, and animate any ASCII art with effects such as decrypt, rain or glitch. Read ASCII art and effects in Appearance.\n- Settings search: find any setting by name or description with the / button on the settings page, or with settings <words>. Read Use the settings page in Appearance.\n- App drawer: REC, NEW and TOP tabs under the groups order the drawer by recently opened, newest installed or most used.\n- Astro Chart: choose monochrome in the World list for a black sky and a planet dithered to black and white.\n- Help home: use 10 from any article or topic list to return directly to the main directory.\n- Notes: the library and editor share the terminal pane styling and background blur. Read Notes in Tools.\n- Private Space: turn on enable_private_command (settings, more, then commands) on supported devices, unlock, then use `private -open <app name>`. Read Private Space in Apps.\n- Calculator: basic arithmetic is ready immediately; advanced Qalculate is downloaded and installed after confirmation.\n\n## Find an article directly\n\n```\nhelp -topic irc-community\n```\n\nAt Launcher Home, open the offline IRC guide. `help irc` prints the shorter command reference instead. Use numbered choices or tap a topic in this reader; Android Back closes Help and keeps your place."
     },
     "type": "string"
   },
@@ -13379,7 +13414,7 @@
   "offline_help_article_settings_page_body": {
     "formatted": false,
     "forms": {
-      "other": "## One page for every setting\n\n`settings` opens the settings page: your home screen live at the top, every setting under it. It works in every mode. The ⚙ tab on the input bar in Classic, Search and Terminal, and Mono's Settings soft key, open it at the current mode's section. Held sideways, the preview takes the left half and the settings the right.\n\nTap a part of the preview, such as the clock, a status line or the input, to open its settings. Changes show at once. The bar at the bottom holds [u]ndo, which takes the last change back, and [d]one, which closes the page. Leaving the page keeps what you typed in an open box.\n\n## Tabs\n\n- look: presets, colours, fonts, frames, effects, layout, panels, controls and terminal colours.\n- home: the status lines, input, output, chips, toolbar, dock, widgets and each mode's own section.\n- wall: the wallpaper. Read Pick a wallpaper on the wall tab.\n- apps: the app drawer and search.\n- more: notifications, RSS, music, sounds, gestures, the edge sidebar, commands, calculator, timers, calendar, idle fade, behaviour, integrations and system.\n\nPresets holds save, share, import, the marketplace, reset and remove. Fonts shows every font in its own face: tap one to use it, hold an imported one to delete it, or import more. Integrations holds the Re:TUI Keys shortcut grid, your music app and Tasker. System holds backup, restore, language packs and the crash log.\n\n## Search\n\nThe / button searches every setting from any section, by name, description and where it lives; every word must match. Each hit shows its place, such as ~/home/status/battery. Tap the place to open that section.\n\n## Edit the home in place\n\n`edit` puts the home screen into edit mode: each part you can change gets an outline with its name. Tap a name to change that part right there. edit clock opens one part directly; edit done leaves.\n\n## Examples\n\n```\nsettings look\n```\n\nOpen a tab: look, home, wall, apps or more.\n\n```\nsettings battery\n```\n\nOpen one section.\n\n```\nsettings clock format\n```\n\nSearch every setting.\n\n```\nset battery_format %v%\n```\n\nChange one setting. The page shows this command for every change you make there.\n\n```\nstyle clock\n```\n\nList ready-made looks for the clock; style clock day applies one.\n\n```\nedit\n```\n\nOutline every part of the home you can change."
+      "other": "## One page for every setting\n\n`settings` opens the settings page: your home screen live at the top, every setting under it. It works in every mode. The ⚙ tab on the input bar in Classic, Search and Terminal, and the ⚙ on Mono's command line, open it at the current mode's section. Held sideways, the preview takes the left half and the settings the right.\n\nTap a part of the preview, such as the clock, a status line or the input, to open its settings. Changes show at once. The bar at the bottom holds [u]ndo, which takes the last change back, and [d]one, which closes the page. Leaving the page keeps what you typed in an open box.\n\n## Tabs\n\n- look: presets, colours, fonts, frames, effects, layout, panels, controls and terminal colours.\n- home: the status lines, input, output, chips, toolbar, dock, widgets and each mode's own section.\n- wall: the wallpaper. Read Pick a wallpaper on the wall tab.\n- apps: the app drawer and search.\n- more: notifications, RSS, music, sounds, gestures, the edge sidebar, commands, calculator, timers, calendar, idle fade, behaviour, integrations and system.\n\nPresets holds save, share, import, the marketplace, reset and remove. Fonts shows every font in its own face: tap one to use it, hold an imported one to delete it, or import more. Integrations holds the Re:TUI Keys shortcut grid, your music app and Tasker. System holds backup, restore, language packs and the crash log.\n\n## Search\n\nThe / button searches every setting from any section, by name, description and where it lives; every word must match. Each hit shows its place, such as ~/home/status/battery. Tap the place to open that section.\n\n## Edit the home in place\n\n`edit` puts the home screen into edit mode: each part you can change gets an outline with its name. Tap a name to change that part right there. edit clock opens one part directly; edit done leaves.\n\n## Examples\n\n```\nsettings look\n```\n\nOpen a tab: look, home, wall, apps or more.\n\n```\nsettings battery\n```\n\nOpen one section.\n\n```\nsettings clock format\n```\n\nSearch every setting.\n\n```\nset battery_format %v%\n```\n\nChange one setting. The page shows this command for every change you make there.\n\n```\nstyle clock\n```\n\nList ready-made looks for the clock; style clock day applies one.\n\n```\nedit\n```\n\nOutline every part of the home you can change."
     },
     "type": "string"
   },
@@ -13421,7 +13456,7 @@
   "offline_help_article_startup_setup_body": {
     "formatted": false,
     "forms": {
-      "other": "## A required first-launch introduction\n\nNew installs start with three pages: a quick guide to apps, suggestion chips and commands; Basic or Advanced configuration; then a thank-you page for this independent project. Complete startup before using the launcher. Back revisits earlier pages, but there is no Later or Skip. Closing or restarting preserves your page and choices. Existing completed installations are not asked to configure again.\n\n## Stage, review, build\n\nConfiguration choices stay staged until Build my launcher on the final page. Display-only pseudo-code prints your chosen configuration line by line as a visible progress bar advances. The sequence prepares the theme, applies your selections and reveals the launcher. Basic enables weather/unlock-count labels and double-tap lock; optional drawers, module dock, integrations, notification display, sounds and effects stay off. Advanced exposes those switches separately. Double-tap lock requests Android device-admin access on first use. Integration switches do not install Termux/Tasker or grant permissions. All choices can be changed later in Settings.\n\n## Appearance defaults\n\nAuto-theme applies the current wallpaper palette once, with system fallback, not a permanent link to future wallpapers. The startup pane itself previews the selected border. Dashed exposes live stroke-width and gap sliders; these stay staged until Build. Solid sets the gap to zero, and None disables generated borders. Classic remains the renderer beneath independent Cyberdeck/CRT effects. Basic and Advanced are startup defaults, not Classic versus Search launcher mode.\n\n## Rehearse without applying\n\nUse guide -startup-test to preview all three pages and the build animation. Preview uses a separate draft and does not change real onboarding progress or launcher settings. End Preview on the first page closes it; Finish Preview rehearses the final sequence.\n\n## Examples\n\n```\nguide -startup-test\n```\n\nRehearse the required startup without applying choices.\n\n```\nsettings\n```\n\nOpen the settings page for later changes."
+      "other": "## A required first-launch introduction\n\nNew installs start with three pages: a quick guide to apps, suggestion chips and commands; Basic or Advanced configuration; then a last page that sums up your choices. Complete startup before using the launcher. Back revisits earlier pages, but there is no Later or Skip. Closing or restarting preserves your page and choices. Existing completed installations are not asked to configure again.\n\n## Stage, review, build\n\nConfiguration choices stay staged until Build my launcher on the final page. A log lists each step as it finishes, next to a progress bar. The sequence prepares the theme, applies your selections and reveals the launcher. Basic turns on the app drawer (swipe up), module dock, widget button and double-tap to lock; weather, unlock count, notifications, integrations, sounds and effects stay off. Advanced exposes those switches separately. Double-tap to lock asks for Android access on first use: accessibility or device admin on Android 9 and later, device admin on older versions. The Termux and Tasker switches are offered only when those apps are installed, and do not grant permissions. All choices can be changed later in Settings.\n\n## Appearance defaults\n\nUse my wallpaper's colours applies the current wallpaper palette once, with system fallback, not a permanent link to future wallpapers. The startup pane itself previews the selected border. Dashed exposes live stroke-width and gap sliders; these stay staged until Build. Solid sets the gap to zero, and None disables generated borders. Classic remains the renderer beneath independent Cyberdeck/CRT effects. Basic and Advanced are startup defaults, not Classic versus Search launcher mode.\n\n## Rehearse without applying\n\nUse guide -startup-test to preview all three pages and the build animation. Preview uses a separate draft and does not change real onboarding progress or launcher settings. End Preview on the first page closes it; Finish Preview rehearses the final sequence.\n\n## Examples\n\n```\nguide -startup-test\n```\n\nRehearse the required startup without applying choices.\n\n```\nsettings\n```\n\nOpen the settings page for later changes."
     },
     "type": "string"
   },
@@ -13849,6 +13884,20 @@
     "formatted": true,
     "forms": {
       "other": "tutorial → open offline Getting started"
+    },
+    "type": "string"
+  },
+  "offline_help_widgets_body": {
+    "formatted": true,
+    "forms": {
+      "other": "Add widgets to home, make your own, edit or delete them. Choose a numbered topic. Use 0 to return to the launcher."
+    },
+    "type": "string"
+  },
+  "offline_help_widgets_title": {
+    "formatted": true,
+    "forms": {
+      "other": "Widgets"
     },
     "type": "string"
   },
@@ -17882,6 +17931,20 @@
     },
     "type": "string"
   },
+  "setting_behavior_mono_padding_bottom_description": {
+    "formatted": true,
+    "forms": {
+      "other": "In Mono mode, extra room in dp under the command line, from 0 to 64, for anything else that takes the bottom of the screen."
+    },
+    "type": "string"
+  },
+  "setting_behavior_mono_padding_top_description": {
+    "formatted": true,
+    "forms": {
+      "other": "In Mono mode, extra room in dp above the home, from 0 to 64. At 0 the status row sits up beside the camera cutout."
+    },
+    "type": "string"
+  },
   "setting_behavior_mono_paper_color_description": {
     "formatted": true,
     "forms": {
@@ -21200,6 +21263,27 @@
     },
     "type": "string"
   },
+  "setting_ui_terminal_pill_left_description": {
+    "formatted": true,
+    "forms": {
+      "other": "With terminal_pill_style custom: up to 3 characters before each pill's name, e.g. >> (may be empty)"
+    },
+    "type": "string"
+  },
+  "setting_ui_terminal_pill_right_description": {
+    "formatted": true,
+    "forms": {
+      "other": "With terminal_pill_style custom: up to 3 characters after each pill's name (may be empty)"
+    },
+    "type": "string"
+  },
+  "setting_ui_terminal_pill_style_description": {
+    "formatted": true,
+    "forms": {
+      "other": "How Terminal home draws its pills (session names, windows, widget names, the prompt): arrow, bracket, breadcrumb (a folder as one arrow per folder) or custom (your own marks, terminal_pill_left and terminal_pill_right)"
+    },
+    "type": "string"
+  },
   "setting_ui_text_redraw_times_description": {
     "formatted": false,
     "forms": {
@@ -21769,6 +21853,13 @@
     },
     "type": "string"
   },
+  "settings_page_pill_glyphs": {
+    "formatted": true,
+    "forms": {
+      "other": "your font has no letter for %1$s"
+    },
+    "type": "string"
+  },
   "settings_page_presets_apply": {
     "formatted": true,
     "forms": {
@@ -22207,7 +22298,7 @@
   "startup_access_note": {
     "formatted": false,
     "forms": {
-      "other": "These switches choose features, not permissions. Notifications need Android access; Termux and Tasker need their own setup. You can grant access when you use them."
+      "other": "Some of these ask for Android access when you first use them."
     },
     "type": "string"
   },
@@ -22221,7 +22312,7 @@
   "startup_android_widgets": {
     "formatted": false,
     "forms": {
-      "other": "Android widgets"
+      "other": "Widget button"
     },
     "type": "string"
   },
@@ -22235,7 +22326,7 @@
   "startup_auto_theme": {
     "formatted": false,
     "forms": {
-      "other": "Auto-theme"
+      "other": "Use my wallpaper's colours"
     },
     "type": "string"
   },
@@ -22256,7 +22347,7 @@
   "startup_basic_description": {
     "formatted": false,
     "forms": {
-      "other": "Basic shows the module dock and widget button. Swipe up for the app drawer. Double-tap lock asks for Android access on first use. Weather, unlock history, integrations, notifications, sounds, and visual effects start off."
+      "other": "The essentials. You can change everything later in Settings."
     },
     "type": "string"
   },
@@ -22270,7 +22361,7 @@
   "startup_border": {
     "formatted": false,
     "forms": {
-      "other": "BORDER"
+      "other": "Border"
     },
     "type": "string"
   },
@@ -22278,13 +22369,6 @@
     "formatted": true,
     "forms": {
       "other": "Gap between dashes: %1$s dp"
-    },
-    "type": "string"
-  },
-  "startup_border_preview": {
-    "formatted": false,
-    "forms": {
-      "other": "This pane previews your border. Choose Dashed to adjust its width and gap."
     },
     "type": "string"
   },
@@ -22403,14 +22487,7 @@
   "startup_choices_reversible": {
     "formatted": false,
     "forms": {
-      "other": "Every choice can be changed later in Settings. Go back now if you want to adjust anything."
-    },
-    "type": "string"
-  },
-  "startup_configuration_description": {
-    "formatted": false,
-    "forms": {
-      "other": "Start with Basic, or choose Advanced for individual feature controls."
+      "other": "You can change everything later in Settings."
     },
     "type": "string"
   },
@@ -22424,7 +22501,7 @@
   "startup_crt": {
     "formatted": false,
     "forms": {
-      "other": "CRT"
+      "other": "CRT scanlines"
     },
     "type": "string"
   },
@@ -22445,7 +22522,7 @@
   "startup_default_launcher": {
     "formatted": true,
     "forms": {
-      "other": "Set Re:TUI as my default launcher"
+      "other": "Make Re:TUI my Home app"
     },
     "type": "string"
   },
@@ -22466,7 +22543,7 @@
   "startup_double_tap_lock": {
     "formatted": false,
     "forms": {
-      "other": "Double-tap lock"
+      "other": "Double-tap to lock"
     },
     "type": "string"
   },
@@ -22480,7 +22557,7 @@
   "startup_features": {
     "formatted": false,
     "forms": {
-      "other": "FEATURES"
+      "other": "Features"
     },
     "type": "string"
   },
@@ -22491,59 +22568,73 @@
     },
     "type": "string"
   },
-  "startup_intro_chips_body": {
+  "startup_home_app_next": {
     "formatted": false,
     "forms": {
-      "other": "The chips above the input help you find apps, commands, and their options. Tap a chip to select it instead of typing every character."
+      "other": "Android will ask about the Home app next. Change the rest any time in Settings."
     },
     "type": "string"
   },
-  "startup_intro_chips_title": {
+  "startup_intro_change": {
     "formatted": false,
     "forms": {
-      "other": "02 / Let suggestions help"
+      "other": "change it"
     },
     "type": "string"
   },
-  "startup_intro_launch_body": {
+  "startup_intro_change_how": {
     "formatted": false,
     "forms": {
-      "other": "Tap the input line and start typing an app name. Choose the matching app from the suggestions to open it."
+      "other": "type settings"
     },
     "type": "string"
   },
-  "startup_intro_launch_title": {
+  "startup_intro_faster": {
     "formatted": false,
     "forms": {
-      "other": "01 / Type to launch"
+      "other": "go faster"
     },
     "type": "string"
   },
-  "startup_intro_next": {
+  "startup_intro_faster_how": {
     "formatted": false,
     "forms": {
-      "other": "Next, choose your setup. Your choices are saved as you go and applied only at the end."
+      "other": "tap a suggestion"
     },
     "type": "string"
   },
-  "startup_intro_tools_body": {
+  "startup_intro_help": {
     "formatted": false,
     "forms": {
-      "other": "Type a command, then press Enter:\ncalc → open the calculator\nhelp → read the offline manual\nsettings → customize your launcher"
+      "other": "get help"
     },
     "type": "string"
   },
-  "startup_intro_tools_title": {
+  "startup_intro_help_how": {
     "formatted": false,
     "forms": {
-      "other": "03 / More than an app launcher"
+      "other": "type help"
+    },
+    "type": "string"
+  },
+  "startup_intro_open": {
+    "formatted": false,
+    "forms": {
+      "other": "open an app"
+    },
+    "type": "string"
+  },
+  "startup_intro_open_how": {
+    "formatted": false,
+    "forms": {
+      "other": "type its name"
     },
     "type": "string"
   },
   "startup_launcher_sounds": {
     "formatted": false,
     "forms": {
-      "other": "Launcher sounds"
+      "other": "Sounds"
     },
     "type": "string"
   },
@@ -22613,7 +22704,7 @@
   "startup_page_progress": {
     "formatted": true,
     "forms": {
-      "other": "SETUP %1$d / 3"
+      "other": "%1$d / 3"
     },
     "type": "string"
   },
@@ -22645,13 +22736,6 @@
     },
     "type": "string"
   },
-  "startup_selection_summary": {
-    "formatted": true,
-    "forms": {
-      "other": "Setup: %1$s\nWallpaper colors: %2$s\nBorders: %3$s\nFeatures: %4$s\nEffects: %5$s"
-    },
-    "type": "string"
-  },
   "startup_set_up_your_launcher": {
     "formatted": false,
     "forms": {
@@ -22663,20 +22747,6 @@
     "formatted": false,
     "forms": {
       "other": "SOLID"
-    },
-    "type": "string"
-  },
-  "startup_startup": {
-    "formatted": false,
-    "forms": {
-      "other": "STARTUP"
-    },
-    "type": "string"
-  },
-  "startup_startup_dry_run": {
-    "formatted": false,
-    "forms": {
-      "other": "STARTUP · DRY RUN"
     },
     "type": "string"
   },
@@ -22704,7 +22774,49 @@
   "startup_status_extras": {
     "formatted": false,
     "forms": {
-      "other": "Status extras"
+      "other": "Weather and unlock count"
+    },
+    "type": "string"
+  },
+  "startup_summary_border": {
+    "formatted": false,
+    "forms": {
+      "other": "border"
+    },
+    "type": "string"
+  },
+  "startup_summary_effects": {
+    "formatted": false,
+    "forms": {
+      "other": "effects"
+    },
+    "type": "string"
+  },
+  "startup_summary_features": {
+    "formatted": false,
+    "forms": {
+      "other": "features"
+    },
+    "type": "string"
+  },
+  "startup_summary_home_app": {
+    "formatted": false,
+    "forms": {
+      "other": "home app"
+    },
+    "type": "string"
+  },
+  "startup_summary_setup": {
+    "formatted": false,
+    "forms": {
+      "other": "setup"
+    },
+    "type": "string"
+  },
+  "startup_summary_wallpaper": {
+    "formatted": false,
+    "forms": {
+      "other": "wallpaper"
     },
     "type": "string"
   },
@@ -22729,17 +22841,10 @@
     },
     "type": "string"
   },
-  "startup_tasker_not_detected_enable_the_integration_for_later": {
-    "formatted": false,
-    "forms": {
-      "other": "Tasker not detected; enable the integration for later."
-    },
-    "type": "string"
-  },
   "startup_termux_and_tmux": {
     "formatted": false,
     "forms": {
-      "other": "Termux and tmux"
+      "other": "Termux shortcut"
     },
     "type": "string"
   },
@@ -22747,13 +22852,6 @@
     "formatted": false,
     "forms": {
       "other": "Termux detected; show the tmux workspace shortcut."
-    },
-    "type": "string"
-  },
-  "startup_termux_not_detected_keep_the_tmux_shortcut_available_for_later": {
-    "formatted": false,
-    "forms": {
-      "other": "Termux not detected; keep the tmux shortcut available for later."
     },
     "type": "string"
   },
@@ -22767,28 +22865,14 @@
   "startup_thanks_body": {
     "formatted": false,
     "forms": {
-      "other": "Re:TUI is an independent project, built with care and a love for doing things differently. Thank you for giving this little terminal a place on your phone."
-    },
-    "type": "string"
-  },
-  "startup_thanks_feedback": {
-    "formatted": false,
-    "forms": {
-      "other": "Your feedback, bug reports, ideas, and support help shape what comes next. Welcome aboard. Let’s build your launcher."
+      "other": "Thanks for trying Re:TUI. It's an independent project, built with care."
     },
     "type": "string"
   },
   "startup_thanks_title": {
     "formatted": false,
     "forms": {
-      "other": "Thanks for trying Re:TUI"
-    },
-    "type": "string"
-  },
-  "startup_the_standard_launcher_renderer_is_always_active": {
-    "formatted": false,
-    "forms": {
-      "other": "The standard launcher renderer is always active."
+      "other": "Ready to build"
     },
     "type": "string"
   },
@@ -22823,7 +22907,7 @@
   "startup_visual_effects": {
     "formatted": false,
     "forms": {
-      "other": "VISUAL EFFECTS"
+      "other": "Effects"
     },
     "type": "string"
   },
@@ -22837,7 +22921,7 @@
   "startup_welcome_body": {
     "formatted": false,
     "forms": {
-      "other": "Your home screen, reimagined as a terminal. Launch apps, use everyday tools, and make a workspace that feels like yours. No terminal experience needed."
+      "other": "Your home screen as a terminal.\nNo terminal experience needed."
     },
     "type": "string"
   },
@@ -22845,13 +22929,6 @@
     "formatted": false,
     "forms": {
       "other": "Welcome to Re:TUI"
-    },
-    "type": "string"
-  },
-  "startup_your_setup": {
-    "formatted": false,
-    "forms": {
-      "other": "Your setup, your way"
     },
     "type": "string"
   },
@@ -25937,6 +26014,20 @@
     },
     "type": "string"
   },
+  "terminal_home_action_delete": {
+    "formatted": true,
+    "forms": {
+      "other": "delete"
+    },
+    "type": "string"
+  },
+  "terminal_home_action_edit": {
+    "formatted": true,
+    "forms": {
+      "other": "edit"
+    },
+    "type": "string"
+  },
   "terminal_home_add": {
     "formatted": true,
     "forms": {
@@ -26024,7 +26115,7 @@
   "terminal_home_add_yours": {
     "formatted": true,
     "forms": {
-      "other": "Your Lua · %1$d"
+      "other": "Your widgets · %1$d"
     },
     "type": "string"
   },
@@ -26108,7 +26199,7 @@
   "terminal_home_library_empty": {
     "formatted": true,
     "forms": {
-      "other": "No Lua widgets yet. Write one in the Lua editor and it shows up here."
+      "other": "No widgets of your own yet. Tap + make your own above."
     },
     "type": "string"
   },
@@ -29402,6 +29493,1042 @@
     },
     "type": "string"
   },
+  "widget_creator_add": {
+    "formatted": true,
+    "forms": {
+      "other": "+ layer"
+    },
+    "type": "string"
+  },
+  "widget_creator_add_note": {
+    "formatted": true,
+    "forms": {
+      "other": "A new layer lands under the last one. Drag it, use the arrows, snap it, or tap its x,y to type a place. Tap actions come in v2."
+    },
+    "type": "string"
+  },
+  "widget_creator_add_title": {
+    "formatted": true,
+    "forms": {
+      "other": "add layer"
+    },
+    "type": "string"
+  },
+  "widget_creator_align": {
+    "formatted": true,
+    "forms": {
+      "other": "align"
+    },
+    "type": "string"
+  },
+  "widget_creator_align_center": {
+    "formatted": true,
+    "forms": {
+      "other": "center"
+    },
+    "type": "string"
+  },
+  "widget_creator_align_left": {
+    "formatted": true,
+    "forms": {
+      "other": "left"
+    },
+    "type": "string"
+  },
+  "widget_creator_align_right": {
+    "formatted": true,
+    "forms": {
+      "other": "right"
+    },
+    "type": "string"
+  },
+  "widget_creator_back": {
+    "formatted": true,
+    "forms": {
+      "other": "back"
+    },
+    "type": "string"
+  },
+  "widget_creator_cancel": {
+    "formatted": true,
+    "forms": {
+      "other": "cancel"
+    },
+    "type": "string"
+  },
+  "widget_creator_chips_caption": {
+    "formatted": true,
+    "forms": {
+      "other": "term / mono: which home, in its colours · sample / live / empty: values · pill: name tab"
+    },
+    "type": "string"
+  },
+  "widget_creator_choose": {
+    "formatted": true,
+    "forms": {
+      "other": "choose"
+    },
+    "type": "string"
+  },
+  "widget_creator_close": {
+    "formatted": true,
+    "forms": {
+      "other": "close"
+    },
+    "type": "string"
+  },
+  "widget_creator_code": {
+    "formatted": true,
+    "forms": {
+      "other": "code"
+    },
+    "type": "string"
+  },
+  "widget_creator_code_editor": {
+    "formatted": true,
+    "forms": {
+      "other": "code editor"
+    },
+    "type": "string"
+  },
+  "widget_creator_code_hint": {
+    "formatted": true,
+    "forms": {
+      "other": "saves, then opens the code editor"
+    },
+    "type": "string"
+  },
+  "widget_creator_code_widget": {
+    "formatted": true,
+    "forms": {
+      "other": "%1$s was changed as code, so the creator no longer opens it. Start a new copy from its last creator design?"
+    },
+    "type": "string"
+  },
+  "widget_creator_code_widget_title": {
+    "formatted": true,
+    "forms": {
+      "other": "code widget"
+    },
+    "type": "string"
+  },
+  "widget_creator_copy": {
+    "formatted": true,
+    "forms": {
+      "other": "new copy"
+    },
+    "type": "string"
+  },
+  "widget_creator_corners": {
+    "formatted": true,
+    "forms": {
+      "other": "corners"
+    },
+    "type": "string"
+  },
+  "widget_creator_corners_all": {
+    "formatted": true,
+    "forms": {
+      "other": "all"
+    },
+    "type": "string"
+  },
+  "widget_creator_corners_bottom": {
+    "formatted": true,
+    "forms": {
+      "other": "bottom"
+    },
+    "type": "string"
+  },
+  "widget_creator_corners_top": {
+    "formatted": true,
+    "forms": {
+      "other": "top"
+    },
+    "type": "string"
+  },
+  "widget_creator_delete": {
+    "formatted": true,
+    "forms": {
+      "other": "delete"
+    },
+    "type": "string"
+  },
+  "widget_creator_delete_widget": {
+    "formatted": true,
+    "forms": {
+      "other": "delete widget"
+    },
+    "type": "string"
+  },
+  "widget_creator_delete_widget_ask": {
+    "formatted": true,
+    "forms": {
+      "other": "Delete %1$s for good? Where it is on a home, its place stays and says it is gone until you remove it there."
+    },
+    "type": "string"
+  },
+  "widget_creator_delete_widget_hint": {
+    "formatted": true,
+    "forms": {
+      "other": "removes it for good"
+    },
+    "type": "string"
+  },
+  "widget_creator_discard": {
+    "formatted": true,
+    "forms": {
+      "other": "Leave without saving?"
+    },
+    "type": "string"
+  },
+  "widget_creator_discard_title": {
+    "formatted": true,
+    "forms": {
+      "other": "unsaved changes"
+    },
+    "type": "string"
+  },
+  "widget_creator_done": {
+    "formatted": true,
+    "forms": {
+      "other": "done"
+    },
+    "type": "string"
+  },
+  "widget_creator_fill": {
+    "formatted": true,
+    "forms": {
+      "other": "fill"
+    },
+    "type": "string"
+  },
+  "widget_creator_gallery": {
+    "formatted": true,
+    "forms": {
+      "other": "gallery"
+    },
+    "type": "string"
+  },
+  "widget_creator_gallery_open": {
+    "formatted": true,
+    "forms": {
+      "other": "gallery"
+    },
+    "type": "string"
+  },
+  "widget_creator_group_media": {
+    "formatted": true,
+    "forms": {
+      "other": "music + weather"
+    },
+    "type": "string"
+  },
+  "widget_creator_group_phone": {
+    "formatted": true,
+    "forms": {
+      "other": "phone"
+    },
+    "type": "string"
+  },
+  "widget_creator_group_time": {
+    "formatted": true,
+    "forms": {
+      "other": "time + date"
+    },
+    "type": "string"
+  },
+  "widget_creator_h": {
+    "formatted": true,
+    "forms": {
+      "other": "h"
+    },
+    "type": "string"
+  },
+  "widget_creator_hint_caps": {
+    "formatted": true,
+    "forms": {
+      "other": "the dot font draws capitals only"
+    },
+    "type": "string"
+  },
+  "widget_creator_hint_hold": {
+    "formatted": true,
+    "forms": {
+      "other": "hold an arrow or + / − to go faster"
+    },
+    "type": "string"
+  },
+  "widget_creator_ink": {
+    "formatted": true,
+    "forms": {
+      "other": "ink"
+    },
+    "type": "string"
+  },
+  "widget_creator_ink_accent": {
+    "formatted": true,
+    "forms": {
+      "other": "accent"
+    },
+    "type": "string"
+  },
+  "widget_creator_ink_bg": {
+    "formatted": true,
+    "forms": {
+      "other": "paper"
+    },
+    "type": "string"
+  },
+  "widget_creator_ink_custom": {
+    "formatted": true,
+    "forms": {
+      "other": "own colour"
+    },
+    "type": "string"
+  },
+  "widget_creator_ink_dim": {
+    "formatted": true,
+    "forms": {
+      "other": "soft"
+    },
+    "type": "string"
+  },
+  "widget_creator_ink_fg": {
+    "formatted": true,
+    "forms": {
+      "other": "text"
+    },
+    "type": "string"
+  },
+  "widget_creator_ink_for": {
+    "formatted": true,
+    "forms": {
+      "other": "%1$s colour"
+    },
+    "type": "string"
+  },
+  "widget_creator_ink_title": {
+    "formatted": true,
+    "forms": {
+      "other": "ink"
+    },
+    "type": "string"
+  },
+  "widget_creator_layer_name": {
+    "formatted": true,
+    "forms": {
+      "other": "layer name"
+    },
+    "type": "string"
+  },
+  "widget_creator_layers": {
+    "formatted": true,
+    "forms": {
+      "other": "layers · %1$d"
+    },
+    "type": "string"
+  },
+  "widget_creator_leave": {
+    "formatted": true,
+    "forms": {
+      "other": "leave"
+    },
+    "type": "string"
+  },
+  "widget_creator_mono": {
+    "formatted": true,
+    "forms": {
+      "other": "mono"
+    },
+    "type": "string"
+  },
+  "widget_creator_more": {
+    "formatted": true,
+    "forms": {
+      "other": "⋯"
+    },
+    "type": "string"
+  },
+  "widget_creator_more_title": {
+    "formatted": true,
+    "forms": {
+      "other": "more"
+    },
+    "type": "string"
+  },
+  "widget_creator_name_hint": {
+    "formatted": true,
+    "forms": {
+      "other": "Widget name"
+    },
+    "type": "string"
+  },
+  "widget_creator_new_name": {
+    "formatted": true,
+    "forms": {
+      "other": "My widget"
+    },
+    "type": "string"
+  },
+  "widget_creator_new_widget": {
+    "formatted": true,
+    "forms": {
+      "other": "+ make your own"
+    },
+    "type": "string"
+  },
+  "widget_creator_no_layers": {
+    "formatted": true,
+    "forms": {
+      "other": "No layers yet. Tap + layer."
+    },
+    "type": "string"
+  },
+  "widget_creator_not_creator": {
+    "formatted": true,
+    "forms": {
+      "other": "%1$s was not made in the creator. Open it in the code editor instead."
+    },
+    "type": "string"
+  },
+  "widget_creator_off": {
+    "formatted": true,
+    "forms": {
+      "other": "off"
+    },
+    "type": "string"
+  },
+  "widget_creator_on": {
+    "formatted": true,
+    "forms": {
+      "other": "on"
+    },
+    "type": "string"
+  },
+  "widget_creator_opening": {
+    "formatted": true,
+    "forms": {
+      "other": "Opening the widget creator."
+    },
+    "type": "string"
+  },
+  "widget_creator_own_words": {
+    "formatted": true,
+    "forms": {
+      "other": "type your own words"
+    },
+    "type": "string"
+  },
+  "widget_creator_picture_failed": {
+    "formatted": true,
+    "forms": {
+      "other": "That picture could not be read."
+    },
+    "type": "string"
+  },
+  "widget_creator_pill": {
+    "formatted": true,
+    "forms": {
+      "other": "pill"
+    },
+    "type": "string"
+  },
+  "widget_creator_place": {
+    "formatted": true,
+    "forms": {
+      "other": "place x,y"
+    },
+    "type": "string"
+  },
+  "widget_creator_place_ask": {
+    "formatted": true,
+    "forms": {
+      "other": "Add %1$s to %2$s now?"
+    },
+    "type": "string"
+  },
+  "widget_creator_place_mono": {
+    "formatted": true,
+    "forms": {
+      "other": "this Mono page"
+    },
+    "type": "string"
+  },
+  "widget_creator_place_no": {
+    "formatted": true,
+    "forms": {
+      "other": "not now"
+    },
+    "type": "string"
+  },
+  "widget_creator_place_pane": {
+    "formatted": true,
+    "forms": {
+      "other": "the widget pane"
+    },
+    "type": "string"
+  },
+  "widget_creator_place_terminal": {
+    "formatted": true,
+    "forms": {
+      "other": "Terminal home"
+    },
+    "type": "string"
+  },
+  "widget_creator_place_title": {
+    "formatted": true,
+    "forms": {
+      "other": "saved"
+    },
+    "type": "string"
+  },
+  "widget_creator_place_yes": {
+    "formatted": true,
+    "forms": {
+      "other": "add to home"
+    },
+    "type": "string"
+  },
+  "widget_creator_preview_legend": {
+    "formatted": true,
+    "forms": {
+      "other": "preview · %1$s · %2$s"
+    },
+    "type": "string"
+  },
+  "widget_creator_radius": {
+    "formatted": true,
+    "forms": {
+      "other": "round"
+    },
+    "type": "string"
+  },
+  "widget_creator_reading_empty": {
+    "formatted": true,
+    "forms": {
+      "other": "empty"
+    },
+    "type": "string"
+  },
+  "widget_creator_reading_live": {
+    "formatted": true,
+    "forms": {
+      "other": "live"
+    },
+    "type": "string"
+  },
+  "widget_creator_reading_sample": {
+    "formatted": true,
+    "forms": {
+      "other": "sample"
+    },
+    "type": "string"
+  },
+  "widget_creator_rename": {
+    "formatted": true,
+    "forms": {
+      "other": "rename"
+    },
+    "type": "string"
+  },
+  "widget_creator_rename_hint": {
+    "formatted": true,
+    "forms": {
+      "other": "the widget's name"
+    },
+    "type": "string"
+  },
+  "widget_creator_s_battery_pct": {
+    "formatted": true,
+    "forms": {
+      "other": "battery level"
+    },
+    "type": "string"
+  },
+  "widget_creator_s_date_year": {
+    "formatted": true,
+    "forms": {
+      "other": "year passed"
+    },
+    "type": "string"
+  },
+  "widget_creator_s_music_line": {
+    "formatted": true,
+    "forms": {
+      "other": "music progress"
+    },
+    "type": "string"
+  },
+  "widget_creator_s_time_hm": {
+    "formatted": true,
+    "forms": {
+      "other": "day passed"
+    },
+    "type": "string"
+  },
+  "widget_creator_s_time_hms": {
+    "formatted": true,
+    "forms": {
+      "other": "minute passed"
+    },
+    "type": "string"
+  },
+  "widget_creator_save": {
+    "formatted": true,
+    "forms": {
+      "other": "save"
+    },
+    "type": "string"
+  },
+  "widget_creator_save_failed": {
+    "formatted": true,
+    "forms": {
+      "other": "Could not save: %1$s"
+    },
+    "type": "string"
+  },
+  "widget_creator_saved": {
+    "formatted": true,
+    "forms": {
+      "other": "saved · %1$s"
+    },
+    "type": "string"
+  },
+  "widget_creator_size": {
+    "formatted": true,
+    "forms": {
+      "other": "size"
+    },
+    "type": "string"
+  },
+  "widget_creator_snap_beside": {
+    "formatted": true,
+    "forms": {
+      "other": "beside %1$s"
+    },
+    "type": "string"
+  },
+  "widget_creator_snap_bottom": {
+    "formatted": true,
+    "forms": {
+      "other": "bottom"
+    },
+    "type": "string"
+  },
+  "widget_creator_snap_centre": {
+    "formatted": true,
+    "forms": {
+      "other": "centre"
+    },
+    "type": "string"
+  },
+  "widget_creator_snap_in": {
+    "formatted": true,
+    "forms": {
+      "other": "in %1$s"
+    },
+    "type": "string"
+  },
+  "widget_creator_snap_left": {
+    "formatted": true,
+    "forms": {
+      "other": "left"
+    },
+    "type": "string"
+  },
+  "widget_creator_snap_middle": {
+    "formatted": true,
+    "forms": {
+      "other": "middle"
+    },
+    "type": "string"
+  },
+  "widget_creator_snap_right": {
+    "formatted": true,
+    "forms": {
+      "other": "right"
+    },
+    "type": "string"
+  },
+  "widget_creator_snap_top": {
+    "formatted": true,
+    "forms": {
+      "other": "top"
+    },
+    "type": "string"
+  },
+  "widget_creator_snap_widget": {
+    "formatted": true,
+    "forms": {
+      "other": "widget"
+    },
+    "type": "string"
+  },
+  "widget_creator_snap_with": {
+    "formatted": true,
+    "forms": {
+      "other": "line up"
+    },
+    "type": "string"
+  },
+  "widget_creator_stay": {
+    "formatted": true,
+    "forms": {
+      "other": "stay"
+    },
+    "type": "string"
+  },
+  "widget_creator_term": {
+    "formatted": true,
+    "forms": {
+      "other": "term"
+    },
+    "type": "string"
+  },
+  "widget_creator_terminal": {
+    "formatted": true,
+    "forms": {
+      "other": "terminal"
+    },
+    "type": "string"
+  },
+  "widget_creator_text_title": {
+    "formatted": true,
+    "forms": {
+      "other": "words"
+    },
+    "type": "string"
+  },
+  "widget_creator_thick": {
+    "formatted": true,
+    "forms": {
+      "other": "thick"
+    },
+    "type": "string"
+  },
+  "widget_creator_title": {
+    "formatted": true,
+    "forms": {
+      "other": "widget creator"
+    },
+    "type": "string"
+  },
+  "widget_creator_type_bar": {
+    "formatted": true,
+    "forms": {
+      "other": "bar"
+    },
+    "type": "string"
+  },
+  "widget_creator_type_bar_hint": {
+    "formatted": true,
+    "forms": {
+      "other": "a value, 0–100%"
+    },
+    "type": "string"
+  },
+  "widget_creator_type_circle": {
+    "formatted": true,
+    "forms": {
+      "other": "circle"
+    },
+    "type": "string"
+  },
+  "widget_creator_type_circle_hint": {
+    "formatted": true,
+    "forms": {
+      "other": "fill or outline"
+    },
+    "type": "string"
+  },
+  "widget_creator_type_line": {
+    "formatted": true,
+    "forms": {
+      "other": "line"
+    },
+    "type": "string"
+  },
+  "widget_creator_type_line_hint": {
+    "formatted": true,
+    "forms": {
+      "other": "divider"
+    },
+    "type": "string"
+  },
+  "widget_creator_type_picture": {
+    "formatted": true,
+    "forms": {
+      "other": "picture"
+    },
+    "type": "string"
+  },
+  "widget_creator_type_picture_hint": {
+    "formatted": true,
+    "forms": {
+      "other": "opens your gallery"
+    },
+    "type": "string"
+  },
+  "widget_creator_type_rect": {
+    "formatted": true,
+    "forms": {
+      "other": "rectangle"
+    },
+    "type": "string"
+  },
+  "widget_creator_type_rect_hint": {
+    "formatted": true,
+    "forms": {
+      "other": "fill, outline, rounded"
+    },
+    "type": "string"
+  },
+  "widget_creator_type_ring": {
+    "formatted": true,
+    "forms": {
+      "other": "ring"
+    },
+    "type": "string"
+  },
+  "widget_creator_type_ring_hint": {
+    "formatted": true,
+    "forms": {
+      "other": "a value as an arc"
+    },
+    "type": "string"
+  },
+  "widget_creator_type_text": {
+    "formatted": true,
+    "forms": {
+      "other": "text"
+    },
+    "type": "string"
+  },
+  "widget_creator_type_text_hint": {
+    "formatted": true,
+    "forms": {
+      "other": "dot font, size 1–16"
+    },
+    "type": "string"
+  },
+  "widget_creator_undo": {
+    "formatted": true,
+    "forms": {
+      "other": "undo"
+    },
+    "type": "string"
+  },
+  "widget_creator_use": {
+    "formatted": true,
+    "forms": {
+      "other": "use"
+    },
+    "type": "string"
+  },
+  "widget_creator_v_battery_pct": {
+    "formatted": true,
+    "forms": {
+      "other": "battery"
+    },
+    "type": "string"
+  },
+  "widget_creator_v_battery_state": {
+    "formatted": true,
+    "forms": {
+      "other": "battery charging"
+    },
+    "type": "string"
+  },
+  "widget_creator_v_date_day": {
+    "formatted": true,
+    "forms": {
+      "other": "weekday"
+    },
+    "type": "string"
+  },
+  "widget_creator_v_date_dm": {
+    "formatted": true,
+    "forms": {
+      "other": "day and month"
+    },
+    "type": "string"
+  },
+  "widget_creator_v_date_short": {
+    "formatted": true,
+    "forms": {
+      "other": "date"
+    },
+    "type": "string"
+  },
+  "widget_creator_v_date_year": {
+    "formatted": true,
+    "forms": {
+      "other": "year"
+    },
+    "type": "string"
+  },
+  "widget_creator_v_music_artist": {
+    "formatted": true,
+    "forms": {
+      "other": "music artist"
+    },
+    "type": "string"
+  },
+  "widget_creator_v_music_line": {
+    "formatted": true,
+    "forms": {
+      "other": "music title - artist"
+    },
+    "type": "string"
+  },
+  "widget_creator_v_music_title": {
+    "formatted": true,
+    "forms": {
+      "other": "music title"
+    },
+    "type": "string"
+  },
+  "widget_creator_v_notifications_count": {
+    "formatted": true,
+    "forms": {
+      "other": "notifications"
+    },
+    "type": "string"
+  },
+  "widget_creator_v_notifications_last": {
+    "formatted": true,
+    "forms": {
+      "other": "latest notification"
+    },
+    "type": "string"
+  },
+  "widget_creator_v_time_hm": {
+    "formatted": true,
+    "forms": {
+      "other": "time"
+    },
+    "type": "string"
+  },
+  "widget_creator_v_time_hm12": {
+    "formatted": true,
+    "forms": {
+      "other": "time 12-hour"
+    },
+    "type": "string"
+  },
+  "widget_creator_v_time_hms": {
+    "formatted": true,
+    "forms": {
+      "other": "time with seconds"
+    },
+    "type": "string"
+  },
+  "widget_creator_v_weather_sky": {
+    "formatted": true,
+    "forms": {
+      "other": "sky"
+    },
+    "type": "string"
+  },
+  "widget_creator_v_weather_temp": {
+    "formatted": true,
+    "forms": {
+      "other": "temperature"
+    },
+    "type": "string"
+  },
+  "widget_creator_value": {
+    "formatted": true,
+    "forms": {
+      "other": "shows"
+    },
+    "type": "string"
+  },
+  "widget_creator_value_for": {
+    "formatted": true,
+    "forms": {
+      "other": "value for · %1$s"
+    },
+    "type": "string"
+  },
+  "widget_creator_value_note": {
+    "formatted": true,
+    "forms": {
+      "other": "Right column = what it reads now. Bars and rings list only values that are a share (%). Weather is fetched by the widget itself."
+    },
+    "type": "string"
+  },
+  "widget_creator_value_search": {
+    "formatted": true,
+    "forms": {
+      "other": "search values"
+    },
+    "type": "string"
+  },
+  "widget_creator_value_text": {
+    "formatted": true,
+    "forms": {
+      "other": "fixed text"
+    },
+    "type": "string"
+  },
+  "widget_creator_value_title": {
+    "formatted": true,
+    "forms": {
+      "other": "pick a value"
+    },
+    "type": "string"
+  },
+  "widget_creator_w": {
+    "formatted": true,
+    "forms": {
+      "other": "w"
+    },
+    "type": "string"
+  },
+  "widget_creator_warn_access": {
+    "formatted": true,
+    "forms": {
+      "other": "notifications and music need notification access for Re:TUI: allow it in Android settings"
+    },
+    "type": "string"
+  },
+  "widget_creator_warn_edge": {
+    "formatted": true,
+    "forms": {
+      "other": "runs past the edge and is cut off"
+    },
+    "type": "string"
+  },
+  "widget_creator_warn_glyphs": {
+    "formatted": true,
+    "forms": {
+      "other": "the dot font has no letter for %1$s; it shows as a box"
+    },
+    "type": "string"
+  },
+  "widget_creator_warn_mono": {
+    "formatted": true,
+    "forms": {
+      "other": "Mono draws own colours in its one ink"
+    },
+    "type": "string"
+  },
+  "widget_creator_warn_picture": {
+    "formatted": true,
+    "forms": {
+      "other": "no picture chosen: nothing shows until you pick one"
+    },
+    "type": "string"
+  },
+  "widget_creator_warn_weather": {
+    "formatted": true,
+    "forms": {
+      "other": "weather needs a place: set one in the weather settings"
+    },
+    "type": "string"
+  },
   "widget_pane_add": {
     "formatted": true,
     "forms": {
@@ -29409,10 +30536,38 @@
     },
     "type": "string"
   },
+  "widget_pane_android_section": {
+    "formatted": true,
+    "forms": {
+      "other": "Android widgets"
+    },
+    "type": "string"
+  },
+  "widget_pane_builtin": {
+    "formatted": true,
+    "forms": {
+      "other": "built-in"
+    },
+    "type": "string"
+  },
   "widget_pane_close": {
     "formatted": true,
     "forms": {
       "other": "Close widgets"
+    },
+    "type": "string"
+  },
+  "widget_pane_create": {
+    "formatted": true,
+    "forms": {
+      "other": "create a widget"
+    },
+    "type": "string"
+  },
+  "widget_pane_create_hint": {
+    "formatted": true,
+    "forms": {
+      "other": "opens creator"
     },
     "type": "string"
   },
@@ -29441,6 +30596,13 @@
     "formatted": true,
     "forms": {
       "other": "Drag to move, or onto ✕ to remove. Drag a corner to resize. Tap ✓ to finish."
+    },
+    "type": "string"
+  },
+  "widget_pane_edit_widget": {
+    "formatted": true,
+    "forms": {
+      "other": "Edit this widget"
     },
     "type": "string"
   },
@@ -29493,6 +30655,13 @@
     },
     "type": "string"
   },
+  "widget_pane_retui_section": {
+    "formatted": true,
+    "forms": {
+      "other": "Re:TUI widgets"
+    },
+    "type": "string"
+  },
   "widget_pane_search": {
     "formatted": true,
     "forms": {
@@ -29511,6 +30680,13 @@
     "formatted": true,
     "forms": {
       "other": "Widgets"
+    },
+    "type": "string"
+  },
+  "widget_pane_yours": {
+    "formatted": true,
+    "forms": {
+      "other": "yours"
     },
     "type": "string"
   },
