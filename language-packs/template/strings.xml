@@ -72,7 +72,12 @@
     <string name="changelog_continue">Continue to Launcher</string>
     <string name="changelog_pane_title">CHANGELOG</string>
     <string name="changelog_release_heading">Re:TUI V.%1$s · Build %2$d</string>
-    <string name="changelog_release_highlights">## Widget creator
+    <string name="changelog_release_highlights">## Crash fix
+
+- On Samsung devices with Android 12, tapping in the command line should no longer crash Re:TUI.
+- Hiding or showing apps quickly should no longer cause an error that makes an app group disappear.
+
+## Widget creator
 
 Make your own widgets without writing code. Type `widget creator`, tap + make your own where you add widgets in Terminal or Mono, or tap + create a widget in the widget pane. Stack text, shapes, bars, rings and pictures; show the time, date, battery, music, weather, notifications or your own words; and watch the preview update as you go.
 

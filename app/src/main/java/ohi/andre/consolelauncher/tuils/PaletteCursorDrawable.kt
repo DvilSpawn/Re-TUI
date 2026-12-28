@@ -20,6 +20,13 @@ class PaletteCursorDrawable(private val width: Int) : Drawable() {
 
     }
 
+    // Samsung's editor on Android 12 seems to copy the cursor for its handle, and crashed without this. A copy keeps
+    // this one's colour, also when that changes later, but has its own opacity.
+    override fun getConstantState(): ConstantState = object : ConstantState() {
+        override fun newDrawable(): Drawable = PaletteCursorDrawable(width).also { it.colour = { colour() } }
+        override fun getChangingConfigurations() = 0
+    }
+
     override fun getIntrinsicWidth() = width
     override fun setAlpha(alpha: Int) { opacity = alpha.coerceIn(0, 255); invalidateSelf() }
     // OEM accent filters must not override the user's cursor color.

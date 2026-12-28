@@ -3666,12 +3666,13 @@ class SuggestionsManager(
         keepGroupName: Boolean
     ): Boolean {
         var beforeLastSpace = beforeLastSpace
+        val groups = pack.appsManager.groups
         var index = -1
 
         var app: String? = Tuils.EMPTYSTRING
 
         if (!beforeLastSpace.contains(Tuils.SPACE)) {
-            index = Tuils.find(beforeLastSpace, pack.appsManager.groups)
+            index = Tuils.find(beforeLastSpace, groups)
             app = afterLastSpace
             if (!keepGroupName) beforeLastSpace = Tuils.EMPTYSTRING
         } else {
@@ -3679,7 +3680,7 @@ class SuggestionsManager(
                 .toTypedArray()
             var count = 0
             while (count < split.size) {
-                index = Tuils.find(split[count], pack.appsManager.groups)
+                index = Tuils.find(split[count], groups)
                 if (index != -1) {
                     beforeLastSpace = Tuils.EMPTYSTRING
                     var i = 0
@@ -3705,7 +3706,7 @@ class SuggestionsManager(
 
         if (index == -1) return false
 
-        val g = pack.appsManager.groups.get(index)
+        val g = groups.get(index)
 
         val apps: MutableList<GroupLaunchInfo> =
             ArrayList<GroupLaunchInfo>(g.members() as MutableList<GroupLaunchInfo?>)

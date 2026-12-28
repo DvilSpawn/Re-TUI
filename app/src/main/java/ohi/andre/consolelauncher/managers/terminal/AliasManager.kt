@@ -26,6 +26,7 @@ import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager
 import ohi.andre.consolelauncher.tuils.Tuils
 
 class AliasManager(private val context: Context) {
+    /** Replaced, never changed in place: typing reads it while a command adds or removes one. */
     @Volatile private var aliases: MutableList<Alias>? = null
     // alias.txt as last read; an edit from the document editor or elsewhere is picked up on the next lookup.
     @Volatile private var loadedStamp: Pair<Long, Long>? = null
@@ -129,15 +130,9 @@ class AliasManager(private val context: Context) {
     }
 
     private fun removeAlias(name: String): Boolean {
-        var removed = false
-        for (c in aliases!!.indices.reversed()) {
-            val a = aliases!!.get(c)
-            if (name == a.name) {
-                aliases!!.removeAt(c)
-                removed = true
-            }
-        }
-
+        val left = ArrayList(aliases!!)
+        val removed = left.removeAll { it.name == name }
+        aliases = left
         return removed
     }
 
@@ -250,6 +245,7 @@ class AliasManager(private val context: Context) {
             .unregisterReceiver(receiver)
     }
 
+    @Synchronized
     @JvmOverloads
     fun add(context: Context?, name: String?, value: String?, scope: String? = SCOPE_DEFAULT) {
         val outputContext = context ?: this.context
@@ -270,12 +266,13 @@ class AliasManager(private val context: Context) {
             fos!!.write((Tuils.NEWLINE + serializeName(aliasName, aliasScope) + "=" + aliasValue).toByteArray())
             fos.close()
 
-            aliases!!.add(Alias(aliasName, aliasValue, aliasScope, parameterPattern))
+            aliases = ArrayList(aliases!!).also { it.add(Alias(aliasName, aliasValue, aliasScope, parameterPattern)) }
         } catch (e: Exception) {
             Tuils.sendOutput(outputContext, e.toString())
         }
     }
 
+    @Synchronized
     fun remove(context: Context?, name: String?) {
         val outputContext = context ?: this.context
         if (name == null) return

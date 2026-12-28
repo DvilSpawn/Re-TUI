@@ -34,6 +34,7 @@ import ohi.andre.consolelauncher.managers.RetuiThemeBridge
 import ohi.andre.consolelauncher.managers.terminal.TerminalManager
 import ohi.andre.consolelauncher.managers.time.TimeManager
 import ohi.andre.consolelauncher.managers.settings.AppearanceSettings
+import ohi.andre.consolelauncher.managers.settings.SettingsFiles
 import ohi.andre.consolelauncher.managers.xml.XMLPrefsManager
 import ohi.andre.consolelauncher.managers.xml.classes.XMLPrefsElement
 import ohi.andre.consolelauncher.managers.xml.classes.XMLPrefsList
@@ -71,10 +72,12 @@ class AppsManager(context: Context) : XMLPrefsElement {
     private val FORECOLOR_ATTRIBUTE = "foreColor"
     private val context: Context
 
-    private var appsHolder: AppsHolder? = null
-    private var hiddenApps: MutableList<LaunchInfo>? = null
-    private var privateShownApps: MutableList<LaunchInfo> = ArrayList()
-    private var privateHiddenApps: MutableList<LaunchInfo> = ArrayList()
+    // These lists, prefsList and groups are replaced, never changed in place: other threads read them while a fill or a
+    // command changes them. Whoever changes one with apps.xml holds the settings lock, so a fill cannot undo it.
+    @Volatile private var appsHolder: AppsHolder? = null
+    @Volatile private var hiddenApps: MutableList<LaunchInfo> = ArrayList()
+    @Volatile private var privateShownApps: MutableList<LaunchInfo> = ArrayList()
+    @Volatile private var privateHiddenApps: MutableList<LaunchInfo> = ArrayList()
     private var privateProfile: UserHandle? = null
     private var privateSpaceLocked = true
 
@@ -93,9 +96,9 @@ class AppsManager(context: Context) : XMLPrefsElement {
         }
     }
 
-    private var prefsList: XMLPrefsList? = null
+    @Volatile private var prefsList: XMLPrefsList = XMLPrefsList()
 
-    var groups: MutableList<Group>
+    @Volatile var groups: MutableList<Group> = ArrayList()
 
     private var pp: Pattern? = null
     private var pl: Pattern? = null
@@ -116,9 +119,9 @@ class AppsManager(context: Context) : XMLPrefsElement {
         return null
     }
 
-    override fun write(save: XMLPrefsSave, value: String) {
+    override fun write(save: XMLPrefsSave, value: String) = synchronized(SettingsFiles.lock) {
         XMLPrefsManager.writeSetting(File(Tuils.getFolder(), PATH), save, value)
-        prefsList!!.add(save.label()!!, value)
+        prefsList.add(save.label()!!, value)
     }
 
     override fun path(): String {
@@ -126,7 +129,7 @@ class AppsManager(context: Context) : XMLPrefsElement {
     }
 
     override fun getValues(): XMLPrefsList {
-        return prefsList!!
+        return prefsList
     }
 
     private val appsBroadcast: BroadcastReceiver = object : BroadcastReceiver() {
@@ -174,8 +177,6 @@ class AppsManager(context: Context) : XMLPrefsElement {
         this.preferences = context.getSharedPreferences(PREFS, 0)
         this.editor = preferences.edit()
         this.lastLaunched = context.getSharedPreferences("apps_last_launch", 0)
-
-        this.groups = ArrayList<Group>()
 
         initAppListener(context)
         initProfileListener(context)
@@ -229,18 +230,38 @@ class AppsManager(context: Context) : XMLPrefsElement {
         )
     }
 
-    fun fill() {
-        val allApps = createAppMap(context!!.getPackageManager())
-        hiddenApps = ArrayList<LaunchInfo>()
-        Group.hiddenCheck = { info -> info.write().let { id -> hiddenApps?.toList()?.any { it.write() == id } == true } }
-        privateShownApps = ArrayList(allApps.filter { it.isPrivateProfile })
-        privateHiddenApps = ArrayList()
+    fun fill() = fill(createAppMap(context!!.getPackageManager()))
 
-        groups.clear()
+    internal fun fill(allApps: MutableList<LaunchInfo>) {
+        Group.hiddenCheck = { info -> info.write().let { id -> hiddenApps.any { it.write() == id } } }
+        for (entry in this.preferences.getAll().entries) {
+            val value: Any? = entry.value
+            if (value is Int) {
+                val identity = LaunchInfo.Companion.identityInfo(entry.key)
+                if (identity == null) continue
+
+                val info: LaunchInfo? = AppUtils.findLaunchInfoWithIdentity(allApps, identity)
+                if (info != null) info.launchedTimes = value
+            }
+        }
+        // Everything that reads a setting waits for this lock too, so messages are sent once it is free.
+        val messages = ArrayList<() -> Unit>()
+        try {
+            synchronized(SettingsFiles.lock) { load(allApps, messages) }
+        } finally {
+            for (message in messages) message()
+        }
+    }
+
+    /** Makes new lists from apps.xml and swaps them in together; a file that cannot be read leaves the lists as they were. */
+    private fun load(allApps: MutableList<LaunchInfo>, messages: MutableList<() -> Unit>) {
+        val prefs = XMLPrefsList()
+        val hidden = ArrayList<LaunchInfo>()
+        val loaded = ArrayList<Group>()
+        // Groups keep their hidden members, which Group.shown leaves out.
+        val members = allApps.filter { !it.isPrivateProfile }
 
         try {
-            prefsList = XMLPrefsList()
-
             if (!file.exists()) {
                 XMLPrefsManager.resetFile(file, NAME)
             }
@@ -249,11 +270,11 @@ class AppsManager(context: Context) : XMLPrefsElement {
             try {
                 o = XMLPrefsManager.buildDocument(file, NAME)
                 if (o == null) {
-                    Tuils.sendXMLParseError(context, PATH)
+                    messages.add { Tuils.sendXMLParseError(context, PATH) }
                     return
                 }
             } catch (e: SAXParseException) {
-                Tuils.sendXMLParseError(context, PATH, e)
+                messages.add { Tuils.sendXMLParseError(context, PATH, e) }
                 return
             } catch (e: Exception) {
                 Tuils.log(e)
@@ -274,13 +295,13 @@ class AppsManager(context: Context) : XMLPrefsElement {
                 if (nodeIndex != -1) {
 //                        default_app...
                     if (nn.startsWith("d")) {
-                        prefsList!!.add(
+                        prefs.add(
                             nn,
                             node.getAttributes().getNamedItem(XMLPrefsManager.VALUE_ATTRIBUTE)
                                 .getNodeValue()
                         )
                     } else {
-                        prefsList!!.add(
+                        prefs.add(
                             nn,
                             XMLPrefsManager.getStringAttribute(
                                 node as Element,
@@ -302,73 +323,66 @@ class AppsManager(context: Context) : XMLPrefsElement {
                         if (e.hasAttribute(APPS_ATTRIBUTE)) {
                             val name = e.getNodeName()
                             if (name.contains(Tuils.SPACE)) {
-                                Tuils.sendOutput(
-                                    AppearanceSettings.errorTextColor(),
-                                    context,
-                                    PATH + ": " + context.getString(R.string.output_groupspace) + ": " + name
-                                )
+                                messages.add {
+                                    Tuils.sendOutput(
+                                        AppearanceSettings.errorTextColor(),
+                                        context,
+                                        PATH + ": " + context.getString(R.string.output_groupspace) + ": " + name
+                                    )
+                                }
                                 continue
                             }
 
-                            object : StoppableThread() {
-                                override fun run() {
-                                    super.run()
+                            val g = Group(name)
 
-                                    val g = Group(name)
+                            val apps = e.getAttribute(APPS_ATTRIBUTE)
+                            val split: Array<String> =
+                                apps.split(APPS_SEPARATOR.toRegex())
+                                    .dropLastWhile { it.isEmpty() }.toTypedArray()
 
-                                    val apps = e.getAttribute(APPS_ATTRIBUTE)
-                                    val split: Array<String> =
-                                        apps.split(APPS_SEPARATOR.toRegex())
-                                            .dropLastWhile { it.isEmpty() }.toTypedArray()
+                            val left = ArrayList(members)
+                            for (s in split) {
+                                val info = AppUtils.findLaunchInfoWithIdentity(left, LaunchInfo.identityInfo(s)) ?: continue
+                                left.remove(info)
+                                g.add(info, false)
+                            }
 
-                                    val `as`: MutableList<LaunchInfo?> =
-                                        ArrayList<LaunchInfo?>(allApps.filter { !it.isPrivateProfile })
-
-                                    External@ for (s in split) {
-                                        for (c in `as`.indices) {
-                                            if (`as`.get(c)?.`is`(s) == true) {
-                                                g.add(`as`.removeAt(c)!!, false)
-                                                continue@External
-                                            }
+                            if (e.hasAttribute(BGCOLOR_ATTRIBUTE)) {
+                                val c = e.getAttribute(BGCOLOR_ATTRIBUTE)
+                                if (c.length > 0) {
+                                    try {
+                                        g.bgColor = Color.parseColor(c)
+                                    } catch (e: Exception) {
+                                        messages.add {
+                                            Tuils.sendOutput(
+                                                AppearanceSettings.errorTextColor(),
+                                                context,
+                                                PATH + ": " + context.getString(R.string.output_invalidcolor) + ": " + c
+                                            )
                                         }
                                     }
-
-                                    g.sort()
-
-                                    if (e.hasAttribute(BGCOLOR_ATTRIBUTE)) {
-                                        val c = e.getAttribute(BGCOLOR_ATTRIBUTE)
-                                        if (c.length > 0) {
-                                            try {
-                                                g.bgColor = Color.parseColor(c)
-                                            } catch (e: Exception) {
-                                                Tuils.sendOutput(
-                                                    AppearanceSettings.errorTextColor(),
-                                                    context,
-                                                    PATH + ": " + context.getString(R.string.output_invalidcolor) + ": " + c
-                                                )
-                                            }
-                                        }
-                                    }
-
-                                    if (e.hasAttribute(FORECOLOR_ATTRIBUTE)) {
-                                        val c = e.getAttribute(FORECOLOR_ATTRIBUTE)
-                                        if (c.length > 0) {
-                                            try {
-                                                g.foreColor =
-                                                    Color.parseColor(c)
-                                            } catch (e: Exception) {
-                                                Tuils.sendOutput(
-                                                    AppearanceSettings.errorTextColor(),
-                                                    context,
-                                                    PATH + ": " + context.getString(R.string.output_invalidcolor) + ": " + c
-                                                )
-                                            }
-                                        }
-                                    }
-
-                                    groups.add(g)
                                 }
-                            }.start()
+                            }
+
+                            if (e.hasAttribute(FORECOLOR_ATTRIBUTE)) {
+                                val c = e.getAttribute(FORECOLOR_ATTRIBUTE)
+                                if (c.length > 0) {
+                                    try {
+                                        g.foreColor =
+                                            Color.parseColor(c)
+                                    } catch (e: Exception) {
+                                        messages.add {
+                                            Tuils.sendOutput(
+                                                AppearanceSettings.errorTextColor(),
+                                                context,
+                                                PATH + ": " + context.getString(R.string.output_invalidcolor) + ": " + c
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            loaded.add(g)
                         } else {
                             val shown =
                                 !e.hasAttribute(SHOW_ATTRIBUTE) || e.getAttribute(SHOW_ATTRIBUTE)
@@ -381,7 +395,7 @@ class AppsManager(context: Context) : XMLPrefsElement {
                                     AppUtils.findLaunchInfoWithIdentity(allApps, identity)
                                 if (removed != null) {
                                     allApps.remove(removed)
-                                    hiddenApps!!.add(removed)
+                                    hidden.add(removed)
                                 }
                             }
                         }
@@ -397,39 +411,35 @@ class AppsManager(context: Context) : XMLPrefsElement {
                     em.setAttribute(XMLPrefsManager.VALUE_ATTRIBUTE, value)
                     root.appendChild(em)
 
-                    prefsList!!.add(s.label(), value!!)
+                    prefs.add(s.label(), value!!)
                 }
                 XMLPrefsManager.writeTo(d, file)
             }
-            for (entry in this.preferences.getAll().entries) {
-                val value: Any? = entry.value
-                if (value is Int) {
-                    val identity = LaunchInfo.Companion.identityInfo(entry.key)
-                    if (identity == null) continue
-
-                    val info: LaunchInfo? = AppUtils.findLaunchInfoWithIdentity(allApps, identity)
-                    if (info != null) info.launchedTimes = value
-                }
-            }
         } catch (e1: Exception) {
-            Tuils.toFile(e1)
+            messages.add { Tuils.toFile(e1) }
         }
 
-        privateShownApps = ArrayList(allApps.filter { it.isPrivateProfile })
-        privateHiddenApps = ArrayList(hiddenApps?.filter { it.isPrivateProfile } ?: emptyList())
-        appsHolder = AppsHolder(allApps.filter { !it.isPrivateProfile }.toMutableList(), prefsList!!)
-        AppUtils.checkEquality(hiddenApps!!)
+        val holder = AppsHolder(allApps.filter { !it.isPrivateProfile }.toMutableList(), prefs)
+        AppUtils.checkEquality(hidden)
 
-        Group.Companion.sorting = XMLPrefsManager.getInt(Apps.app_groups_sorting)
-        for (g in groups) g.sort()
+        Group.Companion.sorting = prefs[Apps.app_groups_sorting]?.value?.toIntOrNull()
+            ?: Apps.app_groups_sorting.defaultValue().toInt()
+        for (g in loaded) g.sort()
         Collections.sort<Group>(
-            groups,
+            loaded,
             Comparator { o1: Group, o2: Group ->
                 Tuils.alphabeticCompare(
                     o1.name(),
                     o2.name()
                 )
             })
+
+        prefsList = prefs
+        hiddenApps = hidden
+        privateShownApps = ArrayList(allApps.filter { it.isPrivateProfile })
+        privateHiddenApps = ArrayList(hidden.filter { it.isPrivateProfile })
+        appsHolder = holder
+        groups = loaded
     }
 
     private fun createAppMap(mgr: PackageManager): MutableList<LaunchInfo> {
@@ -877,7 +887,7 @@ class AppsManager(context: Context) : XMLPrefsElement {
             .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
     }
 
-    fun hideActivity(info: LaunchInfo?): String? {
+    fun hideActivity(info: LaunchInfo?): String? = synchronized(SettingsFiles.lock) {
         if (info == null) return null
         XMLPrefsManager.set(
             file,
@@ -888,13 +898,12 @@ class AppsManager(context: Context) : XMLPrefsElement {
 
         appsHolder!!.remove(info)
         appsHolder!!.update(true)
-        hiddenApps!!.add(info)
-        AppUtils.checkEquality(hiddenApps!!)
+        hiddenApps = ArrayList(hiddenApps).also { it.add(info); AppUtils.checkEquality(it) }
 
         return info.publicLabel
     }
 
-    fun showActivity(info: LaunchInfo?): String? {
+    fun showActivity(info: LaunchInfo?): String? = synchronized(SettingsFiles.lock) {
         if (info == null) return null
         XMLPrefsManager.set(
             file,
@@ -903,18 +912,18 @@ class AppsManager(context: Context) : XMLPrefsElement {
             arrayOf<String>(true.toString() + Tuils.EMPTYSTRING)
         )
 
-        hiddenApps!!.remove(info)
+        hiddenApps = ArrayList(hiddenApps).also { it.remove(info) }
         appsHolder!!.add(info)
         appsHolder!!.update(false)
 
         return info.publicLabel
     }
 
-    fun createGroup(name: String?): String? {
+    fun createGroup(name: String?): String? = synchronized(SettingsFiles.lock) {
         if (name == null) return context.getString(R.string.output_groupnotfound)
         val index = Tuils.find(name, groups)
         if (index == -1) {
-            groups.add(Group(name))
+            groups = ArrayList(groups).also { it.add(Group(name)) }
             return XMLPrefsManager.set(
                 file,
                 name,
@@ -926,7 +935,7 @@ class AppsManager(context: Context) : XMLPrefsElement {
         return context!!.getString(R.string.output_groupexists)
     }
 
-    fun groupBgColor(name: String?, color: String?): String? {
+    fun groupBgColor(name: String?, color: String?): String? = synchronized(SettingsFiles.lock) {
         val index = Tuils.find(name, groups)
         if (index == -1) {
             return context!!.getString(R.string.output_groupnotfound)
@@ -941,7 +950,7 @@ class AppsManager(context: Context) : XMLPrefsElement {
         )
     }
 
-    fun groupForeColor(name: String?, color: String?): String? {
+    fun groupForeColor(name: String?, color: String?): String? = synchronized(SettingsFiles.lock) {
         val index = Tuils.find(name, groups)
         if (index == -1) {
             return context!!.getString(R.string.output_groupnotfound)
@@ -956,14 +965,14 @@ class AppsManager(context: Context) : XMLPrefsElement {
         )
     }
 
-    fun removeGroup(name: String?): String? {
+    fun removeGroup(name: String?): String? = synchronized(SettingsFiles.lock) {
         val output = XMLPrefsManager.removeNode(file, name)
 
         if (output == null) return null
         if (output.length == 0) return context!!.getString(R.string.output_groupnotfound)
 
         val index = Tuils.find(name, groups)
-        if (index != -1) groups.removeAt(index)
+        if (index != -1) groups = ArrayList(groups).also { it.removeAt(index) }
 
         return output
     }
@@ -997,10 +1006,12 @@ class AppsManager(context: Context) : XMLPrefsElement {
 
         e.setAttribute(APPS_ATTRIBUTE, apps)
 
-        XMLPrefsManager.writeTo(d, file)
+        synchronized(SettingsFiles.lock) {
+            XMLPrefsManager.writeTo(d, file)
 
-        val index = Tuils.find(group, groups)
-        if (index != -1) groups.get(index).add(app, true)
+            val index = Tuils.find(group, groups)
+            if (index != -1) groups.get(index).add(app, true)
+        }
 
         return null
     }
@@ -1040,10 +1051,12 @@ class AppsManager(context: Context) : XMLPrefsElement {
 
             e.setAttribute(APPS_ATTRIBUTE, apps)
 
-            XMLPrefsManager.writeTo(d, file)
+            synchronized(SettingsFiles.lock) {
+                XMLPrefsManager.writeTo(d, file)
 
-            val index = Tuils.find(group, groups)
-            if (index != -1) groups.get(index).remove(app)
+                val index = Tuils.find(group, groups)
+                if (index != -1) groups.get(index).remove(app)
+            }
         }
 
         return null
@@ -1051,6 +1064,7 @@ class AppsManager(context: Context) : XMLPrefsElement {
 
     /** A group's shown apps in the order they were added (or moved), whatever the group's sort setting. */
     fun groupInOrder(group: String?): List<LaunchInfo> {
+        val groups = groups
         val index = Tuils.find(group, groups)
         if (index == -1) return emptyList()
         return groups[index].shown().sortedBy { it.initialIndex }
@@ -1069,10 +1083,12 @@ class AppsManager(context: Context) : XMLPrefsElement {
         if (to == from) return null
         items.add(to, items.removeAt(from))
         node.setAttribute(APPS_ATTRIBUTE, items.joinToString(APPS_SEPARATOR))
-        XMLPrefsManager.writeTo(o[0] as Document?, file)
-        val index = Tuils.find(group, groups)
-        if (index != -1) groups[index].apps.forEach { member -> items.indexOfFirst { member.`is`(it) }.takeIf { it >= 0 }?.let { member.initialIndex = it } }
-        if (index != -1) groups[index].sort()
+        synchronized(SettingsFiles.lock) {
+            XMLPrefsManager.writeTo(o[0] as Document?, file)
+            val index = Tuils.find(group, groups)
+            if (index != -1) groups[index].apps.forEach { member -> items.indexOfFirst { member.`is`(it) }.takeIf { it >= 0 }?.let { member.initialIndex = it } }
+            if (index != -1) groups[index].sort()
+        }
         return null
     }
 
@@ -1155,12 +1171,12 @@ class AppsManager(context: Context) : XMLPrefsElement {
     }
 
     fun hiddenApps(): MutableList<LaunchInfo> {
-        return ArrayList(hiddenApps?.filter { !it.isPrivateProfile } ?: emptyList())
+        return ArrayList(hiddenApps.filter { !it.isPrivateProfile })
     }
 
     /** Names that must not turn up by themselves: hidden apps, and every Private Space app known so far. */
     fun unlistedLabels(): List<String> =
-        (hiddenApps.orEmpty() + privateShownApps + privateHiddenApps).mapNotNull { it.publicLabel }
+        (hiddenApps + privateShownApps + privateHiddenApps).mapNotNull { it.publicLabel }
 
     fun hasPrivateSpace(): Boolean = XMLPrefsManager.getBoolean(Behavior.enable_private_command) &&
         privateProfile != null && privateSpaceAccessAllowed()
@@ -1372,7 +1388,9 @@ class AppsManager(context: Context) : XMLPrefsElement {
     }
 
     class Group(var name: String) : MainManager.Group, StringableObject {
-        var apps: MutableList<GroupLaunchInfo>
+        /** Replaced, never changed in place, like the lists of AppsManager. */
+        @Volatile var apps: MutableList<GroupLaunchInfo> = ArrayList()
+            private set
 
         var bgColor: Int = Int.Companion.MAX_VALUE
         var foreColor: Int = Int.Companion.MAX_VALUE
@@ -1381,8 +1399,6 @@ class AppsManager(context: Context) : XMLPrefsElement {
 
         init {
             this.lowercaseName = name.lowercase(Locale.getDefault())
-
-            apps = ArrayList<GroupLaunchInfo>()
         }
 
         /** The members to show and open: an app hidden with `apps -hide` stays hidden inside its groups too. */
@@ -1392,33 +1408,17 @@ class AppsManager(context: Context) : XMLPrefsElement {
         }
 
         fun add(info: LaunchInfo, sort: Boolean) {
-            apps.add(GroupLaunchInfo(info, apps.size))
+            apps = ArrayList(apps).also { it.add(GroupLaunchInfo(info, it.size)) }
 
             if (sort) sort()
         }
 
         fun remove(info: LaunchInfo?) {
-            val iterator = apps.iterator()
-            while (iterator.hasNext()) {
-                if (iterator.next() == info) {
-                    iterator.remove()
-                    return
-                }
-            }
-        }
-
-        fun remove(app: String?) {
-            val iterator = apps.iterator()
-            while (iterator.hasNext()) {
-                if (iterator.next().componentName!!.getPackageName() == app) {
-                    iterator.remove()
-                    return
-                }
-            }
+            apps = apps.filterTo(ArrayList()) { it != info }
         }
 
         fun sort() {
-            Collections.sort<GroupLaunchInfo>(apps, comparator)
+            apps = ArrayList(apps).also { it.sortWith(comparator) }
         }
 
         fun contains(info: LaunchInfo?): Boolean {

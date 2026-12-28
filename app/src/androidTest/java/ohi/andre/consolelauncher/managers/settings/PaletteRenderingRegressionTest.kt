@@ -41,6 +41,28 @@ class PaletteRenderingRegressionTest {
             }
         } finally { LauncherSettings.set(Theme.cursor_color, old) }
     }
+    @Test fun aCopyOfTheCursorDrawsItsColourAtItsOwnOpacity() {
+        instrumentation.runOnMainSync {
+            val cursor = ohi.andre.consolelauncher.tuils.PaletteCursorDrawable(8).apply { colour = { Color.RED } }
+            val copy = cursor.constantState.newDrawable()
+            val bitmap = android.graphics.Bitmap.createBitmap(8, 32, android.graphics.Bitmap.Config.ARGB_8888)
+            fun drawn(drawable: android.graphics.drawable.Drawable): Int {
+                bitmap.eraseColor(Color.TRANSPARENT)
+                drawable.setBounds(0, 0, 8, 32); drawable.draw(android.graphics.Canvas(bitmap))
+                return bitmap.getPixel(4, 16)
+            }
+            try {
+                assertEquals(Color.RED, drawn(copy))
+                cursor.colour = { Color.GREEN }
+                assertEquals(Color.GREEN, drawn(copy))
+                cursor.alpha = 0
+                assertEquals(0, drawn(cursor)); assertEquals(Color.GREEN, drawn(copy))
+                assertEquals(Color.GREEN, drawn(cursor.constantState.newDrawable()))
+                cursor.alpha = 255; copy.alpha = 0
+                assertEquals(Color.GREEN, drawn(cursor)); assertEquals(0, drawn(copy))
+            } finally { bitmap.recycle() }
+        }
+    }
     @Test fun lightDarkPackagesRefreshPausedPanesAndRetainDraftsAndSelections() {
         val context = instrumentation.targetContext
         ohi.andre.consolelauncher.tuils.Tuils.init(context)
