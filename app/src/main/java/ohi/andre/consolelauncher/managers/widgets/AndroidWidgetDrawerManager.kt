@@ -2608,6 +2608,10 @@ class AndroidWidgetDrawerManager(
         private val appWidgetId: Int,
         private val providerInfo: AppWidgetProviderInfo
     ) : AppWidgetHostView(context) {
+        // Its state is kept under the widget's number, which can be the id of the home's pager list: that then crashes on the
+        // next start. Nothing reads it back, widgets are only made once the pane opens.
+        init { isSaveFromParentEnabled = false }
+
         /** The widget's own app, to read its layout's sizes from: they name its resources, not the launcher's. */
         private val providerContext: Context? by lazy {
             runCatching { context.createPackageContext(providerInfo.provider.packageName, Context.CONTEXT_RESTRICTED) }.getOrNull()

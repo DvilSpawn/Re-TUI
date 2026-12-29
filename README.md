@@ -68,10 +68,10 @@ Tasker is optional; Re:TUI works normally when it is not installed.
 
 For a full Linux environment, use Termux as the execution layer:
 
-1.  Install Termux.
-2.  Run `termux-setup-storage` in Termux.
-3.  Enable `allow-external-apps=true` in Termux properties.
-4.  Run `tbridge -doctor` in Re:TUI to verify the bridge.
+1.  Install Termux from [F-Droid](https://f-droid.org/packages/com.termux/). The Play Store version does not take commands from other apps, so it does not work with Re:TUI.
+2.  Enable `allow-external-apps=true` in Termux properties, then run `termux-reload-settings`.
+3.  Run `tbridge -probe` in Re:TUI and allow the permission. Run it once more: an answer with `termux_home=` means it works.
+4.  Only if your scripts use shared storage: run `termux-setup-storage` in Termux.
 5.  Enable `show_tmux_workspace_button` when you want the optional persistent tmux workspace.
 6.  Use `termux`, `module`, and `files` for scripts, modules, and file workflows. `files -search <name> [type]` searches in Re:TUI FM, while `files -open <directory>` opens a directory relative to the launcher path.
 

@@ -44,12 +44,12 @@ import ohi.andre.consolelauncher.managers.suggestions.SuggestionsManager
 import ohi.andre.consolelauncher.managers.xml.options.Theme
 import ohi.andre.consolelauncher.tuils.PrivateIOReceiver
 import ohi.andre.consolelauncher.tuils.StoppableThread
+import ohi.andre.consolelauncher.tuils.CommandRun
 import ohi.andre.consolelauncher.tuils.Tuils
 import ohi.andre.consolelauncher.tuils.interfaces.CommandExecuter
 import ohi.andre.consolelauncher.tuils.interfaces.OnRedirectionListener
 import ohi.andre.consolelauncher.tuils.interfaces.Redirectator
 import ohi.andre.consolelauncher.tuils.libsuperuser.Shell
-import ohi.andre.consolelauncher.tuils.libsuperuser.Shell.Interactive
 import ohi.andre.consolelauncher.tuils.libsuperuser.Shell.OnCommandResultListener
 import ohi.andre.consolelauncher.tuils.libsuperuser.ShellHolder
 import okhttp3.Cache
@@ -264,8 +264,7 @@ class MainManager(private val mContext: LauncherActivity) {
                 super.run()
 
                 try {
-                    interactive.kill()
-                    interactive.close()
+                    mainPack.shellHolder?.close()
                 } catch (e: Exception) {
                     Tuils.log(e)
                     Tuils.toFile(e)
@@ -340,7 +339,7 @@ class MainManager(private val mContext: LauncherActivity) {
         )
 
         val shellHolder = ShellHolder(mContext)
-        interactive = shellHolder.build()
+        shellHolder.build()
         mainPack.shellHolder = shellHolder
 
         val filter = IntentFilter()
@@ -379,13 +378,15 @@ class MainManager(private val mContext: LauncherActivity) {
                         onCommand(cmd, aliasName, intent.getBooleanExtra(MUSIC_SERVICE, false))
                     }
                 } else if (action == location.ACTION_LOCATION_CMD_GOT) {
-                    Tuils.sendOutput(
-                        context,
-                        context.getString(R.string.manager_mainmanager_lat_long_930e8, intent.getDoubleExtra(
-                            TuiLocationManager.LATITUDE,
-                            0.0
-                        ), intent.getDoubleExtra(TuiLocationManager.LONGITUDE, 0.0))
-                    )
+                    CommandRun.within(location.askedBy) {
+                        Tuils.sendOutput(
+                            context,
+                            context.getString(R.string.manager_mainmanager_lat_long_930e8, intent.getDoubleExtra(
+                                TuiLocationManager.LATITUDE,
+                                0.0
+                            ), intent.getDoubleExtra(TuiLocationManager.LONGITUDE, 0.0))
+                        )
+                    }
                     TuiLocationManager.instance(context)!!.rm(location.ACTION_LOCATION_CMD_GOT)
                 }
             }
@@ -579,6 +580,7 @@ class MainManager(private val mContext: LauncherActivity) {
 
             object : StoppableThread() {
                 override fun run() {
+                    super.run()
                     runShellCommand(info, trimmed, false)
                 }
             }.start()
@@ -718,8 +720,6 @@ class MainManager(private val mContext: LauncherActivity) {
         var CMD_COUNT: String = "cmdCount"
         var MUSIC_SERVICE: String = "musicService"
 
-        lateinit var interactive: Interactive
-
         var commandCount: Int = 0
 
         private const val SHELL_CD_CODE = 20
@@ -738,7 +738,7 @@ class MainManager(private val mContext: LauncherActivity) {
                     output: MutableList<String>?
                 ) {
                     if (commandCode == SHELL_CD_CODE) {
-                        interactive.addCommand("pwd", SHELL_PWD_CODE, this)
+                        info.shellHolder?.run("pwd", SHELL_PWD_CODE, this)
                     } else if (commandCode == SHELL_PWD_CODE && output != null && output.size == 1) {
                         val f = File(output.get(0))
                         if (f.exists()) {
@@ -767,15 +767,15 @@ class MainManager(private val mContext: LauncherActivity) {
                             )
                         )
                 }
-                interactive.addCommand("su")
+                info.shellHolder?.run("su")
             } else if (command.equals(
                     "cd",
                     ignoreCase = true
                 ) || command.lowercase(Locale.getDefault()).startsWith("cd ")
             ) {
-                interactive.addCommand(command, SHELL_CD_CODE, result)
+                info.shellHolder?.run(command, SHELL_CD_CODE, result)
             } else {
-                interactive.addCommand(command)
+                info.shellHolder?.run(command)
             }
         }
     }

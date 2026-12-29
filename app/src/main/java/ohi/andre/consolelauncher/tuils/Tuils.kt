@@ -578,6 +578,7 @@ object Tuils {
         intent.putExtra(PrivateIOReceiver.TEXT, s)
         intent.putExtra(PrivateIOReceiver.COLOR, color)
         intent.putExtra(PrivateIOReceiver.TYPE, type)
+        intent.putExtra(PrivateIOReceiver.RUN, CommandRun.current)
         LocalBroadcastManager.getInstance(context).sendBroadcast(intent)
     }
 
@@ -594,6 +595,7 @@ object Tuils {
         intent.putExtra(PrivateIOReceiver.TEXT, s)
         intent.putExtra(PrivateIOReceiver.COLOR, color)
         intent.putExtra(PrivateIOReceiver.TYPE, type)
+        intent.putExtra(PrivateIOReceiver.RUN, CommandRun.current)
 
         if (action is String) intent.putExtra(PrivateIOReceiver.ACTION, action)
         else if (action is Parcelable) intent.putExtra(
@@ -620,6 +622,7 @@ object Tuils {
         intent.putExtra(PrivateIOReceiver.TEXT, s)
         intent.putExtra(PrivateIOReceiver.COLOR, color)
         intent.putExtra(PrivateIOReceiver.TYPE, type)
+        intent.putExtra(PrivateIOReceiver.RUN, CommandRun.current)
 
         if (action is String) intent.putExtra(PrivateIOReceiver.ACTION, action)
         else if (action is Parcelable) intent.putExtra(

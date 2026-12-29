@@ -14,6 +14,7 @@ import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.commands.CommandAbstraction
 import ohi.andre.consolelauncher.commands.ExecutePack
 import ohi.andre.consolelauncher.commands.main.MainPack
+import ohi.andre.consolelauncher.tuils.CommandRun
 import ohi.andre.consolelauncher.tuils.Tuils
 
 class post : CommandAbstraction {
@@ -37,11 +38,12 @@ class post : CommandAbstraction {
             .build()
 
         val handler = Handler(Looper.getMainLooper())
+        val run = CommandRun.current
 
         client.newCall(request).enqueue(object : Callback {
             override fun onFailure(call: Call, e: IOException) {
                 val error = e.toString()
-                handler.post { Tuils.sendOutput(info.context, pack.context.getString(R.string.command_post_post_error_91b4e, error)) }
+                handler.post { CommandRun.within(run) { Tuils.sendOutput(info.context, pack.context.getString(R.string.command_post_post_error_91b4e, error)) } }
             }
 
             @Throws(IOException::class)
@@ -49,7 +51,7 @@ class post : CommandAbstraction {
                 response.use { r ->
                     val resBody = r.body?.string() ?: pack.context.getString(R.string.command_post_empty_response_a5c48)
                     val code = r.code
-                    handler.post { Tuils.sendOutput(info.context, pack.context.getString(R.string.command_post_post_591a3, code, resBody)) }
+                    handler.post { CommandRun.within(run) { Tuils.sendOutput(info.context, pack.context.getString(R.string.command_post_post_591a3, code, resBody)) } }
                 }
             }
         })

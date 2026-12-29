@@ -5,7 +5,6 @@ package ohi.andre.consolelauncher.commands.main.raw
 import android.content.Intent
 import java.io.File
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
-import ohi.andre.consolelauncher.MainManager
 import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.UIManager
 import ohi.andre.consolelauncher.commands.CommandAbstraction
@@ -21,10 +20,7 @@ class ctrlc : CommandAbstraction {
             override fun run() {
                 super.run()
 
-                MainManager.interactive.kill()
-                MainManager.interactive.close()
-
-                MainManager.interactive = (pack as MainPack).shellHolder!!.build()
+                (pack as MainPack).shellHolder!!.build()
 
                 pack.currentDirectory = XMLPrefsManager.get(File::class.java, Behavior.home_path)
                     ?: ohi.andre.consolelauncher.tuils.Tuils.getFolder()

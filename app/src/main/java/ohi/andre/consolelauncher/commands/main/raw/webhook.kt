@@ -8,6 +8,7 @@ import ohi.andre.consolelauncher.commands.ExecutePack
 import ohi.andre.consolelauncher.commands.main.MainPack
 import ohi.andre.consolelauncher.commands.main.specific.ParamCommand
 import ohi.andre.consolelauncher.managers.net.WebhookManager.Webhook
+import ohi.andre.consolelauncher.tuils.CommandRun
 import ohi.andre.consolelauncher.tuils.Tuils
 import okhttp3.Call
 import okhttp3.Callback
@@ -269,15 +270,18 @@ class webhook : ParamCommand() {
             val body: RequestBody = bodyContent.toRequestBody(mediaType)
             val request = Request.Builder().url(w.url ?: Tuils.EMPTYSTRING).post(body).build()
             val handler = Handler(Looper.getMainLooper())
+            val run = CommandRun.current
 
             info.client.newCall(request).enqueue(object : Callback {
                 override fun onFailure(call: Call, e: IOException) {
                     val error = e.toString()
                     handler.post(Runnable {
-                        Tuils.sendOutput(
-                            info.context,
-                            info.context.getString(R.string.command_webhook_webhook_error_90f01, w.name, error)
-                        )
+                        CommandRun.within(run) {
+                            Tuils.sendOutput(
+                                info.context,
+                                info.context.getString(R.string.command_webhook_webhook_error_90f01, w.name, error)
+                            )
+                        }
                     })
                 }
 
@@ -287,10 +291,12 @@ class webhook : ParamCommand() {
                         val resBody = if (r.body != null) r.body!!.string() else info.context.getString(R.string.command_webhook_empty_response_a5c48)
                         val code = r.code
                         handler.post(Runnable {
-                            Tuils.sendOutput(
-                                info.context,
-                                info.context.getString(R.string.command_webhook_webhook_response_c6e97, w.name, code, resBody)
-                            )
+                            CommandRun.within(run) {
+                                Tuils.sendOutput(
+                                    info.context,
+                                    info.context.getString(R.string.command_webhook_webhook_response_c6e97, w.name, code, resBody)
+                                )
+                            }
                         })
                     }
                 }

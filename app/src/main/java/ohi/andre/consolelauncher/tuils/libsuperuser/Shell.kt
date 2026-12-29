@@ -1478,6 +1478,20 @@ object Shell {
         }
 
         /**
+         * Holds a gobbler back while many callbacks are still waiting for their
+         * turn, so that a command that prints without end waits at its full
+         * pipe instead of filling the memory. Must not be called with the lock
+         * held: the callbacks may need it.
+         */
+        private fun awaitCallbacks() {
+            synchronized(callbackSync) {
+                while (callbacks >= MOST_CALLBACKS) {
+                    (callbackSync as Object).wait()
+                }
+            }
+        }
+
+        /**
          * Schedule a callback to run on the appropriate thread
          */
         private fun postCallback(
@@ -1562,6 +1576,7 @@ object Shell {
                 STDOUT = StreamGobbler(
                     shell.uppercase() + "-",
                     process!!.getInputStream(), OnLineListener { line: String? ->
+                        awaitCallbacks()
                         synchronized(this@Interactive) {
                             val currentCommand = command ?: return@OnLineListener
                             var contentPart = line
@@ -1597,6 +1612,7 @@ object Shell {
                 STDERR = StreamGobbler(
                     shell.uppercase() + "*",
                     process!!.getErrorStream(), OnLineListener { line: String? ->
+                        awaitCallbacks()
                         synchronized(this@Interactive) {
                             val currentCommand = command ?: return@OnLineListener
                             var contentPart = line
@@ -1833,6 +1849,11 @@ object Shell {
          */
         fun hasHandler(): Boolean {
             return (handler != null)
+        }
+
+        private companion object {
+            /** Callbacks waiting for their turn before the gobblers stop reading. */
+            const val MOST_CALLBACKS = 100
         }
     }
 }

@@ -11,6 +11,7 @@ import ohi.andre.consolelauncher.managers.apps.AppsManager
 import ohi.andre.consolelauncher.managers.suggestions.SuggestionTextWatcher
 import ohi.andre.consolelauncher.managers.suggestions.SuggestionsManager
 import ohi.andre.consolelauncher.mono.MonoHomeView
+import ohi.andre.consolelauncher.tuils.CommandRun
 import ohi.andre.consolelauncher.tuils.interfaces.CommandExecuter
 import ohi.andre.consolelauncher.tuils.interfaces.OnTextChanged
 
@@ -75,12 +76,15 @@ internal class MonoHomeMode(private val host: HomeModeHost) : HomeMode {
     }
 
     override fun onOutput(text: CharSequence?) {
-        mono?.let { view -> host.onMain { view.output(text) } }
+        val run = CommandRun.current
+        mono?.let { view -> host.onMain { view.output(text, run) } }
     }
 
     override fun onDataChanged() {
         mono?.let { view -> host.onMain { view.dataChanged() } }
     }
+
+    override fun onAppsChanged() { mono?.appsChanged() }
 
     private fun source() = host.panelSource(
         run = { command -> quiet = true; try { host.executeSearchCommand(command) } finally { quiet = false } },

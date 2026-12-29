@@ -145,6 +145,7 @@ import ohi.andre.consolelauncher.managers.xml.options.Theme
 import ohi.andre.consolelauncher.managers.xml.options.Toolbar
 import ohi.andre.consolelauncher.managers.xml.options.Ui
 import ohi.andre.consolelauncher.tuils.AsciiArtTextView
+import ohi.andre.consolelauncher.tuils.CommandRun
 import ohi.andre.consolelauncher.tuils.asciifx.AsciiEffects
 import ohi.andre.consolelauncher.tuils.frame.CrtOverlayDrawable
 import ohi.andre.consolelauncher.tuils.frame.FrameTarget
@@ -157,6 +158,7 @@ import ohi.andre.consolelauncher.tuils.TerminalTrayToggleView
 import ohi.andre.consolelauncher.tuils.LauncherPillStyle
 import ohi.andre.consolelauncher.tuils.frame.TuiWidgetDecorator
 import ohi.andre.consolelauncher.tuils.frame.TuiWidgetDecorator.decorateWidget
+import ohi.andre.consolelauncher.tuils.PrivateIOReceiver
 import ohi.andre.consolelauncher.tuils.observeWindow
 import ohi.andre.consolelauncher.tuils.onWindowLayout
 import ohi.andre.consolelauncher.tuils.Tuils
@@ -991,7 +993,7 @@ class UIManager(
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
 
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                if (terminalContainer != null) {
+                if (terminalContainer != null && mTerminalAdapter?.moreFollows != true) {
                     val appended = if (s != null && count > 0 && start + count <= s.length) {
                         s.subSequence(start, start + count)
                     } else null
@@ -1029,7 +1031,9 @@ class UIManager(
         inputView.setOnFocusChangeListener { _, hasFocus ->
             suggestionsManager?.setSearchInputActive(keyboardVisible)
             if (hasFocus && inputTouchInProgress) homeModes.active.onInputEngaged()
-            if (searchOnlyMode && hasFocus) refreshStockSuggestions()
+            // Not now: the results may hold the view the keyboard still belongs to (a touched answer), and removing it
+            // before Android has moved the keyboard to this line leaves the line without one.
+            if (searchOnlyMode && hasFocus) refreshSuggestionsSoon()
             if (!inputTouchInProgress) applyDisplayMarginsForConfigurationOnMainThread()
         }
         // Focus can survive a return to Home with the keyboard up; typing must still open Terminal search.
@@ -1361,7 +1365,7 @@ class UIManager(
     }
 
     /** Runs a command typed in search opened over another app, as if it were typed here. */
-    internal fun executeFromSearch(command: String) {
+    internal fun executeFromSearch(command: String) = CommandRun.within(CommandRun.next()) {
         homeModes.active.beforeSearchCommand(command)
         if (mTerminalAdapter?.executeInput(command) != true) mExecuter.execute(command, null)
         homeModes.active.afterSearchCommand()
@@ -3925,7 +3929,7 @@ class UIManager(
                 } else if (action == ACTION_PROFILE_SURFACE) {
                     openProfileSurface()
                 } else if (action == ACTION_TERMUX_RESULT) {
-                    appendTermuxResult(intent)
+                    CommandRun.within(intent.getLongExtra(PrivateIOReceiver.RUN, 0L)) { appendTermuxResult(intent) }
                 } else if (action == ACTION_MODULE_COMMAND) {
                     handleModuleCommand(intent)
                 } else if (action == ACTION_NOROOT) {
@@ -6951,7 +6955,7 @@ class UIManager(
                     .toTypedArray()[0].trim { it <= ' ' }
             val folder = File(newPath)
             mainPack!!.currentDirectory = folder
-            MainManager.interactive.addCommand(
+            mainPack!!.shellHolder?.run(
                 "cd '" + folder.getAbsolutePath().replace("'", "'\\''") + "'"
             )
             LocalBroadcastManager.getInstance(mContext!!.getApplicationContext()).sendBroadcast(
@@ -7576,7 +7580,9 @@ class UIManager(
     }
 
     fun setOutput(s: CharSequence?, category: Int) {
-        homeModes.active.onOutput(s)
+        // A mode shows outputs without the space around them: each line here is one of its own.
+        homeModes.active.onOutput(if (category != TerminalManager.CATEGORY_OUTPUT_LINES) s
+            else s?.lines()?.map { it.trim() }?.filter { it.isNotEmpty() }?.joinToString(Tuils.NEWLINE))
         if (mTerminalAdapter != null) {
             mTerminalAdapter!!.setOutput(s, category)
         } else {

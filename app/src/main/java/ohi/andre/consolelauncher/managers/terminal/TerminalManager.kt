@@ -220,6 +220,15 @@ class TerminalManager(
     fun setOutput(output: CharSequence?, type: Int) {
         if (output == null || output.length == 0) return
 
+        if (type == CATEGORY_OUTPUT_LINES) {
+            // More than the view keeps would only be cut away again.
+            val lines = output.split('\n').filter { it.isNotEmpty() }.takeLast(keptLines)
+            val last = lines.indexOfLast { it.isNotBlank() }.coerceAtLeast(0)
+            if (last > 0) writeToView(eachFormatted(lines.take(last)), more = true)
+            if (lines.isNotEmpty()) writeToView(eachFormatted(lines.drop(last)))
+            return
+        }
+
         writeToView(output, type)
     }
 
@@ -410,17 +419,28 @@ class TerminalManager(
         writeToView(text)
     }
 
+    /** Unlimited output (max_lines -1) let notifications pile up spans until drawing caused ANRs. */
+    private val keptLines get() = if (maxLines > 0) maxLines else OUTPUT_LINE_CAP
+
+    private fun eachFormatted(lines: List<String>): CharSequence =
+        TextUtils.concat(*lines.flatMap { listOf(Tuils.NEWLINE, getFinalText(it, CATEGORY_OUTPUT)) }.toTypedArray())
+
+    /** Whether what is being written is not the last of several outputs: what shows one at a time waits for that. */
+    var moreFollows = false
+        private set
+
     /** Output posted but not yet on screen, so a rebuild taken in between still carries it. */
     private val unwritten = ArrayList<CharSequence>()
 
-    private fun writeToView(text: CharSequence?) {
+    private fun writeToView(text: CharSequence?, more: Boolean = false) {
         if (text != null) synchronized(unwritten) { unwritten.add(text) }
         mTerminalView!!.post(Runnable {
             synchronized(unwritten) { unwritten.remove(text) }
             val view = mTerminalView ?: return@Runnable
+            moreFollows = more
             view.append(text)
-            // Unlimited output (max_lines -1) let notifications pile up spans until drawing caused ANRs.
-            val cut = overflowStart(view.text, if (maxLines > 0) maxLines else OUTPUT_LINE_CAP)
+            moreFollows = false
+            val cut = overflowStart(view.text, keptLines)
             if (cut > 0) view.editableText?.delete(0, cut)
             scrollToEnd()
         })
@@ -620,6 +640,8 @@ class TerminalManager(
     companion object {
         const val CATEGORY_INPUT: Int = 10
         const val CATEGORY_OUTPUT: Int = 11
+        /** Several outputs at once, one on each line. */
+        const val CATEGORY_OUTPUT_LINES: Int = 12
         const val CATEGORY_NO_COLOR: Int = 20
 
         var NO_COLOR: Int = Int.Companion.MAX_VALUE

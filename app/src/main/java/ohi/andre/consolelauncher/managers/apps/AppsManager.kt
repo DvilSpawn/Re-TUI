@@ -141,6 +141,7 @@ class AppsManager(context: Context) : XMLPrefsElement {
             } else {
                 appUninstalled(data, intent.getBooleanExtra(Intent.EXTRA_REPLACING, false))
             }
+            if (!intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)) notifyAppsChanged()
         }
     }
 
@@ -1220,7 +1221,7 @@ class AppsManager(context: Context) : XMLPrefsElement {
     fun setPrivateSpaceEntrypointVisible(visible: Boolean): String {
         if (!hasPrivateSpace()) return context.getString(R.string.output_private_space_unavailable)
         preferences.edit().putBoolean(PRIVATE_ENTRYPOINT_VISIBLE, visible).apply()
-        notifyPrivateSpaceUi()
+        notifyAppsChanged()
         return context.getString(if (visible) R.string.output_private_space_shown else R.string.output_private_space_hidden)
     }
 
@@ -1234,7 +1235,7 @@ class AppsManager(context: Context) : XMLPrefsElement {
             .onFailure { Log.w("AppsManager", "Private Space quiet-mode request failed", it) }
         // Android owns the asynchronous transition, including credential confirmation.
         refreshPrivateSpaceState()
-        notifyPrivateSpaceUi()
+        notifyAppsChanged()
         return context.getString(privateSpaceRequestMessage(quietMode, requested))
     }
 
@@ -1258,7 +1259,7 @@ class AppsManager(context: Context) : XMLPrefsElement {
         }.getOrElse { context.getString(R.string.output_private_space_unavailable) }
     }
 
-    private fun notifyPrivateSpaceUi() {
+    private fun notifyAppsChanged() {
         LocalBroadcastManager.getInstance(context.applicationContext).sendBroadcast(
             Intent(UIManager.ACTION_UPDATE_APPS)
         )

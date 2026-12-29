@@ -218,7 +218,7 @@ internal object SettingsPane {
         }
         return HorizontalScrollView(act).apply {
             isHorizontalScrollBarEnabled = false; addView(names)
-            chosen?.let { c -> post { scrollTo((c.left - width / 3).coerceAtLeast(0), 0) } }
+            chosen?.let { c -> androidx.core.view.OneShotPreDrawListener.add(this) { scrollTo((c.left - width / 3).coerceAtLeast(0), 0) } }
         }
     }
 

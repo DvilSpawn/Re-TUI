@@ -96,6 +96,7 @@ class NotificationService : NotificationListenerService() {
 
     private var mediaSessionManager: MediaSessionManager? = null
     private val activeControllers: MutableList<MediaController> = ArrayList<MediaController>()
+    /** Changed by the worker and read on the main thread, so only touched while holding the service's own lock. */
     private val overlayNotifications = ArrayList<Notification>()
     private val feedRequestReceiver: BroadcastReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -848,8 +849,10 @@ class NotificationService : NotificationListenerService() {
             }
         }
 
-        overlayNotifications.clear()
-        broadcastOverlayNotifications()
+        synchronized(this) {
+            overlayNotifications.clear()
+            broadcastOverlayNotifications()
+        }
         if (feedRequestReceiverRegistered) {
             try {
                 LocalBroadcastManager.getInstance(this).unregisterReceiver(feedRequestReceiver)
@@ -1036,7 +1039,7 @@ class NotificationService : NotificationListenerService() {
 
         queue.clear()
 
-        overlayNotifications.clear()
+        synchronized(this) { overlayNotifications.clear() }
 
         if (!enabled) {
             broadcastOverlayNotifications()
@@ -1104,6 +1107,7 @@ class NotificationService : NotificationListenerService() {
             .trim { it <= ' ' }
     }
 
+    @Synchronized
     private fun pushOverlayNotification(notification: Notification?) {
         if (notification == null) {
             return
@@ -1145,6 +1149,7 @@ class NotificationService : NotificationListenerService() {
         }
     }
 
+    @Synchronized
     private fun removeOverlayNotificationByKey(key: String?) {
         if (TextUtils.isEmpty(key)) {
             return
@@ -1166,6 +1171,7 @@ class NotificationService : NotificationListenerService() {
         }
     }
 
+    @Synchronized
     private fun removeOverlayNotification(key: String?, pkg: String?, rawNotification: android.app.Notification) {
         val preview = buildNotificationPreview(NotificationCompat.getExtras(rawNotification), null)
 
@@ -1185,6 +1191,7 @@ class NotificationService : NotificationListenerService() {
         broadcastOverlayNotifications()
     }
 
+    @Synchronized
     private fun broadcastOverlayNotifications() {
         feed = overlayNotifications.filterNotNull()
         val intent: Intent = Intent(ACTION_NOTIFICATION_FEED)

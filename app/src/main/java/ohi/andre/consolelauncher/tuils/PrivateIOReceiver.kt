@@ -71,11 +71,13 @@ class PrivateIOReceiver(activity: Activity?, outputable: Outputable, inputable: 
                     )
                 }
 
-                if (color != Int.Companion.MAX_VALUE) outputable.onOutput(color, text)
-                else {
-                    val type: Int = intent.getIntExtra(TYPE, -1)
-                    if (type != -1) outputable.onOutput(text, type)
-                    else outputable.onOutput(text, TerminalManager.CATEGORY_OUTPUT)
+                CommandRun.within(intent.getLongExtra(RUN, 0L)) {
+                    if (color != Int.Companion.MAX_VALUE) outputable.onOutput(color, text)
+                    else {
+                        val type: Int = intent.getIntExtra(TYPE, -1)
+                        if (type != -1) outputable.onOutput(text, type)
+                        else outputable.onOutput(text, TerminalManager.CATEGORY_OUTPUT)
+                    }
                 }
             } else if (intent.getAction() == ACTION_INPUT) {
                 inputable.`in`(text.toString())
@@ -161,6 +163,9 @@ class PrivateIOReceiver(activity: Activity?, outputable: Outputable, inputable: 
         val TYPE: String = BuildConfig.APPLICATION_ID + ".type"
         @JvmField
         val COLOR: String = BuildConfig.APPLICATION_ID + ".color"
+        /** The typed command it answers, see [CommandRun]. */
+        @JvmField
+        val RUN: String = BuildConfig.APPLICATION_ID + ".run"
         @JvmField
         val ACTION: String = BuildConfig.APPLICATION_ID + ".action"
         @JvmField

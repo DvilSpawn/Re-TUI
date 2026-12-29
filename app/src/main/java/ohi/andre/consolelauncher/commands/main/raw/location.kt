@@ -7,6 +7,7 @@ import ohi.andre.consolelauncher.commands.CommandAbstraction
 import ohi.andre.consolelauncher.commands.ExecutePack
 import ohi.andre.consolelauncher.commands.main.MainPack
 import ohi.andre.consolelauncher.managers.TuiLocationManager
+import ohi.andre.consolelauncher.tuils.CommandRun
 
 class location : CommandAbstraction {
     override fun exec(pack: ExecutePack): String? {
@@ -16,6 +17,7 @@ class location : CommandAbstraction {
         if (location.locationAvailable) {
             return pack.context.getString(R.string.command_location_lat_long_930e8, location.latitude, location.longitude)
         } else {
+            askedBy = CommandRun.current
             location.add(ACTION_LOCATION_CMD_GOT)
         }
 
@@ -33,6 +35,8 @@ class location : CommandAbstraction {
     override fun onNotArgEnough(pack: ExecutePack, nArgs: Int): String? = null
 
     companion object {
+        /** The typed command waiting for the place to be found. */
+        var askedBy = 0L
         @JvmField var ACTION_LOCATION_CMD_GOT: String = BuildConfig.APPLICATION_ID + ".loc_cmd_location"
     }
 }

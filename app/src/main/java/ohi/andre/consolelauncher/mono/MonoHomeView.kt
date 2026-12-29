@@ -21,6 +21,7 @@ import ohi.andre.consolelauncher.managers.settings.LauncherSettings
 import ohi.andre.consolelauncher.managers.settings.MonoMode
 import ohi.andre.consolelauncher.managers.xml.options.Behavior
 import ohi.andre.consolelauncher.presentation.DualScreen
+import ohi.andre.consolelauncher.tuils.CommandRun
 import ohi.andre.consolelauncher.tuils.LauncherFontScale
 import kotlin.math.roundToInt
 
@@ -69,7 +70,7 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
         val panelState = HashMap<String, String>()
         const val ANSWER_WINDOW_MS = 4_000L
         const val QUIET_CLOSE_MS = 2_500L
-        const val OUTPUT_LINES = 10
+        const val OUTPUT_LINES = 200
     }
 
     private val ink = MonoMode.ink()
@@ -117,6 +118,9 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
     }
     private val outputCommand = kit.text("").apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
     private val outputLines = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val outputScroll = CappedScroll().apply { isVerticalScrollBarEnabled = false; addView(outputLines) }
+    /** How many lines of the answer are past the limit and not shown. */
+    private var outputCut = 0
     /** A command's answer, on the paper over the panels' foot: its name and a close, the command, then the answer dim. */
     private val outputPanel = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
@@ -129,12 +133,11 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
                 gravity = Gravity.END or Gravity.CENTER_VERTICAL
                 contentDescription = context.getString(R.string.mono_output_close)
                 kit.pressable(this, framed = false)
-                setOnClickListener { closeOutput() }
+                setOnClickListener { dismissOutput() }
             }, LinearLayout.LayoutParams(-2, dp(28)).apply { marginStart = dp(8) })
         })
         addView(outputCommand, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(2) })
-        addView(ScrollView(context).apply { isVerticalScrollBarEnabled = false; addView(outputLines) },
-            LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
+        addView(outputScroll, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
     }
     private val statusTime = kit.text("", MonoKit.SMALL_SP, kit.dim)
     private val statusSignal = kit.icon(MonoKit.Icons.SIGNAL, android.content.res.ColorStateList.valueOf(kit.dim)).apply { isDuplicateParentStateEnabled = false }
@@ -647,15 +650,17 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
                 return if (now == null) field else now.displayCutout?.boundingRectTop?.takeIf { !it.isEmpty }
             }
         private val clear get() = dp(6)
-        private val spot = IntArray(2)
+        private val spot = android.graphics.Rect()
         /**
          * The cutout in this row's coordinates as if the user's room above (mono_padding_top) were 0: the row lays
          * itself out in the top band as usual, and the room above then moves all of it down.
          */
         private fun local(): android.graphics.Rect? {
             val c = cutout ?: return null
-            getLocationInWindow(spot)
-            return android.graphics.Rect(c).apply { offset(-spot[0], -spot[1] + dp(padTop())) }
+            // Its place in the home, not where it is drawn: the settings page draws the home smaller and moved up.
+            spot.setEmpty()
+            (rootView as ViewGroup).offsetDescendantRectToMyCoords(this, spot)
+            return android.graphics.Rect(c).apply { offset(-spot.left, -spot.top + dp(padTop())) }
         }
         /** The room above has moved the groups below the cutout's bottom, so they no longer step around it. */
         private fun past(notch: android.graphics.Rect) = maxOf(notch.centerY(), dp(14)) - dp(14) + dp(padTop()) >= notch.bottom
@@ -853,6 +858,8 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
      * a Termux command posts a notification of its own, and re-running every widget for it would start them again.
      */
     fun dataChanged() = refreshWhere { it.readsData }
+
+    fun appsChanged() = panels.forEach { it.appsChanged() }
 
     /** Redraws a widget that missed refreshes, one per frame so a page of them doesn't stall it. */
     private fun catchUp(panel: LuaPanel) {
@@ -1186,6 +1193,7 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
         fun go(target: Int, animate: Boolean = true) {
             page = target.coerceIn(0, (childCount - 1).coerceAtLeast(0))
             panelState["page"] = page.toString()
+            if (answerWaits) openOutput()
             showDots()
             // The page now in view catches up once it has slid in.
             // On the home's own handler, not this view's: elsewhere stop() cannot take it back, and it runs twice.
@@ -1520,7 +1528,7 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
     private fun showResults(show: Boolean) {
         resultsScroll.visibility = if (show) VISIBLE else GONE
         liftForKeyboard()
-        if (show) outputPanel.visibility = GONE
+        if (show) outputPanel.visibility = GONE else if (answerWaits) openOutput()
         if (show) lifted?.let { termEvents.drop(it) }
     }
 
@@ -1541,15 +1549,27 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
     }
 
     private var echoedAt = 0L
+    /** The command shown, as [CommandRun] numbers it (0 once its answer was closed), and the page it was typed on. */
+    private var echoed = 0L
+    private var echoedOn = 0
+    /** Something came in while the panel had to stay away. */
+    private var answerWaits = false
     private val quietClose = Runnable { if (outputLines.childCount == 0) closeOutput() }
 
     /** A command run from the command line: the output panel opens for its answer. */
     fun echo(command: String) {
         echoedAt = android.os.SystemClock.uptimeMillis()
+        echoed = CommandRun.current
+        echoedOn = pager?.page ?: 0
+        answerWaits = false
         outputCommand.text = android.text.SpannableString("$ $command").apply {
             setSpan(android.text.style.StyleSpan(Typeface.BOLD), 0, 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
         outputLines.removeAllViews()
+        outputCut = 0
+        // To the top, and there it stays: a fling still running from the last answer would carry this one on.
+        outputScroll.scrollTo(0, 0)
+        outputScroll.fling(0)
         // Opens once the input has closed, which hides it.
         post { outputPanel.visibility = VISIBLE }
         handler.removeCallbacks(quietClose)
@@ -1558,15 +1578,34 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
         handler.postDelayed({ if (isAttachedToWindow) refresh() }, 700L)
     }
 
-    /** Output the launcher printed for a command run here; background messages (weather updates) stay out. */
-    fun output(text: CharSequence?) {
+    /** Output the launcher printed for the command shown here, [run]; background messages (weather updates) stay out. */
+    fun output(text: CharSequence?, run: Long) {
         val value = text?.toString()?.trim().orEmpty()
-        if (value.isEmpty() || android.os.SystemClock.uptimeMillis() - echoedAt > ANSWER_WINDOW_MS) return
-        value.lines().forEach { lineText ->
-            outputLines.addView(kit.text(lineText, color = kit.dim))
+        if (value.isEmpty() || !CommandRun.answers(run, echoed, android.os.SystemClock.uptimeMillis() - echoedAt, ANSWER_WINDOW_MS)) return
+        val lines = value.lines()
+        val shown = lines.take((OUTPUT_LINES - outputLines.childCount).coerceAtLeast(0))
+        shown.forEach { outputLines.addView(kit.text(it, color = kit.dim)) }
+        if (shown.size < lines.size) {
+            // Past the limit the last line says how many more there were.
+            outputCut += lines.size - shown.size
+            if (outputLines.childCount > OUTPUT_LINES) outputLines.removeViewAt(OUTPUT_LINES)
+            outputLines.addView(kit.text(context.resources.getQuantityString(R.plurals.surface_more_count, outputCut, outputCut), color = kit.dim))
         }
-        while (outputLines.childCount > OUTPUT_LINES) outputLines.removeViewAt(0)
-        outputPanel.visibility = VISIBLE
+        openOutput()
+    }
+
+    /** Opens the panel; while one types, or is on another page than the command's, it waits until they are back. */
+    private fun openOutput() {
+        answerWaits = outputPanel.visibility != VISIBLE &&
+            (input.hasFocus() || resultsScroll.visibility == VISIBLE || (pager?.page ?: 0) != echoedOn)
+        if (!answerWaits) outputPanel.visibility = VISIBLE
+    }
+
+    /** Closed by hand, the panel stays closed whatever the command still prints: the next command opens it again. */
+    private fun dismissOutput() {
+        echoed = 0L
+        echoedAt = 0L
+        closeOutput()
     }
 
     private fun closeOutput() {
@@ -1579,7 +1618,7 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
         if (chooser.visibility == VISIBLE) { chooser.visibility = GONE; return true }
         lifted?.let { termEvents.drop(it); return true }
         if (input.hasFocus() || resultsScroll.visibility == VISIBLE) { closeInput(); return true }
-        if (outputPanel.visibility == VISIBLE) { closeOutput(); return true }
+        if (outputPanel.visibility == VISIBLE) { dismissOutput(); return true }
         return false
     }
 
@@ -1599,7 +1638,7 @@ class MonoHomeView(context: Context, private val source: Source) : FrameLayout(c
         super.onDetachedFromWindow()
     }
 
-    /** Suggestions take what they need, up to about half the screen and never more than the panels' room. */
+    /** Suggestions and answers take what they need, up to about half the screen and never more than the panels' room. */
     private inner class CappedScroll : ScrollView(context) {
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
             val room = MeasureSpec.getSize(heightMeasureSpec)

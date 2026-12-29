@@ -7,6 +7,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import ohi.andre.consolelauncher.UIManager
+import ohi.andre.consolelauncher.tuils.PrivateIOReceiver
 
 class TermuxResultReceiver : BroadcastReceiver() {
     override fun onReceive(rawContext: Context, intent: Intent) {
@@ -31,6 +32,7 @@ class TermuxResultReceiver : BroadcastReceiver() {
             if (intent != null) {
                 result.putExtra(UIManager.EXTRA_TERMUX_RESULT_PATH, intent.getStringExtra(UIManager.EXTRA_TERMUX_RESULT_PATH))
                 result.putExtra(UIManager.EXTRA_TERMUX_RESULT_MODULE, intent.getStringExtra(UIManager.EXTRA_TERMUX_RESULT_MODULE))
+                result.putExtra(PrivateIOReceiver.RUN, intent.getLongExtra(PrivateIOReceiver.RUN, 0L))
 
                 val bundle = findResultBundle(intent)
                 if (bundle != null) {

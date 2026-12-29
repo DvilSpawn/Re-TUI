@@ -2,16 +2,18 @@ package ohi.andre.consolelauncher.managers.apps
 
 import android.content.SharedPreferences
 import android.os.UserHandle
+import android.util.AtomicFile
 import java.lang.reflect.Proxy
 import java.nio.file.Files
-import java.util.concurrent.atomic.AtomicReference
-import kotlin.concurrent.thread
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import ohi.andre.consolelauncher.managers.apps.AppsManager.LaunchInfo
 import ohi.andre.consolelauncher.managers.xml.classes.XMLPrefsList
 import ohi.andre.consolelauncher.managers.xml.options.Apps
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 
@@ -20,10 +22,17 @@ class AppListsTest {
     private val folder = Files.createTempDirectory("app-lists").toFile()
     private val file = folder.resolve(AppsManager.PATH)
     private val previous = AppsManager.instance
+    private val other = Executors.newSingleThreadExecutor()
     private lateinit var manager: AppsManager
 
     @Before fun setUp() { manager = manager(); AppsManager.instance = manager }
-    @After fun tearDown() { AppsManager.instance = previous; folder.deleteRecursively() }
+    @After fun tearDown() {
+        // A fill still running would lose its folder, and would hide apps in the next test's groups.
+        other.shutdown()
+        other.awaitTermination(1, TimeUnit.MINUTES)
+        AppsManager.instance = previous
+        folder.deleteRecursively()
+    }
 
     @Test fun groupsAreCompleteAndSortedWithHiddenAppsListedAfterThem() {
         write(GROUPS.associateWith { listOf(1, 2, 3) }, hidden = 20..59)
@@ -47,12 +56,13 @@ class AppListsTest {
         assertEquals(listOf(2, 3).map { id(it) }, manager.groups.single().shown().map { it.write() })
     }
 
-    @Test fun listsCanBeReadWhileTheyAreFilledAndChanged() {
+    @Test(timeout = HUNG) fun listsCanBeReadWhileTheyAreFilledAndChanged() {
         write(GROUPS.associateWith { listOf(1, 2, 3) }, hidden = 20..59)
         manager.fill(apps())
-        val failure = AtomicReference<Throwable>()
-        val changes = thread {
-            repeat(150) {
+        val shown = ((0..19).map { id(it) } + (0..9).map { id(it, WORK) }).sorted()
+        val enough = AtomicBoolean()
+        val changes = other.submit {
+            while (!enough.get()) {
                 manager.fill(apps())
                 manager.addAppToGroup("daily", manager.shownApps().first { it.write() == id(5) })
                 manager.removeAppFromGroup("daily", manager.shownApps().first { it.write() == id(5) })
@@ -60,30 +70,72 @@ class AppListsTest {
                 manager.removeGroup("extra")
             }
         }
-        while (changes.isAlive && failure.get() == null) runCatching {
-            val names = manager.groups.asSequence().map { it.name() }.toList()
-            assertEquals(GROUPS.sorted(), names - "extra")
-            for (group in manager.groups) for (app in group.apps) app.publicLabel!!.length
-            manager.hiddenApps()
-            manager.unlistedLabels()
-            assertEquals(Apps.values().size, manager.getValues().values().size)
-        }.onFailure(failure::set)
-        changes.join()
-        assertNull(failure.get()?.stackTraceToString(), failure.get())
+        var changedWhileReading = 0
+        try {
+            while (changedWhileReading < 50 && !changes.isDone) {
+                val before = manager.groups
+                val names = manager.groups.asSequence().map { it.name() }.toList()
+                assertEquals(GROUPS.sorted(), names - "extra")
+                for (group in manager.groups) for (app in group.apps) app.publicLabel!!.length
+                assertEquals(shown, manager.shownApps().asSequence().map { it.write() }.toList().sorted())
+                assertEquals(40, manager.hiddenApps().size)
+                manager.unlistedLabels()
+                assertEquals(Apps.values().size, manager.getValues().values().size)
+                if (manager.groups !== before) changedWhileReading++
+            }
+        } finally { enough.set(true) }
+        changes.get()
     }
 
-    @Test fun hidingAndShowingDuringAFillIsNotLost() {
+    @Test(timeout = HUNG) fun hidingAndShowingDuringAFillIsNotLost() {
         write(mapOf("daily" to listOf(1, 2, 3)), hidden = IntRange.EMPTY)
         manager.fill(apps())
-        val fills = thread { repeat(300) { manager.fill(apps()) } }
-        var n = 0
-        while (fills.isAlive) {
-            val app = manager.shownApps().first { it.write() == id(n++ % 10) }
-            manager.hideActivity(app)
-            assertEquals(listOf(app.write()), manager.hiddenApps().map { it.write() })
-            manager.showActivity(app)
-            assertEquals(emptyList<String>(), manager.hiddenApps().map { it.write() })
+        repeat(100) { round ->
+            val app = id(round % 10)
+            for (hidden in listOf(listOf(app), emptyList())) {
+                val reads = AtomicFile.reads
+                val fill = other.submit { manager.fill(apps()) }
+                // Every second round the fill has already opened the file when the change comes.
+                if (round % 2 == 1) while (AtomicFile.reads == reads && !fill.isDone) Thread.yield()
+                if (hidden.isEmpty()) manager.showActivity(manager.hiddenApps().single())
+                else manager.hideActivity(manager.shownApps().first { it.write() == app })
+                do assertHidden(hidden) while (!fill.isDone)
+                fill.get()
+                assertHidden(hidden)
+                // And one that starts after the change.
+                manager.fill(apps())
+                assertHidden(hidden)
+            }
         }
+    }
+
+    /** Each side is stopped halfway, between apps.xml and the lists, for the other to come in: it has to wait instead. */
+    @Test(timeout = HUNG) fun aFillAndAHideTakeTurns() {
+        write(mapOf("daily" to listOf(1, 2, 3)), hidden = IntRange.EMPTY)
+        manager.fill(apps())
+
+        val reads = AtomicFile.reads
+        val filling = Halfway()
+        val apps = object : ArrayList<LaunchInfo>(apps()) {
+            override fun iterator(): MutableIterator<LaunchInfo> {
+                if (AtomicFile.reads > reads) filling.stop()
+                return super.iterator()
+            }
+        }
+        val fill = other.submit { manager.fill(apps) }
+        filling.meanwhile { manager.hideActivity(manager.shownApps().first { it.write() == id(1) }) }
+        fill.get()
+        assertHidden(listOf(id(1)))
+
+        val hiding = Halfway()
+        val app = object : LaunchInfo(manager.shownApps().first { it.write() == id(2) }) {
+            // First compared when the lists are changed, after the file is written.
+            override fun equals(other: Any?): Boolean { hiding.stop(); return super.equals(other) }
+        }
+        val hide = other.submit { manager.hideActivity(app) }
+        hiding.meanwhile { manager.fill(apps()) }
+        hide.get()
+        assertHidden(listOf(id(1), id(2)))
     }
 
     @Test fun savedEntriesMatchAsLaunchInfoDoes() {
@@ -95,6 +147,22 @@ class AppListsTest {
         val matched = saved.distinct().mapNotNull { entry -> apps.firstOrNull { it.`is`(entry) }?.write() }
         assertEquals(listOf(id(1), id(2, WORK), id(9)), matched)
         assertEquals(matched, manager.groups.single().apps.map { it.write() })
+    }
+
+    /** One place where a thread stops once, until the other one is done or has clearly been kept waiting. */
+    private class Halfway {
+        private val reached = CountDownLatch(1)
+        private val done = CountDownLatch(1)
+
+        fun stop() { reached.countDown(); done.await(200, TimeUnit.MILLISECONDS); done.countDown() }
+        fun meanwhile(work: () -> Unit) { reached.await(); work(); done.countDown() }
+    }
+
+    /** Exactly [hidden] of [apps] are hidden, and every other app is shown once, in the group too. */
+    private fun assertHidden(hidden: List<String>) {
+        assertEquals(hidden, manager.hiddenApps().map { it.write() })
+        assertEquals((apps().map { it.write() } - hidden).sorted(), manager.shownApps().map { it.write() }.sorted())
+        assertEquals(listOf(1, 2, 3).map { id(it) } - hidden, manager.groups.single().shown().map { it.write() })
     }
 
     /** 60 apps, and the first ten once more in a work profile. */
@@ -126,6 +194,8 @@ class AppListsTest {
 
     private companion object {
         const val WORK = 10L
+        /** Far more than a slow machine needs: only a real deadlock takes this long. */
+        const val HUNG = 300_000L
         val GROUPS = listOf("work", "daily", "games") + (10..30).map { "group$it" }
         val UNSAFE = sun.misc.Unsafe::class.java.getDeclaredField("theUnsafe").apply { isAccessible = true }.get(null) as sun.misc.Unsafe
         val USER = UNSAFE.allocateInstance(UserHandle::class.java) as UserHandle

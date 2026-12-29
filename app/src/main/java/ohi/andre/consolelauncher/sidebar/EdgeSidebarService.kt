@@ -9,16 +9,17 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.content.res.Configuration
 import android.graphics.PixelFormat
-import android.graphics.RectF
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.view.Choreographer
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
+import android.view.WindowInsets
 import android.view.WindowManager
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
@@ -29,6 +30,7 @@ import ohi.andre.consolelauncher.managers.xml.options.Behavior
 import ohi.andre.consolelauncher.managers.xml.options.Theme
 import ohi.andre.consolelauncher.presentation.HomeAppearance
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /**
  * Draws over other apps as part of the screen bezel: the edge sidebar when it is on (tap the tab to open the
@@ -37,8 +39,10 @@ import kotlin.math.abs
  */
 class EdgeSidebarService : Service() {
     companion object {
-        /** Frames to wait for the tab window to reach its new place before showing it anyway. */
-        private const val MOVE_WAIT_FRAMES = 30
+        /** Frames given to the screen to catch up with an emptied or a moved window, whose drawing and place travel apart. */
+        private const val SETTLE_FRAMES = 3
+        /** Frames a new window has to draw before the system shows it. */
+        private const val COVER_FRAMES = 1
         /** Below this the sidebar text is hard to read on its bezel. */
         private const val MIN_CONTRAST = 3.0
         private const val CHANNEL = "edge_sidebar"
@@ -69,13 +73,13 @@ class EdgeSidebarService : Service() {
     private val open get() = panel != null
     private var tabParams: WindowManager.LayoutParams? = null
     private var centerY = 0
+    /** The stack is being dragged or on its way to the edge it was dropped at. */
+    private var drag: StackDrag? = null
     /** The settings revision the windows were last built from. */
     private var builtRevision: Long? = null
     private var builtSidebar = false
     /** Tab and pill positions the windows were last built from; a restored backup changes them without a settings revision. */
     private var builtLayout: Map<String, *>? = null
-    /** The drop being dragged and the window it was lifted from. */
-    private var activeBlob: Pair<View, EdgeBlob>? = null
     private val prefs by lazy { getSharedPreferences("edge_sidebar", MODE_PRIVATE) }
 
     private val pillsChanged: () -> Unit = { main.post { syncStack() } }
@@ -124,14 +128,10 @@ class EdgeSidebarService : Service() {
     }
 
     private fun removeDock() {
+        drag?.end()
         panel?.let { runCatching { windows.removeView(it) } }
-        tab?.let { releaseBlob(it); runCatching { windows.removeView(it) } }
-        tab = null; panel = null; tabParams = null
-    }
-
-    /** A window removed mid-drag never gets its ACTION_UP, so its drop has to be told to settle or it never ends. */
-    private fun releaseBlob(host: View) {
-        activeBlob?.takeIf { it.first === host }?.let { it.second.release(); activeBlob = null }
+        tab?.let { runCatching { windows.removeView(it) } }
+        tab = null; panel = null; tabParams = null; raster = null
     }
 
     private fun dockView() = EdgeDockView(this, EdgeSidebar.onRightEdge(this)).apply {
@@ -230,6 +230,8 @@ class EdgeSidebarService : Service() {
         if (!running) return
         val pills = visiblePills()
         if (!EdgeSidebar.enabled() && pills.isEmpty()) { removeDock(); stopSelf(); return }
+        // Going in or coming out it stays as it is; it catches up while it is inside, and once it has landed.
+        if (drag?.hidden == false) return
         val view = tab ?: return showStack()
         val layout = tabParams ?: return
         applyState(view, pills)
@@ -250,58 +252,137 @@ class EdgeSidebarService : Service() {
 
     private fun screenHeight() = if (Build.VERSION.SDK_INT >= 30) windows.currentWindowMetrics.bounds.height()
         else resources.displayMetrics.heightPixels
-    private fun screenWidth() = if (Build.VERSION.SDK_INT >= 30) windows.currentWindowMetrics.bounds.width()
-        else resources.displayMetrics.widthPixels
+    /** The screen's width without a camera cutout or a navigation bar beside it. */
+    private fun usableWidth() = if (Build.VERSION.SDK_INT >= 30) windows.currentWindowMetrics.run {
+        val beside = windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+        bounds.width() - beside.left - beside.right
+    } else resources.displayMetrics.widthPixels
+    /** What the liquid is traced on, kept from the first touch on: a drag has no time to make it. */
+    private var raster: EdgeLiquid.Raster? = null
+    private fun raster() = raster ?: resources.displayMetrics.density.let { EdgeLiquid.Raster(usableWidth() / it, screenHeight() / it) }.also { raster = it }
     private val margin get() = (56 * resources.displayMetrics.density).toInt()
 
     /** The tab's centre for a position along the edge, 0 at the top and 1 at the bottom, like the timer pill. */
     private fun centerFor(fraction: Float) = margin + (fraction.coerceIn(0f, 1f) * (screenHeight() - 2 * margin)).toInt()
 
-    /** The tab's rectangle on screen, where a drag lifts it from, and how far window y sits above screen y. */
-    private fun screenRect(view: View, params: WindowManager.LayoutParams, width: Float, height: Float, right: Boolean): Pair<RectF, Int> {
-        val at = IntArray(2).also(view::getLocationOnScreen)
-        val centerY = at[1] + view.height / 2f
-        val left = if (right) screenWidth() - width else 0f
-        return RectF(left, centerY - height / 2, left + width, centerY + height / 2) to (at[1] - params.y)
-    }
+    /**
+     * One drag of the stack: it goes into its edge, comes out as a liquid, follows the finger, sinks into the edge
+     * nearer the finger at its height and comes out there as the stack again. The stack and the liquid each have a
+     * window, and never show at the same time.
+     */
+    private inner class StackDrag(private val view: EdgeStackView, private val layout: WindowManager.LayoutParams) : Choreographer.FrameCallback {
+        private val density = resources.displayMetrics.density
+        private val height = (raster().height * density).roundToInt()
+        private val at = IntArray(2).also(view::getLocationOnScreen)
+        /** The edges the stack can stand on: in landscape they can be beside a camera cutout or a navigation bar. */
+        private val wide = (raster().width * density).roundToInt()
+        private val originX = if (view.rightEdge) at[0] + view.width - wide else at[0]
+        /** From the stack's place in its window's own measure to its place on screen, past the status bar. */
+        private val inset = at[1] + view.height / 2 - centerY
+        private val liquid = EdgeLiquid(raster(), view.stackWidth / density, view.stackHeight / density, view.rightEdge, (centerY + inset) / density)
+        private val cover = EdgeLiquidView(this@EdgeSidebarService, liquid, view, originX, wide)
+        private var fingerX = 0f
+        private var fingerY = 0f
+        private var last = 0L
+        private var frames = 0
+        /** Frames since the stack went in. */
+        private var empty = 0
+        /** Whether the finger let go, and of which edge. */
+        private var released = false
+        private var right = view.rightEdge
+        /** Frames since its window was sent to its new place, -1 before; and since it got there. */
+        private var sent = -1
+        private var arrived = 0
+        private var clear = false
+        private var fromX = 0
+        private var fromY = 0
 
-    /** Picks the stack up as a drop of tar; it settles on whichever edge is nearer where it is let go. */
-    private fun liftStack(): EdgeBlob? {
-        val view = tab ?: return null
-        val layout = tabParams ?: return null
-        val (rect, shift) = screenRect(view, layout, view.stackWidth, view.stackHeight, view.rightEdge)
-        view.alpha = 0f
-        var drop: EdgeBlob? = null
-        // The window's centre for a drop let go at screenY, kept off the screen's ends; the drop lands on the same spot.
-        fun windowCenter(screenY: Float) = (screenY - shift - view.height / 2f + layout.height / 2f).toInt().coerceIn(margin, screenHeight() - margin)
-        fun landing(screenY: Float) = windowCenter(screenY) - layout.height / 2 + shift + view.height / 2f
-        return EdgeBlob(this, windows, rect, view.rightEdge, view.bezelColor, view.textColor, view.accentColor, view.barInset, view, ::landing) { right, screenY ->
-            if (tab !== view) { drop?.dismiss(); return@EdgeBlob }
-            val before = IntArray(2).also(view::getLocationOnScreen).toList()
-            val gravity = Gravity.TOP or if (right) Gravity.END else Gravity.START
-            val moves = right != view.rightEdge || gravity != layout.gravity
-            view.rightEdge = right
-            layout.gravity = gravity
-            centerY = windowCenter(screenY)
-            val newY = centerY - layout.height / 2
-            val shifts = moves || newY != layout.y
-            layout.y = newY
-            runCatching { windows.updateViewLayout(view, layout) }
-            // The window moves when the system gets to it, not on a set frame. Show the tab only once it is really
-            // at its new place, where the drop already looks exactly like it.
-            fun reveal(framesLeft: Int) {
-                if (tab !== view) { drop?.dismiss(); return }
-                val now = IntArray(2).also(view::getLocationOnScreen).toList()
-                if (shifts && now == before && framesLeft > 0) { view.postOnAnimation { reveal(framesLeft - 1) }; return }
-                // The drop's last frame is the tab's own drawing, so it can stay until the tab has surely drawn: the
-                // two windows reach the screen on their own frames, and hiding it at once can leave one blank frame.
-                view.alpha = 1f
-                view.postOnAnimation { view.postOnAnimation { drop?.dismiss() } }
-            }
-            view.postOnAnimation { reveal(MOVE_WAIT_FRAMES) }
+        /** Whether nothing of the stack shows, so that its window can change. */
+        val hidden get() = empty > SETTLE_FRAMES && !comingOut
+        val comingOut get() = liquid.phase == EdgeLiquid.Phase.OUT || liquid.phase == EdgeLiquid.Phase.REST
+
+        init { Choreographer.getInstance().postFrameCallback(this) }
+
+        private fun open() {
+            if (drag !== this || released) return
+            runCatching { windows.addView(cover, overlayParams(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT).apply {
+                flags = flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
+                gravity = Gravity.TOP or Gravity.START
+                // Over the system bars too: the stack can rest partly under the navigation bar.
+                if (Build.VERSION.SDK_INT >= 30) fitInsetsTypes = 0
+            }) }
+        }
+
+        fun move(x: Float, y: Float) { fingerX = x - originX; fingerY = y; liquid.move(fingerX / density, fingerY / density) }
+
+        fun release() {
+            if (released || tab !== view) return
+            released = true
+            right = edgeStackOnRight(fingerX, wide)
+            centerY = edgeStackCenter(fingerY - inset, margin, height)
+            liquid.release(right, (centerY + inset) / density)
             prefs.edit().putString("side", if (right) "right" else "left")
-                .putFloat(KEY_FRACTION, ((centerY - margin).toFloat() / (screenHeight() - 2 * margin)).coerceIn(0f, 1f)).apply()
-        }.also { drop = it; activeBlob = view to it }
+                .putFloat(KEY_FRACTION, ((centerY - margin).toFloat() / (height - 2 * margin)).coerceIn(0f, 1f)).apply()
+            builtLayout = prefs.all
+        }
+
+        /** Leaves the stack as it rests, wherever its window is. */
+        fun end() {
+            if (drag === this) drag = null
+            Choreographer.getInstance().removeFrameCallback(this)
+            runCatching { windows.removeView(cover) }
+            view.rest()
+        }
+
+        /**
+         * With the liquid gone, touches reach what is under its window again: the system stops them at a window it takes
+         * for one that shows something. Taking it away costs a frame, which can wait until the stack is out.
+         */
+        private fun letThrough() {
+            clear = true
+            runCatching { windows.updateViewLayout(cover, (cover.layoutParams as WindowManager.LayoutParams).apply { alpha = 0f }) }
+        }
+
+        override fun doFrame(now: Long) {
+            val seconds = if (last == 0L) 1f / 90 else ((now - last) / 1e9f).coerceAtMost(.034f)
+            last = now
+            // Bringing up a window takes a few frames' time; the stack is on its way in by then.
+            if (++frames == 2) view.post { open() }
+            liquid.ready = released || cover.drawn > 0
+            if (liquid.phase == EdgeLiquid.Phase.GONE) {
+                // Let go before the liquid was out, the stack only changes places.
+                if (!released) { if (cover.drawn > COVER_FRAMES) liquid.swellOut() }
+                else if (!clear) letThrough()
+                else if (arrived > SETTLE_FRAMES) { syncStack(); liquid.comeOut(view.stackWidth / density) }
+            }
+            liquid.advance(seconds)
+            when (liquid.phase) {
+                EdgeLiquid.Phase.REST -> { end(); syncStack(); return }
+                EdgeLiquid.Phase.IN, EdgeLiquid.Phase.OUT -> Unit
+                else -> { empty++; if (cover.drawn > 0) cover.refresh() }
+            }
+            view.stand(liquid.tabOut * density, liquid.tabLength)
+            if (released && hidden) moveStack()
+            if (drag === this) Choreographer.getInstance().postFrameCallback(this)
+        }
+
+        /** Takes the stack's empty window to where it will come out, and counts the frames since it is really there. */
+        private fun moveStack() {
+            if (sent < 0) {
+                view.getLocationOnScreen(at); fromX = at[0]; fromY = at[1]
+                val gravity = Gravity.TOP or if (right) Gravity.END else Gravity.START
+                val y = centerY - layout.height / 2
+                // Nothing to wait for where it already is.
+                if (gravity == layout.gravity && y == layout.y) arrived = 1
+                view.rightEdge = right
+                layout.gravity = gravity; layout.y = y
+                runCatching { windows.updateViewLayout(view, layout) }
+            }
+            sent++
+            view.getLocationOnScreen(at)
+            // Without the permission to draw over other apps it never gets there.
+            if (arrived > 0 || at[0] != fromX || at[1] != fromY || sent > 30) arrived++
+        }
     }
 
     private fun dockItems(tint: Int): List<EdgeDockView.Item> {
@@ -370,7 +451,6 @@ class EdgeSidebarService : Service() {
         private var sliding = false
         private var dismissed = false
         private var ignored = false
-        private var lifted: EdgeBlob? = null
         private val hold = Runnable {
             val button = hit as? EdgeStackView.Hit.Button
             if (button != null) {
@@ -385,25 +465,30 @@ class EdgeSidebarService : Service() {
         override fun onTouch(v: View, event: MotionEvent): Boolean {
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
-                    downX = event.rawX; downY = event.rawY; sliding = false; dismissed = false; lifted = null
+                    downX = event.rawX; downY = event.rawY; sliding = false; dismissed = false
+                    // Still sinking in where it was dropped, the stack cannot be taken yet; coming out, it can.
+                    if (drag != null && drag?.comingOut == false) { ignored = true; return true }
+                    drag?.let { it.end(); syncStack() }
                     ignored = open
                     if (ignored) { closeDock(); return true }
                     hit = (v as EdgeStackView).hitAt(event.y)
+                    raster()
                     main.postDelayed(hold, ViewConfiguration.getLongPressTimeout().toLong())
                 }
                 MotionEvent.ACTION_MOVE -> {
                     if (ignored) return true
-                    if (!open && !dismissed && lifted == null && (abs(event.rawX - downX) > slop || abs(event.rawY - downY) > slop)) {
-                        main.removeCallbacks(hold); lifted = liftStack()
+                    if (!open && !dismissed && drag == null && (abs(event.rawX - downX) > slop || abs(event.rawY - downY) > slop)) {
+                        main.removeCallbacks(hold)
+                        drag = StackDrag(v as EdgeStackView, tabParams ?: return true)
                     }
-                    lifted?.move(event.rawX, event.rawY)
+                    drag?.move(event.rawX, event.rawY)
                     if (open) panel?.highlighted = actionAt(event.rawX, event.rawY)
                 }
                 MotionEvent.ACTION_UP -> {
                     main.removeCallbacks(hold)
                     if (ignored) return true
                     when {
-                        lifted != null -> lifted?.release()
+                        drag != null -> drag?.release()
                         dismissed -> Unit
                         sliding -> actionAt(event.rawX, event.rawY)?.let(::choose) ?: run { panel?.highlighted = null }
                         else -> tap()
@@ -411,7 +496,7 @@ class EdgeSidebarService : Service() {
                 }
                 MotionEvent.ACTION_CANCEL -> {
                     main.removeCallbacks(hold)
-                    lifted?.release()
+                    drag?.release()
                     panel?.highlighted = null
                 }
             }
@@ -464,3 +549,9 @@ class EdgeSidebarService : Service() {
 /** Whether the windows need building again: the tab is missing or unwanted, or the settings moved on since the last build. */
 internal fun edgeSidebarNeedsRebuild(sidebarOn: Boolean, tabPresent: Boolean, builtRevision: Long?, revision: Long): Boolean =
     sidebarOn != tabPresent || builtRevision != revision
+
+/** Where the stack's centre goes for a drag to [y]: never nearer to the top or bottom of the screen than [margin]. */
+internal fun edgeStackCenter(y: Float, margin: Int, screenHeight: Int): Int = y.toInt().coerceIn(margin, screenHeight - margin)
+
+/** The edge for a finger at [x]: the one on its side of the screen's middle. */
+internal fun edgeStackOnRight(x: Float, screenWidth: Int): Boolean = x > screenWidth / 2f

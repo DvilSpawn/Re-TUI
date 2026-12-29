@@ -10,11 +10,17 @@ import java.nio.file.StandardCopyOption
 class AtomicFile(private val file: File) {
     private val next = File(file.path + ".new")
 
-    fun openRead() = FileInputStream(file)
+    fun openRead() = FileInputStream(file).also { reads++ }
     fun startWrite() = FileOutputStream(next)
     fun failWrite(stream: FileOutputStream?) { stream?.close(); next.delete() }
     fun finishWrite(stream: FileOutputStream?) {
         stream?.close()
         Files.move(next.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING)
+    }
+
+    companion object {
+        /** How often any file was opened for reading. */
+        @Volatile var reads = 0
+            private set
     }
 }

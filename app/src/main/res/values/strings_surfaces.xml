@@ -1,7 +1,7 @@
 <resources>
     <!-- Launcher surfaces. Translate prose; keep commands, filenames, product names and units intact. -->
     <!-- appendTermuxSetup -->
-    <string name="surface_1_install_current_termux_from_f_droid_github_7baec" formatted="false">"1. Install current Termux from F-Droid/GitHub."</string>
+    <string name="surface_1_install_current_termux_from_f_droid_github_7baec" formatted="false">"1. Install Termux from F-Droid (f-droid.org/packages/com.termux). The Play Store version does not work with Re:TUI."</string>
     <!-- appendTermuxSetup -->
     <string name="surface_2_in_termux_enable_external_app_commands_2fff2" formatted="false">"2. In Termux, enable external app commands:"</string>
     <!-- executePodcastCommand -->
@@ -261,9 +261,9 @@
     <!-- appendTermuxStatus -->
     <string name="surface_install_termux_before_enabling_script_dispatch_89dce" formatted="false">"Install Termux before enabling script dispatch."</string>
     <!-- appendTermuxStatus -->
-    <string name="surface_install_the_current_termux_build_from_f_droid_github_not_t_ee9d3" formatted="false">"Install the current Termux build from F-Droid/GitHub, not the old Play Store build."</string>
+    <string name="surface_install_the_current_termux_build_from_f_droid_github_not_t_ee9d3" formatted="false">"This looks like the Play Store version. Re:TUI needs the one from F-Droid. Back up first: uninstalling Termux deletes its files."</string>
     <!-- ensureTermuxBridgeReady -->
-    <string name="surface_install_update_termux_from_f_droid_or_github_then_retry_307ff" formatted="false">"Install/update Termux from F-Droid or GitHub, then retry."</string>
+    <string name="surface_install_update_termux_from_f_droid_or_github_then_retry_307ff" formatted="false">"Re:TUI needs Termux from F-Droid. Steps: tbridge -setup"</string>
     <!-- runTermuxShellCommand -->
     <string name="surface_interactive_command_191ac">"interactive command: %1$s"</string>
     <!-- sendTermuxAppKey -->

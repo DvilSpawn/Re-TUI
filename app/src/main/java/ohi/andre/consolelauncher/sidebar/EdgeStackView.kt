@@ -34,6 +34,8 @@ internal fun edgeStackSegments(sidebar: Boolean, running: List<EdgePills.Kind>, 
  * tab and the others wait as small icon tabs, with a home tab back to the sidebar while something else is in focus.
  */
 class EdgeStackView(context: Context, rightEdge: Boolean) : View(context) {
+    private companion object { const val AT_REST = Float.MAX_VALUE }
+
     sealed interface Hit {
         data object Sidebar : Hit
         data class Tab(val kind: EdgePills.Kind?) : Hit
@@ -53,6 +55,17 @@ class EdgeStackView(context: Context, rightEdge: Boolean) : View(context) {
     /** The dock is open over the sidebar tab: its pill would show through a see-through dock (#35). */
     var docked = false
         set(value) { if (field != value) { field = value; invalidate() } }
+
+    /** How far the stack stands out of its edge while it is not at rest, and how much of its length it has. */
+    private var out = AT_REST
+    private var length = 1f
+    /** Below 0 nothing of it shows, whatever it holds by then. */
+    fun stand(out: Float, length: Float) {
+        if (this.out == out && this.length == length) return
+        this.out = out; this.length = length
+        invalidate()
+    }
+    fun rest() = stand(AT_REST, 1f)
 
     private val density = resources.displayMetrics.density
     private fun dp(value: Float) = value * density
@@ -76,8 +89,6 @@ class EdgeStackView(context: Context, rightEdge: Boolean) : View(context) {
         is EdgeSegment.Body -> bodyHeight
     }
 
-    /** Where the sidebar tab's bar sits, measured from the screen edge. */
-    val barInset get() = slimWidth / 2
     val stackWidth get() = segments.maxOfOrNull(::widthOf) ?: 0f
     val stackHeight get() = segments.sumOf { heightOf(it).toDouble() }.toFloat()
 
@@ -86,6 +97,12 @@ class EdgeStackView(context: Context, rightEdge: Boolean) : View(context) {
     val windowHeight get() = (stackHeight + shoulder * 2).toInt()
 
     private fun top() = (height - stackHeight) / 2
+
+    /** Out further than its place, the stack is wider; not out as far, it is still partly inside the edge. */
+    private val grown get() = if (out == AT_REST) 0f else max(0f, out - stackWidth)
+    private fun drawnWidth(segment: EdgeSegment) = widthOf(segment) + grown
+    private fun drawnHeight(segment: EdgeSegment) = heightOf(segment) * length
+    private fun drawnTop() = (height - stackHeight * length) / 2
 
     /** The sidebar part's lower edge within this view when it is the main tab and has tabs under it, else null. */
     fun sidebarBottom(): Float? = if (segments.firstOrNull() === EdgeSegment.Sidebar && segments.size > 1) windowHeight / 2f - stackHeight / 2 + slimHeight else null
@@ -122,8 +139,8 @@ class EdgeStackView(context: Context, rightEdge: Boolean) : View(context) {
 
     /** The outline from the screen edge, along every segment and its steps, back to the edge. */
     private fun outline(closed: Boolean) {
-        val top = top()
-        val first = widthOf(segments.first())
+        val top = drawnTop()
+        val first = drawnWidth(segments.first())
         val corner = min(first / 2, dp(10f))
         val f = min(shoulder, max(first - corner, dp(3f)))
         path.reset()
@@ -134,10 +151,10 @@ class EdgeStackView(context: Context, rightEdge: Boolean) : View(context) {
         var y = top
         val step = dp(4f)
         segments.forEachIndexed { index, segment ->
-            val w = widthOf(segment)
-            y += heightOf(segment)
+            val w = drawnWidth(segment)
+            y += drawnHeight(segment)
             val next = segments.getOrNull(index + 1) ?: return@forEachIndexed
-            val b = widthOf(next)
+            val b = drawnWidth(next)
             if (b > w) {
                 // A concave step out to the wider tab, then its rounded corner.
                 path.lineTo(w, y - step)
@@ -146,7 +163,7 @@ class EdgeStackView(context: Context, rightEdge: Boolean) : View(context) {
                 oval.set(b - 2 * step, y, b, y + 2 * step); path.arcTo(oval, 270f, 90f)
             } else path.lineTo(w, y)
         }
-        val last = widthOf(segments.last())
+        val last = drawnWidth(segments.last())
         val end = min(last / 2, dp(10f))
         val g = min(shoulder, max(last - end, dp(3f)))
         path.lineTo(last, y - end)
@@ -158,26 +175,14 @@ class EdgeStackView(context: Context, rightEdge: Boolean) : View(context) {
 
     private fun barRect(y: Float, h: Float, out: RectF): RectF {
         val ph = (h - dp(16f)).coerceAtLeast(dp(12f))
-        return out.apply { set(slimWidth / 2 - slimBar / 2, y + h / 2 - ph / 2, slimWidth / 2 + slimBar / 2, y + h / 2 + ph / 2) }
-    }
-
-    /** The sidebar tab's bar within this view, left-edge way round, or null when the sidebar is not the main tab. */
-    internal fun restBar(): RectF? {
-        var y = top()
-        for (segment in segments) { val h = heightOf(segment); if (segment === EdgeSegment.Sidebar) return barRect(y, h, RectF()); y += h }
-        return null
-    }
-
-    /** Draws the stack as it rests on [right]'s edge, for a drop that lands as exactly this shape. */
-    internal fun drawResting(canvas: Canvas, right: Boolean) {
-        val was = rightEdge
-        rightEdge = right
-        onDraw(canvas)
-        rightEdge = was
+        val x = (slimWidth + grown) / 2
+        return out.apply { set(x - slimBar / 2, y + h / 2 - ph / 2, x + slimBar / 2, y + h / 2 + ph / 2) }
     }
 
     override fun onDraw(canvas: Canvas) {
-        if (segments.isEmpty()) return
+        if (segments.isEmpty() || out <= 0) return
+        val inside = stackWidth - out
+        if (inside > 0) canvas.translate(if (rightEdge) inside else -inside, 0f)
         canvas.save()
         // The open dock is drawn over the sidebar part: leave it out, so a see-through dock shows nothing under it (#35).
         // Tabs under it (timer, podcast) still show.
@@ -201,9 +206,9 @@ class EdgeStackView(context: Context, rightEdge: Boolean) : View(context) {
         paint.style = Paint.Style.STROKE; paint.strokeWidth = density; paint.color = textColor; paint.alpha = 64
         canvas.drawPath(path, paint)
         paint.style = Paint.Style.FILL
-        var y = top()
+        var y = drawnTop()
         segments.forEachIndexed { index, segment ->
-            val h = heightOf(segment)
+            val h = drawnHeight(segment)
             if (segment === EdgeSegment.Sidebar && !docked) {
                 paint.color = accentColor; paint.alpha = pillAlpha
                 canvas.drawRoundRect(barRect(y, h, oval), slimBar, slimBar, paint)
@@ -216,9 +221,9 @@ class EdgeStackView(context: Context, rightEdge: Boolean) : View(context) {
             y += h
         }
         canvas.restore()
-        y = top()
+        y = drawnTop()
         for (segment in segments) {
-            val h = heightOf(segment)
+            val h = drawnHeight(segment)
             val cx = if (rightEdge) width - wideWidth / 2 else wideWidth / 2
             when (segment) {
                 is EdgeSegment.Tab -> drawIcon(canvas, icons[segment.kind], cx, y + h / 2, dp(18f))
@@ -249,6 +254,7 @@ class EdgeStackView(context: Context, rightEdge: Boolean) : View(context) {
     }
 
     private fun drawTime(canvas: Canvas, text: String, cx: Float, cy: Float, room: Float) {
+        if (room <= 0) return
         // A see-through bezel turns solid under the numbers, which are read at a glance.
         if (Color.alpha(bezelColor) < 255) {
             paint.style = Paint.Style.FILL; paint.color = bezelColor; paint.alpha = 255

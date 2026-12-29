@@ -458,6 +458,8 @@ internal object HomeEditMode {
         var seen = 0f
         var at = 0f
         var sliding = false
+        /** Seen at least once: until then nothing slides into place, it is put there. */
+        var drawn = false
         var bg = 0xFF000000.toInt()
         var line = 0xFF3A3452.toInt()
         /** Shown in a short strip in place of the preview, on sections that do not change the home screen. */
@@ -486,6 +488,7 @@ internal object HomeEditMode {
         }
 
         override fun onDraw(canvas: Canvas) {
+            drawn = true
             fill.color = bg
             note?.let { text ->
                 canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), fill)
@@ -631,7 +634,8 @@ internal object HomeEditMode {
             if (paneHeight > 0) { translationY = paneTop; translationX = paneLeft; val m = Tuils.dpToPx(act, 14); setPadding(m, 0, m, 0) }
         }, FrameLayout.LayoutParams(if (paneWidth > 0) paneWidth else ViewGroup.LayoutParams.MATCH_PARENT,
             if (paneHeight > 0) paneHeight else ViewGroup.LayoutParams.WRAP_CONTENT))
-        frame.post { place() }
+        // Placed before this is drawn: a posted place() comes a frame late, with the title at the top of the screen until then.
+        androidx.core.view.OneShotPreDrawListener.add(frame) { place() }
     }
 
     /**
@@ -723,7 +727,7 @@ internal object HomeEditMode {
             v.translationY = ty + (v.top - root.top) * scale - v.top
         }
         if (ty != target) {
-            val first = target.isNaN()
+            val first = target.isNaN() || !frame.drawn
             target = ty
             root.animate().cancel()
             if (first || frame.sliding || frame.dragging) root.translationY = ty

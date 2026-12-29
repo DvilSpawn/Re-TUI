@@ -5,7 +5,6 @@ package ohi.andre.consolelauncher.commands.main.raw
 import android.content.Intent
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import java.io.File
-import ohi.andre.consolelauncher.MainManager
 import ohi.andre.consolelauncher.R
 import ohi.andre.consolelauncher.UIManager
 import ohi.andre.consolelauncher.commands.CommandAbstraction
@@ -33,7 +32,7 @@ class cd : CommandAbstraction {
             val folder = File(path)
             RetuiFilesContract.rememberPath(info.context, path)
             info.currentDirectory = folder
-            MainManager.interactive.addCommand("cd '" + folder.absolutePath.replace("'", "'\\''") + "'")
+            info.shellHolder?.run("cd '" + folder.absolutePath.replace("'", "'\\''") + "'")
             LocalBroadcastManager.getInstance(info.context.applicationContext)
                 .sendBroadcast(Intent(UIManager.ACTION_UPDATE_HINT))
             return path

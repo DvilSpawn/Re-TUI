@@ -559,7 +559,7 @@
     <!-- tbridge.kt: ensureReady -->
     <string name="command_tbridge_termux_must_also_set_allow_external_apps_t_b23b5" formatted="false">"Termux must also set allow-external-apps=true."</string>
     <!-- tbridge.kt: ensureReady -->
-    <string name="command_tbridge_this_termux_build_does_not_expose_run_comm_b2ba8" formatted="false">"This Termux build does not expose RUN_COMMAND."</string>
+    <string name="command_tbridge_this_termux_build_does_not_expose_run_comm_b2ba8" formatted="false">"This Termux version does not take commands from other apps. Re:TUI needs the one from F-Droid. Steps: tbridge -setup"</string>
     <!-- termux.kt: dispatch -->
     <string name="command_termux_launch_e8102" translatable="false">"launch %1$s"</string>
     <!-- timer.kt: onRedirect -->

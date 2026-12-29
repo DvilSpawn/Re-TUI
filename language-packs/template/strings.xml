@@ -72,10 +72,15 @@
     <string name="changelog_continue">Continue to Launcher</string>
     <string name="changelog_pane_title">CHANGELOG</string>
     <string name="changelog_release_heading">Re:TUI V.%1$s · Build %2$d</string>
-    <string name="changelog_release_highlights">## Crash fix
+    <string name="changelog_release_highlights">## New in this build
 
-- On Samsung devices with Android 12, tapping in the command line should no longer crash Re:TUI.
-- Hiding or showing apps quickly should no longer cause an error that makes an app group disappear.
+- Edge sidebar: the tab moves as one liquid shape when you drag it, and a see-through sidebar should no longer show dark patches.
+- Mono: a command's answer opens at its first line and scrolls, slow answers from `shell` show up too, and the app list changes at once when you hide, show or regroup an app.
+- `shell` keeps answering after Re:TUI restarts. Thousands of lines of output no longer freeze the home, and `ctrlc` stops a command that never stops printing.
+- Search, Terminal and Dot: tapping the command line after touching an answer brings the keyboard back every time.
+- Settings page: the title no longer jumps for a moment after a change.
+- Two rare crashes should be gone: one when Re:TUI starts again after Android closed it in the background, with an Android widget in the widget pane, and one when a notification disappears while another comes in.
+- Termux: new setup steps. Re:TUI needs Termux from F-Droid; the Play Store version does not take commands from other apps. Type `tbridge -setup` to see them.
 
 ## Widget creator
 
@@ -108,8 +113,9 @@ Mono has a new look: open space instead of boxes, thin rules for headers, and Je
 - `contacts -rm` and `contacts -edit` act only when the name or number fits one contact. If several match, nothing changes and you see which ones.
 - On Android 16, Back asks about unsaved changes again in the notes, text and code editors.
 - Lua widgets: clocks turn with the minute, see-through parts of a picture stay clear, and a missing picture no longer keeps the widget redrawing.
-- The settings page keeps its place when a change reloads the home.
-- Two crashes are gone: one when a notification was removed, one in Use on phone for wallpapers on phones without a live wallpaper picker.</string>
+- On Samsung devices with Android 12, tapping in the command line should no longer crash Re:TUI.
+- Hiding or showing apps quickly should no longer cause an error that makes an app group disappear.
+- Two crashes are gone: one when a notification without content was removed, one in Use on phone for wallpapers on phones without a live wallpaper picker.</string>
     <string name="command_bluetooth_false_4603a">%1$s false</string>
     <string name="command_bluetooth_opening_bluetooth_settings_android_no_long_c4672">Opening Bluetooth settings. Android no longer allows third-party launchers to toggle Bluetooth directly.</string>
     <string name="command_bluetooth_true_630fa">%1$s true</string>
@@ -146,15 +152,24 @@ Mono has a new look: open space instead of boxes, thin rules for headers, and Je
     <string name="command_detail_tbridge_tbridge_file_listing_is_retired_from_the_p_d319c">TBridge file listing is retired from the public command surface.
 Use files, ls, open, or share through Re:TUI Files.
 TBridge now focuses on Termux runtime checks, scripts, modules, callbacks, and automation.</string>
-    <string name="command_detail_tbridge_termux_bridge_setup_for_scripts_modules_an_de1dc">Termux bridge setup for scripts, modules, and automation:
-1. Install Termux.
-2. In Termux run: termux-setup-storage
-3. In Termux run: mkdir -p ~/.termux &amp;&amp; echo allow-external-apps=true &gt;&gt; ~/.termux/termux.properties
-4. Restart Termux.
-5. Grant Re:TUI the RUN_COMMAND permission from Android app settings.
-6. Run: tbridge -doctor
+    <string name="command_detail_tbridge_termux_bridge_setup_for_scripts_modules_an_de1dc">Termux setup for scripts, modules and automation:
 
-Use files for file navigation. TBridge is now the Termux runtime for scripts and modules.</string>
+1. Install Termux from F-Droid:
+   https://f-droid.org/packages/com.termux/
+   The Play Store version does not take commands from other apps, so it does not work with Re:TUI.
+2. Open Termux once and wait until you can type.
+3. In Termux, run these two lines:
+   mkdir -p ~/.termux &amp;&amp; echo allow-external-apps=true &gt;&gt; ~/.termux/termux.properties
+   termux-reload-settings
+4. Back in Re:TUI, run: tbridge -probe
+   Allow the permission when Android asks. No question? Android Settings &gt; Apps &gt; Re:TUI &gt; Permissions &gt; Additional permissions &gt; Run commands in Termux environment.
+5. Run tbridge -probe once more. An answer with termux_home= means it works. No answer? Check step 3 again.
+
+Only if your scripts use shared storage, run in Termux: termux-setup-storage
+
+Moving from the Play Store version? Uninstalling Termux deletes everything inside it. Back up first, then remove Termux and its add-ons before you install the F-Droid one.
+
+To browse files, use: files</string>
     <string name="command_devutils_dev_reply_notification_posted_3cb7a">Dev reply notification posted.</string>
     <string name="command_devutils_dev_utils_325dc">Dev Utils</string>
     <string name="command_devutils_notification_access_notification_service_r_b8c8b">Notification access: %1$b%2$sNotification service running: %3$b</string>
@@ -468,7 +483,7 @@ Usage: orientation portrait|landscape|auto</string>
     <string name="command_tbridge_termux_f248d">termux: </string>
     <string name="command_tbridge_termux_is_not_installed_3aba0">Termux is not installed.</string>
     <string name="command_tbridge_termux_must_also_set_allow_external_apps_t_b23b5">Termux must also set allow-external-apps=true.</string>
-    <string name="command_tbridge_this_termux_build_does_not_expose_run_comm_b2ba8">This Termux build does not expose RUN_COMMAND.</string>
+    <string name="command_tbridge_this_termux_build_does_not_expose_run_comm_b2ba8">This Termux version does not take commands from other apps. Re:TUI needs the one from F-Droid. Steps: tbridge -setup</string>
     <string name="command_timer_timer_unchanged_e9bf5">Timer unchanged.</string>
     <string name="command_tui_version_code_a8b49">Version:%1$s%2$s (code: %3$d)%4$s%5$s%6$s%7$s</string>
     <string name="command_tuiweather_false_81ef6">%1$s -&gt; false</string>
@@ -6124,7 +6139,7 @@ No terminal experience needed.</string>
     <string name="style_list_part">%1$s styles: %2$s</string>
     <string name="style_parts">Parts with styles: %1$s. Try: style clock</string>
     <string name="style_unknown">No %1$s style for %2$s. Try: %3$s</string>
-    <string name="surface_1_install_current_termux_from_f_droid_github_7baec">1. Install current Termux from F-Droid/GitHub.</string>
+    <string name="surface_1_install_current_termux_from_f_droid_github_7baec">1. Install Termux from F-Droid (f-droid.org/packages/com.termux). The Play Store version does not work with Re:TUI.</string>
     <string name="surface_2_in_termux_enable_external_app_commands_2fff2">2. In Termux, enable external app commands:</string>
     <string name="surface_30s_1c6a4">-30s: %1$s</string>
     <string name="surface_30s_ffb4b">+30s: %1$s</string>
@@ -6273,8 +6288,8 @@ No output returned.</string>
     <string name="surface_if_android_shows_a_permission_prompt_allow_re_t_ui_and_ret_1eb39">If Android shows a permission prompt, allow Re:TUI and retry.</string>
     <string name="surface_input_53073">input: %1$s</string>
     <string name="surface_install_termux_before_enabling_script_dispatch_89dce">Install Termux before enabling script dispatch.</string>
-    <string name="surface_install_the_current_termux_build_from_f_droid_github_not_t_ee9d3">Install the current Termux build from F-Droid/GitHub, not the old Play Store build.</string>
-    <string name="surface_install_update_termux_from_f_droid_or_github_then_retry_307ff">Install/update Termux from F-Droid or GitHub, then retry.</string>
+    <string name="surface_install_the_current_termux_build_from_f_droid_github_not_t_ee9d3">This looks like the Play Store version. Re:TUI needs the one from F-Droid. Back up first: uninstalling Termux deletes its files.</string>
+    <string name="surface_install_update_termux_from_f_droid_or_github_then_retry_307ff">Re:TUI needs Termux from F-Droid. Steps: tbridge -setup</string>
     <string name="surface_interactive_command_191ac">interactive command: %1$s</string>
     <string name="surface_key_9a5bb">key: %1$s</string>
     <string name="surface_launch_id_ab36f">:launch &lt;id&gt;</string>

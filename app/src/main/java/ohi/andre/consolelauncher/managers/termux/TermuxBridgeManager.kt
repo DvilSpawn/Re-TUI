@@ -10,6 +10,8 @@ import android.os.Build
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import ohi.andre.consolelauncher.UIManager
+import ohi.andre.consolelauncher.tuils.CommandRun
+import ohi.andre.consolelauncher.tuils.PrivateIOReceiver
 
 object TermuxBridgeManager {
     const val TERMUX_PACKAGE: String = "com.termux"
@@ -152,6 +154,7 @@ object TermuxBridgeManager {
     ): PendingIntent? {
         val resultIntent = Intent(context, TermuxResultService::class.java)
         resultIntent.putExtra(UIManager.EXTRA_TERMUX_RESULT_PATH, path)
+        resultIntent.putExtra(PrivateIOReceiver.RUN, CommandRun.current)
         if (module != null && module.length > 0) {
             resultIntent.putExtra(UIManager.EXTRA_TERMUX_RESULT_MODULE, module)
         }

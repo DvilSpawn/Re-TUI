@@ -375,6 +375,9 @@ abstract class MonoPanel(protected val kit: MonoKit, protected val host: MonoPan
     /** Reads its data again. */
     open fun refresh() = Unit
 
+    /** The app list changed. */
+    open fun appsChanged() = Unit
+
     /** The home's clock tick; true asks for the next one within a second. */
     open fun tick(): Boolean = false
 
@@ -642,6 +645,11 @@ private class AppsPanel(kit: MonoKit, host: MonoPanelHost) : MonoPanel(kit, host
         if (loaded && signature(all) == signature(shown)) return
         shown = all
         render()
+    }
+
+    override fun appsChanged() {
+        checkedAt = 0L
+        refresh()
     }
 
     // The app list may still be loading when the home is first shown, and apps come and go; the clock tick looks again.
